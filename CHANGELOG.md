@@ -12,6 +12,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## Documentation: Shared Core, Many Hosts (ADR-025) — COMPLETED
+
+**Date:** November 28, 2026
+**Change:** Docs only; no code changed.
+
+- `docs/adr/ADR-025-shared-core-many-hosts.md` added in MADR 4.0.0 form (Accepted by Robert, November 28, 2026): six sharing layers, three host families, five supported devices, the engine kit split between `ts/src/engine/kit/` and `packages/kit3d/`, the proof policy, and the crossing rules for components from ElderIchor. Supersedes one clause of ADR-013.
+- `README.md` rewritten. Corrects two long-standing errors: "three runtimes" (two exist) and "three files" (the contract has four, including `systems.yaml`). Removes the stale phase table and the stated test count.
+- `docs/DIRECTION.md` rewritten around the layers and hosts. The federation contract section and the `yaml direction` block are unchanged.
+- `docs/status.md` refreshed with device, host and engine-kit tables. Test floors carried with their original dates and marked not re-run.
+- `ROADMAP.md` gains a "Shared core (ADR-025)" section under Now, Next and Later.
+- `AGENTS.md` gains a "Layers, hosts and crossings" section.
+- Documentation standards adopted: [Diátaxis](https://diataxis.fr/) for organisation (`docs/README.md` sorts every document without moving files), [MADR 4.0.0](https://adr.github.io/madr/) for ADRs from ADR-025 on, and GitHub's recommended community health files (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`). Issue and pull request templates under `.github/` are not included yet.
+
+---
+
 ## rpgCore Archived into `archive/rpgCore` — COMPLETED
 
 **Date:** September 13, 2026
