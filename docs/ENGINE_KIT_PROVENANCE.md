@@ -1,0 +1,55 @@
+# Engine kit: sources and move record
+
+This file records where each file in `ts/src/engine/kit/` came from, what it references, and when the
+move away from its earlier home was completed. Add a row when a file is planned, and fill in its dates as
+each stage happens. A blank or "pending" date means that stage has not happened.
+
+This is a record of the evidence available. It is not a legal opinion.
+
+## Project lineage
+
+The kit files come from **ElderIchor**, the author's own private project (earlier working name
+BitCraftLab). That project started from the open-sourced BitCraft server code and ran on SpacetimeDB.
+Separating from both, file by file, is an ongoing goal. A file moves here only when the private project's
+reuse ledger marks it as written in that project.
+
+## Moved files
+
+### `plots.ts` (hex plot geometry)
+
+| Item | Record |
+|---|---|
+| Path here | `ts/src/engine/kit/plots.ts`, test `ts/tests/test_kit_plots.ts` |
+| Earlier path | `agents/lib/plots.ts`, test `agents/test/plots.test.ts` (private repository) |
+| First written | 2026-11-21, private commit `2e278b4e`, by the repository owner |
+| Copied from | private trunk at `fb4cb022` (2026-11-27) |
+| Ledger verdict | written in the private project; reusable now; no change in authorship recorded since |
+| Third-party input | none found for this group of files (the salvage report calls this an absence of a finding, not proof) |
+| Recorded mentions of BitCraft / SpacetimeDB in the file | 0 / 0 |
+| Changes on the way in | code unchanged; comments referring to private design documents and unmerged branches removed; test converted from `node:test` to Vitest with the same 8 tests and 43 assertions |
+
+References named by the original comments:
+
+- Two private design specifications (the plot specification and the nodes-and-shards specification), which
+  set the naming and coordinate conventions.
+- A planned shared hex helper that did not exist at the time, so the file carries its own copy of five
+  axial-coordinate helpers.
+- The method itself is the common odd-r offset / axial hex grid technique. No external source is recorded
+  for this implementation.
+
+Move log:
+
+| Stage | Date | Evidence |
+|---|---|---|
+| Source and original test added here | 2026-11-28 | commit `4b99f2c0` |
+| Test converted and private-terms guard added | 2026-11-28 | commit `32e2aaa7` |
+| Merged to `main` | pending | |
+| Private copy replaced by a locked copy generated from this repository | pending | |
+| **Move away completed** (this repository is the only owner) | pending | |
+
+## To clean up later
+
+- Remove the temporary source copy `ts/tests/_kit_source/plots.node.txt`.
+- `ts/tests/test_kit_private_terms.ts` stores the guarded names with a reversible encoding, so it hides
+  nothing. Rename or replace the guard. Accepted for now by the owner on 2026-11-28.
+- The lineage names above can be revisited once the separation is complete.
