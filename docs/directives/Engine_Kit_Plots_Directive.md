@@ -181,3 +181,22 @@ none.
 ## 8. Report
 
 Findings first: whether both tests were added, whether any assertion or guard check failed, and that the source copy under `ts/tests/_kit_source/` remains (deletion is not allowed in the sandbox). Evidence second: the baseline and after-change totals, and the real tails of `tsc`, the focused run and both full commands. Say plainly that the Python stage of `scripts/check.ps1` was not run by this directive. Recommended action: review, then merge.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | directive/rfdgamestudio-engine-kit-plots-directive |
+| Base branch | kit/step1-source |
+| Base commit | f3fa94a9b96f9e5502c5edf6b50793d6660eda9a |
+
+**Status log**
+- 2026-11-28 12:49 · robert-claude-laptop · none → Queued — Robert 11-28: approve all recommendations (kit step 1)
+- 2026-11-28 12:50 · robert-claude-laptop · Queued → Approved
+- 2026-11-28 12:53 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-engine-kit-plots-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8HMKZ4D9WR91ZMK6X7PKNTH
+- 2026-11-28 13:01 · robert-claude-laptop · In progress → Blocked — Setup was cut off by the overseer's 400s command limit before Devin launched; no run process existed. Requeue.
+- 2026-11-28 13:01 · robert-claude-laptop · Blocked → Queued — Requeue after cut-off setup
+<!-- queue:end -->
