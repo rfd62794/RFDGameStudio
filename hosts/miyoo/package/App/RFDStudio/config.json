@@ -1,0 +1,7 @@
+{
+  "label": "RFD Studio",
+  "icon": "",
+  "iconsel": "",
+  "launch": "launch.sh",
+  "description": "Chimera Wilds on the studio Miyoo host"
+}

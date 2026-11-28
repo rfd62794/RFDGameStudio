@@ -1,0 +1,4 @@
+target/
+out/
+# The crate is a binary: its lockfile is committed (the root ignore file excludes it).
+!Cargo.lock
