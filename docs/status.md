@@ -1,6 +1,6 @@
 # RFDGameStudio — Status
 
-*Last updated: October 11 2026*
+*Last updated: November 28, 2026*
 
 > **This file is a short summary.** For full history see
 > [CHANGELOG.md](../CHANGELOG.md). For future plans see
@@ -8,53 +8,82 @@
 > [docs/adr/](./adr/). For the generated studio-wide rollup see
 > [docs/state/StatusBoard.md](./state/StatusBoard.md).
 
-## Test Floor
+## Test floor
 
-|**1649/1654 passing** (137 test files). 5 failures in `tests/test_dual_target_deploy.ts` due to a `dist-shoal` build race when `tests/test_shoal_y8_integration.ts` rebuilds the standalone directory mid-suite; the same tests pass when run in isolation.
-> Verification directive (Sep 3 2026): `wire_rust` and `choke_point` scaffolds audited, TypeScript build errors fixed, Fengari Lua→JS array crash not reproducible, both wired into Arcade dev server with passing UI tests.
+**Not re-run for this update.** Last recorded:
 
-## Active Projects
+- TypeScript: 1649/1654 passing, 137 test files. 5 failures in `tests/test_dual_target_deploy.ts` from a `dist-shoal` build race when `tests/test_shoal_y8_integration.ts` rebuilds the standalone directory mid-suite; the same tests pass in isolation. Recorded September 3, 2026.
+- Python: 588 passed, 1 failed, 31 deselected. Recorded August 30, 2026.
 
-| Project | Status | Key Milestone | Tests |
-|---|---|---|---|
-| Shoal | Live (itch.io + arcade) | TS-native migration complete (151.7x speedup) | Full suite passing |
-| Planet of Greed | Live (itch.io + arcade) | Standalone build deployed, shell-compliant | Full suite passing |
-| Dissonance Depths | Live (itch.io + arcade) | BrewField migration, 106 art assets, 4 stub phases built | Full suite passing |
-| SlimeWorld | Live (arcade) | Onboarding, random starting color, options menu, tab gating | Full suite passing |
-| Mutant Battle Ball | Dev | Minimal real game loop (match → earn → buy → equip → match) | Full suite passing |
-| Chimera Wilds | Dev | Minimal encounter loop + PaperDoll integration | Full suite passing |
-| ScrapCrawl | Dev | Core loop port (Phase A) | Full suite passing |
-| AntSim Redux | Dev (in `_check/`) | Phase 4g complete — 120 test anchors, delivery relevance + wander | 120/120 anchors |
-| Character Viewer | Tool (arcade) | Real arcade entry, live shape controls | Full suite passing |
-| Paper Doll | Engine module | 8 ChimeraLab patterns ported, technique comparison POC | Full suite passing |
-| Wire & Rust | Dev (arcade) | Lua-backed prototype wired into Arcade, title + run loop render | Full suite passing |
-| Choke Point | Dev (arcade) | Lua-backed tower-defense prototype wired into Arcade, title + grid render | Full suite passing |
+Both numbers are stale under ADR-016. A fix for a random pygame crash in the Python suite (`fix/verify-python-crash`, switching to `pygame-ce` only) was on its own branch on November 28, 2026. The next directive's stop rule records the real floor.
+
+## Devices (ADR-025)
+
+| Device | Status | Note |
+|---|---|---|
+| Web | Live | Arcade at games.rfditservices.com, 29 games listed (November 28, 2026) |
+| Desktop | Expected | Browser works; installed-app proof not recorded |
+| Android | Expected | Reference-device proof not recorded |
+| Miyoo | Planned | Device in hand; no native host |
+| Meta Quest 3S | Planned | Headset ordered, not in hand; no XR adapter |
+
+## Hosts
+
+| Host | State |
+|---|---|
+| Web 2D (React arcade) | Live |
+| Web 3D (three.js kit) | In the private ElderIchor repository. Crossing A1 into `packages/kit3d/` drafted, not started |
+| XR adapter | Seams directive drafted, waiting for the headset |
+| Native | Not started; ADR-026 not written |
+| Server (town) | Private repository; invite-only test at play.rfditservices.com |
+
+## Engine kit
+
+| Folder | State (November 28, 2026) |
+|---|---|
+| `ts/src/engine/kit/` | Step 1 in review: `plots.ts`, a vitest test (8 tests), a private-terms guard. Branch `directive/rfdgamestudio-engine-kit-plots-directive` |
+| `packages/kit3d/` | Does not exist yet |
+| `docs/ENGINE_KIT_PROVENANCE.md` | Written on branch `docs/kit-provenance`, not merged |
+
+## Catalog
+
+- 38 registered entries (`ts/src/games/game-metadata.json`); 12 Lua games in `games/`; 11 entries in the itch.io registry. Counted November 28, 2026.
+- Per-project status is in `docs/state/StatusBoard.md`, generated from `ts/src/status/board.data.ts`. That board is dated August 16, 2026 and was not refreshed here.
 
 ## Retired (source preserved)
 
-- **CorpWorld** — removed from registry, source preserved in `examples/corpworld/`
-- **KingMaker Squads** — removed from registry, source preserved in `examples/kingmaker-squads/`
-- **BrewField** — delisted from arcade, source preserved, enemies ported to Dissonance
-- **SlimeBreeder** — removed from registry, source preserved in `ts/src/games/slimebreeder/`
-- **SlimeGarden** — removed from registry, source preserved in `ts/src/games/slimegarden/`
+- **CorpWorld**: removed from registry, source in `examples/corpworld/`
+- **KingMaker Squads**: removed from registry, source in `examples/kingmaker-squads/`
+- **BrewField**: delisted from arcade, source preserved, enemies ported to Dissonance
+- **SlimeBreeder**: removed from registry, source in `ts/src/games/slimebreeder/`
+- **SlimeGarden**: removed from registry, source in `ts/src/games/slimegarden/`
+
+*(Carried from the October 11, 2026 version; not re-verified.)*
 
 ## In flight
 
-| What | Who | Branch | Notes |
-|---|---|---|---|
-| Per-demo direction and roadmap for all 38 demos (roadmap M9) | Laptop Claude | `directive/rfdgamestudio-per-demo-direction-roadmap` | Adds docs_path to children.json and creates machine-readable DIRECTION.md/ROADMAP.md files; see `docs/directives/RFDGameStudio_Per_Demo_Direction_Roadmap_Directive.md` |
-| Shoal: Evolve sequel direction, roadmap, and foundation directive | Repo Manager | `plan/shoal-evolve` | Supersedes one-page/two-mode delivery with one shared simulation core and two independently shippable entries |
+| What | State | Notes |
+|---|---|---|
+| ADR-025, shared core and many hosts | Accepted November 28, 2026 | Lands with this update |
+| Engine kit step 1 | Review | See "Engine kit" above |
+| Python test fix | Branch | `fix/verify-python-crash` |
+| ADR-024, play loop is the measure | Draft outside the repo | Land or withdraw |
+| Play-loop P0 and P1 | Review since about November 17 | Not closed. P2 to P4 not in the repo |
+| Per-demo direction and roadmap (M9) | Review | Branch `directive/rfdgamestudio-per-demo-direction-roadmap` |
+| Federated Arcade Source Contract | Queued | Relevant to the catalog's target and proof fields |
 
 ## Infrastructure
 
-- **Arcade:** Vite + React + TS + Tailwind v4 + Vitest. 32 registry entries.
-- **Status Board:** Arcade page (`?page=status`) + Hugo site pages on rfditservices.com.
-- **Publishing:** Butler-based via `RFD_IT_Publishing`. Shoal, Planet of Greed, Dissonance published.
-- **ADRs:** 16 recorded (ADR-001 through ADR-016). ADR-014 (shared engine modules default) is the current governing rule for shared code.
-- **SDD:** v0.4 is current. v0.1-v0.3 archived.
+- **Arcade:** Vite, React, TypeScript, Tailwind v4, Vitest.
+- **Lua in the browser:** `fengari` 0.1.5, which implements Lua 5.3.
+- **Publishing:** Butler-based through `RFD_IT_Publishing`.
+- **Local gate:** `scripts/check.ps1`, run by the pre-push hook (no GitHub Actions).
+- **ADRs:** ADR-001 through ADR-023, plus ADR-025. ADR-014 governs shared code; ADR-025 governs layers, hosts, devices, the kit split and crossings.
+- **SDD:** v0.4 is current and predates ADR-025.
 
-## Open Decisions Awaiting Robert
+## Open decisions awaiting Robert
 
-1. **Paper Doll technique winner** — 10 techniques compared side-by-side at `http://localhost:5200/`. Robert picks.
-2. **Bézier curve POC** — `http://localhost:5199/`. Robert judges if organic enough to pursue.
-3. **itch.io visibility** — Shoal, Planet of Greed, Dissonance builds are live on Butler. Draft→Public toggle is Robert's call.
+1. **ADR-024:** land it or withdraw it.
+2. **Which Miyoo model and firmware** is the reference device, and confirm the Android reference phone.
+3. **Direction block:** `purpose`, `done_when` and `hours_per_week` in `docs/DIRECTION.md` predate the five-device plan.
+4. **Paper Doll technique winner**, **Bézier curve POC**, **itch.io visibility** (carried over, still open as far as recorded).
