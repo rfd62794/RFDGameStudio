@@ -205,4 +205,5 @@ Findings first: whether both tests were added, whether any assertion or guard ch
 - 2026-11-28 14:00 · robert-claude-laptop · Blocked → Queued — Requeue: slow resume after cleanup
 - 2026-11-28 14:00 · robert-claude-laptop · Queued → Approved
 - 2026-11-28 14:00 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-engine-kit-plots-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8HRFY73V12ETNCS0VBSZVFJ
+- 2026-11-28 14:07 · dispatcher · launched pid=1036; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-engine-kit-plots-directive; resynced: merged kit/step1-source into directive/rfdgamestudio-engine-kit-plots-directive (3 commit(s), clean); provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (6 declared need(s); 4 external))
 <!-- queue:end -->
