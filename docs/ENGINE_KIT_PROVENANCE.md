@@ -23,6 +23,11 @@ reuse ledger marks it as written in that project.
 | Earlier path | `agents/lib/plots.ts`, test `agents/test/plots.test.ts` (private repository) |
 | First written | 2026-11-21, private commit `2e278b4e`, by the repository owner |
 | Copied from | private trunk at `fb4cb022` (2026-11-27) |
+| Licence | MIT License (root [`LICENSE`](../LICENSE)) |
+| Copyright holder | Copyright (c) 2026 RFD IT Services Ltd. |
+| Version | merge commit, pending |
+| Named consumer | pending |
+| Old copy (private repository) | pending: to be replaced by a locked copy generated from this repository |
 | Ledger verdict | written in the private project; reusable now; one commit in its history there |
 | Third-party input | none found for this group of files (the salvage report calls this an absence of a finding, not proof) |
 | Recorded mentions of BitCraft / SpacetimeDB in the file | 0 / 0 |
@@ -46,6 +51,19 @@ Move log:
 | Merged to `main` | pending | |
 | Private copy replaced by a locked copy generated from this repository | pending | |
 | **Move away completed** (this repository is the only owner) | pending | |
+
+Crossing checklist (ADR-025). An item is shown only by raw output. This record holds none yet, so every item is
+pending.
+
+| Item | Status | What is recorded so far |
+|---|---|---|
+| 1. Boundary clean | pending | 0 / 0 mentions of BitCraft / SpacetimeDB; nothing recorded for the other named references |
+| 2. Provenance recorded | pending | paths, private commits, licence and holder above; the version waits for the merge commit |
+| 3. Nothing borrowed | pending | a private-terms guard was added (`32e2aaa7`); no result for it or for a secret scan is recorded |
+| 4. Tests travel and pass from a clean checkout | pending | test converted to Vitest; no run output is recorded |
+| 5. Named consumer | pending | none recorded |
+| 6. Fresh history | pending | commits listed in the move log; no raw output is recorded |
+| 7. Old copy replaced | pending | none recorded |
 
 ## To clean up later
 
