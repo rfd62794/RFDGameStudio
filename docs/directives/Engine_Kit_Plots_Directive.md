@@ -199,4 +199,8 @@ Findings first: whether both tests were added, whether any assertion or guard ch
 - 2026-11-28 12:53 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-engine-kit-plots-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8HMKZ4D9WR91ZMK6X7PKNTH
 - 2026-11-28 13:01 · robert-claude-laptop · In progress → Blocked — Setup was cut off by the overseer's 400s command limit before Devin launched; no run process existed. Requeue.
 - 2026-11-28 13:01 · robert-claude-laptop · Blocked → Queued — Requeue after cut-off setup
+- 2026-11-28 13:02 · robert-claude-laptop · Queued → Approved
+- 2026-11-28 13:03 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-engine-kit-plots-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8HN6J9JWGRJ0F71NNRMKEVN
+- 2026-11-28 13:09 · robert-claude-laptop · In progress → Blocked — 11-28 13:08: setup stopped by the session for low laptop memory before Devin launched; no run process. Requeue when memory allows.
+- 2026-11-28 14:00 · robert-claude-laptop · Blocked → Queued — Requeue: slow resume after cleanup
 <!-- queue:end -->
