@@ -7,35 +7,39 @@
 
 ## Purpose
 
-A game definition format plus a multi-runtime contract and a catalog —
-"not a game engine, not a framework, not a package, not a platform"
-(`docs/sdd/RFDGameStudio_SDD_v0_4.md` §8; `README.md`). One format, three
-runtimes, same game files unmodified across them (`README.md`). The
-games are the product; the studio is the factory (SDD v0.4 §8, quoted in
-`AGENTS.md`).
+The games are the product; the studio is the factory (SDD v0.4 §8).
+
+The factory is one shared core with many hosts. It may employ multiple engines, frameworks and languages, each chosen to fit its job, and shares what it can through six layers: concept, data, rules, contract, proof, screen ([ADR-025](adr/ADR-025-shared-core-many-hosts.md)). It is still not a single game engine.
+
+The earlier wording, "one format, three runtimes," is retired. Two runtimes exist (Python and TypeScript). Two logic languages are in use by design: TypeScript as the default, Lua where a game declares a native target.
 
 ## Current state
 
-- Two code surfaces (`AGENTS.md`): the Python/Lua four-file contract
-  (`studio/`, `studio_mcp/`, `engine/`, `games/<game_id>/`) and the
-  TS-native runtime (`ts/`), which is the current default for TS-origin
-  games (ADR-010, ADR-013).
-- `RFDStudioMCP` certified 28/0/0, port 8025, NSSM-registered
-  (`docs/state/StatusBoard.md` §5).
-- Shared engine modules are the default posture in both runtimes —
-  `engine/systems/` (Lua), `ts/src/engine/shared/` and
-  `ts/src/engine/artGen/` (TS) — per ADR-014; `artGen` is built AND
-  consumed by Shoal and SlimeWorld (verified in `AGENTS.md`, Aug 15 2026).
-- Live catalog: 11 games, a mix of Active and Shipped/Mature; 4 retired
-  with source preserved; 5 projects at Status Unconfirmed
-  (`docs/state/StatusBoard.md`, generated from
-  `ts/src/status/board.data.ts`).
-- Test floor: 1649/1654 vitest tests passing (137 files), 5 failures a
-  known `dist-shoal` build race that passes in isolation
-  (`docs/status.md`, Sep 3 2026). Python suite: 588 passed / 1 failed /
-  31 deselected (`docs/state/current.md`, Aug 30 2026).
-- Documentation follows ADR-017's four-document split:
-  `/CHANGELOG.md`, `/ROADMAP.md`, `docs/adr/`, `docs/status.md`.
+*Each line carries the date it was last checked. Lines dated before November 28, 2026 were carried over and not re-verified in this rewrite.*
+
+- **Code surfaces.** The Python/Lua four-file contract (`studio/`, `studio_mcp/`, `engine/`, `games/<game_id>/`) and the TS-native runtime and arcade (`ts/`), which is the default for new games (ADR-010, ADR-013). Checked November 28, 2026.
+- **Lua games.** 12 in `games/`. Seven of them are also wired to run through Lua in the arcade (`chimera_wilds`, `choke_point`, `dissonance`, `mutant_battle_ball`, `scrapcrawl`, `shoal`, `slime_coin`, by source search). Checked November 28, 2026.
+- **Catalog.** 38 registered entries in `ts/src/games/game-metadata.json`; the public arcade listed 29. Checked November 28, 2026.
+- **Publishing registry.** 11 entries in `publishing/games.yaml`. Checked November 28, 2026.
+- **Engine kit.** Step 1 (`ts/src/engine/kit/plots.ts`, its vitest test and a private-terms guard) reached Review on November 28, 2026, with `docs/ENGINE_KIT_PROVENANCE.md` on its own branch. Not yet on `main`.
+- **ADRs.** ADR-001 through ADR-023 on `main`; ADR-025 lands with this rewrite. ADR-024 exists only as a draft outside the repository. Checked November 28, 2026.
+- **Activity.** Play-loop directives P0 and P1 reached Review around November 17, 2026 and have not been closed. Checked November 28, 2026.
+- **RFDStudioMCP.** Certified 28/0/0, port 8025, NSSM-registered (`docs/state/StatusBoard.md` §5; not re-verified).
+- **Shared engine modules** are the default in both runtimes: `engine/systems/` (Lua), `ts/src/engine/shared/` and `ts/src/engine/artGen/` (TS), per ADR-014 (August 15, 2026; not re-verified).
+- **Test floor.** TypeScript: 1649/1654 passing across 137 files, the 5 failures a known `dist-shoal` build race (`docs/status.md`, September 3, 2026). Python: 588 passed, 1 failed, 31 deselected (August 30, 2026). Neither suite was run for this rewrite. A fix for a random pygame crash in the Python suite was on branch `fix/verify-python-crash` on November 28, 2026.
+- **Lua in the browser.** `fengari` 0.1.5, which implements Lua 5.3 (its own README). Checked November 28, 2026.
+- **Hosts.** Web 2D is live. No `hosts/` folder, no `packages/kit3d/`, no native host, no XR adapter, no Rust runtime. Checked November 28, 2026.
+
+## Shared core (ADR-025)
+
+- **Five supported devices:** web, desktop, Android, Miyoo, Meta Quest 3S. Four are reached by the web hosts; the Miyoo needs a native host.
+- **Three host families:** web (2D, 3D, XR), native, server.
+- **Boundary rule:** rules never import a host; a host never contains game rules.
+- **The engine kit is split by kind.** Renderer-free TypeScript logic in `ts/src/engine/kit/`; the three.js kit and the classic-JS files its static games load in `packages/kit3d/`. One home per file, one provenance record, one private-terms guard over both.
+- **Targets are declared per game** in its catalog entry. Not every game runs everywhere.
+- **Proof policy:** one reference device per class; device proof owed per host, not per game; three states per game and target.
+- **Crossing rules** govern every component entering from the private ElderIchor repository.
+- **Lapse guard:** native work needs a device in hand, and the first native host must run one existing Lua game on the Miyoo before a second native target starts.
 
 ## Website federation contract (approved 2026-10-11)
 
@@ -54,65 +58,61 @@ The coordination contract is recorded in
 `docs/notes/2026-10-11-federated-identity-handoff.md`, roadmap M10 and
 `docs/directives/Federated_Arcade_Source_Contract_Directive.md`.
 
+**Addition under ADR-025 (November 28, 2026):** device targets and proof states are source metadata. They travel through this same export. The website shows a device badge only for a verified target. A fourth property, the live town at `play.rfditservices.com`, joins the federation's shared navigation; its server stays in the private repository.
+
 ## Next steps
 
-Drawn from `/ROADMAP.md` and `docs/state/StatusBoard.md` — see the
-machine-readable milestones in `docs/ROADMAP.md`:
+**From ADR-025, in order:**
 
-- **Arcade-exit defect.** `gladiator_arena`, `house_of_kings_collab` and
-  `voiddrift_redux` are published but ship no `GameShell`/arcade exit —
-  the Shared UI Wave 1 directive (Blocked 2026-09-20, work unlanded)
-  documents this; verified by grep 2026-09-22.
-- **Global arcade build.** `cd ts && npm run build` still fails on
-  pre-existing TypeScript errors in `horse_racing`,
-  `mutant_battle_ball`, `slither_rogue` (`/ROADMAP.md`, Studio-Wide).
-- **Status Unconfirmed rows.** VoidDrift, SlimeGarden, Trinity Siege,
-  7 Days to Fry, TurboShells each need a direct status check
-  (`docs/state/StatusBoard.md` §§2-3).
-- **Mutant Battle Ball balance.** Parts-summing vs flat stats produces
-  2-3x inflated stats; named the first item before deeper design work
-  (`/ROADMAP.md`, Now).
-- **Robert-only decisions** (not swarm work): Paper Doll technique
-  winner, Bézier POC verdict, itch.io Draft→Public toggles
-  (`docs/status.md`).
+1. Land the open review work first: the Python test fix (`fix/verify-python-crash`), engine kit step 1, and `docs/ENGINE_KIT_PROVENANCE.md`.
+2. Crossing A1: the four classic-JS kit files Lantern Run loads (`logic/rng.js`, `gridpath.js`, `engine-loop.js`, `engine-stage.js`) and Lantern Run itself into `packages/kit3d/`, recorded in the provenance file, with the private-terms guard extended to that folder.
+3. Catalog export gains target and proof fields. Read the queued Federated Arcade Source Contract directive first.
+4. ADR-026 decides the native family (Rust core, embedded Lua, Bevy and Miyoo front ends).
+5. First native host: one existing Lua game on the Miyoo, with a photo.
+
+**Carried over from the September 22, 2026 version (not re-verified):**
+
+- **Arcade-exit defect.** `gladiator_arena`, `house_of_kings_collab` and `voiddrift_redux` are published without a `GameShell`/arcade exit.
+- **Global arcade build.** `cd ts && npm run build` failed on TypeScript errors in `horse_racing`, `mutant_battle_ball`, `slither_rogue`.
+- **Status Unconfirmed rows.** VoidDrift, SlimeGarden, Trinity Siege, 7 Days to Fry, TurboShells each need a direct status check.
+- **Mutant Battle Ball balance.** Parts-summing against flat stats.
+- **Robert-only decisions.** Paper Doll technique winner, Bézier POC verdict, itch.io Draft to Public toggles.
 
 ## Definition of done
 
-- Game logic stays pure — no I/O, no rendering — in `logic.lua` and in
-  TS-native logic alike (`AGENTS.md` conventions).
-- Verified by the repo's own runners: `cd ts && npx vitest run` for TS,
-  `uv run pytest` for Python (`AGENTS.md`).
-- Dated staleness claims carry a verification method (ADR-016).
-- Retiring a game means removing it from `ts/src/games/registry.ts`
-  while preserving source read-only, plus a retirement directive —
-  never a silent delete (`AGENTS.md`).
+- Game logic stays pure, with no I/O and no rendering, in `logic.lua` and in TS-native logic alike.
+- Verified by the repo's own runners: `.\scripts\check.ps1`, or `cd ts && npx vitest run` and `uv run pytest` separately.
+- Dated claims carry a verification method (ADR-016).
+- A host is done when one existing game runs on it with no change to that game's files, and its device proof is recorded.
+- A crossing is done when the checklist passes, the file is recorded in `docs/ENGINE_KIT_PROVENANCE.md`, and the private copy is replaced.
+- Retiring a game means removing it from the registry while preserving source read-only, plus a retirement directive. Never a silent delete.
 
 ## Do not
 
-- Do not translate TS/React prototypes to Lua; TS-native is the default
-  (ADR-010, ADR-013). VoidDrift and TurboShells are the named
-  cross-language exceptions (`AGENTS.md`).
-- Do not unify game palettes or visual identity in shared-UI passes, and
-  do not touch log/event-history panels — four incompatible field sets,
-  and Gladiator Arena's log drives combat timing
-  (`docs/directives/Shared_UI_Wave1_Directive.md` §4).
-- Do not put game logic in a game's TS layer where the game is
-  YAML-data + Lua-logic; Dissonance's `types.ts` is types only
-  (`docs/directives/Brewfield_Into_Dissonance_Directive.md` §2).
-- Never delete or rewrite ADRs; never delete a retired game's source
-  (`AGENTS.md`, ADR-017).
+- Do not translate existing TS/React games to Lua (ADR-010, ADR-013). A game takes Lua only when it declares a native target at creation.
+- Do not put game rules in a host, or host code in a game's rules.
+- Do not put one kit file in both `ts/src/engine/kit/` and `packages/kit3d/`.
+- Do not claim a device on any page before its proof is recorded. Use "expected" or "emulated" for the rest, under those words.
+- Do not bring a component in from ElderIchor outside the crossing checklist.
+- Do not start a second native target before the first has run one Lua game on the Miyoo.
+- Do not unify game palettes or visual identity in shared-UI passes, and do not touch log/event-history panels (`docs/directives/Shared_UI_Wave1_Directive.md` §4).
+- Do not put game logic in a game's TS layer where the game is YAML-data plus Lua-logic.
+- Never delete or rewrite ADRs; never delete a retired game's source (ADR-017).
 
 ## Sources of truth
 
-- `docs/sdd/RFDGameStudio_SDD_v0_4.md` — current SDD.
-- `docs/adr/` — ADR-001 … ADR-023; ADR-014 governs shared code.
-- `/ROADMAP.md` — prose roadmap of record (Now / Next / Later).
-- `/CHANGELOG.md` + per-project `CHANGELOG.md` files — what changed.
-- `docs/status.md` — short current status; `ts/src/status/board.data.ts`
-  → `docs/state/StatusBoard.md` — studio rollup (project state files win
-  on disagreement).
-- `ts/src/games/registry.ts` — the live catalog.
-- `AGENTS.md` — build/test commands and conventions.
+- `docs/adr/`: ADR-014 governs shared code; ADR-025 governs layers, hosts, devices, the kit split and crossings.
+- `docs/sdd/RFDGameStudio_SDD_v0_4.md`: current SDD. It predates ADR-025 and needs a v0.5 once ADR-026 is settled.
+- `/ROADMAP.md`: prose roadmap of record.
+- `/CHANGELOG.md` and per-project changelogs: what changed.
+- `docs/status.md`: short current status.
+- `docs/ENGINE_KIT_PROVENANCE.md`: where every kit file came from.
+- `ts/src/games/registry.ts` and `ts/src/games/game-metadata.json`: the live catalog.
+- `AGENTS.md`: build and test commands, conventions.
+
+## Direction block
+
+The block below is Robert's own answers from September 23, 2026 and is left exactly as he gave them. Two of them now sit in tension with ADR-025 and are his to re-answer: `purpose` and `done_when` describe a web arcade factory and do not mention devices, and `hours_per_week: 1-3` is small against a five-device plan.
 
 ```yaml direction
 version: 1
