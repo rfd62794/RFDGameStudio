@@ -128,6 +128,8 @@ cd ts && npx vitest run --retry=2 tests/test_shoal_y8_integration.ts
 
 The build test runs on its own because it rebuilds a dist folder that other tests read.
 
+Measured on the base branch on 2026-11-28 (through the pre-push hook): `tsc` clean; first vitest command `Test Files  311 passed | 1 skipped (312)` and `Tests  2980 passed | 30 skipped (3010)`; build test `Test Files  1 passed (1)` and `Tests  16 passed (16)`. With the two new files the first command should report 313 passed files and 2992 passed tests.
+
 Focused run, after the change:
 
 ```text
