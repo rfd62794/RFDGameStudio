@@ -1,5 +1,7 @@
 # Public safety boundaries and documentation standards (2026-11-28)
 
+**Superseded in part:** a snapshot from before the owner's decisions of 2026-11-28; some current-state notes and recommendations below have since changed or are being acted on.
+
 Not legal advice. "Common, not proven safe" means other public projects do it; that settles nothing legally.
 Repository pages and raw files were read as excerpts.
 
@@ -85,7 +87,7 @@ commentary; repositories are not mentioned. No public policy on committed game *
 | 2 | Confirm the Apache headers' origin; add `LICENSES/Apache-2.0.txt` and a README line stating which files it covers. Change headers (including `2.5`) only if the owner holds the rights and says so. | Studio | S | Owner confirms | A |
 | 3 | Add a `rom_states/README` (ROM SHA-1, emulator version, how made, why kept) and fix the stale fixtures README. | Trailswarm | S | Safe | B, E |
 | 4 | Correct `LEGAL.md`: save states hold video memory, a screen image and game RAM, so the GIF is not the only published game-derived visual data; mention fixture text. | Trailswarm | S | Owner (policy text) | E, G |
-| 5 | Finish provenance: add copyright holder, licence here, third-party input and local changes; SPDX headers on moved own files matching `LICENSE` (no email needed here, though REUSE suggests a contact). Cite a private source only as "private repository" plus revision and date, and settle how much lineage to publish before merge. Partial adoption is not REUSE compliance. | Studio | S | Owner confirms holder and lineage | B |
+| 5 | Finish provenance: add copyright holder, licence here, third-party input and local changes; SPDX headers on moved own files matching `LICENSE` (no email needed here, though REUSE suggests a contact). Cite a private source only as "private repository" plus commit id and date; the private commit ids are kept (owner decision 2026-11-28). Partial adoption is not REUSE compliance. | Studio | S | Owner confirms holder and lineage | B |
 | 6 | Add `SECURITY.md`, `CONTRIBUTING.md` (sign-off; no ROMs or unlicensed assets), a third-party list linking existing credits, and a working Quick Start. Later, one page per harness protocol: version in the first message, message table, unknown-field rule, MUST/SHOULD, changelog, conformance fixtures with an expected-failures list. | Studio / harness owner | M | Safe | C, H |
 | 7 | Decide each published item: keep or replace `world.gif`; ask pret for permission, or generate `ram_*.json` locally from a user-fetched symbol file; synthesize fixture text; redact the home-directory path. | Trailswarm | S-M | Owner | F, G |
 

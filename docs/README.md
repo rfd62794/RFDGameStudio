@@ -58,7 +58,7 @@ None yet. The nearest is the "Quick start" in the root [`README.md`](../README.m
 
 ## Records (dated, not maintained)
 
-Kept as history; they describe their date, not today: [`devlog_2026-09-03.md`](devlog_2026-09-03.md), [`overnight_prototypes_status.md`](overnight_prototypes_status.md), [`slimegarden_recovery_manifest.md`](slimegarden_recovery_manifest.md), [`slimeworld_lifecycle_report.md`](slimeworld_lifecycle_report.md), [`PlanetOfGreed_Design.md`](PlanetOfGreed_Design.md) (the current design is in `gdd/`).
+Kept as history; they describe their date, not today: [`devlog_2026-09-03.md`](devlog_2026-09-03.md), [`overnight_prototypes_status.md`](overnight_prototypes_status.md), [`slimegarden_recovery_manifest.md`](slimegarden_recovery_manifest.md), [`slimeworld_lifecycle_report.md`](slimeworld_lifecycle_report.md), [`PlanetOfGreed_Design.md`](PlanetOfGreed_Design.md) (the current design is in `gdd/`), [`research/public-boundaries-standards-2026-11-28.md`](research/public-boundaries-standards-2026-11-28.md) (public safety boundaries and documentation standards; superseded in part).
 
 ---
 
