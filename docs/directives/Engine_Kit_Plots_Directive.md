@@ -187,12 +187,14 @@ Findings first: whether both tests were added, whether any assertion or guard ch
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
-| Branch | - |
+| Branch | directive/rfdgamestudio-engine-kit-plots-directive |
 | Base branch | kit/step1-source |
+| Base commit | f3fa94a9b96f9e5502c5edf6b50793d6660eda9a |
 
 **Status log**
 - 2026-11-28 12:49 · robert-claude-laptop · none → Queued — Robert 11-28: approve all recommendations (kit step 1)
 - 2026-11-28 12:50 · robert-claude-laptop · Queued → Approved
+- 2026-11-28 12:53 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-engine-kit-plots-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8HMKZ4D9WR91ZMK6X7PKNTH
 <!-- queue:end -->
