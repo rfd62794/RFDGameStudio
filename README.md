@@ -205,6 +205,29 @@ Also: [`CONTRIBUTING.md`](CONTRIBUTING.md) for how changes are made, [`SECURITY.
 
 MIT. See [`LICENSE`](LICENSE).
 
+**Exception: files marked Apache-2.0.** A source file whose header reads `SPDX-License-Identifier: Apache-2.0` is under the Apache License 2.0, not MIT. See [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt). There were 55 such files on November 28, 2026:
+
+| Folder | Files |
+|---|---|
+| `examples/brewfield/` | 11 |
+| `examples/coin-pusher-arcade/` | 7 |
+| `examples/horse-racing-&-breeding/` | 8 |
+| `examples/ledger/` | 10 |
+| `examples/mutant-battle-ball/` | 4 |
+| `examples/shoal/` | 3 |
+| `examples/trinity-siege/` | 7 |
+| `examples/voidrift-redux-station-sim/` | 1 |
+| `ts/src/games/coin_pusher_arcade/` | 3 |
+| `ts/src/games/horse_racing/` | 1 |
+
+Only the marked files are covered, not the whole folder. The headers are the record; this lists them:
+
+```bash
+git grep -I -l "SPDX-License-Identifier: Apache-2.0" -- examples ts/src
+```
+
+Everything else is MIT, except third-party code and assets, which keep their own licences. That includes packages bundled into `ts/src/games/house_of_kings_collab/server/bundle.js` and assets credited beside a game, such as [`examples/kingmaker-squads/CREDITS.md`](examples/kingmaker-squads/CREDITS.md).
+
 ---
 
 *RFD IT Services Ltd. | Rewritten November 28, 2026 to match ADR-025.*
