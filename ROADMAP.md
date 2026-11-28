@@ -15,6 +15,14 @@
 
 Active or immediately actionable items.
 
+### Shared core (ADR-025)
+
+One decision joins the engine kit, the devices and the crossings from ElderIchor: [ADR-025](docs/adr/ADR-025-shared-core-many-hosts.md). Items are in dependency order. (From: November 28, 2026 planning session)
+
+- **Land the open review work.** The Python test fix (`fix/verify-python-crash`), engine kit step 1 (`plots.ts` in `ts/src/engine/kit/`) and `docs/ENGINE_KIT_PROVENANCE.md`. The kit crossings below start from a clean, measured floor.
+- **Settle ADR-024.** It exists only as a draft outside the repo. Land it or withdraw it.
+- **Crossing A1.** The four classic-JS kit files Lantern Run loads (`logic/rng.js`, `gridpath.js`, `engine-loop.js`, `engine-stage.js`) and Lantern Run itself move into `packages/kit3d/` through the crossing checklist. Each is recorded in the provenance file and the private-terms guard is extended to that folder. Done when Lantern Run's tests pass here from a clean checkout.
+
 ### Graphics & Styles
 
 One plan joins every graphics thread: [`docs/superpowers/specs/2026-09-24-graphics-and-styles-plan.md`](docs/superpowers/specs/2026-09-24-graphics-and-styles-plan.md). It covers vector and pixel styles, raster,
@@ -78,6 +86,15 @@ sprite sheets and shading, and it is swarm-facing as `docs/ROADMAP.md` M6 and M8
 ## Next
 
 Actionable after "Now" items are resolved, or pending a design decision.
+
+### Shared core (ADR-025)
+
+- **Crossing A2.** ElderIchor uses the studio's `packages/kit3d/` at a pinned version and deletes its own copies of the A1 files.
+- **Crossing B.** Lantern Run, Herding and Ready Hands as studio games with catalog entries and a 3D shelf on the arcade.
+- **Targets and proof in the catalog export.** Declared, verified by tests, verified on device, each dated. Read the queued Federated Arcade Source Contract directive first.
+- **Studio boundary test.** Rules never import a host; a host never contains game rules.
+- **ADR-026, native clients.** Rust core with embedded Lua; Bevy for desktop and Android; a software renderer for the Miyoo.
+- **Device-harness package.** Put a build on a device, replay a recorded session, collect evidence, write the proof record. Extracted from existing harnesses once two share real code (ADR-014).
 
 ### Graphics & Styles
 
@@ -227,6 +244,14 @@ In plan order ([`docs/superpowers/specs/2026-09-24-graphics-and-styles-plan.md`]
 ## Later
 
 Long-term or speculative items, pending foundational work.
+
+### Shared core (ADR-025)
+
+- **First native host.** One existing Lua game on the Miyoo, with a photo. Gate for any second native target.
+- **Gamepad intents in the web hosts.** Opens controller play and the Steam Deck as "expected" devices.
+- **XR adapter on the 3D host.** After the Quest 3S arrives; retarget the drafted seams directive at the kit and a solo game.
+- **Crossing groups C and D.** Proof harness and publish tools, then the world renderer and client netcode.
+- **SDD v0.5.** After ADR-026.
 
 ### Graphics & Styles
 
