@@ -23,7 +23,7 @@ reuse ledger marks it as written in that project.
 | Earlier path | `agents/lib/plots.ts`, test `agents/test/plots.test.ts` (private repository) |
 | First written | 2026-11-21, private commit `2e278b4e`, by the repository owner |
 | Copied from | private trunk at `fb4cb022` (2026-11-27) |
-| Ledger verdict | written in the private project; reusable now; no change in authorship recorded since |
+| Ledger verdict | written in the private project; reusable now; one commit in its history there |
 | Third-party input | none found for this group of files (the salvage report calls this an absence of a finding, not proof) |
 | Recorded mentions of BitCraft / SpacetimeDB in the file | 0 / 0 |
 | Changes on the way in | code unchanged; comments referring to private design documents and unmerged branches removed; test converted from `node:test` to Vitest with the same 8 tests and 43 assertions |
