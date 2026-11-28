@@ -63,7 +63,7 @@ pending.
 | 4. Tests travel and pass from a clean checkout | pending | test converted to Vitest; no run output is recorded |
 | 5. Named consumer | pending | none recorded |
 | 6. Fresh history | pending | commits listed in the move log; no raw output is recorded |
-| 7. Old copy replaced | pending | none recorded |
+| 7. Old copy replaced (see [ADR-027](adr/ADR-027-private-consumers-locked-generated-copy.md)) | pending | none recorded |
 
 ## To clean up later
 
