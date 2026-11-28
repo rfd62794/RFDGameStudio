@@ -203,9 +203,9 @@ Also: [`CONTRIBUTING.md`](CONTRIBUTING.md) for how changes are made, [`SECURITY.
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE).
+The repository's [`LICENSE`](LICENSE) is MIT, with the exceptions below.
 
-**Exception: files marked Apache-2.0.** A source file whose header reads `SPDX-License-Identifier: Apache-2.0` is under the Apache License 2.0, not MIT. See [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt). There were 55 such files on November 28, 2026:
+**Exception: files marked Apache-2.0, and ports derived from them.** A source file whose header reads `SPDX-License-Identifier: Apache-2.0`, and any port derived from such a file, is under the Apache License 2.0, not MIT, pending confirmation of where those headers came from. See [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt). There were 55 marked files on November 28, 2026:
 
 | Folder | Files |
 |---|---|
@@ -220,13 +220,13 @@ MIT. See [`LICENSE`](LICENSE).
 | `ts/src/games/coin_pusher_arcade/` | 3 |
 | `ts/src/games/horse_racing/` | 1 |
 
-Only the marked files are covered, not the whole folder. The headers are the record; this lists them:
+A listed folder is not covered as a whole: the exception reaches the marked files and the ports derived from them. A port may not carry the header. This lists the marked files only:
 
 ```bash
 git grep -I -l "SPDX-License-Identifier: Apache-2.0" -- examples ts/src
 ```
 
-Everything else is MIT, except third-party code and assets, which keep their own licences. That includes packages bundled into `ts/src/games/house_of_kings_collab/server/bundle.js` and assets credited beside a game, such as [`examples/kingmaker-squads/CREDITS.md`](examples/kingmaker-squads/CREDITS.md).
+Third-party code and assets keep their own licences. That includes packages bundled into `ts/src/games/house_of_kings_collab/server/bundle.js` and assets credited beside a game, such as [`examples/kingmaker-squads/CREDITS.md`](examples/kingmaker-squads/CREDITS.md).
 
 ---
 

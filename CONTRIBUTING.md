@@ -35,3 +35,5 @@ The docs follow [Diátaxis](https://diataxis.fr/). [`docs/README.md`](docs/READM
 ## Licence
 
 By contributing you agree that your contribution is licensed under the [MIT License](LICENSE) that covers this repository.
+
+**Exception:** a change to a file marked `SPDX-License-Identifier: Apache-2.0`, or to a port derived from such a file, is licensed under the [Apache License 2.0](LICENSES/Apache-2.0.txt), pending confirmation of where those headers came from. See "License" in the [`README.md`](README.md).
