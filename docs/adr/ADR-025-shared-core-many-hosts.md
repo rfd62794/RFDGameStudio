@@ -258,7 +258,7 @@ Two rules keep the split from becoming two copies:
 4. Tests travel and pass in the studio from a clean checkout.
 5. A named consumer uses it on arrival (ADR-014's second-consumer discipline).
 6. Fresh history: files arrive as new commits.
-7. The old copy is deleted and ElderIchor imports the studio's package at a pinned version, or the old copy is replaced by a locked copy generated from this repository (amended November 28, 2026: owner decision 2026-11-28).
+7. The old copy is deleted and ElderIchor imports the studio's package at a pinned version.
 
 **Inventory from the November 28 survey** (a starting classification; the checklist decides):
 
