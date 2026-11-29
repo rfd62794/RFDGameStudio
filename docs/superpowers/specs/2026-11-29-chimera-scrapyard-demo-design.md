@@ -361,11 +361,16 @@ Where this document differs from Zones and Path, this governs once approved:
 | Device speed with 30 parts of sprites | directive 6 reports load size; the controller measures on device |
 | Host builds need Docker | the controller confirms Docker and the build image before approving 1, 3, 6, 7, 9 |
 
-## 14. Open questions for the owner
+## 14. Owner decisions and open questions
 
-1. **Fight length.** Fights now run about 22 turns. Keep them and have 4 or 5 fights in a run
-   (proposed for now), or tune toward 10 turns and more fights?
-2. **Showing others.** Add a separate "Demo" entry that always starts fresh and never touches your
-   saved unlocks (proposed: yes)?
-3. **Tutorial.** Skippable from the start and replayable from the title menu (proposed: yes)?
-4. **Old game.** Which old game should be retired once the demo works? Nothing waits on this.
+Decided November 29, 2026 (owner: "I approve all recommendations and picks"). Where a directive or
+an earlier section still says otherwise, these govern:
+
+1. **Fight length.** Tune toward about 10 turns, with more fights in a run (replaces the earlier
+   proposal to keep about 22).
+2. **Showing others.** A separate "Demo" entry that always starts fresh and never touches saved
+   unlocks.
+3. **Tutorial.** Skippable from the start and replayable from the title menu.
+4. **Zones design.** The two departures above are accepted, and repairs arrive in milestone 3.
+
+Still open: which old game to retire once the demo works. Nothing waits on this.
