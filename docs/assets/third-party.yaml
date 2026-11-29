@@ -1,0 +1,14 @@
+# Third-party asset manifest (ADR-026). Every reused open-source file is recorded here.
+# Rules: CC0 preferred; MIT-compatible with notice kept; CC-BY only with credit recorded.
+# Never: GPL*, AGPL*, LGPL*, *-SA-*, *-NC-*, unknown licences. No Mojang or other game specifics.
+# Checked by tests/test_third_party_assets.py. Starts empty on purpose.
+#
+# Example (commented out; do not add a real entry without a licence check on the project's own page):
+# - path: assets/models/example_pet.glb
+#   source_url: https://kenney.nl/assets/cube-pets
+#   licence: CC0-1.0            # SPDX id
+#   version: "1.0"
+#   changes: none               # or describe edits made
+#   credit: Kenney (kenney.nl)  # required for CC-BY; courtesy for CC0
+#   date_added: 2026-11-29
+assets: []
