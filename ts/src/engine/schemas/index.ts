@@ -3,11 +3,13 @@ import { z } from 'zod';
 import { chimeraWildsDataSchema } from './chimeraWilds';
 import { chokePointDataSchema } from './chokePoint';
 import { horseRacingDataSchema } from './horseRacing';
+import { chimeraScrapyardDataSchema } from './chimeraScrapyard';
 
 export const dataSchemas: Record<string, z.ZodTypeAny> = {
   chimera_wilds: chimeraWildsDataSchema,
   choke_point: chokePointDataSchema,
   horse_racing: horseRacingDataSchema,
+  chimera_scrapyard: chimeraScrapyardDataSchema,
 };
 
 export function validateGameData(
