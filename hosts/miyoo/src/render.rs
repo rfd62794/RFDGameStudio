@@ -2,7 +2,7 @@
 
 use font8x8::{UnicodeFonts, BASIC_FONTS};
 
-use crate::layout::{Mark, Plan, Staged, BAR, DIM, FOCUS, TEXT};
+use crate::layout::{wrap, Mark, Plan, Staged, BAR, DIM, FOCUS, TEXT};
 use crate::sprites::Layer;
 
 pub use crate::layout::{HEIGHT, WIDTH};
@@ -11,6 +11,10 @@ const BG: u32 = 0xFF10_1418;
 /// The line from a name to its part, and the dot where it ends.
 const LEADER: u32 = 0xFFC9_D4DE;
 const LEADER_EDGE: u32 = 0xFF05_080B;
+/// The border of the error box in dev mode.
+pub const FOCUS_BANNER: u32 = 0xFFFF_6A3D;
+/// Characters in a line of the error box, and its most lines.
+const BANNER: (usize, usize) = (37, 8);
 /// How far the outline round a picked part reaches past it.
 const MARK_REACH: isize = 3;
 /// The quit menu's box, in the middle of the screen: x, y, width, height.
@@ -149,6 +153,23 @@ impl Canvas {
     fn dim(&mut self) {
         for pixel in &mut self.pixels {
             *pixel = 0xFF00_0000 | ((*pixel >> 1) & 0x007F_7F7F);
+        }
+    }
+
+    /// What is wrong, over the top of the screen.
+    pub fn banner(&mut self, message: &str) {
+        let mut lines: Vec<String> = message
+            .lines()
+            .flat_map(|line| wrap(line, BANNER.0))
+            .filter(|line| !line.is_empty())
+            .collect();
+        lines.truncate(BANNER.1);
+        let height = (lines.len() + 1) * 18 + 16;
+        self.rect(8, 8, WIDTH - 16, height, FOCUS_BANNER);
+        self.rect(11, 11, WIDTH - 22, height - 6, LEADER_EDGE);
+        self.text(24, 18, 2, FOCUS_BANNER, "Error: last good version runs");
+        for (i, line) in lines.iter().enumerate() {
+            self.text(24, 36 + i * 18, 2, TEXT, line);
         }
     }
 

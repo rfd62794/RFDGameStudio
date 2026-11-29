@@ -272,6 +272,19 @@ function handlers.lost(s, intent)
   if intent == "confirm" then start_run(s) end
 end
 
+-- A reload in dev mode carries these over when `version` is unchanged; change it
+-- when their meaning, or the shape of the rules' run, changes.
+screen.version = 1
+
+local KEPT = {
+  "run", "rivals", "mode", "cursor", "queue", "at", "list", "chosen", "action",
+  "aim", "refusal", "offer", "pick", "inspect", "names",
+}
+
+function screen.restore(s, old)
+  for _, key in ipairs(KEPT) do s[key] = old[key] end
+end
+
 function screen.handle(s, intent)
   if s.inspect then
     if intent == "tab_prev" or intent == "tab_next" or STEP[intent] then

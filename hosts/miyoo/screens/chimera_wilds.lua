@@ -49,6 +49,16 @@ local function encounter(s)
   s.figure = s.figure + 1
 end
 
+-- A reload in dev mode carries these over when `version` is unchanged; change it
+-- when their meaning changes.
+screen.version = 1
+
+local KEPT = { "focus", "wins", "losses", "chimera", "result", "roll", "pose", "figure" }
+
+function screen.restore(s, old)
+  for _, key in ipairs(KEPT) do s[key] = old[key] end
+end
+
 function screen.handle(s, intent)
   if intent == "focus_up" or intent == "focus_left" then
     s.focus = (s.focus - 2) % #s.actions + 1

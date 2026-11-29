@@ -4,7 +4,7 @@
 use std::fs::{File, OpenOptions};
 use std::io::{self, Read};
 use std::os::fd::AsRawFd;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use crate::intent::{pressed_key, Intent};
 use crate::present::{Copier, Geometry, Method, Screen, Times, CHOSEN};
@@ -180,14 +180,39 @@ impl Buttons {
         Ok(Buttons { file: File::open("/dev/input/event0")? })
     }
 
-    /// Blocks until a mapped button is pressed.
-    pub fn next_intent(&mut self) -> io::Result<Intent> {
+    /// Whether an event can be read within `wait`.
+    fn ready(&self, wait: Duration) -> io::Result<bool> {
+        let mut fd = libc::pollfd {
+            fd: self.file.as_raw_fd(),
+            events: libc::POLLIN,
+            revents: 0,
+        };
+        let millis = i32::try_from(wait.as_millis()).unwrap_or(i32::MAX);
+        // SAFETY: one descriptor, which outlives the call.
+        let ready = unsafe { libc::poll(&mut fd, 1, millis) };
+        if ready < 0 {
+            let error = io::Error::last_os_error();
+            if error.kind() != io::ErrorKind::Interrupted {
+                return Err(error);
+            }
+        }
+        Ok(ready > 0)
+    }
+
+    /// The next mapped button press. With `wait`, gives up with `None` once that
+    /// long passes without an event; without it, blocks.
+    pub fn next_intent(&mut self, wait: Option<Duration>) -> io::Result<Option<Intent>> {
         let size = std::mem::size_of::<libc::input_event>();
         let mut record = vec![0u8; size];
         loop {
+            if let Some(wait) = wait {
+                if !self.ready(wait)? {
+                    return Ok(None);
+                }
+            }
             self.file.read_exact(&mut record)?;
             if let Some(intent) = pressed_key(&record).and_then(Intent::from_key) {
-                return Ok(intent);
+                return Ok(Some(intent));
             }
         }
     }

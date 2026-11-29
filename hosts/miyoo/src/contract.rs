@@ -23,6 +23,9 @@ pub struct Session {
     pub screen: Table,
     /// The state that screen keeps between intents.
     pub state: Table,
+    /// The rules' files in the order they were joined, each with the number of
+    /// lines before it.
+    rules: Vec<(String, usize)>,
 }
 
 fn read(path: &Path) -> Result<String> {
@@ -93,18 +96,96 @@ pub fn load(root: &Path, screens: &Path, game_id: &str, seed: i64) -> Result<Ses
         _ => sources.push(game.join("logic.lua")),
     }
     let mut chunk = String::new();
+    let mut rules = Vec::new();
     for path in &sources {
+        let shown = path.strip_prefix(root).unwrap_or(path);
+        rules.push((
+            shown.to_string_lossy().replace('\\', "/"),
+            chunk.matches('\n').count(),
+        ));
         chunk.push_str(&read(path)?);
         chunk.push_str("\n\n");
     }
-    lua.load(chunk).set_name(game_id).exec()?;
+    lua.load(chunk)
+        .set_name(format!("={RULES}"))
+        .exec()
+        .map_err(|e| locate(&rules, &e.to_string()))?;
 
     let screen_path = screens.join(format!("{game_id}.lua"));
-    let screen: Table = lua.load(read(&screen_path)?).set_name("screen").eval()?;
+    let screen: Table = lua
+        .load(read(&screen_path)?)
+        .set_name(format!("=screens/{game_id}.lua"))
+        .eval()?;
     let new: mlua::Function = screen.get("new")?;
     let state: Table = new.call((to_lua(&lua, &data)?, to_lua(&lua, &ui)?))?;
 
-    Ok(Session { _lua: lua, screen, state })
+    Ok(Session {
+        _lua: lua,
+        screen,
+        state,
+        rules,
+    })
+}
+
+/// The name Lua gives the joined rules in its messages.
+const RULES: &str = "rules";
+/// The deepest a state's tables may nest; a table that holds itself reaches it.
+const DEEPEST: usize = 32;
+
+/// `message` with each `rules:LINE` turned into the file and the line in it.
+fn locate(rules: &[(String, usize)], message: &str) -> String {
+    let prefix = format!("{RULES}:");
+    let mut out = String::new();
+    let mut rest = message;
+    while let Some(at) = rest.find(&prefix) {
+        let after = &rest[at + prefix.len()..];
+        let digits: String = after.chars().take_while(char::is_ascii_digit).collect();
+        let found = digits.parse::<usize>().ok().and_then(|line| {
+            let (file, before) = rules.iter().rev().find(|(_, before)| *before < line)?;
+            Some(format!("{file}:{}", line - before))
+        });
+        out.push_str(&rest[..at]);
+        match found {
+            Some(place) => {
+                out.push_str(&place);
+                rest = &after[digits.len()..];
+            }
+            None => {
+                out.push_str(&prefix);
+                rest = after;
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// A copy of plain data in another Lua state.
+fn carried(lua: &Lua, value: Value, depth: usize) -> Result<Value> {
+    Ok(match value {
+        Value::Nil => Value::Nil,
+        Value::Boolean(b) => Value::Boolean(b),
+        Value::Integer(i) => Value::Integer(i),
+        Value::Number(n) => Value::Number(n),
+        Value::String(s) => Value::String(lua.create_string(&*s.as_bytes())?),
+        Value::Table(table) => {
+            if depth >= DEEPEST {
+                return Err("the state nests too deeply to carry over".into());
+            }
+            let copy = lua.create_table()?;
+            for pair in table.pairs::<Value, Value>() {
+                let (key, value) = pair?;
+                copy.set(
+                    carried(lua, key, depth + 1)?,
+                    carried(lua, value, depth + 1)?,
+                )?;
+            }
+            Value::Table(copy)
+        }
+        other => {
+            return Err(format!("the state holds a {}, which cannot carry over", other.type_name()).into())
+        }
+    })
 }
 
 /// What the screen asks the host to draw. Plain text; no rendering knowledge.
@@ -205,9 +286,45 @@ impl Session {
         })
     }
 
+    /// Names the file and line in a message about the rules.
+    pub fn locate(&self, message: &str) -> String {
+        locate(&self.rules, message)
+    }
+
+    /// Takes over the state of `old`, if both screens declare the same `version`
+    /// and this one has `restore(state, old_state)`. True when it did.
+    pub fn adopt(&self, old: &Session) -> Result<bool> {
+        let version = |s: &Session| s.screen.get::<Option<i64>>("version");
+        let mine = version(self)?;
+        if mine.is_none() || mine != version(old)? {
+            return Ok(false);
+        }
+        let Some(restore) = self.screen.get::<Option<mlua::Function>>("restore")? else {
+            return Ok(false);
+        };
+        let state = carried(&self._lua, Value::Table(old.state.clone()), 0)?;
+        restore.call::<()>((self.state.clone(), state))?;
+        Ok(true)
+    }
+
     pub fn handle(&self, intent: &str) -> Result<()> {
         let f: mlua::Function = self.screen.get("handle")?;
         f.call::<()>((self.state.clone(), intent))?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::locate;
+
+    #[test]
+    fn a_line_of_the_joined_rules_is_named_by_its_own_file() {
+        let rules = [("a.lua".to_string(), 0), ("b.lua".to_string(), 10)];
+        assert_eq!(
+            locate(&rules, "rules:3: x, from rules:12: y"),
+            "a.lua:3: x, from b.lua:2: y"
+        );
+        assert_eq!(locate(&rules, "rules: none, rules:0: z"), "rules: none, rules:0: z");
     }
 }

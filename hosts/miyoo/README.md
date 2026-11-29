@@ -27,6 +27,17 @@ script focus_down,confirm
 
 On a PC, `--headless --frames DIR` writes `step-NN.png` for the start and after each intent, using the device's renderer.
 
+## Dev mode: reload without restarting
+
+`--dev` (a package made with `build.ps1 -Package -Dev`) watches a file named `reload` in the content folder, about five times a second while no button is pressed. When what is in it changes, the host loads data, rules, screen and sprites again beside the running version:
+
+- The new version takes over only if it loads and can describe its screen.
+- The screen keeps its state if the old and new screen scripts declare the same `screen.version` and `screen.restore(state, old_state)` exists; otherwise it starts again. Change the version when the meaning of the kept fields changes.
+- A refused reload, or an error while playing, is written on the screen with the file and line, and the last good version keeps running.
+- `run.log` gets `reload ok state kept|restarted ms N` or `reload refused: ...`.
+
+Copy all changed files first and change `reload` last. A release package does not pass `--dev` and never looks at the file. The visual-check gate still applies to packaging; whatever copies files to a device in dev mode should refuse unapproved sprites too.
+
 ## Golden frames
 
 `tests/golden/scenario.txt` is the standard run and `tests/golden/step-NN.png` are its frames. `build.ps1 -Test` fails if any pixel differs and writes diff images (changed pixels in magenta) under `target/tmp/golden-diff/`. After an intended change to the picture, run

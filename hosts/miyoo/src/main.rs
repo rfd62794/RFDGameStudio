@@ -4,6 +4,7 @@
 //!   miyoo-host ... --headless [--script confirm,focus_down] [--frames DIR] [--dump frame.ppm]
 //!   miyoo-host ... [--sprites DIR]
 //!   miyoo-host ... [--headless] [--script ...] --bench N
+//!   miyoo-host ... --dev
 //!
 //! `--harness` names an optional file holding a seed and a script (see
 //! `harness.rs`); flags override it, and a missing file means normal play. On
@@ -12,6 +13,10 @@
 //! `--bench N` applies the script, then draws the screen it leads to N times for
 //! each way of presenting (see `bench.rs`) and quits: on the device through the
 //! framebuffer, with `--headless` through memory.
+//!
+//! `--dev` reloads the content when the `reload` file in the root changes, keeps
+//! running through errors and writes them on the screen (see `host.rs`). Release
+//! packages do not pass it.
 
 mod battle;
 mod battle_view;
@@ -20,6 +25,7 @@ mod contract;
 #[cfg(target_os = "linux")]
 mod device;
 mod harness;
+mod host;
 mod intent;
 mod layout;
 mod present;
@@ -30,7 +36,8 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use battle_view::Panel;
-use contract::{Result, Session, View};
+use contract::{Result, View};
+use host::{Content, Host};
 use intent::Intent;
 use present::{Memory, Screen, Times};
 use render::Canvas;
@@ -38,6 +45,9 @@ use sprites::Sprites;
 
 /// How long each step of a reveal stays on the device's screen.
 const REVEAL_HOLD: Duration = Duration::from_millis(70);
+/// How often dev mode looks for a changed `reload` file while no button is pressed.
+#[cfg(target_os = "linux")]
+const RELOAD_POLL: Duration = Duration::from_millis(200);
 
 struct Args {
     root: PathBuf,
@@ -46,6 +56,7 @@ struct Args {
     game: String,
     seed: i64,
     headless: bool,
+    dev: bool,
     script: Vec<Intent>,
     dump: Option<PathBuf>,
     frames: Option<PathBuf>,
@@ -64,6 +75,7 @@ fn parse_args() -> Result<Args> {
         game: "chimera_wilds".into(),
         seed: now as i64,
         headless: false,
+        dev: false,
         script: Vec::new(),
         dump: None,
         frames: None,
@@ -77,6 +89,10 @@ fn parse_args() -> Result<Args> {
     while let Some(flag) = it.next() {
         if flag == "--headless" {
             args.headless = true;
+            continue;
+        }
+        if flag == "--dev" {
+            args.dev = true;
             continue;
         }
         let value = it.next().ok_or_else(|| format!("{flag} needs a value"))?;
@@ -107,33 +123,6 @@ fn parse_args() -> Result<Args> {
         return Err("--frames needs --headless".into());
     }
     Ok(args)
-}
-
-/// Host-level menu state. `Some(0)` is Resume, `Some(1)` is Quit.
-#[derive(Default)]
-struct App {
-    menu: Option<usize>,
-}
-
-impl App {
-    /// Returns false when the player quits.
-    fn apply(&mut self, session: &Session, intent: Intent) -> Result<bool> {
-        match (self.menu, intent) {
-            (None, Intent::OpenMenu) => self.menu = Some(0),
-            (None, other) => session.handle(other.name())?,
-            (Some(i), Intent::FocusUp | Intent::FocusDown) => self.menu = Some(1 - i),
-            (Some(1), Intent::Confirm) => return Ok(false),
-            (Some(_), Intent::Confirm | Intent::Cancel | Intent::OpenMenu) => self.menu = None,
-            (Some(_), _) => {}
-        }
-        Ok(true)
-    }
-}
-
-/// Draws `view`. With `shown`, its figure is part-way through its reveal and
-/// still in the idle pose.
-fn draw(canvas: &mut Canvas, view: &View, sprites: &Sprites, menu: Option<usize>, shown: Option<usize>) {
-    canvas.draw(&layout::plan(view, sprites, shown), menu);
 }
 
 /// The reveal steps owed before `view` settles: all of them for a new figure,
@@ -197,20 +186,13 @@ fn stages(draw_us: u128, shown: Times) -> String {
 }
 
 /// Applies the script, then measures the screen it leads to.
-fn run_bench(
-    session: &Session,
-    sprites: &Sprites,
-    script: &[Intent],
-    screen: &mut dyn Screen,
-    frames: u32,
-) -> Result<()> {
-    let mut app = App::default();
+fn run_bench(host: &mut Host, script: &[Intent], screen: &mut dyn Screen, frames: u32) -> Result<()> {
     for &intent in script {
-        if !app.apply(session, intent)? {
+        if !host.apply(intent)? {
             break;
         }
     }
-    for line in bench::bench(screen, &session.view()?, sprites, frames)? {
+    for line in bench::bench(screen, host.view(), host.sprites(), frames)? {
         println!("{line}");
     }
     Ok(())
@@ -244,18 +226,23 @@ fn run() -> Result<()> {
         println!("harness {}", path.display());
     }
     println!("game {} seed {}", args.game, args.seed);
-    let session = contract::load(&args.root, &args.screens, &args.game, args.seed)?;
-    let sprites = Sprites::load(&args.sprites)?;
-    let mut app = App::default();
+    let content = Content {
+        root: args.root,
+        screens: args.screens,
+        sprites: args.sprites,
+        game: args.game,
+        seed: args.seed,
+    };
+    let mut host = Host::start(content, args.dev)?;
     let mut canvas = Canvas::new();
     let mut times = FrameTimes::default();
 
     if let Some(frames) = args.bench {
         if args.headless {
             let mut screen = Memory::mini_plus();
-            return run_bench(&session, &sprites, &args.script, &mut screen, frames);
+            return run_bench(&mut host, &args.script, &mut screen, frames);
         }
-        return bench_device(&session, &sprites, &args.script, frames);
+        return bench_device(&mut host, &args.script, frames);
     }
 
     if args.headless {
@@ -266,10 +253,11 @@ fn run() -> Result<()> {
         let mut script = args.script.iter();
         let mut figure = None;
         loop {
-            let view = session.view()?;
-            for shown in reveal(&view, &mut figure, &sprites) {
+            host.poll();
+            host.refresh()?;
+            for shown in reveal(host.view(), &mut figure, host.sprites()) {
                 let started = Instant::now();
-                draw(&mut canvas, &view, &sprites, app.menu, Some(shown));
+                host.draw(&mut canvas, Some(shown));
                 let drawn = started.elapsed().as_micros();
                 let idle = stages(drawn, Times::default());
                 println!("anim {} {shown} {idle}", times.count + 1);
@@ -279,7 +267,7 @@ fn run() -> Result<()> {
                 }
             }
             let started = Instant::now();
-            draw(&mut canvas, &view, &sprites, app.menu, None);
+            host.draw(&mut canvas, None);
             times.record(started.elapsed().as_micros(), Times::default());
             if let Some(dir) = &args.frames {
                 std::fs::write(dir.join(format!("step-{step:02}.png")), canvas.to_png()?)?;
@@ -287,7 +275,7 @@ fn run() -> Result<()> {
             step += 1;
             match script.next() {
                 Some(&intent) => {
-                    if !app.apply(&session, intent)? {
+                    if !host.apply(intent)? {
                         println!("quit");
                         break;
                     }
@@ -295,71 +283,75 @@ fn run() -> Result<()> {
                 None => break,
             }
         }
-        for line in said(&session.view()?) {
+        host.refresh()?;
+        for line in said(host.view()) {
             println!("view {line}");
         }
         if let Some(path) = args.dump {
             std::fs::write(path, canvas.to_ppm())?;
         }
     } else {
-        run_device(&session, &sprites, &mut app, &mut canvas, &mut times)?;
+        run_device(&mut host, &mut canvas, &mut times)?;
     }
     times.summary();
     Ok(())
 }
 
 #[cfg(target_os = "linux")]
-fn run_device(
-    session: &Session,
-    sprites: &Sprites,
-    app: &mut App,
-    canvas: &mut Canvas,
-    times: &mut FrameTimes,
-) -> Result<()> {
+fn run_device(host: &mut Host, canvas: &mut Canvas, times: &mut FrameTimes) -> Result<()> {
     let mut buttons = device::Buttons::open()?;
     let mut fb = device::Framebuffer::open()?;
     let mut figure = None;
+    // Only dev mode wakes without a button.
+    let wait = host.is_dev().then_some(RELOAD_POLL);
     loop {
-        let view = session.view()?;
+        host.refresh()?;
         // Presses made during a reveal wait in the input queue.
-        for shown in reveal(&view, &mut figure, sprites) {
+        for shown in reveal(host.view(), &mut figure, host.sprites()) {
             let started = Instant::now();
-            draw(canvas, &view, sprites, app.menu, Some(shown));
+            host.draw(canvas, Some(shown));
             let drawn = started.elapsed().as_micros();
             let presented = fb.present(canvas)?;
             println!("anim {} {shown} {}", times.count + 1, stages(drawn, presented));
             std::thread::sleep(REVEAL_HOLD);
         }
         let started = Instant::now();
-        draw(canvas, &view, sprites, app.menu, None);
+        host.draw(canvas, None);
         let drawn = started.elapsed().as_micros();
         times.record(drawn, fb.present(canvas)?);
-        if !app.apply(session, buttons.next_intent()?)? {
-            println!("quit");
-            return Ok(());
+        // Wait for something that changes the screen.
+        loop {
+            match buttons.next_intent(wait)? {
+                Some(intent) => {
+                    if !host.apply(intent)? {
+                        println!("quit");
+                        return Ok(());
+                    }
+                    break;
+                }
+                None => {
+                    if host.poll() {
+                        break;
+                    }
+                }
+            }
         }
     }
 }
 
 #[cfg(target_os = "linux")]
-fn bench_device(session: &Session, sprites: &Sprites, script: &[Intent], frames: u32) -> Result<()> {
+fn bench_device(host: &mut Host, script: &[Intent], frames: u32) -> Result<()> {
     let mut fb = device::Framebuffer::open()?;
-    run_bench(session, sprites, script, &mut fb, frames)
+    run_bench(host, script, &mut fb, frames)
 }
 
 #[cfg(not(target_os = "linux"))]
-fn bench_device(_: &Session, _: &Sprites, _: &[Intent], _: u32) -> Result<()> {
+fn bench_device(_: &mut Host, _: &[Intent], _: u32) -> Result<()> {
     Err("device mode needs Linux; use --headless".into())
 }
 
 #[cfg(not(target_os = "linux"))]
-fn run_device(
-    _: &Session,
-    _: &Sprites,
-    _: &mut App,
-    _: &mut Canvas,
-    _: &mut FrameTimes,
-) -> Result<()> {
+fn run_device(_: &mut Host, _: &mut Canvas, _: &mut FrameTimes) -> Result<()> {
     Err("device mode needs Linux; use --headless".into())
 }
 

@@ -7,6 +7,9 @@ param(
     [switch]$Test,
     [switch]$Package,
     [switch]$UpdateGolden,
+    # With -Package: the app starts in --dev mode and takes up copied files when
+    # the reload file changes. Never for a release.
+    [switch]$Dev,
     # Where -Package puts the app folder, relative to hosts/miyoo.
     [string]$PackageRoot = "out/App",
     [string]$Game = "chimera_wilds"
@@ -53,6 +56,7 @@ if ($Package) {
     $launch = (Get-Content -Raw "$HostDir/package/App/RFDStudio/launch.sh") -replace "`r`n", "`n"
     # The app starts the game that was packaged.
     $launch = $launch -replace "--game chimera_wilds", "--game $Game"
+    if ($Dev) { $launch = $launch -replace "--harness harness.txt", "--harness harness.txt --dev" }
     [System.IO.File]::WriteAllText((Join-Path $App "launch.sh"), $launch)
     Copy-Item "$HostDir/target/armv7-unknown-linux-gnueabihf/release/miyoo-host" $App
     # Game and engine files are copied byte for byte, never edited.
