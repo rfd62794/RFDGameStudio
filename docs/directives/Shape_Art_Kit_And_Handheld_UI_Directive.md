@@ -240,6 +240,14 @@ highest tier it affords.
 - `art diff` shows old and new side by side at every tier; the controller checks it by eye.
 - Improving a form or renderer upgrades every asset that uses it, through the same diff and check.
 
+### Views
+
+Owner, 2026-11-28: "We need to be able to show your Chimera Mech & The Opposing Mech, meaning we
+need them left/right until we have front/back images for all parts." Every asset layer names its
+`view` (`front` now; `back` and `side` later). Battle screens place the two sides left and right
+and mirror the opponent at draw time. A back view replaces the mirrored front part by part once
+every part in use has one.
+
 ## What NOT to do
 
 No game rules in a host. No imported art without the licence rule and a visual check. No AI
