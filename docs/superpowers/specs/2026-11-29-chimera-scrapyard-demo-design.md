@@ -191,6 +191,25 @@ in 5.2.
 `ts/tools/miyoo-art/`. The plain brand bodies in `ts/tools/miyoo-brand-jobs.ts` are the starting
 point. The tutorial box and arrow are host-drawn shapes and are checked in the golden frames.
 
+### Ladder select (owner direction, November 29, 2026)
+
+Owner: "What can we take from the mortal kombat ladder design with the multiple ladders of scaling
+sizes?" and "the ladder idea was for the miyoo game we were designing".
+
+The zone select screen becomes a ladder select: several ladders side by side, of different heights.
+This governs where this document or a directive describes a plain zone list. Everything below the
+first two sentences is a **proposal** until the owner confirms the sizes.
+
+- A ladder is a zone. Its rungs are fights, climbed from the bottom to a final foe at the top.
+- Height shows commitment: 4, 7 and 10 rungs for the three starting zones. At about 10 turns a
+  fight and an assumed 15 seconds a turn, that is about 10, 18 and 25 minutes.
+- Each ladder shows its risk for the current mech and what can be salvaged at the top.
+- The earlier splitting path stays: in milestone 4, taller ladders fork, and the player picks which
+  rung to climb next. Repair and cache stops are rungs.
+- The screen is drawn with the game's own shapes: no names, art or fonts from other games.
+
+Directives 5, 7 and 8 need this folded in before they are approved.
+
 ## 8. Tutorial design
 
 ### 8.1 Layers
