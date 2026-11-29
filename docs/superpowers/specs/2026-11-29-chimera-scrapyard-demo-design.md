@@ -429,3 +429,182 @@ an earlier section still says otherwise, these govern:
 4. **Zones design.** The two departures above are accepted, and repairs arrive in milestone 3.
 
 Still open: which old game to retire once the demo works. Nothing waits on this.
+
+## 15. Story beats and one beat format (proposal, November 29, 2026)
+
+Status: **Draft proposal**. Requested by the owner on November 29, 2026 (through the laptop overseer);
+the recommendations below were applied as proposed decisions and each has a reverse recipe. Nothing
+here is approved story text. The directive is
+`docs/directives/Scrapyard_Demo_11_Story_Beats_Directive.md`; the full part library for all six
+brands is `docs/directives/Scrapyard_Demo_12_Full_Part_Library_Directive.md`.
+
+### 15.1 Shown title and premise
+
+- Shown title: **Chimera Mech Scrap Crawl**. The internal id stays `chimera_scrapyard`. The existing
+  game id `scrapcrawl` is a different game and is not touched; the shown title is data in the story
+  file and is never used as an id.
+- Art direction (owner): "Desert(ed) Trash Heap Battle Planet Vibes". A deserted desert planet buried
+  in battle scrap: dunes, half-buried wrecks, rusted cranes, an empty horizon, sunset bands. No
+  people. Every speaker is a machine or a log.
+- Lore direction (owner, November 29, 2026), a proposal the owner may change: a central power source
+  called **The One Core** once powered every machine and broke. Every mech's core is a splinter of it,
+  which is why the battle rules end a fight by exposing and emptying a core. Each brand faction
+  guards a larger shard at the top of its ladder. The One Core itself is the long goal, past this
+  demo. All names, characters, factions and designs are original to this game; nothing is taken from
+  any other work, and none is named in this repository.
+- Brand myth themes (section 7) colour each faction's lines and its final foe: Trueflame Greek forge,
+  Icevault Norse frost giants, Quicksilver Mercury, Prismworks Horus, Mirefaith Hydra, Tidalcapital
+  Tiamat. Themes show in wording and shapes; no god is named on a part.
+- No new battle rule. Story is data plus a small pure rule for choosing what to show.
+
+### 15.2 One beat format for three uses
+
+Studio gets one beat format, used for story, tutorial captions and the demo attract reel. Only the
+shape was adapted from a private video pipeline: an ordered list of beats, each with a line, a
+duration and a clip range, plus sequence-level music settings and a sliding window of visible text
+lines. Its code, paths, names and data were not copied and nothing from it is in this repository;
+every function is rewritten in Lua. The video clip range is replaced by `show`.
+
+File shape (YAML for authoring; a generator emits Lua, as for `data.yaml`):
+
+| Key | Level | Meaning |
+|---|---|---|
+| `format` | file | `beats/1` |
+| `kind` | file | `story`, `tutorial` or `reel` |
+| `status` | file | `proposal` until the owner approves the text, then `approved` |
+| `title` | file | shown title, story and reel only |
+| `speakers` | file | id to shown name, for example `core: "CORE"` |
+| `music` | file | optional sequence-level cue id and volume, passed through |
+| `stack` | file | optional `max_visible_lines`, default 3 (text stacking: a sliding window of the last lines) |
+| `beats` | file | ordered list |
+| `id` | beat | unique |
+| `when` | beat, **new** | trigger and filters, see 15.3; absent in `tutorial` and `reel`, which run in order |
+| `requires` / `forbids` | beat, **new** | flag names that must be set, or must not be |
+| `sets` | beat, **new** | flag names set once the beat has been shown |
+| `once` | beat, **new** | default true |
+| `speaker` | beat | key of `speakers` |
+| `lines` | beat | at most 3 lines of 36 characters; the speaker takes the first line, so a spoken beat has at most 2 body lines |
+| `advance` | beat | `press` (default), `{choice: {set, id}}` for a locked tutorial step, or `{duration: n}` seconds |
+| `show` | beat | `{scene: id}`, or `{replay: {seed, from_turn, to_turn}}` replaying part of a seeded fight (replaces the clip) |
+| `point` | beat | tutorial pointer, same meaning as in 8.2 |
+| `sound` / `voice` | beat | optional cue ids, passed through untouched; no voice is built here (voice belongs to a separate shared repository later) |
+
+`advance: duration` is honoured only by a host with a clock (a browser, a video export). The Miyoo
+host has no timers (section 4), so there a duration beat waits for a press. The existing tutorial
+script (8.2) stays as it is; a read-only adapter turns it into this format so one reader serves all
+three, with no change to `engine/systems/tutorial.lua`.
+
+### 15.3 Triggers, flags and rules
+
+Triggers, a closed list: `run_start`, `ladder_chosen`, `rung_reached`, `before_final_foe`,
+`set_completed`, `win`, `loss`. `when` is a table matched the way tutorial hints already match
+(`{trigger = "rung_reached", ladder = "cold_storage", rung = 2}`: every named key must equal).
+A set is completed when all six fitted parts share one brand (open question 3).
+
+Flags are plain names in a table inside the story state: the idea of
+`archive/rpgCore/src/shared/narrative/state_tracker.py` (set, check) reduced to what beats need. No
+conversation graph and no keyword registry: beats are chosen by trigger, not by dialogue choices.
+
+Pure rules (Lua 5.3/5.4 subset, no I/O, no clock, no `math.random`):
+
+- `beats_check(file)` returns problems (unknown trigger, duplicate id, over-long line, unknown
+  speaker, a flag required but never set anywhere)
+- `story_new(file, seed)`; `story_next(story, trigger, ctx)` returns `{story, shown}`, the beats for
+  that trigger in file order; `story_skip(story)`; `beats_stack(shown, n)` for the text window;
+  `story_view(beat, speakers)` giving the same view shape the tutorial box already draws
+
+### 15.4 How it must behave
+
+- **Shown with the existing text box.** The tutorial box and arrow (8.5) draw a `say` view. A story
+  beat becomes that view; there is no new box. While a tutorial step is active, story waits: tutorial
+  first, then story, then hints.
+- **Skippable.** One beat takes one press; the whole story can be skipped with one control. Skip
+  leaves flags exactly as if every beat had been shown.
+- **Never blocks the bot.** Story state is held apart from the run and no rule reads it. The demo bot
+  and every simulation get identical results with a story attached or not. No beat is ever required
+  to progress.
+- **Replayable from the seed.** Which beats show is a pure function of the file, the seed and the
+  ordered triggers. Replaying a run's triggers gives the same beats and flags.
+
+### 15.5 PROPOSAL for the owner, not approved story text
+
+Ladder ids `rust_yard`, `cold_storage` and `slag_row` follow the ladder proposal in section 7 (4, 7
+and 10 rungs). Every line is at most 36 characters.
+
+```yaml
+format: beats/1
+kind: story
+status: proposal          # PROPOSAL for the owner, not approved story text
+title: "Chimera Mech Scrap Crawl"
+speakers: {log: "LOG", core: "CORE", frost: "FROST GIANT", forge: "CYCLOPS"}
+beats:
+  - id: wake
+    when: {trigger: run_start}
+    speaker: log
+    lines: ["Dunes to the horizon. No crew.", "The One Core broke. All went dark."]
+    sets: [woke]
+  - id: rust_yard
+    when: {trigger: ladder_chosen, ladder: rust_yard}
+    requires: [woke]
+    speaker: core
+    lines: ["Rust Yard. A short climb.", "Loose scrap on every rung."]
+  - id: cold_storage
+    when: {trigger: ladder_chosen, ladder: cold_storage}
+    speaker: core
+    lines: ["Cold Storage. Frost under sand.", "A shard of me sleeps up top."]
+  - id: slag_row
+    when: {trigger: ladder_chosen, ladder: slag_row}
+    speaker: core
+    lines: ["Slag Row. The forges stayed lit.", "Ten rungs. Mind your parts."]
+  - id: second_rung
+    when: {trigger: rung_reached, rung: 2}
+    forbids: [rung_note]
+    speaker: core
+    lines: ["Take what you win. Refit.", "Every part still holds a spark."]
+    sets: [rung_note]
+  - id: frost_giant
+    when: {trigger: before_final_foe, ladder: cold_storage}
+    speaker: frost
+    lines: ["This shard is mine to keep.", "Climb no higher."]
+  - id: cyclops
+    when: {trigger: before_final_foe, ladder: slag_row}
+    speaker: forge
+    lines: ["One eye on the anvil, one on you.", "The shard stays here."]
+  - id: set_ice
+    when: {trigger: set_completed, brand: Icevault}
+    speaker: core
+    lines: ["Six parts, one frost. I run cold.", "Cold is patient."]
+    sets: [set_icevault]
+  - id: win_one
+    when: {trigger: win}
+    speaker: log
+    lines: ["A shard joins the heap.", "The dunes cover the rest."]
+  - id: loss_one
+    when: {trigger: loss}
+    speaker: core
+    lines: ["Scrap again. Sand takes the rest.", "Rebuild. Climb again."]
+```
+
+### 15.6 Proposed decisions and reverse recipes
+
+| # | Decision | Reverse |
+|---|---|---|
+| S1 | One beat format for story, tutorial captions and the attract reel | delete `engine/systems/beats.lua` and its adapter; tutorial and story go back to separate files |
+| S2 | Seven fixed triggers; `when` matches like tutorial hints; flags set and required | delete `when`, `requires`, `forbids`, `sets` from the format; beats then run in file order |
+| S3 | Shown with the existing tutorial box, speaker as first line | remove the screen hook (a later Miyoo directive); the rules stay unused |
+| S4 | Skippable by one control; skip leaves flags as if shown | remove `story_skip` |
+| S5 | Story state is separate and never read by rules or the bot | none needed; it is the absence of a dependency |
+| S6 | Beat choice is a pure function of file, seed and triggers; no randomness | add an `lcg_mix` variant pick later |
+| S7 | `duration` only on hosts with a clock | make every host wait for a press |
+| S8 | Premise: The One Core, shards at ladder tops; story stays `status: proposal` until approved | replace the file; the format does not depend on it |
+| S9 | Shown title `Chimera Mech Scrap Crawl`, id unchanged | change the `title` value only |
+
+### 15.7 Open questions
+
+1. Are The One Core premise, a shard guarded by each faction, and the `LOG` and `CORE` speakers (no
+   people) approved?
+2. Skip control: one device button (proposal: X) or a title menu entry only?
+3. "Set completed": six fitted parts of one brand (proposal), or all six parts of a brand collected?
+4. The rung triggers take their ladder id and rung number from the caller, so the story rules need
+   only directive 4. Wiring them to the run waits for directives 5 and 8 with the ladder of section 7
+   (4, 7, 10 rungs) folded in, and is a later screen directive.
