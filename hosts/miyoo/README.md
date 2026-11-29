@@ -41,7 +41,7 @@ then look at every changed PNG before committing it. A device tool can run the s
 
 Copy that folder to `/mnt/SDCARD/App/RFDStudio/` on the device, with a card reader or a device tool of your choice. Device tooling is not part of this repository. If `RFD Studio` is not listed under Apps afterwards, restart the device.
 
-Security: stock firmware runs a telnet service that gives a **root shell with no password**. If you transfer files over the network, keep the device's Wi-Fi off the rest of the time, never use a shared or public network, and never write the device address into a file in this repository.
+Security: the stock firmware's network access is not protected. If you transfer files over the network, keep the device's Wi-Fi off the rest of the time, never use a shared or public network, and never write the device address into a file in this repository.
 
 ## In the app
 

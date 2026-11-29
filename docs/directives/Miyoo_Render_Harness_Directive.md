@@ -82,7 +82,7 @@ Done condition:
 
 ## Required from User
 
-Nothing by hand. The controller needs the device on a trusted network for the run, and turns its Wi-Fi off afterwards, because the stock telnet service has no password.
+Nothing by hand. The controller needs the device on a trusted network for the run, and turns its Wi-Fi off afterwards, because the stock network access is not protected.
 
 ## 6. Report
 

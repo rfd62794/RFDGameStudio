@@ -51,7 +51,7 @@ These replace any assumption below that the device runs Onion.
 |---|---|
 | Model and firmware | Miyoo Mini Plus, MY354, stock firmware 202306282128 |
 | System | Kernel 4.9.84 armv7l, BusyBox 1.20.2, about 54 MB RAM available, `/tmp` is a 50 MB tmpfs |
-| Remote access | No SSH, SFTP or Onion. A telnet service gives a root shell without a login |
+| Remote access | No SSH, SFTP or Onion. Stock network access is not protected |
 | Tools | `wget`, `nc` (with `nc -l -p PORT`), `md5sum`; `gzip` not verified |
 | Apps | `/mnt/SDCARD/App/<Name>/` with `config.json` (`label`, `icon`, `iconsel`, `launch`, `description`) and `launch.sh` |
 | Screen | `/dev/fb0`, 640x480 visible, 640x960 virtual, 32 bpp BGRX, stride 2560, rotated 180 degrees; the visible page's y offset is the second number in `/sys/class/graphics/fb0/pan` |
@@ -133,7 +133,7 @@ Every box is checked, so the Miyoo Mini Plus (MY354, stock firmware 202306282128
 
 ## Required from User
 
-On the device: for a network copy, join Wi-Fi and give the address to the person or agent deploying (never written in a file); restart the device if `RFD Studio` is not listed under Apps; turn Wi-Fi off afterwards, because the stock telnet service has no password.
+On the device: for a network copy, join Wi-Fi and give the address to the person or agent deploying (never written in a file); restart the device if `RFD Studio` is not listed under Apps; turn Wi-Fi off afterwards, because the stock network access is not protected.
 
 ## 8. Report
 
