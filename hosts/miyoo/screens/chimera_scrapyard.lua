@@ -252,8 +252,46 @@ local function settle(s)
   end
 end
 
+-- Brings one side of the picture up to date with one event, from the numbers the
+-- event itself reports.
+local function show(shown, event)
+  local state = event.side and shown[event.side]
+  if not state then return end
+  local kind = event.type
+  if kind == "core_damage" then
+    state.core = event.core
+  elseif kind == "part_damage" then
+    state.parts[event.slot].health = event.health
+  elseif kind == "part_destroyed" then
+    state.parts[event.slot].destroyed = true
+  elseif kind == "core_exposed" then
+    state.exposed = true
+  elseif kind == "status_applied" then
+    if event.status == "repair" then
+      local part = state.parts[event.slot]
+      part.health = part.health + event.amount
+    elseif event.status == "restore" then
+      state.core = state.core + event.amount
+    elseif event.status == "held" then
+      state.effects.held[#state.effects.held + 1] = event.slot
+    elseif event.status == "staggered" then
+      state.effects.staggered = true
+    else
+      state.effects[event.status] = event.amount
+    end
+  end
+end
+
+-- One side as the screen shows it: while a turn is being told, only what has been
+-- said has happened.
+local function state_of(s, side)
+  if s.mode == "events" then return s.shown[side] end
+  return status(s.run, side)
+end
+
 local function act(s, target)
   remember_names(s)
+  local before = { player = status(s.run, "player"), foe = status(s.run, "foe") }
   local turn = take_turn(s.run, s.action.id, target)
   s.refusal = refusal_of(turn)
   if s.refusal then return end
@@ -269,8 +307,13 @@ local function act(s, target)
       tell("Skill unlocked: " .. (s.skill_names[id] or id) .. ".", event)
     end
   end
-  s.at = 1
-  if #s.queue == 0 then settle(s) else s.mode = "events" end
+  s.at, s.shown = 1, before
+  if #s.queue == 0 then
+    settle(s)
+  else
+    s.mode = "events"
+    show(s.shown, s.queue[1].event)
+  end
 end
 
 local STEP = { focus_left = -1, focus_right = 1, focus_up = -1, focus_down = 1 }
@@ -331,7 +374,11 @@ end
 function handlers.events(s, intent)
   if intent == "confirm" or intent == "cancel" then
     s.at = s.at + 1
-    if s.at > #s.queue then settle(s) end
+    if s.at > #s.queue then
+      settle(s)
+    elseif s.queue[s.at].event ~= s.queue[s.at - 1].event then
+      show(s.shown, s.queue[s.at].event)
+    end
   end
 end
 
@@ -389,11 +436,11 @@ end
 
 -- A reload in dev mode carries these over when `version` is unchanged; change it
 -- when their meaning, or the shape of the rules' run, changes.
-screen.version = 2
+screen.version = 3
 
 local KEPT = {
   "run", "rivals", "mode", "cursor", "queue", "at", "list", "chosen", "action",
-  "aim", "refusal", "offer", "pick", "inspect", "names",
+  "aim", "refusal", "offer", "pick", "inspect", "names", "shown",
 }
 
 function screen.restore(s, old)
@@ -468,7 +515,7 @@ end
 
 -- `marked` is a slot, "core" or nil.
 local function combatant(s, side, marked)
-  local state = status(s.run, side)
+  local state = state_of(s, side)
   local pips = {}
   for _, slot in ipairs(s.slots) do
     local part = state.parts[slot]
@@ -650,7 +697,7 @@ end
 
 local function inspect_view(s)
   local side = s.inspect
-  local state = status(s.run, side)
+  local state = state_of(s, side)
   local drawn = figure(s, side, state)
   for i, slot in ipairs(s.slots) do
     drawn.names[i] = drawn.names[i] .. " " .. health_of(state.parts[slot])

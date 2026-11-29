@@ -343,7 +343,79 @@ def test_a_loss_starts_a_new_run(s):
 
 
 def test_the_screen_version_moved_with_its_state(s):
-    assert s.screen.version == 2
+    assert s.screen.version == 3
+
+
+# ---- playback: the picture follows the words --------------------------------------
+
+
+def _picture(screen):
+    battle = screen.view().battle
+    return tuple(
+        (
+            side.core.text,
+            tuple(pip.share for pip in side.pips.values()),
+            tuple(sorted(side.figure.broken.values())),
+        )
+        for side in (battle.mine, battle.theirs)
+    )
+
+
+def test_each_event_changes_the_picture_only_when_it_is_told(s):
+    start = _picture(s)
+    s.run(
+        """local real = take_turn
+        take_turn = function(run)
+          take_turn = real
+          local after = {}
+          for k, v in pairs(run) do after[k] = v end
+          return { state = after, events = {
+            { type = 'skill', side = 'player', id = 'overclock' },
+            { type = 'core_damage', side = 'player', amount = 6, core = 94, source = 'skill_cost' },
+            { type = 'part_damage', side = 'foe', slot = 'head', amount = 30, health = 0, glancing = false },
+            { type = 'part_destroyed', side = 'foe', slot = 'head' },
+            { type = 'core_damage', side = 'foe', amount = 15, core = 15, source = 'pass_through' },
+          } }
+        end"""
+    )
+    s.open_action("Rake")
+    s.press("confirm")
+    seen = []
+    while s.run("return s.mode") == "events":
+        seen.append((s.message, _picture(s)))
+        s.press("confirm")
+    (mine, theirs) = start
+    assert seen[0][1] == start
+    assert seen[1][1][0][0] == "CORE 94/100" and seen[1][1][1] == theirs
+    assert seen[2][1][1][1][0] == 0 and seen[2][1][1][2] == () and seen[2][1][1][0] == theirs[0]
+    assert len(seen[3][1][1][2]) == 1 and seen[3][1][1][0] == theirs[0]
+    assert seen[4][1][1][0].startswith("CORE 15/")
+
+
+def test_a_told_turn_ends_on_the_state_the_rules_returned():
+    checked = 0
+    for seed in range(1, 31):
+        screen = Screen("lua54", seed)
+        for _ in range(70):
+            if screen.run("return s.run.phase") != "fight":
+                break
+            name, at = _best(screen)
+            before = _picture(screen)
+            screen.open_action(name)
+            aim = screen.run("return s.aim")
+            screen.press(*(["focus_right" if at > aim else "focus_left"] * abs(at - aim)), "confirm")
+            first = screen.run("return s.queue[1].event.type")
+            if first in ("move", "skill"):
+                assert _picture(screen) == before, f"seed {seed}: the end showed before it was told"
+            while screen.run("return s.at < #s.queue"):
+                screen.press("confirm")
+            told = _picture(screen)
+            screen.run("s.mode = 'menu'")
+            assert told == _picture(screen), f"seed {seed}"
+            screen.run("s.mode = 'events'")
+            screen.press("confirm")
+            checked += 1
+    assert checked > 100
 
 
 # ---- the walk ---------------------------------------------------------------------
