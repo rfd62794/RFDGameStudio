@@ -13,6 +13,9 @@ const TEXT: u32 = 0xFFE8_ECEF;
 const DIM: u32 = 0xFF8A_98A5;
 const FOCUS: u32 = 0xFFB9_3A32;
 
+/// The host's own menu, in order.
+pub const MENU_ITEMS: [&str; 2] = ["Resume", "Quit"];
+
 pub struct Canvas {
     pub pixels: Vec<u32>,
 }
@@ -66,7 +69,7 @@ impl Canvas {
         if let Some(focus) = menu_focus {
             self.rect(160, 160, 320, 140, BAR);
             self.text(184, 176, 2, DIM, "Menu");
-            for (i, label) in ["Resume", "Quit"].iter().enumerate() {
+            for (i, label) in MENU_ITEMS.iter().enumerate() {
                 let y = 212 + i * 36;
                 if focus == i {
                     self.rect(176, y, 288, 30, FOCUS);

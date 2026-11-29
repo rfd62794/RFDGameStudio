@@ -1,0 +1,11 @@
+[
+  {"step": 0, "expect": {"screen": "game", "focus.index": 1, "focus.label": "Face the Wilds", "fields.wins": 0, "fields.losses": 0, "fields.fought": false}},
+  {"step": 1, "expect": {"focus.index": 2, "focus.label": "Clear record"}},
+  {"step": 2, "expect": {"focus.index": 1}},
+  {"step": 4, "expect": {"screen": "game", "fields.wins": 0, "fields.losses": 2, "fields.won": false, "fields.roll": 17, "fields.score": 192, "fields.chimera_score": 210, "fields.parts.head": "head_tactical"}},
+  {"step": 5, "expect": {"screen": "menu", "focus.label": "Resume"}},
+  {"step": 6, "expect": {"screen": "game", "fields.losses": 2}},
+  {"step": 8, "expect": {"fields.wins": 0, "fields.losses": 0, "fields.fought": false, "focus.index": 2}},
+  {"step": 10, "expect": {"screen": "menu", "focus.index": 2, "focus.label": "Quit"}},
+  {"step": "exit", "expect": {"screen": "exited"}}
+]

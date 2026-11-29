@@ -104,6 +104,58 @@ fn a_bad_harness_file_is_an_error() {
     assert!(error.contains("unknown intent jump"), "{error}");
 }
 
+/// The state feed after a run of `script` with seed 42.
+fn state_after(name: &str, script: &str) -> String {
+    let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    let _ = std::fs::remove_file(&path);
+    let out = host(&[
+        "--seed",
+        "42",
+        "--script",
+        script,
+        "--state",
+        path.to_str().unwrap(),
+    ]);
+    assert!(out.status.success());
+    std::fs::read_to_string(&path).expect("state file")
+}
+
+#[test]
+fn the_state_feed_follows_the_screen() {
+    assert_eq!(
+        state_after("state-start.json", ""),
+        "{\"frame\":1,\"screen\":\"game\",\"focus\":{\"index\":1,\"label\":\"Face the Wilds\"},\"fields\":{\"fought\":false,\"losses\":0,\"wins\":0}}\n"
+    );
+    let fought = state_after("state-fought.json", "confirm,confirm");
+    assert!(fought.contains("\"frame\":3,"), "{fought}");
+    assert!(fought.contains("\"fought\":true"), "{fought}");
+    assert!(fought.contains("\"roll\":"), "{fought}");
+    assert!(fought.contains("\"parts\":{\"chest\":"), "{fought}");
+    let menu = state_after("state-menu.json", "open_menu,focus_down");
+    assert!(
+        menu.contains("\"screen\":\"menu\",\"focus\":{\"index\":2,\"label\":\"Quit\"}"),
+        "{menu}"
+    );
+    let exited = state_after("state-exit.json", "open_menu,focus_down,confirm");
+    assert!(
+        exited.starts_with("{\"frame\":3,\"screen\":\"exited\",\"focus\":null,"),
+        "{exited}"
+    );
+}
+
+#[test]
+fn the_harness_file_can_ask_for_the_state_feed() {
+    let default = Path::new("/tmp/rfd-state.json");
+    let _ = std::fs::remove_file(default);
+    let quiet = harness_file("harness-quiet.txt", "seed 42\n");
+    assert!(host(&["--harness", quiet.to_str().unwrap()]).status.success());
+    assert!(!default.exists(), "no feed unless asked");
+    let asking = harness_file("harness-state.txt", "seed 42\nstate on\n");
+    assert!(host(&["--harness", asking.to_str().unwrap()]).status.success());
+    let state = std::fs::read_to_string(default).expect("default state file");
+    assert!(state.contains("\"screen\":\"game\""), "{state}");
+}
+
 #[test]
 fn frames_are_written_for_each_step_but_not_for_quitting() {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("headless-frames");

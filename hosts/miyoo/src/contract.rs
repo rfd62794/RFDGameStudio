@@ -135,6 +135,16 @@ impl Session {
         })
     }
 
+    /// The screen's own plain values for the state feed, as JSON. `{}` when the
+    /// screen has no `state` function.
+    pub fn fields(&self) -> Result<String> {
+        let found: Option<mlua::Function> = self.screen.get("state")?;
+        match found {
+            Some(f) => crate::state::to_json(&f.call::<Value>(self.state.clone())?),
+            None => Ok("{}".into()),
+        }
+    }
+
     pub fn handle(&self, intent: &str) -> Result<()> {
         let f: mlua::Function = self.screen.get("handle")?;
         f.call::<()>((self.state.clone(), intent))?;

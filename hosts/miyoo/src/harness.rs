@@ -4,7 +4,10 @@
 //! # comment
 //! seed 42
 //! script focus_down,confirm
+//! state on
 //! ```
+//!
+//! `state on` asks for the state feed (see `state.rs`).
 
 use std::fs;
 use std::io::ErrorKind;
@@ -17,6 +20,7 @@ use crate::intent::Intent;
 pub struct Harness {
     pub seed: Option<i64>,
     pub script: Vec<Intent>,
+    pub state: bool,
 }
 
 /// Comma-separated intent names.
@@ -41,6 +45,8 @@ fn parse(text: &str) -> Result<Harness> {
                 harness.seed = Some(value.parse().map_err(|e| format!("seed {value}: {e}"))?);
             }
             Some(("script", value)) => harness.script = parse_script(value)?,
+            Some(("state", "on")) => harness.state = true,
+            Some(("state", "off")) => harness.state = false,
             _ => return Err(format!("unknown harness line: {line}").into()),
         }
     }
@@ -66,11 +72,13 @@ mod tests {
         let harness = parse("# note\r\nseed 7\r\n\r\nscript confirm, open_menu\r\n").unwrap();
         assert_eq!(harness.seed, Some(7));
         assert_eq!(harness.script, [Intent::Confirm, Intent::OpenMenu]);
+        assert!(!harness.state);
+        assert!(parse("state on").unwrap().state);
     }
 
     #[test]
     fn refuses_unknown_lines_intents_and_seeds() {
-        for bad in ["speed 2", "seed", "seed x", "script a_button"] {
+        for bad in ["speed 2", "seed", "seed x", "script a_button", "state maybe"] {
             assert!(parse(bad).is_err(), "{bad}");
         }
     }

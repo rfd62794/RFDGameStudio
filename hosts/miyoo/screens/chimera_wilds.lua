@@ -57,6 +57,20 @@ function screen.handle(s, intent)
   end
 end
 
+-- Plain values for the harness's state feed: what this screen is holding.
+function screen.state(s)
+  local out = { wins = s.wins, losses = s.losses, fought = s.result ~= nil }
+  if s.result then
+    out.won = s.result.won
+    out.roll = s.roll
+    out.score = s.result.score
+    out.chimera_score = s.result.chimera_score
+    out.parts = {}
+    for slot, part in pairs(s.chimera.parts) do out.parts[slot] = part.id end
+  end
+  return out
+end
+
 function screen.view(s)
   local player = s.data.baseline_player
   local lines = {
