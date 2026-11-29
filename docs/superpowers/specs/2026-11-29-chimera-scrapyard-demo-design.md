@@ -210,6 +210,42 @@ first two sentences is a **proposal** until the owner confirms the sizes.
 
 Directives 5, 7 and 8 need this folded in before they are approved.
 
+### Myth set themes, ladder sizes and the balance tool (approved November 29, 2026)
+
+Owner: "we can use the Myth Themes as a Set Theme. I approve all recommendations." This confirms the
+ladder sizes above (4, 7 and 10 rungs) and what follows.
+
+**Myth themes.** Brand names stay. Each brand's set takes a myth theme, shown in part names and
+shapes (not by naming gods on parts). Sample names are proposals.
+
+| Brand | Theme | Sample parts | Final foe idea |
+|---|---|---|---|
+| Trueflame | Greek forge | Cyclops Visor, Anvil Arm | a Cyclops |
+| Icevault | Norse frost giants | Rime Helm, Glacier Chest | a frost giant |
+| Quicksilver | Mercury, the messenger | Herald Crest, Winged Heel | a swift courier |
+| Prismworks | Egyptian Horus | Falcon Lens, Sun Disc Chest | a falcon guardian |
+| Mirefaith | Greek Hydra | Hydra Hood, Serpent Arm | the Hydra |
+| Tidalcapital | Mesopotamian Tiamat | Tide Crown, Coil Leg | a sea dragon |
+
+Our own shapes only; nothing from film, comic or other game versions; no figures worshipped today.
+
+**Balance check tool.** A developer tool in `studio/`, reading game data and changing nothing.
+
+- Strength of a build = square root of (average damage per turn, hit chance included) x (effective
+  toughness).
+- Bonus layers: base (the six parts); link (parts sharing a material tag), at most +5 percent; set
+  (2, 4, 6 matching parts), at most +15 percent; all bonuses together never above +20 percent.
+- Score every legal build with the formula, then run seeded fights only for the outliers and a
+  random sample, and report how far the formula is from the fights.
+- Report: builds that are too strong, parts never chosen by the best builds, sets that lose to most
+  mixes. Same input, same report.
+- Target: a full matching set rivals the best mixed build and does not beat it.
+
+**Systems to learn from** (ideas only, never their art, names or text): Medabots (take a part from
+the beaten foe), Front Mission (parts with their own health), Armored Core (compare parts while
+assembling), Teamfight Tactics (stacked trait thresholds), Into the Breach (show what the foe will
+do), Slay the Spire (branching path).
+
 ## 8. Tutorial design
 
 ### 8.1 Layers
