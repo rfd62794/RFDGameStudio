@@ -31,13 +31,17 @@ pub fn parse_script(value: &str) -> Result<Vec<Intent>> {
 
 fn parse(text: &str) -> Result<Harness> {
     let mut harness = Harness::default();
+    // Windows editors may start the file with a byte order mark.
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     for line in text.lines().map(str::trim) {
         if line.is_empty() || line.starts_with('#') {
             continue;
         }
-        match line.split_once(' ') {
+        let words = line
+            .split_once(char::is_whitespace)
+            .map(|(key, value)| (key, value.trim()));
+        match words {
             Some(("seed", value)) => {
-                let value = value.trim();
                 harness.seed = Some(value.parse().map_err(|e| format!("seed {value}: {e}"))?);
             }
             Some(("script", value)) => harness.script = parse_script(value)?,
@@ -66,6 +70,13 @@ mod tests {
         let harness = parse("# note\r\nseed 7\r\n\r\nscript confirm, open_menu\r\n").unwrap();
         assert_eq!(harness.seed, Some(7));
         assert_eq!(harness.script, [Intent::Confirm, Intent::OpenMenu]);
+    }
+
+    #[test]
+    fn tolerates_a_byte_order_mark_and_tabs() {
+        let harness = parse("\u{feff}seed\t7\nscript \t confirm\n").unwrap();
+        assert_eq!(harness.seed, Some(7));
+        assert_eq!(harness.script, [Intent::Confirm]);
     }
 
     #[test]

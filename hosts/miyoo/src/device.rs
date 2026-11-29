@@ -54,6 +54,17 @@ fn check(ret: libc::c_int, what: &str) -> io::Result<()> {
     Ok(())
 }
 
+/// Rows must hold whole 4-byte pixels, and at least a row of them; a stride of
+/// zero would also divide by zero in `present`.
+fn check_stride(stride: u32, xres: u32) -> io::Result<()> {
+    if !stride.is_multiple_of(4) || u64::from(stride) < u64::from(xres) * 4 {
+        return Err(io::Error::other(format!(
+            "fb0 stride {stride} does not fit {xres} pixels of 4 bytes"
+        )));
+    }
+    Ok(())
+}
+
 pub struct Framebuffer {
     file: File,
     var: VarInfo,
@@ -83,6 +94,7 @@ impl Framebuffer {
         if var.bits_per_pixel != 32 || (var.xres as usize) < WIDTH || (var.yres as usize) < HEIGHT {
             return Err(io::Error::other("fb0 is not at least 640x480 at 32 bpp"));
         }
+        check_stride(fix.line_length, var.xres)?;
         let len = fix.smem_len as usize;
         // SAFETY: maps the length the driver reports for this descriptor.
         let map = unsafe {
@@ -163,6 +175,20 @@ impl Buttons {
             if let Some(intent) = pressed_key(&record).and_then(Intent::from_key) {
                 return Ok(intent);
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_usable_stride_is_accepted() {
+        assert!(check_stride(2560, 640).is_ok());
+        assert!(check_stride(2564, 640).is_ok());
+        for bad in [0, 2556, 2562] {
+            assert!(check_stride(bad, 640).is_err(), "{bad}");
         }
     }
 }

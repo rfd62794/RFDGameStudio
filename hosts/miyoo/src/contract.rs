@@ -112,6 +112,15 @@ pub struct View {
     pub lines: Vec<String>,
     pub actions: Vec<String>,
     pub focus: usize,
+    pub figure: Option<Figure>,
+}
+
+/// A paper-doll figure: which part pictures, in which pose. `key` changes when
+/// it is a new figure, which the host reveals part by part.
+pub struct Figure {
+    pub parts: Vec<String>,
+    pub pose: String,
+    pub key: i64,
 }
 
 impl Session {
@@ -126,7 +135,19 @@ impl Session {
             }
             Ok(out)
         };
+        let figure = match t.get::<Option<Table>>("figure")? {
+            Some(f) => {
+                let parts: Table = f.get("parts")?;
+                Some(Figure {
+                    parts: parts.sequence_values::<String>().collect::<mlua::Result<_>>()?,
+                    pose: f.get("pose")?,
+                    key: f.get("key")?,
+                })
+            }
+            None => None,
+        };
         Ok(View {
+            figure,
             title: t.get("title")?,
             footer: t.get("footer")?,
             lines: list("lines")?,

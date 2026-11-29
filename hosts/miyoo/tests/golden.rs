@@ -37,6 +37,8 @@ fn render(frames: &Path) -> String {
         .arg(host().join("../.."))
         .arg("--screens")
         .arg(host().join("screens"))
+        .arg("--sprites")
+        .arg(host().join("sprites"))
         .arg("--harness")
         .arg(golden_dir().join("scenario.txt"))
         .arg("--frames")
@@ -61,7 +63,10 @@ fn step_names(dir: &Path) -> BTreeSet<String> {
                 .to_string_lossy()
                 .into_owned()
         })
-        .filter(|name| name.starts_with("step-") && name.ends_with(".png"))
+        // `step-NN.png` are the settled screens, `anim-NN-K.png` the reveal steps before one.
+        .filter(|name| {
+            (name.starts_with("step-") || name.starts_with("anim-")) && name.ends_with(".png")
+        })
         .collect()
 }
 

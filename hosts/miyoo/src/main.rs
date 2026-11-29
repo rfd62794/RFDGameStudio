@@ -2,6 +2,7 @@
 //!
 //!   miyoo-host --root DIR --screens DIR [--game ID] [--seed N] [--harness FILE]
 //!   miyoo-host ... --headless [--script confirm,focus_down] [--frames DIR] [--dump frame.ppm]
+//!   miyoo-host ... [--sprites DIR]
 //!
 //! `--harness` names an optional file holding a seed and a script (see
 //! `harness.rs`); flags override it, and a missing file means normal play. On
@@ -13,17 +14,23 @@ mod device;
 mod harness;
 mod intent;
 mod render;
+mod sprites;
 
 use std::path::PathBuf;
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use contract::{Result, Session};
+use contract::{Result, Session, View};
 use intent::Intent;
 use render::Canvas;
+use sprites::Sprites;
+
+/// How long each step of a reveal stays on the device's screen.
+const REVEAL_HOLD: Duration = Duration::from_millis(70);
 
 struct Args {
     root: PathBuf,
     screens: PathBuf,
+    sprites: PathBuf,
     game: String,
     seed: i64,
     headless: bool,
@@ -39,6 +46,7 @@ fn parse_args() -> Result<Args> {
     let mut args = Args {
         root: PathBuf::from("content"),
         screens: PathBuf::from("content/screens"),
+        sprites: PathBuf::from("content/sprites"),
         game: "chimera_wilds".into(),
         seed: now as i64,
         headless: false,
@@ -60,6 +68,7 @@ fn parse_args() -> Result<Args> {
         match flag.as_str() {
             "--root" => args.root = value.into(),
             "--screens" => args.screens = value.into(),
+            "--sprites" => args.sprites = value.into(),
             "--game" => args.game = value,
             "--seed" => seed = Some(value.parse()?),
             "--dump" => args.dump = Some(value.into()),
@@ -105,6 +114,31 @@ impl App {
     }
 }
 
+/// Draws `view`. With `shown`, the figure is part-way through its reveal and
+/// still in the idle pose.
+fn draw(canvas: &mut Canvas, view: &View, sprites: &Sprites, menu: Option<usize>, shown: Option<usize>) {
+    let art = view.figure.as_ref().map(|figure| {
+        let pose = if shown.is_some() { "idle" } else { &figure.pose };
+        sprites.art(&figure.parts, pose, shown.unwrap_or(sprites.reveal_steps()))
+    });
+    let size = (sprites.width, sprites.height);
+    canvas.draw(view, art.as_ref().map(|art| (art, size)), menu);
+}
+
+/// The reveal steps owed before `view` settles: all of them for a new figure,
+/// none otherwise.
+fn reveal(view: &View, last: &mut Option<i64>, sprites: &Sprites) -> std::ops::RangeInclusive<usize> {
+    let key = view.figure.as_ref().map(|f| f.key);
+    if key.is_some() && key != *last {
+        *last = key;
+        1..=sprites.reveal_steps()
+    } else {
+        #[allow(clippy::reversed_empty_ranges)]
+        let none = 1..=0;
+        none
+    }
+}
+
 #[derive(Default)]
 struct FrameTimes {
     count: u32,
@@ -134,6 +168,7 @@ fn run() -> Result<()> {
     }
     println!("game {} seed {}", args.game, args.seed);
     let session = contract::load(&args.root, &args.screens, &args.game, args.seed)?;
+    let sprites = Sprites::load(&args.sprites)?;
     let mut app = App::default();
     let mut canvas = Canvas::new();
     let mut times = FrameTimes::default();
@@ -144,9 +179,21 @@ fn run() -> Result<()> {
         }
         let mut step = 0;
         let mut script = args.script.iter();
+        let mut figure = None;
         loop {
+            let view = session.view()?;
+            for shown in reveal(&view, &mut figure, &sprites) {
+                let started = Instant::now();
+                draw(&mut canvas, &view, &sprites, app.menu, Some(shown));
+                let drawn = started.elapsed().as_micros();
+                println!("anim {} {shown} draw_us {drawn} present_us 0", times.count + 1);
+                if let Some(dir) = &args.frames {
+                    let name = format!("anim-{step:02}-{shown}.png");
+                    std::fs::write(dir.join(name), canvas.to_png()?)?;
+                }
+            }
             let started = Instant::now();
-            canvas.draw(&session.view()?, app.menu);
+            draw(&mut canvas, &view, &sprites, app.menu, None);
             times.record(started.elapsed().as_micros(), 0);
             if let Some(dir) = &args.frames {
                 std::fs::write(dir.join(format!("step-{step:02}.png")), canvas.to_png()?)?;
@@ -170,7 +217,7 @@ fn run() -> Result<()> {
             std::fs::write(path, canvas.to_ppm())?;
         }
     } else {
-        run_device(&session, &mut app, &mut canvas, &mut times)?;
+        run_device(&session, &sprites, &mut app, &mut canvas, &mut times)?;
     }
     times.summary();
     Ok(())
@@ -179,15 +226,28 @@ fn run() -> Result<()> {
 #[cfg(target_os = "linux")]
 fn run_device(
     session: &Session,
+    sprites: &Sprites,
     app: &mut App,
     canvas: &mut Canvas,
     times: &mut FrameTimes,
 ) -> Result<()> {
     let mut buttons = device::Buttons::open()?;
     let mut fb = device::Framebuffer::open()?;
+    let mut figure = None;
     loop {
+        let view = session.view()?;
+        // Presses made during a reveal wait in the input queue.
+        for shown in reveal(&view, &mut figure, sprites) {
+            let started = Instant::now();
+            draw(canvas, &view, sprites, app.menu, Some(shown));
+            let drawn = started.elapsed().as_micros();
+            fb.present(canvas)?;
+            let presented = started.elapsed().as_micros() - drawn;
+            println!("anim {} {shown} draw_us {drawn} present_us {presented}", times.count + 1);
+            std::thread::sleep(REVEAL_HOLD);
+        }
         let started = Instant::now();
-        canvas.draw(&session.view()?, app.menu);
+        draw(canvas, &view, sprites, app.menu, None);
         let drawn = started.elapsed().as_micros();
         fb.present(canvas)?;
         times.record(drawn, started.elapsed().as_micros() - drawn);
@@ -199,7 +259,13 @@ fn run_device(
 }
 
 #[cfg(not(target_os = "linux"))]
-fn run_device(_: &Session, _: &mut App, _: &mut Canvas, _: &mut FrameTimes) -> Result<()> {
+fn run_device(
+    _: &Session,
+    _: &Sprites,
+    _: &mut App,
+    _: &mut Canvas,
+    _: &mut FrameTimes,
+) -> Result<()> {
     Err("device mode needs Linux; use --headless".into())
 }
 

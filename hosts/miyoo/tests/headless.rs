@@ -12,6 +12,8 @@ fn host(extra: &[&str]) -> Output {
         .arg(&repo)
         .arg("--screens")
         .arg(host.join("screens"))
+        .arg("--sprites")
+        .arg(host.join("sprites"))
         .args(["--game", "chimera_wilds"])
         .args(extra)
         .output()
@@ -125,4 +127,15 @@ fn frames_are_written_for_each_step_but_not_for_quitting() {
     assert_eq!(names, ["step-00.png", "step-01.png", "step-02.png"]);
     let first = std::fs::read(dir.join("step-00.png")).unwrap();
     assert_eq!(&first[..8], b"\x89PNG\r\n\x1a\n");
+}
+
+#[test]
+fn a_new_chimera_is_revealed_part_by_part_once() {
+    let out = run("42", "confirm,focus_down,focus_up,confirm,open_menu");
+    let reveals: Vec<&str> = out.lines().filter(|l| l.starts_with("anim ")).collect();
+    // One reveal of six parts for each of the two encounters, none for other input.
+    assert_eq!(reveals.len(), 12, "{out}");
+    assert!(reveals[0].starts_with("anim 2 1 "), "{reveals:?}");
+    assert!(reveals[6].starts_with("anim 5 1 "), "{reveals:?}");
+    assert!(out.contains("frames 6 "), "{out}");
 }

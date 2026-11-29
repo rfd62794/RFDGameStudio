@@ -6,6 +6,8 @@ param(
     [switch]$Test,
     [switch]$Package,
     [switch]$UpdateGolden,
+    # Where -Package puts the app folder, relative to hosts/miyoo.
+    [string]$PackageRoot = "out/App",
     [string]$Game = "chimera_wilds"
 )
 $ErrorActionPreference = "Stop"
@@ -34,10 +36,11 @@ Invoke-Checked { docker @run cargo build --locked --release --target armv7-unkno
 Invoke-Checked { docker @run file target/armv7-unknown-linux-gnueabihf/release/miyoo-host }
 
 if ($Package) {
-    $App = Join-Path $HostDir "out/App/RFDStudio"
+    $Root = Join-Path $HostDir $PackageRoot
+    $App = Join-Path $Root "RFDStudio"
     # Only the package is rebuilt.
-    if (Test-Path (Join-Path $HostDir "out/App")) {
-        Remove-Item -Recurse -Force (Join-Path $HostDir "out/App")
+    if (Test-Path $App) {
+        Remove-Item -Recurse -Force $App
     }
     New-Item -ItemType Directory -Force "$App/content/games", "$App/content/screens" | Out-Null
     Copy-Item "$HostDir/package/App/RFDStudio/config.json" $App
@@ -55,5 +58,7 @@ if ($Package) {
         Copy-Item "$Repo/engine/$part/*.lua" "$App/content/engine/$part/"
     }
     Copy-Item "$HostDir/screens/$Game.lua" "$App/content/screens/"
+    New-Item -ItemType Directory -Force "$App/content/sprites" | Out-Null
+    Copy-Item "$HostDir/sprites/*.png", "$HostDir/sprites/layout.json" "$App/content/sprites/"
     Write-Host "Packaged: $App"
 }

@@ -37,6 +37,12 @@ powershell -File hosts/miyoo/scripts/build.ps1 -UpdateGolden
 
 then look at every changed PNG before committing it. A device tool can run the same scenario on the Miyoo and compare its captures with these files.
 
+## The figure
+
+The rolled chimera is drawn as a paper doll from the pictures in `sprites/` (how they are made, which part gets which picture, and their licence: `sprites/README.md`). The screen script chooses the parts and the pose; the host only composites. A new chimera appears part by part, then settles into a pose: beaten when the player wins, triumphant when the player loses. Moving the focus returns it to standing. The animation always ends, so a settled screen is still.
+
+`run.log` has one `anim` line per reveal step and one `frame` line per settled screen, each with its draw and present time. `--frames` writes the reveal steps as `anim-NN-K.png` beside `step-NN.png`.
+
 ## Install
 
 Copy that folder to `/mnt/SDCARD/App/RFDStudio/` on the device, with a card reader or a device tool of your choice. Device tooling is not part of this repository. If `RFD Studio` is not listed under Apps afterwards, restart the device.

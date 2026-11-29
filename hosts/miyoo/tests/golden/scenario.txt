@@ -1,5 +1,5 @@
 # The render harness run: focus both ways, two turns, the menu, clear the record, quit.
 # The step-NN.png files beside this one are its frames, rendered on the PC.
 # Rewrite them with: powershell -File hosts/miyoo/scripts/build.ps1 -UpdateGolden
-seed 42
+seed 2
 script focus_down,focus_up,confirm,confirm,open_menu,cancel,focus_down,confirm,open_menu,focus_down,confirm

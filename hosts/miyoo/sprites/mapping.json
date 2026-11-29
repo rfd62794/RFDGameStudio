@@ -1,0 +1,22 @@
+{
+  "canvas": { "width": 168, "height": 330, "viewBox": "98.436 55.000 203.127 399.000" },
+  "poses": {
+    "idle": { "animation": "idle", "t": 0.0, "frame": null },
+    "beaten": { "animation": "down_salvage", "t": 0.0, "frame": "#2E7D32" },
+    "triumph": { "animation": "celebration", "t": 0.42, "frame": "#B93A32" }
+  },
+  "parts": {
+    "head_basic": { "slot": "head", "brand": "Mirefaith", "quality": "Refurbished", "cyberOrganic": 0, "match": "approximate", "note": "Cracked Skull: organic skull dome with a welded patch; no crack lines are drawn" },
+    "head_tactical": { "slot": "head", "brand": "Icevault", "quality": "Brand New", "cyberOrganic": 100, "match": "good", "note": "Tactical Visor: helmet with a visor slit" },
+    "head_iron": { "slot": "head", "brand": "Tidalcapital", "quality": "Brand New", "cyberOrganic": 100, "recolour": { "#001233": "#4b5563", "#03045e": "#d1d5db", "#0077b6": "#6b7280" }, "match": "good", "note": "Iron Dome: dome-shaped cowl, recoloured iron grey" },
+    "chest_basic": { "slot": "chest", "brand": "Mirefaith", "quality": "Brand New", "cyberOrganic": 0, "match": "approximate", "note": "Ribcage Plating: faceted plate; the front view has no rib art" },
+    "chest_heavy": { "slot": "chest", "brand": "Icevault", "quality": "Brand New", "cyberOrganic": 100, "match": "good", "note": "Blast Shield Torso: thick armour block" },
+    "chest_light": { "slot": "chest", "brand": "Quicksilver", "quality": "Brand New", "cyberOrganic": 100, "match": "placeholder", "note": "Carbon Mesh: the art has no mesh" },
+    "arm_basic": { "slot": "left_arm", "brand": "Mirefaith", "quality": "Refurbished", "cyberOrganic": 0, "match": "good", "note": "Scrap Arm: plain arm with rivets and a welded patch" },
+    "arm_pile": { "slot": "right_arm", "brand": "Icevault", "quality": "Brand New", "cyberOrganic": 100, "match": "approximate", "note": "Pile Driver: block forearm and square fist; no piston is drawn" },
+    "arm_grab": { "slot": "left_arm", "brand": "Trueflame", "quality": "Brand New", "cyberOrganic": 100, "match": "good", "note": "Grapple Claw: three-pronged claw" },
+    "leg_basic": { "slot": "left_leg", "brand": "Mirefaith", "quality": "Refurbished", "cyberOrganic": 0, "match": "good", "note": "Salvage Leg: plain leg with rivets and a welded patch" },
+    "leg_sprint": { "slot": "right_leg", "brand": "Quicksilver", "quality": "Brand New", "cyberOrganic": 100, "match": "placeholder", "note": "Sprint Coil: the art has no coil or spring" },
+    "leg_stomp": { "slot": "left_leg", "brand": "Icevault", "quality": "Brand New", "cyberOrganic": 100, "match": "good", "note": "Stomp Boot: heavy block boot" }
+  }
+}
