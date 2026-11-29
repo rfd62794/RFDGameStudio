@@ -1,0 +1,15 @@
+id: effect/ambient/flame
+type: effect
+version: 1
+name: Flame
+tags: [ambient]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 1.2
+  impact: 0
+  loop: true
+  layers:
+    - {type: emitter, at: source_core, start: start, count: {q0: 5, q1: 14, q2: 36, q3: 80}, shape: dot, speed: [20, 60], angle: [255, 285], life: [0.35, 0.9], size: [3, 7], colour: [spark, ember, flash], gravity: -60, spread: 26, end_scale: 0.2}
+    - {type: emitter, at: source_core, start: start, count: {q0: 2, q1: 5, q2: 12, q3: 24}, shape: spark, speed: [40, 90], angle: [245, 295], life: [0.4, 1.0], size: [2, 3], colour: [spark, flash], gravity: -30, spread: 18, tier_min: q1}

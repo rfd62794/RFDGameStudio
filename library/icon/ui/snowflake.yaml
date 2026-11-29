@@ -1,0 +1,31 @@
+id: icon/ui/snowflake
+type: icon
+version: 1
+name: Frost
+tags: [ui]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, good, warn, bad]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  body_plan: icon
+  profile: prop
+  seed: 1822
+  design: {width: 48, height: 48, origin: [24, 24]}
+  line: 0.25
+  particles: none
+  mark: [fg, accent, cut]
+  palettes:
+    default: {fg: "#eef3ff", accent: "#ffc83a", cut: "#172033"}
+    good: {fg: "#47d995", accent: "#dcffec", cut: "#0c2418"}
+    warn: {fg: "#ffbe2e", accent: "#fff2bc", cut: "#2a1c04"}
+    bad: {fg: "#ff6672", accent: "#ffd6d9", cut: "#2c0a10"}
+  parts:
+    - {id: p0, view2d: {type: line, points: [[0, -19], [0, 19]], width: 3.6, smooth: false}, paint: fg}
+    - {id: p1, view2d: {type: line, points: [[-16.5, -9.5], [16.5, 9.5]], width: 3.6, smooth: false}, paint: fg}
+    - {id: p2, view2d: {type: line, points: [[-16.5, 9.5], [16.5, -9.5]], width: 3.6, smooth: false}, paint: fg}
+    - {id: p3, view2d: {type: line, points: [[-6, 17], [0, 11], [6, 17]], width: 3, smooth: false}, paint: fg}
+    - {id: p4, view2d: {type: line, points: [[-6, -17], [0, -11], [6, -17]], width: 3, smooth: false}, paint: fg}
+    - {id: p5, view2d: {type: oval, at: [0, 0], size: [9, 9]}, paint: accent}
+  poses:
+    idle: {}

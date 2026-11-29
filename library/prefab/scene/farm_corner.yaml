@@ -1,0 +1,22 @@
+id: prefab/scene/farm_corner
+type: prefab
+version: 1
+name: Farm corner
+tags: [farm, scene]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+uses: [creature/meadow/bee, creature/meadow/rabbit, effect/ambient/fireflies, nature/forest/oak, prop/storage/barrel, prop/storage/crate, structure/farm/fence, tile/ground/grass, tile/land/farm]
+body:
+  design: {width: 640, height: 400, origin: [320, 300]}
+  nodes:
+    - {id: field, use: tile/land/farm, at: [-256, -62], with: {scale: 2}, repeat: {count: 5, step: [128, 0]}}
+    - {id: grass, use: tile/ground/grass, at: [-256, 66], with: {scale: 2}, repeat: {count: 5, step: [128, 0]}}
+    - {id: oak, use: nature/forest/oak, at: [-218, 40]}
+    - {id: fence, use: structure/farm/fence, at: [40, 62], repeat: {count: 2, step: [164, 0]}}
+    - {id: barrel, use: prop/storage/barrel, at: [-120, -52], with: {scale: 0.6}}
+    - {id: crate, use: prop/storage/crate, at: [212, -56], with: {scale: 0.55, pose: open}}
+    - {id: rabbit, use: creature/meadow/rabbit, at: [30, -66], with: {scale: 0.6}}
+    - {id: bee, use: creature/meadow/bee, at: [-170, 92], with: {scale: 0.35}}
+    - {id: pollen, use: effect/ambient/fireflies, at: [0, 80], tier: q2}
+  states:
+    day: {hide: [pollen]}
+    dusk: {show: [pollen]}

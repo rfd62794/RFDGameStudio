@@ -1,0 +1,18 @@
+id: texture/ground/sand
+type: texture
+version: 1
+name: Sand ripples
+tags: [ground]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/biome/desert]
+body:
+  palette: palette/biome/desert
+  size: 64
+  seed: 798
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: ripple, view2d: {type: line, points: [[-32, 10], [-16, 16], [0, 10], [16, 4], [32, 10]], width: 3}, paint: deep, tier: q0}
+    - {id: ripple_b, view2d: {type: line, points: [[-32, -18], [-16, -12], [0, -18], [16, -24], [32, -18]], width: 3}, paint: deep, tier: q1}
+    - {id: grit, view2d: {type: speckle, area: [-32, -32, 32, 32], count: 34, r: [0.5, 1.2]}, paint: light, tier: q2}

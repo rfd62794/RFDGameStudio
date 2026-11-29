@@ -1,0 +1,22 @@
+id: prefab/character/salvager
+type: prefab
+version: 1
+name: Salvager mech
+tags: [character, mech]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+uses: [effect/aura/overcharge, effect/aura/shield_up, effect/impact/spark_hit, effect/slash/great_arc, humanoid/icevault/frame, part/tidalcapital/leg, part/trueflame/arm]
+body:
+  design: {width: 356, height: 340, origin: [178, 326]}
+  rig: humanoid
+  nodes:
+    - id: body
+      use: humanoid/icevault/frame
+      slots: {arm_left: part/trueflame/arm, leg_right: part/tidalcapital/leg}
+    - {id: charge, use: effect/aura/overcharge, at: body.core, tier: q2}
+  events:
+    - {clip: attack_melee, event: impact, effect: effect/slash/great_arc, anchor: body.core}
+    - {clip: guard, event: start, effect: effect/aura/shield_up, anchor: body.core}
+    - {clip: hit, event: start, effect: effect/impact/spark_hit, anchor: body.core}
+  states:
+    ready: {hide: [charge]}
+    charged: {show: [charge], with: {body: {pose: triumph}}}

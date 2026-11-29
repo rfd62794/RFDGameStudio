@@ -1,0 +1,61 @@
+id: creature/meadow/beetle
+type: creature
+version: 1
+name: Beetle
+tags: [meadow, insect]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, ladybird, jade]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 31865
+  body_plan: insect
+  profile: quadruped
+  design: {width: 196, height: 204, origin: [98, 194]}
+  ground: {rx: 74}
+  particles: spark
+  mark: [shell, leg, spot]
+  anchors: {head: [0, 124], mouth: [0, 110], top: [0, 176]}
+  palettes:
+    default: {shell: "#8657e8", leg: "#6d5aa6", head: "#a8b2c8", spot: "#ffd23f", deep: "#3b2380", eye: "#3a2368", shine: "#e4d6ff"}
+    ladybird: {shell: "#ec3b3b", leg: "#7a6a86", head: "#59607a", spot: "#2a1830", deep: "#8a1228", eye: "#3a1020", shine: "#ffd0d0"}
+    jade: {shell: "#1fb987", leg: "#4f8a86", head: "#b0d8d0", spot: "#fff08a", deep: "#0f6058", eye: "#0c3a34", shine: "#d0fff0"}
+  skeleton:
+    body: {at: [0, 66], role: core}
+    head: {parent: body, at: [0, 58], role: head}
+    leg_fr: {parent: body, at: [-34, 30], role: leg_fr}
+    leg_fl: {parent: body, at: [34, 30], role: leg_fl}
+    leg_r: {parent: body, at: [-40, 0], role: leg_r}
+    leg_l: {parent: body, at: [40, 0], role: leg_l}
+    leg_br: {parent: body, at: [-32, -30], role: leg_br}
+    leg_bl: {parent: body, at: [32, -30], role: leg_bl}
+  parts:
+    - {id: leg_top, joint: leg_fr, mirror_joint: leg_fl, form: {type: taper, points: [[0, 0], [-30, 14], [-40, 34]], radii: [8, 6, 4]}, paint: leg, mirror: true}
+    - {id: leg_mid, joint: leg_r, mirror_joint: leg_l, form: {type: taper, points: [[0, 0], [-32, 2], [-46, -20]], radii: [9, 6.5, 4]}, paint: leg, mirror: true}
+    - {id: leg_low, joint: leg_br, mirror_joint: leg_bl, form: {type: taper, points: [[0, 0], [-26, -12], [-30, -30]], radii: [9, 6.5, 4]}, paint: leg, mirror: true}
+    - {id: antenna, joint: head, view2d: {type: line, points: [[-12, 16], [-22, 36], [-40, 44]], width: 4.5, ink: true}, mirror: true, paint: leg, sil: true, tier: q1}
+    - {id: antenna_tip, joint: head, view2d: {type: oval, at: [-42, 45], size: [13, 13]}, mirror: true, paint: spot, flat: false, edge: true, sil: true, tier: q1}
+    - {id: mandible, joint: head, form: {type: taper, points: [[-14, 14], [-20, 28], [-8, 36]], radii: [6, 4, 1]}, paint: deep, mirror: true, tier: q2}
+    - id: head
+      joint: head
+      form: {type: ellipsoid, at: [0, 4, 4], size: [62, 46, 40], power: 2.4}
+      paint: head
+      major: true
+    - id: shell
+      joint: body
+      form: {type: ellipsoid, at: [0, -2, 10], size: [100, 118, 60], power: 2.3}
+      paint: shell
+      major: true
+      tex:
+        - {id: thorax, view2d: {type: poly, smooth: true, points: [[-48, 34], [-20, 42], [0, 40], [20, 42], [48, 34], [50, 64], [-50, 64]]}, paint: deep, flat: false, tier: q1}
+        - {id: seam, view2d: {type: line, points: [[0, 42], [0, -62]], width: 3}, paint: deep, tier: q1}
+        - {id: spot_a, view2d: {type: ngon, at: [-23, 18], r: 11, n: 6, turn: 0}, mirror: true, paint: spot, edge: true, tier: q0}
+        - {id: spot_b, view2d: {type: ngon, at: [-29, -17], r: 9, n: 6, turn: 0}, mirror: true, paint: spot, edge: true, tier: q1}
+        - {id: spot_c, view2d: {type: ngon, at: [-15, -43], r: 7, n: 6, turn: 0}, mirror: true, paint: spot, edge: true, tier: q2}
+        - {id: pits, view2d: {type: dots, points: [[-40, 4], [-38, -4], [-9, -2], [-10, -24], [-34, -36], [-28, -44]], r: 1.6}, mirror: true, paint: deep}
+        - {id: gloss, view2d: {type: line, points: [[-40, 14], [-37, 28], [-24, 38]], width: 5}, paint: shine, opacity: 0.8, tier: q2}
+    - {id: eye, joint: head, view2d: {type: eye, at: [-15, 6], r: 11, iris: eye, look: [0.1, 0.1]}, mirror: true}
+  views: {symmetric: true}
+  poses:
+    idle: {}
+    scuttle: {body: {rotate: 9, move: [0, 3]}, head: {rotate: 8}}

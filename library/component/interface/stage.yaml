@@ -1,0 +1,22 @@
+id: component/interface/stage
+type: component
+version: 1
+name: stage
+tags: [interface]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+uses: [humanoid/icevault/frame, humanoid/trueflame/frame, tile/floor/metal]
+body:
+  renderer: stage
+  use: Art placed on a floor
+  focusable: false
+  examples:
+  - name: fight
+    size: [420, 260]
+    props:
+      component: stage
+      sky: '#243456'
+      floor: tile/floor/metal
+      actors:
+      - {art: humanoid/icevault/frame, at: [0.25, 0.86], size: 0.44}
+      - {art: humanoid/trueflame/frame, at: [0.75, 0.86], size: 0.44}
+      caption: Round 2

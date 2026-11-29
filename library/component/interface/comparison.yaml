@@ -1,0 +1,22 @@
+id: component/interface/comparison
+type: component
+version: 1
+name: comparison
+tags: [interface]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  renderer: comparison
+  use: Two choices side by side
+  focusable: false
+  examples:
+  - name: parts
+    size: [380, 190]
+    props:
+      component: comparison
+      left: Equipped
+      right: Ember claw
+      rows:
+      - {label: Power, a: 12, b: 18}
+      - {label: Guard, a: 14, b: 9}
+      - {label: Heat, a: 3, b: 6, lowerBetter: true}
+      - {label: Speed, a: 10, b: 10}

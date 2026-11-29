@@ -1,0 +1,17 @@
+id: texture/organic/scales
+type: texture
+version: 1
+name: Scales
+tags: [organic]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/organic/reptile]
+body:
+  palette: palette/organic/reptile
+  size: 64
+  seed: 32
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: rows, view2d: {type: scales, area: [-32, -32, 32, 32], size: 16, width: 2}, paint: deep, tier: q0}
+    - {id: shine, view2d: {type: scales, area: [-28, -29, 36, 35], size: 16, width: 0.9}, paint: light, tier: q2}

@@ -1,0 +1,17 @@
+id: texture/cloth/weave
+type: texture
+version: 1
+name: Weave
+tags: [cloth]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/cloth/indigo]
+body:
+  palette: palette/cloth/indigo
+  size: 64
+  seed: 705
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: warp, view2d: {type: line, points: [[-24, -32], [-24, 32]], width: 5, smooth: false}, paint: deep, tier: q0, repeat: {count: 4, step: [16, 0]}, opacity: 0.55}
+    - {id: weft, view2d: {type: line, points: [[-32, -24], [32, -24]], width: 5, smooth: false}, paint: light, tier: q1, repeat: {count: 4, step: [0, 16]}, opacity: 0.35}

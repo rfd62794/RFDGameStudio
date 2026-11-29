@@ -1,0 +1,14 @@
+id: effect/weather/rain
+type: effect
+version: 1
+name: Rain
+tags: [weather]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 1.5
+  impact: 0
+  loop: true
+  layers:
+    - {type: speedlines, at: screen, start: start, life: 0.7, angle: 100, count: {q0: 5, q1: 14, q2: 36, q3: 80}, length: [10, 22], travel: 180, across: 320, colour: [shield, steel]}

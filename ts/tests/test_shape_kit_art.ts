@@ -8,12 +8,12 @@ import { swapSides } from '../src/engine/shapeKit/art/resolve';
 import { TIERS, type Op } from '../src/engine/shapeKit/art/types';
 import { VIEWS, isMixed, planView } from '../src/engine/shapeKit/art/views';
 import { compileAsset } from '../src/engine/shapeKit/compile';
-import { ASSET_DIR, loadAssets, readText } from '../tools/shapeKit/load';
+import { loadAssets } from '../tools/shapeKit/load';
 
 const loaded = loadAssets();
 const library = createLibrary(loaded.map(a => a.def));
 const ids = library.ids();
-const spriteKinds = ['mech', 'part', 'creature', 'prop', 'item'];
+const spriteKinds = ['humanoid', 'part', 'creature', 'prop', 'structure', 'nature', 'item'];
 
 function parse(svg: string): Document {
   const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
@@ -26,9 +26,9 @@ const flat = (ops: readonly Op[]): Op[] => ops.flatMap(op => [op, ...flat(op.tex
 describe('asset files', () => {
   it('holds the library the directive asks for', () => {
     const count = (kind: string) => loaded.filter(a => a.def.kind === kind).length;
-    expect(count('mech')).toBeGreaterThanOrEqual(7);
+    expect(count('humanoid')).toBeGreaterThanOrEqual(7);
     expect(count('creature')).toBeGreaterThanOrEqual(24);
-    expect(count('prop') + count('item')).toBeGreaterThanOrEqual(24);
+    expect(count('prop') + count('structure') + count('nature') + count('item')).toBeGreaterThanOrEqual(24);
     expect(count('icon')).toBeGreaterThanOrEqual(24);
     expect(count('tile')).toBeGreaterThanOrEqual(12);
     const plans = new Set(loaded.filter(a => a.def.kind === 'creature').map(a => a.def.body_plan));
@@ -36,17 +36,19 @@ describe('asset files', () => {
   });
 
   it('names each asset after its path and records code provenance', () => {
+    // The envelope checks in test_library.ts cover every file type.
     for (const { def, file } of loaded) {
       expect(`${def.asset}.yaml`).toBe(file);
-      expect(def.provenance.method).toBe('code');
+      expect(def.provenance.method, def.asset).toBe('code');
       expect(def.provenance.ai_image_model).toBe(false);
     }
   });
 
   it('rejects unknown keys and unknown paints', () => {
-    const fox = readText(`${ASSET_DIR}/creature/forest/fox.yaml`);
-    expect(() => compileAsset(`${fox}\nsurprise: 1\n`)).toThrow(/surprise/);
-    expect(() => compileAsset(fox.replace('paint: fur', 'paint: nothing'))).toThrow(/unknown paint/);
+    const fox = library.get('creature/forest/fox');
+    expect(() => compileAsset(JSON.stringify({ ...fox, surprise: 1 }))).toThrow(/surprise/);
+    const parts = [{ ...fox.parts[0], paint: 'nothing' }, ...fox.parts.slice(1)];
+    expect(() => compileAsset(JSON.stringify({ ...fox, parts }))).toThrow(/unknown paint/);
   });
 
   it('keeps shapes inside the cost limits and the design box, anchors included', () => {
@@ -54,7 +56,7 @@ describe('asset files', () => {
   });
 
   it('gives sprites a second pose that changes the drawing', () => {
-    for (const id of ids.filter(i => ['mech', 'creature', 'prop', 'item'].includes(library.get(i).kind))) {
+    for (const id of ids.filter(i => ['humanoid', 'creature', 'prop', 'structure', 'nature', 'item'].includes(library.get(i).kind))) {
       const poses = library.poses(id);
       expect(poses.length, id).toBeGreaterThanOrEqual(2);
     }
@@ -152,7 +154,7 @@ describe('joints', () => {
     expect(swapSides('arm_l')).toBe('arm_r');
     expect(swapSides('leg_fr')).toBe('leg_fl');
     expect(swapSides('tail')).toBe('tail');
-    const joints = library.drawing('mech/icevault/frame').joints;
+    const joints = library.drawing('humanoid/icevault/frame').joints;
     const role = (id: string) => joints.find(j => j.id === id)?.role;
     expect(role('arm_left/shoulder')).toBe('arm_l');
     expect(role('arm_right/shoulder')).toBe('arm_r');
@@ -160,8 +162,8 @@ describe('joints', () => {
   });
 
   it('rotates a limb about its own pivot', () => {
-    const idle = library.drawing('mech/icevault/arm');
-    const raised = library.drawing('mech/icevault/arm', 'triumph');
+    const idle = library.drawing('part/icevault/arm');
+    const raised = library.drawing('part/icevault/arm', 'triumph');
     const pivot = (d: typeof idle) => d.joints.find(j => j.id === 'shoulder')?.pivot;
     expect(pivot(raised)).toEqual(pivot(idle));
   });
@@ -177,13 +179,26 @@ describe('views', () => {
   it('prefers authored, then projected, then mirrored, then the front view', () => {
     expect(library.coverage('creature/forest/fox')).toEqual(
       { front: 'authored', left: 'authored', right: 'mirrored', back: 'authored' });
-    expect(library.coverage('mech/icevault/frame')).toEqual(
+    expect(library.coverage('humanoid/icevault/frame')).toEqual(
       { front: 'authored', left: 'fallback', right: 'fallback', back: 'projected' });
     expect(library.coverage('icon/ui/heart').back).toBe('fallback');
   });
 
+  it('keeps eyes and textures in projected views, and no eyes from behind', () => {
+    const eyes = (id: string, view: 'front' | 'left' | 'back') =>
+      library.drawing(id, 'idle', 'default', undefined, view).ops
+        .filter(op => op.c === '#ffffff' && op.edge).length;
+    expect(library.coverage('creature/forest/boar').front).toBe('projected');
+    expect(eyes('creature/forest/boar', 'front')).toBeGreaterThan(0);
+    expect(eyes('creature/pond/frog', 'left')).toBeGreaterThan(0);
+    expect(eyes('creature/pond/frog', 'back')).toBe(0);
+    const textured = library.drawing('creature/pond/frog', 'idle', 'default', undefined, 'back').ops
+      .some(op => (op.tex?.length ?? 0) > 0);
+    expect(textured).toBe(true);
+  });
+
   it('never mirrors a mixed or one-sided asset', () => {
-    expect(isMixed(library.get('mech/mixed/salvage'))).toBe(true);
+    expect(isMixed(library.get('humanoid/mixed/salvage'))).toBe(true);
     for (const id of ids.filter(i => isMixed(library.get(i)) || !library.get(i).views?.symmetric)) {
       expect(Object.values(library.coverage(id)), id).not.toContain('mirrored');
     }
@@ -191,10 +206,10 @@ describe('views', () => {
 
   it('keeps each side of a mixed mech on its own side from behind', () => {
     const get = (id: string) => library.get(id);
-    expect(planView(get('mech/mixed/salvage'), get, 'back').source).toBe('projected');
-    const x = (view: 'front' | 'back') => library.drawing('mech/mixed/salvage', 'idle', 'default', undefined, view)
+    expect(planView(get('humanoid/mixed/salvage'), get, 'back').source).toBe('projected');
+    const x = (view: 'front' | 'back') => library.drawing('humanoid/mixed/salvage', 'idle', 'default', undefined, view)
       .joints.find(j => j.id === 'arm_left/shoulder')!.pivot[0];
-    const centre = library.drawing('mech/mixed/salvage').width / 2;
+    const centre = library.drawing('humanoid/mixed/salvage').width / 2;
     expect(x('front')).toBeGreaterThan(centre);
     expect(x('back')).toBeLessThan(centre);
   });

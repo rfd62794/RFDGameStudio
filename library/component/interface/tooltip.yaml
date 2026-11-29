@@ -1,0 +1,14 @@
+id: component/interface/tooltip
+type: component
+version: 1
+name: tooltip
+tags: [interface]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  renderer: tooltip
+  use: Explains the thing under the cursor
+  focusable: false
+  examples:
+  - name: left
+    size: [260, 90]
+    props: {component: tooltip, pointer: left, title: Prism lance, text: Splits a hit across two parts.}

@@ -1,0 +1,57 @@
+id: part/quicksilver/torso
+type: part
+version: 1
+name: Quicksilver torso
+tags: [mech, quicksilver, torso]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default]}
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/brand/quicksilver]
+body:
+  seed: 67580
+  body_plan: mech torso
+  profile: humanoid
+  design: {width: 150, height: 136, origin: [75, 116]}
+  line: 1.05
+  particles: spark
+  mark: [plate, dark, glow]
+  anchors: {neck: [0, 94], shoulder_left: [44, 74], shoulder_right: [-44, 74], core: [0, 60]}
+  palettes:
+    default: palette/brand/quicksilver
+  skeleton:
+    root: {at: [0, 0], role: core}
+  parts:
+    - {id: mark, form: {type: lathe, smooth: true, profile: [[10, -12], [24, 0], [10, 18], [14, 32], [38, 64], [40, 82], [24, 92], [8, 94]]}, paint: plate, max_tier: q0}
+    - id: pelvis
+      form: {type: ellipsoid, at: [0, 2], size: [48, 26, 34]}
+      paint: dark
+      tier: q1
+      tex:
+        - {id: band, view2d: {type: line, points: [[-24, 5], [0, -1], [24, 5]], width: 3}, paint: light, tier: q2}
+    - id: spine
+      form: {type: lathe, profile: [[9, 12], [6, 17], [10, 21], [6, 26], [10, 30], [7, 38]]}
+      paint: joint
+      tier: q1
+    - {id: collar, form: {type: ellipsoid, at: [0, 92, -4], size: [36, 14, 26]}, paint: dark, tier: q2}
+    - id: chest
+      form: {type: lathe, smooth: true, profile: [[8, 32], [22, 40], [36, 62], [40, 80], [28, 90], [8, 93]]}
+      paint: plate
+      tier: q1
+      major: true
+      tex:
+        - {id: yoke, view2d: {type: poly, smooth: true, points: [[-46, 78], [-22, 70], [0, 80], [22, 70], [46, 78], [46, 100], [-46, 100]]}, paint: light, flat: false, tier: q2}
+        - {id: flank, view2d: {type: line, points: [[-30, 70], [-22, 52], [-8, 38]], width: 5}, mirror: true, paint: dark, tier: q2}
+        - {id: brushed, view2d: {type: grain, area: [-30, 74, 30, 88], count: 7, width: 0.9}, paint: dark, opacity: 0.55}
+        - {id: rivets, view2d: {type: dots, points: [[-32, 76], [-24, 54], [-14, 44]], r: 1.6}, mirror: true, paint: light, tier: q3}
+        - {id: seam, view2d: {type: line, points: [[0, 40], [0, 46]], width: 1.4}, paint: visor, tier: q3}
+    - {id: socket, view2d: {type: oval, at: [0, 61], size: [31, 31]}, paint: dark, flat: false, edge: true, tier: q1}
+    - {id: ring, view2d: {type: oval, at: [0, 61], size: [23, 23]}, paint: visor, edge: true, tier: q2}
+    - {id: core, view2d: {type: oval, at: [0, 61], size: [15, 15]}, paint: glow, edge: true}
+    - {id: core_shine, view2d: {type: oval, at: [-3, 64], size: [5, 5]}, paint: "#ffffff", tier: q2, out: [beaten]}
+    - {id: core_glow, view2d: {type: glow, at: [0, 61], r: 28}, paint: glow, tier: q3, out: [beaten]}
+    - {id: spine_lights, view2d: {type: dots, points: [[0, 19], [0, 28]], r: 2}, paint: glow, tier: q3}
+  poses:
+    idle: {}
+    triumph: {}
+    beaten: {}

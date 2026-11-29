@@ -1,0 +1,14 @@
+id: effect/ambient/fireflies
+type: effect
+version: 1
+name: Fireflies
+tags: [ambient]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 3.0
+  impact: 0
+  loop: true
+  layers:
+    - {type: emitter, at: screen, start: start, count: {q0: 3, q1: 8, q2: 16, q3: 30}, shape: dot, speed: [3, 16], angle: [0, 360], life: [1.4, 2.8], size: [1.5, 3], colour: [spark, heal], scatter: 140, end_scale: 0.6}

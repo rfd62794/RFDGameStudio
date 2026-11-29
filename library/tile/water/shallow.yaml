@@ -1,0 +1,30 @@
+id: tile/water/shallow
+type: tile
+version: 1
+name: Shallows
+tags: [water]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  body_plan: terrain
+  profile: prop
+  seed: 37178
+  design: {width: 64, height: 64, origin: [32, 32]}
+  line: 0.32
+  particles: none
+  mark: [base, light, deep]
+  palettes:
+    default: {base: "#37a8e0", light: "#a8ecff", deep: "#2282c0"}
+  skeleton:
+    wave: {at: [0, 0]}
+  parts:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base, tier: q0}
+    - {id: wave_a, joint: wave, view2d: {type: line, points: [[-32, 14], [-24, 18], [-16, 14], [-8, 10], [0, 14], [8, 18], [16, 14], [24, 10], [32, 14]], width: 3}, paint: light, tier: q0}
+    - {id: wave_b, joint: wave, view2d: {type: line, points: [[-32, -12], [-24, -8], [-16, -12], [-8, -16], [0, -12], [8, -8], [16, -12], [24, -16], [32, -12]], width: 3}, paint: light, tier: q1}
+    - {id: depth, view2d: {type: line, points: [[-32, 1], [-16, -3], [0, 1], [16, -3], [32, 1]], width: 4}, paint: deep, tier: q2}
+    - {id: glint, view2d: {type: dots, points: [[-20, 24], [18, 4], [-4, -24], [24, -22]], r: 1.8}, paint: light, tier: q2}
+  poses:
+    idle: {}
+    ripple: {wave: {move: [0, -5]}}

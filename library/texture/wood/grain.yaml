@@ -1,0 +1,18 @@
+id: texture/wood/grain
+type: texture
+version: 1
+name: Wood grain
+tags: [wood]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/wood/oak]
+body:
+  palette: palette/wood/oak
+  size: 64
+  seed: 7454
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: long, view2d: {type: grain, area: [-32, -30, 32, 30], count: 8, width: 2}, paint: deep, tier: q0}
+    - {id: fine, view2d: {type: grain, area: [-32, -32, 32, 32], count: 18, width: 0.8}, paint: light, tier: q2}
+    - {id: knot, view2d: {type: oval, at: [12, -6], size: [12, 7]}, paint: deep, tier: q1}

@@ -1,0 +1,19 @@
+id: texture/metal/rivets
+type: texture
+version: 1
+name: Riveted panel
+tags: [metal]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/metal/steel]
+body:
+  palette: palette/metal/steel
+  size: 64
+  seed: 4611
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: seam, view2d: {type: line, points: [[-32, 0], [32, 0]], width: 2.4, smooth: false}, paint: deep, tier: q0}
+    - {id: seam_v, view2d: {type: line, points: [[0, -32], [0, 32]], width: 2.4, smooth: false}, paint: deep, tier: q0}
+    - {id: heads, view2d: {type: dots, points: [[-26, 6], [-6, 6], [6, 6], [26, 6], [-26, -6], [-6, -6], [6, -6], [26, -6], [-26, 26], [-6, 26], [6, 26], [26, 26], [-26, -26], [-6, -26], [6, -26], [26, -26]], r: 2.4}, paint: light, tier: q1}
+    - {id: scratch, view2d: {type: grain, area: [-30, -30, 30, 30], count: 8, width: 0.7}, paint: light, tier: q3}

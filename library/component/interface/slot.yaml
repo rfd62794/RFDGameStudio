@@ -1,0 +1,21 @@
+id: component/interface/slot
+type: component
+version: 1
+name: slot
+tags: [interface]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+uses: [item/gear/sword, item/loot/potion]
+body:
+  renderer: slot
+  use: One inventory slot
+  focusable: true
+  examples:
+  - name: filled
+    size: [96, 110]
+    props: {component: slot, art: item/loot/potion, count: 3, label: Potion}
+  - name: selected
+    size: [96, 110]
+    props: {component: slot, art: item/gear/sword, rarity: legend, selected: true, label: Sword}
+  - name: locked
+    size: [96, 110]
+    props: {component: slot, locked: true, label: Locked}

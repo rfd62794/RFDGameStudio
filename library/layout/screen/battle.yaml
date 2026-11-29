@@ -1,0 +1,100 @@
+id: layout/screen/battle
+type: layout
+version: 1
+name: Battle
+tags: [screen]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+uses: [humanoid/icevault/frame, humanoid/trueflame/frame, tile/floor/metal]
+body:
+  use: turn fights
+  trees:
+    handheld:
+      direction: column
+      children:
+      - {id: title, flex: 52}
+      - flex: 388
+        children:
+        - flex: 56
+          direction: row
+          children:
+          - {id: mine, flex: 1}
+          - {id: foe, flex: 1}
+        - {id: arena, flex: 252}
+        - {id: actions, flex: 80}
+      - {id: hints, flex: 40}
+    phone:
+      direction: column
+      children:
+      - {id: title, flex: 60}
+      - flex: 720
+        children:
+        - {id: foe, flex: 80}
+        - {id: arena, flex: 440}
+        - {id: mine, flex: 100}
+        - {id: actions, flex: 100}
+      - {id: hints, flex: 64}
+    desktop:
+      direction: column
+      children:
+      - {id: title, flex: 56}
+      - flex: 620
+        direction: row
+        children:
+        - flex: 1
+          children:
+          - {id: mine, flex: 1}
+          - {id: log, flex: 4}
+        - flex: 3
+          children:
+          - {id: arena, flex: 5}
+          - {id: actions, flex: 1}
+        - flex: 1
+          children:
+          - {id: foe, flex: 1}
+          - {id: risk, flex: 4}
+      - {id: hints, flex: 44}
+  regions:
+    title: {component: titleBar, title: Round 2}
+    mine:
+      component: resources
+      items:
+      - {icon: heart, value: 44, max: 50, tone: good, label: You}
+      - {icon: bolt, value: 6, max: 9, tone: warn}
+    foe:
+      component: resources
+      items:
+      - {icon: heart, value: 21, max: 60, tone: bad, label: Foe}
+    arena:
+      component: stage
+      sky: '#243456'
+      floor: tile/floor/metal
+      actors:
+      - {art: humanoid/icevault/frame, at: [0.25, 0.86], size: 0.44}
+      - {art: humanoid/trueflame/frame, at: [0.75, 0.86], size: 0.44}
+    actions:
+      component: buttons
+      cursor: 0
+      buttons:
+      - {label: Strike, icon: sword}
+      - {label: Guard, icon: shield}
+      - {label: Vent, icon: snowflake}
+    log:
+      component: panel
+      title: Log
+      lines: [You struck for 12., Foe overheats.]
+    risk:
+      component: panel
+      title: Foe plan
+      icon: warning
+      tone: bad
+      lines: [Charging a heavy blow.]
+    hints:
+      component: footerHints
+      hints:
+      - {key: DPAD, label: Move}
+      - {key: A, label: Act}
+      - {key: Y, label: Inspect}
+  overlays:
+  - id: toast
+    rect: [0.2, 0.2, 0.6, 0.12]
+    node: {component: toast, text: Armour cracked, tone: good, icon: check}

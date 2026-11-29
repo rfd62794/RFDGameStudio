@@ -1,0 +1,47 @@
+id: structure/camp/tent
+type: structure
+version: 1
+name: Ranger tent
+tags: [camp, building]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, pine, dusk]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 22211
+  body_plan: shelter
+  profile: prop
+  design: {width: 200, height: 160, origin: [100, 142]}
+  ground: {rx: 90}
+  particles: leaf
+  mark: [canvas, trim, deep]
+  anchors: {door: [0, 30], top: [0, 124]}
+  palettes:
+    default: {canvas: "#e89a3c", trim: "#f6d8a0", deep: "#5a2e28", pole: "#8a5a30", flag: "#3fb0e8"}
+    pine: {canvas: "#4f9a6a", trim: "#d8ecb0", deep: "#1f3c34", pole: "#6a4a30", flag: "#ffb03a"}
+    dusk: {canvas: "#7a64c8", trim: "#e0d0ff", deep: "#2a1e5a", pole: "#7a5a50", flag: "#ff6a8a"}
+  views: {symmetric: true}
+  parts:
+    - {id: rope, view2d: {type: line, points: [[-52, 66], [-92, 2]], width: 2.4}, mirror: true, paint: trim, sil: true, tier: q1}
+    - {id: peg, view2d: {type: line, points: [[-94, 8], [-88, -1]], width: 5, ink: true}, mirror: true, paint: pole, sil: true, tier: q2}
+    - {id: pole, view2d: {type: line, points: [[-10, 100], [10, 126]], width: 5, ink: true}, mirror: true, paint: pole, sil: true, tier: q1}
+    - {id: flag, view2d: {type: poly, points: [[9, 125], [30, 128], [20, 118], [9, 120]]}, paint: flag, flat: false, edge: true, sil: true, tier: q1}
+    - id: shell
+      form: {type: extrude, depth: 110, points: [[-78, 0], [-6, 108], [6, 108], [78, 0]]}
+      paint: canvas
+      major: true
+      tex:
+        - {id: side_band, view2d: {type: line, points: [[-62, 4], [-4, 94]], width: 8}, mirror: true, paint: trim, tier: q1}
+        - {id: stitches, view2d: {type: dots, points: [[-52, 8], [-8, 76]], r: 1.4, count: 10}, mirror: true, paint: deep, tier: q3}
+        - {id: weave, view2d: {type: grain, area: [-60, 6, 60, 60], count: 9, width: 0.9}, paint: deep, opacity: 0.4}
+        - {id: patch, view2d: {type: poly, points: [[34, 18], [52, 14], [56, 30], [40, 34]]}, paint: trim, tier: q2}
+        - {id: patch_stitch, view2d: {type: dots, points: [[36, 20], [50, 17], [53, 28], [41, 31]], r: 1.2}, paint: deep}
+    - {id: opening, view2d: {type: poly, points: [[-34, 0], [0, 78], [34, 0]]}, paint: deep, edge: true}
+    - {id: flap, view2d: {type: poly, smooth: true, tension: 0.3, points: [[0, 78], [-34, 0], [-46, 0], [-30, 26], [-12, 40]]}, paint: trim, flat: false, edge: true, mirror: true, tier: q1, out: [closed]}
+    - {id: tie, view2d: {type: dots, points: [[-30, 26]], r: 3.4}, mirror: true, paint: pole, tier: q2, out: [closed]}
+    - {id: closed_flap, view2d: {type: poly, points: [[-32, 0], [0, 74], [32, 0]]}, paint: canvas, tone: -0.1, flat: false, edge: true, in: [closed]}
+    - {id: lacing, view2d: {type: line, points: [[-6, 52], [6, 44]], width: 2.4}, repeat: {count: 4, step: [0, -12]}, paint: trim, in: [closed]}
+    - {id: bedroll, view2d: {type: oval, at: [0, 7], size: [38, 14]}, paint: flag, flat: false, edge: true, tier: q2, out: [closed]}
+  poses:
+    idle: {}
+    closed: {}

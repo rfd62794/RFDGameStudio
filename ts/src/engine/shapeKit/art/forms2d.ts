@@ -46,6 +46,43 @@ export function boxOutline(w: number, h: number, round: number): Pt[] {
   return out;
 }
 
+/**
+ * The side profile of a rounded, extruded outline: deepest where the front
+ * outline is widest, thinner towards its top and bottom. Returns local points.
+ */
+export function roundedProfile(
+  points: readonly (readonly number[])[], depth: number, levels = 10,
+): Vec3[] {
+  const ys = points.map(p => p[1]);
+  const lo = Math.min(...ys);
+  const hi = Math.max(...ys);
+  const spans = Array.from({ length: levels + 1 }, (_, i) => {
+    // Stay just inside the ends so every level crosses the outline.
+    const y = lo + (hi - lo) * Math.min(0.97, Math.max(0.03, i / levels));
+    const xs: number[] = [];
+    points.forEach((a, k) => {
+      const b = points[(k + 1) % points.length];
+      if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) {
+        xs.push(a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0]));
+      }
+    });
+    const left = xs.length ? Math.min(...xs) : 0;
+    const right = xs.length ? Math.max(...xs) : 0;
+    return { y: lo + ((hi - lo) * i) / levels, mid: (left + right) / 2, width: right - left };
+  });
+  const widest = Math.max(1, ...spans.map(s => s.width));
+  // An elliptical envelope rounds the top and bottom, the width trims the waist.
+  const half = (width: number, y: number) => {
+    const t = hi > lo ? (2 * (y - lo)) / (hi - lo) - 1 : 0;
+    const round = Math.sqrt(1 - 0.88 * t * t);
+    return (depth / 2) * Math.min(round, 0.3 + 0.7 * Math.sqrt(width / widest));
+  };
+  return [
+    ...spans.map(s => [s.mid, s.y, half(s.width, s.y)] as Vec3),
+    ...[...spans].reverse().map(s => [s.mid, s.y, -half(s.width, s.y)] as Vec3),
+  ];
+}
+
 export function latheOutline(profile: readonly (readonly number[])[]): Pt[] {
   const right = profile.map(([r, y]) => [r, y] as Pt);
   const left = [...profile].reverse().filter(([r]) => r > 0).map(([r, y]) => [-r, y] as Pt);
@@ -121,6 +158,11 @@ export function projectForm(form: Form3D, m: Mat, origin: readonly [number, numb
     }
     case 'extrude': {
       const [cx, cy, cz] = vec3(form.at);
+      if (tilted(m) && form.smooth) {
+        const profile = roundedProfile(form.points, form.depth)
+          .map(([x, y, z]) => toScreen([cx + x, cy + y, cz + z]));
+        return S.blob(profile, 0.6);
+      }
       if (tilted(m)) {
         const half = form.depth / 2;
         const faces = [-half, half].flatMap(

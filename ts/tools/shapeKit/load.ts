@@ -1,14 +1,14 @@
-// Node-side loader: reads and checks the authored YAML under shapeKit/data.
+// Node-side loader: reads the authored YAML of one or more library roots.
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileAsset, compileComponentDoc, compileLayout, compileTheme } from '../../src/engine/shapeKit/compile';
+import { loadLibrary, type LibraryData, type SourceFile } from '../../src/engine/shapeKit/library/load';
 import type { AssetDef } from '../../src/engine/shapeKit/art/types';
 import type { ComponentDoc, LayoutFile, ThemeFile } from '../../src/engine/shapeKit/ui/types';
 
 const here = dirname(fileURLToPath(import.meta.url));
-export const DATA_DIR = resolve(here, '..', '..', 'src', 'engine', 'shapeKit', 'data');
-export const ASSET_DIR = join(DATA_DIR, 'assets');
+/** The public library at the repository root. */
+export const LIBRARY_DIR = resolve(here, '..', '..', '..', 'library');
 
 export function yamlFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true })
@@ -23,19 +23,36 @@ export function yamlFiles(dir: string): string[] {
 export const readText = (path: string): string =>
   readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 
+export interface Root {
+  dir: string;
+  visibility: 'public' | 'private';
+}
+
+export function sourcesOf(root: Root): SourceFile[] {
+  return yamlFiles(root.dir).map(path => ({
+    path: relative(root.dir, path).split(sep).join('/'),
+    text: readText(path),
+    root: root.dir,
+    visibility: root.visibility,
+  }));
+}
+
+export function loadData(roots: Root[] = [{ dir: LIBRARY_DIR, visibility: 'public' }]): LibraryData {
+  return loadLibrary(roots.flatMap(sourcesOf));
+}
+
 export interface LoadedAsset {
   def: AssetDef;
-  /** Path under data/assets, forward slashes. */
+  /** Path inside the library, forward slashes. */
   file: string;
   /** Size of the authored file with LF line endings. */
   recipeBytes: number;
 }
 
-export function loadAssets(dir: string = ASSET_DIR): LoadedAsset[] {
-  return yamlFiles(dir).map(path => {
-    const file = relative(dir, path).split(sep).join('/');
-    const text = readText(path);
-    return { def: compileAsset(text, file), file, recipeBytes: Buffer.byteLength(text) };
+export function loadAssets(data: LibraryData = loadData()): LoadedAsset[] {
+  return data.assets.map(def => {
+    const { source } = data.entries.get(def.asset)!;
+    return { def, file: source.path, recipeBytes: Buffer.byteLength(source.text) };
   });
 }
 
@@ -45,12 +62,7 @@ export interface UiData {
   layouts: LayoutFile[];
 }
 
-export function loadUi(dir: string = join(DATA_DIR, 'ui')): UiData {
-  const each = <T>(sub: string, compile: (text: string, file: string) => T): T[] =>
-    yamlFiles(join(dir, sub)).map(path => compile(readText(path), relative(dir, path)));
-  return {
-    theme: compileTheme(readText(join(dir, 'theme.yaml'))),
-    components: each('components', compileComponentDoc),
-    layouts: each('layouts', compileLayout),
-  };
+export function loadUi(data: LibraryData = loadData()): UiData {
+  if (!data.theme) throw new Error('the library has no theme token file');
+  return { theme: data.theme, components: data.components, layouts: data.layouts };
 }

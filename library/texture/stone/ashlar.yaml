@@ -1,0 +1,19 @@
+id: texture/stone/ashlar
+type: texture
+version: 1
+name: Cut blocks
+tags: [stone, wall]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/stone/sandstone]
+body:
+  palette: palette/stone/sandstone
+  size: 64
+  seed: 4239
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: courses, view2d: {type: bricks, area: [-32, -32, 32, 32], size: [32, 16], width: 2.6}, paint: deep, tier: q0}
+    - {id: top, view2d: {type: line, points: [[-32, 16], [32, 16]], width: 2.6, smooth: false}, paint: deep, tier: q1}
+    - {id: edge, view2d: {type: line, points: [[-32, -32], [32, -32]], width: 2.6, smooth: false}, paint: deep, tier: q1}
+    - {id: grit, view2d: {type: speckle, area: [-32, -32, 32, 32], count: 36, r: [0.5, 1.2]}, paint: light, tier: q3}

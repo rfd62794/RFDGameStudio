@@ -1,0 +1,19 @@
+id: texture/wood/bark
+type: texture
+version: 1
+name: Bark
+tags: [wood, nature]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/wood/ebony]
+body:
+  palette: palette/wood/ebony
+  size: 64
+  seed: 3951
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: ridge, view2d: {type: line, points: [[-20, -32], [-24, -10], [-18, 10], [-20, 32]], width: 5}, paint: deep, tier: q0}
+    - {id: ridge_b, view2d: {type: line, points: [[4, -32], [8, -12], [2, 12], [4, 32]], width: 5}, paint: deep, tier: q0}
+    - {id: ridge_c, view2d: {type: line, points: [[24, -32], [20, -6], [28, 16], [24, 32]], width: 4}, paint: light, tier: q1}
+    - {id: cracks, view2d: {type: speckle, area: [-32, -32, 32, 32], count: 26, r: [0.7, 1.8]}, paint: deep, tier: q2}

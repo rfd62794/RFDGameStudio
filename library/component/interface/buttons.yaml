@@ -1,0 +1,30 @@
+id: component/interface/buttons
+type: component
+version: 1
+name: buttons
+tags: [interface]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  renderer: buttons
+  use: One or more actions with a cursor
+  focusable: true
+  examples:
+  - name: row
+    size: [400, 64]
+    props:
+      component: buttons
+      cursor: 0
+      buttons:
+      - {label: Fight, icon: sword}
+      - {label: Wait, icon: clock}
+      - {label: Flee, danger: true}
+  - name: column
+    size: [240, 170]
+    props:
+      component: buttons
+      direction: column
+      cursor: 1
+      buttons:
+      - {label: Continue}
+      - {label: New run}
+      - {label: Locked, disabled: true}

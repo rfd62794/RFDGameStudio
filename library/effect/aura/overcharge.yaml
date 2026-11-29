@@ -1,0 +1,15 @@
+id: effect/aura/overcharge
+type: effect
+version: 1
+name: Overcharge
+tags: [aura]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 1.0
+  impact: 0
+  layers:
+    - {type: tint, start: start, life: 0.4, alpha: 0.18, colour: spark}
+    - {type: ring, at: source_core, start: start, life: 0.4, radius: [40, 8], width: [2, 6], colour: gold}
+    - {type: emitter, at: source_core, start: start, count: {q0: 3, q1: 10, q2: 24, q3: 50}, shape: triangle, speed: [40, 100], angle: [0, 360], life: [0.3, 0.6], size: [2, 3], colour: [gold, flash], drag: 2}

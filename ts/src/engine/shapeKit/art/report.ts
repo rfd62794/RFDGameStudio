@@ -75,7 +75,7 @@ export function assetProblems(library: Library, asset: string): string[] {
         out.push(`${asset} ${pose} q${tier}: ${shapes} shapes, limit ${TIER_LIMITS[tier].shapes}`);
       }
       if (shapes === 0) out.push(`${asset} ${pose} q${tier}: draws nothing`);
-      if (def.kind !== 'tile') {
+      if (def.kind !== 'tile' && def.kind !== 'texture') {
         const cut = clippedShapes(drawing.ops, drawing.width, drawing.height, tier);
         if (cut.length) {
           out.push(`${asset} ${pose} q${tier}: ${cut.length} shapes leave the design box ${cut[0].box.join(',')}`);

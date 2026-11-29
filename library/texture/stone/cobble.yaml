@@ -1,0 +1,17 @@
+id: texture/stone/cobble
+type: texture
+version: 1
+name: Cobbles
+tags: [stone]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/stone/granite]
+body:
+  palette: palette/stone/granite
+  size: 64
+  seed: 3619
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: stones, view2d: {type: dots, points: [[-18, 18], [12, 22], [-4, 0], [22, 0], [-22, -18], [8, -22], [30, 30]], r: 11}, paint: light, tier: q0, opacity: 0.55}
+    - {id: pits, view2d: {type: speckle, area: [-32, -32, 32, 32], count: 30, r: [0.6, 1.6]}, paint: deep, tier: q2}

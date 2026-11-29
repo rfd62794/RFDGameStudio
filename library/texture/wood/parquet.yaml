@@ -1,0 +1,21 @@
+id: texture/wood/parquet
+type: texture
+version: 1
+name: Parquet
+tags: [wood, floor]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/wood/oak]
+body:
+  palette: palette/wood/oak
+  size: 64
+  seed: 4952
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: light_a, view2d: {type: poly, points: [[-32, 0], [0, 0], [0, 32], [-32, 32]]}, paint: light, tier: q0}
+    - {id: light_b, view2d: {type: poly, points: [[0, -32], [32, -32], [32, 0], [0, 0]]}, paint: light, tier: q0}
+    - {id: slats, view2d: {type: line, points: [[-32, 11], [0, 11]], width: 1.6, smooth: false}, paint: deep, tier: q1, repeat: {count: 2, step: [0, 11]}}
+    - {id: slats_b, view2d: {type: line, points: [[11, -32], [11, 0]], width: 1.6, smooth: false}, paint: deep, tier: q1, repeat: {count: 2, step: [11, 0]}}
+    - {id: joins, view2d: {type: line, points: [[-32, 0], [32, 0]], width: 2, smooth: false}, paint: deep, tier: q1}
+    - {id: joins_v, view2d: {type: line, points: [[0, -32], [0, 32]], width: 2, smooth: false}, paint: deep, tier: q1}

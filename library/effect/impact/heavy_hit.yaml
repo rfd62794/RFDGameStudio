@@ -1,0 +1,16 @@
+id: effect/impact/heavy_hit
+type: effect
+version: 1
+name: Heavy hit
+tags: [impact]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 1.0
+  impact: 0.3
+  layers:
+    - {type: ring, at: target_core, start: impact, life: 0.3, radius: [4, 56], width: [7, 1], colour: ember}
+    - {type: emitter, at: target_core, start: impact, count: {q0: 5, q1: 16, q2: 40, q3: 90}, shape: square, speed: [40, 170], angle: [180, 360], life: [0.3, 0.7], size: [2, 3], colour: [steel, dust], gravity: 300, spin: 360}
+    - {type: flash, start: impact, life: 0.1, alpha: 0.35, colour: flash}
+    - {type: shake, start: impact, life: 0.22, pixels: 5}

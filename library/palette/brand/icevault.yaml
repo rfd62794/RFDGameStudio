@@ -1,0 +1,8 @@
+id: palette/brand/icevault
+type: palette
+version: 1
+name: Icevault brand
+tags: [brand, mech]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  colours: {plate: "#5fb4e8", light: "#d8f3ff", dark: "#2a5a86", joint: "#46607f", visor: "#0f2138", glow: "#8ffcff"}

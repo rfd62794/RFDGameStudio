@@ -1,0 +1,20 @@
+id: texture/organic/leaves
+type: texture
+version: 1
+name: Leaf litter
+tags: [organic, nature]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/organic/leaf]
+body:
+  palette: palette/organic/leaf
+  size: 64
+  seed: 187
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: big, view2d: {type: oval, at: [-14, 12], size: [26, 14], turn: 30}, paint: deep, tier: q0}
+    - {id: big_b, view2d: {type: oval, at: [16, -10], size: [24, 13], turn: -35}, paint: light, tier: q0}
+    - {id: small, view2d: {type: oval, at: [18, 20], size: [14, 8], turn: -10}, paint: deep, tier: q1}
+    - {id: small_b, view2d: {type: oval, at: [-20, -20], size: [15, 8], turn: 60}, paint: light, tier: q1}
+    - {id: veins, view2d: {type: speckle, area: [-32, -32, 32, 32], count: 18, r: [0.6, 1.4]}, paint: light, tier: q2}

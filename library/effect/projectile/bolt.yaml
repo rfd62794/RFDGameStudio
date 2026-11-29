@@ -1,0 +1,15 @@
+id: effect/projectile/bolt
+type: effect
+version: 1
+name: Energy bolt
+tags: [projectile]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 0.8
+  impact: 0.3
+  layers:
+    - {type: beam, at: source_core, to: target_core, start: start, life: 0.3, width: 4, colour: [shield, flash]}
+    - {type: ring, at: target_core, start: impact, life: 0.25, radius: [3, 24], width: [4, 1], colour: shield}
+    - {type: emitter, at: target_core, start: impact, count: {q0: 2, q1: 8, q2: 18, q3: 36}, shape: dot, speed: [40, 120], angle: [0, 360], life: [0.2, 0.4], size: [2, 3], colour: [shield, flash], drag: 2}

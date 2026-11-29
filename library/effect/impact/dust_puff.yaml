@@ -1,0 +1,13 @@
+id: effect/impact/dust_puff
+type: effect
+version: 1
+name: Dust puff
+tags: [impact]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 0.8
+  impact: 0
+  layers:
+    - {type: emitter, at: ground, start: start, count: {q0: 4, q1: 10, q2: 22, q3: 44}, shape: smoke, speed: [15, 55], angle: [180, 360], life: [0.35, 0.75], size: [4, 8], colour: dust, drag: 3, end_scale: 1.6, alpha: 0.7, spread: 24}

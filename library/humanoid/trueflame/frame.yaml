@@ -1,0 +1,41 @@
+id: humanoid/trueflame/frame
+type: humanoid
+version: 1
+name: Trueflame
+tags: [mech, trueflame]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default]}
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/brand/trueflame, part/trueflame/arm, part/trueflame/head, part/trueflame/leg, part/trueflame/torso]
+body:
+  body_plan: biped mech
+  profile: humanoid
+  seed: 75
+  design: {width: 356, height: 340, origin: [178, 326]}
+  line: 1.15
+  ground: {rx: 92, at: [0, 2]}
+  particles: ember
+  views: {symmetric: true, left: {project: false}, right: {project: false}}
+  mark: [plate, dark, glow]
+  anchors: {head: [0, 242], core: [0, 180], top: [0, 300], neck: [0, 216]}
+  palettes:
+    default: palette/brand/trueflame
+  skeleton:
+    pelvis: {at: [0, 122], role: core}
+    hip_l: {at: [17, 122], role: leg_l}
+    hip_r: {at: [-17, 122], role: leg_r}
+    shoulder_l: {parent: pelvis, at: [52, 76], role: arm_l}
+    shoulder_r: {parent: pelvis, at: [-52, 76], role: arm_r}
+    neck: {parent: pelvis, at: [0, 94], role: head}
+  parts:
+    - {id: leg_left, joint: hip_l, use: {asset: part/trueflame/leg}}
+    - {id: leg_right, joint: hip_r, use: {asset: part/trueflame/leg, flip: true}}
+    - {id: torso, joint: pelvis, use: {asset: part/trueflame/torso}}
+    - {id: arm_left, joint: shoulder_l, use: {asset: part/trueflame/arm}}
+    - {id: arm_right, joint: shoulder_r, use: {asset: part/trueflame/arm, flip: true}}
+    - {id: head, joint: neck, use: {asset: part/trueflame/head}}
+  poses:
+    idle: {}
+    triumph: {pelvis: {move: [0, 3]}}
+    beaten: {pelvis: {move: [0, -7]}, neck: {move: [0, -3]}}

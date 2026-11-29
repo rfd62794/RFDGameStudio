@@ -1,0 +1,32 @@
+id: structure/farm/fence
+type: structure
+version: 1
+name: Rail fence
+tags: [farm, structure]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, white]}
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [texture/wood/grain]
+body:
+  seed: 7303
+  body_plan: fence
+  profile: prop
+  design: {width: 180, height: 96, origin: [90, 82]}
+  ground: {rx: 82}
+  particles: leaf
+  mark: [wood, light, deep]
+  palettes:
+    default: {wood: "#a8743c", light: "#d8a868", deep: "#5a3418"}
+    white: {wood: "#c8d4e6", light: "#ffffff", deep: "#6a7894"}
+  views: {symmetric: true}
+  parts:
+    - {id: rail_low, form: {type: box, at: [0, 22, -6], size: [164, 10, 8], round: 3}, paint: wood, tone: -0.1}
+    - {id: rail_high, form: {type: box, at: [0, 46, -6], size: [164, 10, 8], round: 3}, paint: wood, tex: [{id: boards, view2d: {type: fill, texture: texture/wood/grain, scale: 0.5}, tier: q3}], out: [worn]}
+    - {id: rail_broken, form: {type: box, at: [-6, 38, -6], size: [150, 10, 8], round: 3, turn: -8}, paint: wood, tone: -0.2, in: [worn]}
+    - {id: post, form: {type: extrude, depth: 14, points: [[-82, 0], [-68, 0], [-68, 58], [-75, 68], [-82, 58]]}, paint: wood, repeat: {count: 4, step: [50, 0]}, major: true}
+    - {id: nails, view2d: {type: dots, points: [[-75, 46], [-25, 46], [25, 46], [75, 46], [-75, 22], [-25, 22], [25, 22], [75, 22]], r: 2.2}, paint: deep, tier: q2}
+    - {id: grain, view2d: {type: tufts, points: [[-70, 0], [70, 0]], count: 14, size: 9, turn: 90, width: 2}, paint: light, tier: q2}
+  poses:
+    idle: {}
+    worn: {}

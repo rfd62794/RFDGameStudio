@@ -1,0 +1,58 @@
+id: part/mirefaith/arm
+type: part
+version: 1
+name: Mirefaith arm
+tags: [mech, mirefaith, arm]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default]}
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/brand/mirefaith]
+body:
+  seed: 34460
+  body_plan: mech arm
+  profile: humanoid
+  design: {width: 180, height: 270, origin: [52, 124]}
+  line: 1.05
+  particles: leaf
+  mark: [plate, dark, glow]
+  anchors: {shoulder: [0, 0], elbow: [24, -46], hand: [36, -96]}
+  palettes:
+    default: palette/brand/mirefaith
+  skeleton:
+    shoulder: {at: [0, 0], role: arm_l}
+    elbow: {parent: shoulder, at: [24, -46], role: arm_l}
+    fist: {parent: elbow, at: [10, -46], role: hand_l}
+    censer: {parent: fist, at: [0, -8]}
+  parts:
+    - {id: mark, joint: shoulder, form: {type: extrude, depth: 24, smooth: true, tension: 0.4, points: [[-10, 12], [14, 16], [24, -6], [36, -44], [44, -84], [44, -100], [48, -112], [40, -128], [26, -126], [24, -112], [28, -98], [22, -84], [12, -48], [-2, -18]]}, paint: plate, max_tier: q0}
+    - {id: upper, joint: shoulder, form: {type: taper, points: [[0, 0], [10, -24], [24, -46]], radii: [10, 7, 7]}, paint: wood, tier: q1}
+    - id: sleeve
+      joint: elbow
+      form: {type: extrude, depth: 30, smooth: true, tension: 0.3, points: [[-8, 6], [8, 8], [26, -38], [14, -34], [8, -48], [-2, -36], [-16, -42]]}
+      paint: cloth
+      tier: q1
+      major: true
+      tex:
+        - {id: trim, view2d: {type: line, points: [[-14, -34], [-2, -30], [8, -38], [14, -28], [24, -32]], width: 2.6, smooth: false}, paint: light, tier: q2}
+        - {id: weave, view2d: {type: grain, area: [-10, -28, 14, 0], count: 6, width: 0.9}, paint: light, opacity: 0.35}
+    - id: pad
+      joint: shoulder
+      form: {type: extrude, depth: 30, smooth: true, tension: 0.6, points: [[-12, 6], [0, 20], [20, 18], [30, 0], [22, -12], [6, -8], [-8, -10]]}
+      paint: plate
+      tier: q1
+      major: true
+      tex:
+        - {id: bark, view2d: {type: grain, area: [-8, -6, 24, 14], count: 6, width: 1.2}, paint: dark}
+        - {id: moss, view2d: {type: speckle, area: [-4, 6, 24, 18], count: 14, r: [0.8, 2.4]}, paint: light}
+    - {id: sprout, joint: shoulder, view2d: {type: line, points: [[10, 17], [12, 34], [24, 38]], width: 3.6, ink: true}, paint: wood, sil: true, tier: q2}
+    - {id: leaf, joint: shoulder, view2d: {type: oval, at: [26, 40], size: [13, 8], turn: 24}, paint: light, flat: false, edge: true, sil: true, tier: q2}
+    - {id: hand, joint: fist, form: {type: ellipsoid, at: [0, 0, 6], size: [20, 18, 16]}, paint: wood, tier: q1}
+    - {id: fingers, joint: fist, view2d: {type: line, points: [[-6, -4], [-14, -14], [-10, -20]], width: 4, ink: true}, paint: wood, sil: true, tier: q2}
+    - {id: chain, joint: censer, view2d: {type: line, points: [[0, 0], [1, -14]], width: 3, ink: true}, paint: wood, sil: true, tier: q1}
+    - {id: orb, joint: censer, form: {type: ellipsoid, at: [2, -24, 4], size: [27, 26, 22]}, paint: dark, tier: q1, tex: [{id: slit_a, view2d: {type: line, points: [[-6, -22], [10, -22]], width: 3.4}, paint: glow, tier: q2}, {id: slit_b, view2d: {type: line, points: [[-3, -30], [7, -30]], width: 3}, paint: glow, tier: q2}]}
+    - {id: smoke_glow, joint: censer, view2d: {type: glow, at: [2, -24], r: 24}, paint: glow, tier: q3, out: [beaten]}
+  poses:
+    idle: {}
+    triumph: {shoulder: {rotate: 100}, elbow: {rotate: 36}, censer: {rotate: -150}}
+    beaten: {shoulder: {rotate: -14}, elbow: {rotate: -12}}

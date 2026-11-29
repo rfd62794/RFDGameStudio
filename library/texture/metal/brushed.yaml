@@ -1,0 +1,17 @@
+id: texture/metal/brushed
+type: texture
+version: 1
+name: Brushed metal
+tags: [metal]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/metal/steel]
+body:
+  palette: palette/metal/steel
+  size: 64
+  seed: 7091
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: coarse, view2d: {type: grain, area: [-32, -30, 32, 30], count: 12, width: 1.6}, paint: light, tier: q0}
+    - {id: fine, view2d: {type: grain, area: [-32, -32, 32, 32], count: 28, width: 0.7}, paint: deep, tier: q2}

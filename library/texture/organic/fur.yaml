@@ -1,0 +1,19 @@
+id: texture/organic/fur
+type: texture
+version: 1
+name: Fur
+tags: [organic]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/organic/fur_fox]
+body:
+  palette: palette/organic/fur_fox
+  size: 64
+  seed: 643
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: under, view2d: {type: tufts, points: [[-30, 16], [30, 16]], count: 6, size: 13, turn: -100, width: 2.6}, paint: deep, tier: q0}
+    - {id: mid, view2d: {type: tufts, points: [[-22, -6], [26, -6]], count: 6, size: 13, turn: -80, width: 2.2}, paint: light, tier: q1}
+    - {id: low, view2d: {type: tufts, points: [[-30, -22], [30, -22]], count: 7, size: 11, turn: -95, width: 2}, paint: deep, tier: q1}
+    - {id: fine, view2d: {type: tufts, points: [[-28, 30], [28, 30]], count: 9, size: 8, turn: -85, width: 1.2}, paint: light, tier: q3}

@@ -1,0 +1,59 @@
+id: part/trueflame/leg
+type: part
+version: 1
+name: Trueflame leg
+tags: [mech, trueflame, leg]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default]}
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/brand/trueflame]
+body:
+  seed: 65456
+  body_plan: mech leg
+  profile: humanoid
+  design: {width: 110, height: 150, origin: [32, 22]}
+  line: 1.05
+  particles: ember
+  mark: [plate, dark, glow]
+  anchors: {hip: [0, 0], knee: [28, -40], foot: [22, -114]}
+  palettes:
+    default: palette/brand/trueflame
+  skeleton:
+    hip: {at: [0, 0], role: leg_l}
+    knee: {parent: hip, at: [28, -40], role: leg_l}
+    ankle: {parent: knee, at: [-22, -42], role: leg_l}
+    foot: {parent: ankle, at: [16, -28], role: leg_l}
+  parts:
+    - {id: mark, joint: hip, form: {type: extrude, depth: 26, points: [[-10, 8], [16, 2], [44, -42], [20, -78], [32, -106], [46, -120], [28, -112], [22, -120], [14, -112], [0, -120], [10, -104], [-6, -80], [14, -44], [-10, -12]]}, paint: plate, max_tier: q0}
+    - id: thigh
+      joint: hip
+      form: {type: taper, points: [[0, 0], [28, -40]], radii: [14, 9]}
+      paint: plate
+      tier: q1
+      major: true
+      tex:
+        - {id: stripe, view2d: {type: line, points: [[6, -6], [24, -32]], width: 4}, paint: light, tier: q2}
+    - {id: shin, joint: knee, form: {type: taper, points: [[0, 0], [-22, -42]], radii: [8, 6]}, paint: joint, tier: q1}
+    - {id: knee_spike, joint: knee, form: {type: extrude, depth: 8, points: [[-2, 8], [22, 6], [4, -10]]}, paint: light, tier: q2}
+    - id: metatarsus
+      joint: ankle
+      form: {type: extrude, depth: 22, points: [[-9, 6], [6, 4], [23, -24], [12, -31], [-2, -12]]}
+      paint: plate
+      tier: q1
+      major: true
+      tex:
+        - {id: guard, view2d: {type: poly, points: [[-12, -10], [26, -12], [26, -34], [-12, -34]]}, paint: dark, flat: false, tier: q2}
+        - {id: vein, view2d: {type: line, points: [[0, -2], [8, -10], [8, -15]], width: 2, smooth: false}, paint: glow, tier: q3}
+    - {id: knee_hub, joint: knee, view2d: {type: oval, at: [0, 0], size: [18, 18]}, paint: dark, flat: false, edge: true, tier: q1}
+    - {id: ankle_hub, joint: ankle, view2d: {type: oval, at: [0, 0], size: [13, 13]}, paint: dark, flat: false, edge: true, tier: q2}
+    - {id: toe_back, joint: foot, form: {type: taper, points: [[-4, 0, -4], [-22, -10, -4]], radii: [6, 0.8]}, paint: glow, tone: -0.15, tier: q2}
+    - {id: toe_mid, joint: foot, form: {type: taper, points: [[0, -2, 2], [2, -13, 2]], radii: [7, 0.8]}, paint: glow, tier: q2}
+    - {id: toe_front, joint: foot, form: {type: taper, points: [[4, 0, 6], [26, -10, 6]], radii: [7, 0.8]}, paint: glow, tier: q1}
+    - {id: foot_cap, joint: foot, form: {type: ellipsoid, at: [0, 0, 8], size: [20, 16, 18]}, paint: dark, tier: q2}
+    - {id: hip_ball, joint: hip, view2d: {type: oval, at: [0, 0], size: [16, 16]}, paint: dark, flat: false, edge: true, tier: q2}
+    - {id: knee_light, joint: knee, view2d: {type: oval, at: [0, 0], size: [6, 6]}, paint: glow, tier: q2}
+  poses:
+    idle: {}
+    triumph: {}
+    beaten: {hip: {rotate: 3}, knee: {rotate: -6}}

@@ -1,0 +1,14 @@
+id: effect/projectile/lock_beam
+type: effect
+version: 1
+name: Lock-on beam
+tags: [projectile]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 1.0
+  impact: 0.5
+  layers:
+    - {type: reticle, at: target_core, start: start, life: 0.5, radius: [46, 12], colour: danger}
+    - {type: beam, at: source_core, to: target_core, start: impact, life: 0.22, width: 3, colour: [danger, flash]}

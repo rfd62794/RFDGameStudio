@@ -1,0 +1,46 @@
+id: structure/town/door
+type: structure
+version: 1
+name: Dungeon door
+tags: [town, cave, door]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, moss, royal]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 23295
+  body_plan: door
+  profile: prop
+  design: {width: 180, height: 190, origin: [90, 174]}
+  ground: {rx: 82}
+  particles: spark
+  mark: [wood, stone, iron]
+  anchors: {handle: [24, 62]}
+  palettes:
+    default: {wood: "#9a6030", grain: "#56321a", stone: "#8c8ea8", dark: "#4c4e6c", iron: "#5a6280", gold: "#ffc83a", void: "#140e24", glow: "#b080ff"}
+    moss: {wood: "#6a7a40", grain: "#36401e", stone: "#90a088", dark: "#4e6050", iron: "#50604a", gold: "#ffe27a", void: "#0a1a14", glow: "#7affb0"}
+    royal: {wood: "#8a3450", grain: "#501a30", stone: "#c0b49c", dark: "#7a6e60", iron: "#d0982a", gold: "#fff0a0", void: "#1c0a18", glow: "#ff9ad0"}
+  views: {symmetric: false}
+  parts:
+    - {id: arch, form: {type: extrude, depth: 30, points: [[-76, 0], [-76, 104], [-62, 134], [-34, 154], [0, 160], [34, 154], [62, 134], [76, 104], [76, 0]]}, paint: stone, major: true, tex: [{id: blocks, view2d: {type: bricks, area: [-76, 0, 76, 160], size: [26, 18], width: 1.8}, paint: dark}, {id: grit, view2d: {type: speckle, area: [-72, 4, 72, 150], count: 40, r: [0.7, 1.8]}, paint: dark}]}
+    - {id: voussoir, view2d: {type: line, points: [[-64, 110], [-76, 118]], width: 2.4}, repeat: {count: 7, turn: -21, pivot: [0, 82]}, paint: dark, tier: q2}
+    - {id: hollow, view2d: {type: poly, points: [[-52, 0], [-52, 96], [-40, 120], [-20, 134], [0, 138], [20, 134], [40, 120], [52, 96], [52, 0]]}, paint: void, edge: true}
+    - {id: glow, view2d: {type: glow, at: [0, 66], r: 62}, paint: glow, opacity: 0.85, in: [open], tier: q1}
+    - id: leaf
+      form: {type: extrude, depth: 8, at: [0, 0, 18], points: [[-48, 0], [-48, 94], [-37, 116], [-19, 129], [0, 133], [19, 129], [37, 116], [48, 94], [48, 0]]}
+      paint: wood
+      major: true
+      out: [open]
+      tex:
+        - {id: planks, view2d: {type: line, points: [[-32, 0], [-32, 126]], width: 2.4}, repeat: {count: 5, step: [16, 0]}, paint: grain, tier: q1}
+        - {id: grain, view2d: {type: grain, area: [-46, 4, 46, 120], count: 22, width: 0.9}, paint: grain, opacity: 0.55}
+        - {id: strap_low, form: {type: box, at: [0, 26, 5], size: [100, 12, 4]}, paint: iron, tier: q0}
+        - {id: strap_high, form: {type: box, at: [0, 92, 5], size: [100, 12, 4]}, paint: iron, tier: q0}
+        - {id: studs, view2d: {type: dots, points: [[-38, 26], [-20, 26], [-2, 26], [-38, 92], [-20, 92], [-2, 92], [38, 92], [38, 26]], r: 2.8}, paint: gold, tier: q2}
+    - {id: swung, view2d: {type: poly, points: [[-52, 0], [-52, 96], [-40, 120], [-30, 108], [-26, 90], [-26, 14]]}, paint: wood, flat: false, edge: true, in: [open]}
+    - {id: knocker, view2d: {type: oval, at: [24, 62], size: [18, 18]}, paint: gold, flat: false, edge: true, tier: q1, out: [open]}
+    - {id: knocker_hole, view2d: {type: oval, at: [24, 61], size: [9, 9]}, paint: wood, edge: true, tier: q1, out: [open]}
+    - {id: step, form: {type: box, at: [0, 3, 30], size: [128, 9, 20], round: 2}, paint: dark, tier: q1}
+  poses:
+    idle: {}
+    open: {}

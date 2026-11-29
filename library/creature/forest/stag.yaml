@@ -1,0 +1,86 @@
+id: creature/forest/stag
+type: creature
+version: 1
+name: Stag
+tags: [forest, animal]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, white, twilight]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 38223
+  body_plan: four legs
+  profile: quadruped
+  design: {width: 228, height: 206, origin: [130, 196]}
+  ground: {rx: 66}
+  particles: leaf
+  mark: [coat, cream, antler]
+  anchors: {head: [-56, 130], mouth: [-82, 114], top: [-36, 186]}
+  palettes:
+    default: {coat: "#c0763c", cream: "#f8e6c4", antler: "#e8c98e", hoof: "#5a3430", nose: "#3c2230", eye: "#5a2f0a"}
+    white: {coat: "#dfe4f0", cream: "#ffffff", antler: "#ffd24a", hoof: "#6d7390", nose: "#4a4660", eye: "#2f74c0"}
+    twilight: {coat: "#6a60a8", cream: "#cfc4f4", antler: "#7ff0d8", hoof: "#2f2858", nose: "#221b45", eye: "#ffb02e"}
+  skeleton:
+    body: {at: [0, 80], role: core}
+    neck: {parent: body, at: [-30, 6]}
+    head: {parent: neck, at: [-24, 44], role: head}
+    leg_fl: {at: [-34, 76], role: leg_fl}
+    leg_bl: {at: [38, 80], role: leg_bl}
+    leg_fr: {at: [-18, 72], role: leg_fr}
+    leg_br: {at: [26, 76], role: leg_br}
+    tail: {parent: body, at: [44, 8], role: tail}
+  parts:
+    - {id: leg_far_fore, joint: leg_fr, form: {type: taper, points: [[0, 0, -14], [0, -32, -14], [4, -50, -14], [2, -67, -14]], radii: [8, 4.5, 4, 4.5]}, paint: coat, tone: -0.36, tier: q1}
+    - {id: leg_far_hind, joint: leg_br, form: {type: taper, points: [[0, 0, -14], [10, -30, -14], [-2, -50, -14], [2, -71, -14]], radii: [10, 5, 4, 4.5]}, paint: coat, tone: -0.36, tier: q1}
+    - {id: tail, joint: tail, form: {type: extrude, smooth: true, depth: 14, points: [[-4, 4], [10, 16], [14, 6], [8, -8]]}, paint: cream}
+    - id: body
+      joint: body
+      form: {type: extrude, smooth: true, depth: 44, points: [[-40, 14], [-10, 20], [22, 18], [44, 12], [52, -4], [42, -20], [16, -22], [-12, -19], [-34, -20], [-46, -4]]}
+      paint: coat
+      major: true
+      tex:
+        - {id: rump, view2d: {type: oval, at: [50, -2], size: [26, 36]}, paint: cream, flat: false, tier: q2}
+        - {id: belly, view2d: {type: oval, at: [-2, -24], size: [76, 18]}, paint: cream, flat: false, tier: q1}
+        - {id: spots, view2d: {type: dots, points: [[-10, 11], [1, 8], [12, 12], [23, 8], [33, 11], [6, 0], [18, -1], [29, 1]], r: 2.6}, paint: cream, tier: q2}
+        - {id: chest_fur, view2d: {type: tufts, points: [[-42, 4], [-34, -10], [-24, -15]], count: 6, size: 8, turn: -100}, paint: cream}
+        - {id: back_fur, view2d: {type: tufts, points: [[-26, 14], [10, 16], [40, 8]], count: 10, size: 6, turn: -40}, paint: nose, opacity: 0.35}
+    - id: leg_near_fore
+      joint: leg_fl
+      form: {type: taper, points: [[0, 0, 12], [-4, -34, 12], [-6, -54, 12], [-5, -70, 12]], radii: [10, 5.5, 4.2, 4.8]}
+      paint: coat
+    - id: leg_near_hind
+      joint: leg_bl
+      form: {type: taper, points: [[0, 0, 12], [14, -30, 12], [2, -52, 12], [7, -74, 12]], radii: [14, 6.5, 4.4, 5]}
+      paint: coat
+    - {id: hoof_fore, joint: leg_fl, form: {type: extrude, depth: 10, points: [[-12, -76], [1, -76], [-2, -67], [-9, -67]]}, paint: hoof, tier: q1}
+    - {id: hoof_hind, joint: leg_bl, form: {type: extrude, depth: 10, points: [[0, -80], [14, -80], [11, -71], [4, -71]]}, paint: hoof, tier: q1}
+    - {id: antler_far, joint: head, view2d: {type: line, points: [[8, 9], [18, 28], [36, 34], [48, 48]], width: 4.4, ink: true}, paint: antler, tone: -0.3, sil: true}
+    - id: neck
+      joint: neck
+      form: {type: taper, points: [[4, -4, 4], [-14, 20, 4], [-22, 40, 4]], radii: [18, 11, 9.5]}
+      paint: coat
+      major: true
+      tex:
+        - {id: throat, view2d: {type: poly, smooth: true, points: [[-44, 44], [-24, 30], [-12, 6], [-4, -16], [-40, -6]]}, paint: cream, flat: false, tier: q2}
+        - {id: ruff, view2d: {type: tufts, points: [[-18, 28], [-10, 8], [0, -6]], count: 7, size: 8, turn: -115}, paint: nose, opacity: 0.3}
+    - {id: ear, joint: head, form: {type: extrude, depth: 6, smooth: true, tension: 0.7, points: [[4, 6], [18, 18], [33, 16], [22, 4], [10, -2]]}, paint: coat, tier: q1, tex: [{id: inner, view2d: {type: poly, smooth: true, points: [[12, 7], [28, 14], [18, 4]]}, paint: cream, tier: q2}]}
+    - id: head
+      joint: head
+      form: {type: extrude, smooth: true, tension: 0.6, depth: 24, points: [[10, 12], [-6, 13], [-18, 4], [-32, -9], [-33, -17], [-24, -21], [-10, -16], [4, -12], [14, -2]]}
+      paint: coat
+      major: true
+      tex:
+        - {id: muzzle, view2d: {type: oval, at: [-28, -16], size: [24, 15], turn: 35}, paint: cream, flat: false, tier: q1}
+        - {id: brow_patch, view2d: {type: oval, at: [-6, 2], size: [15, 13]}, paint: cream, tier: q2}
+    - {id: nose, joint: head, view2d: {type: oval, at: [-31, -11], size: [10, 8], turn: 30}, paint: nose, edge: true, tier: q1}
+    - {id: eye, joint: head, view2d: {type: eye, at: [-6, 1], r: 5.6, iris: eye, look: [-0.3, -0.1]}}
+    - {id: antler, joint: head, view2d: {type: line, points: [[-1, 11], [-6, 29], [4, 43], [20, 49]], width: 5.4, ink: true}, paint: antler, sil: true}
+    - {id: tine_low, joint: head, view2d: {type: line, points: [[-5, 24], [-20, 30], [-26, 42]], width: 4.2, ink: true}, paint: antler, sil: true}
+    - {id: tine_high, joint: head, view2d: {type: line, points: [[4, 43], [-4, 54]], width: 4, ink: true}, paint: antler, sil: true, tier: q1}
+    - {id: tine_far, joint: head, view2d: {type: line, points: [[27, 33], [28, 49]], width: 3.6, ink: true}, paint: antler, tone: -0.3, sil: true, tier: q2}
+    - {id: antler_ridge, joint: head, view2d: {type: dots, points: [[-4, 17], [-5, 30], [0, 39], [11, 45]], r: 1.1}, paint: hoof, tier: q3}
+  views: {facing: left, symmetric: true, right: {mirror: true}}
+  poses:
+    idle: {}
+    graze: {neck: {rotate: 84}, head: {rotate: -30}}
+    alert: {neck: {rotate: -10}, head: {rotate: 6}}

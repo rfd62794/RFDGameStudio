@@ -1,0 +1,87 @@
+id: layout/screen/path_map
+type: layout
+version: 1
+name: Path map
+tags: [screen]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  use: run map
+  trees:
+    handheld:
+      direction: column
+      children:
+      - {id: title, flex: 52}
+      - flex: 388
+        children:
+        - {id: map, flex: 6}
+        - flex: 1
+          direction: row
+          children:
+          - {id: risk, flex: 2}
+          - {id: resources, flex: 3}
+      - {id: hints, flex: 40}
+    phone:
+      direction: column
+      children:
+      - {id: title, flex: 60}
+      - flex: 720
+        children:
+        - {id: map, flex: 7}
+        - {id: risk, flex: 1}
+        - {id: resources, flex: 1}
+      - {id: hints, flex: 64}
+    desktop:
+      direction: column
+      children:
+      - {id: title, flex: 56}
+      - flex: 620
+        direction: row
+        children:
+        - {id: map, flex: 4}
+        - flex: 1
+          children:
+          - {id: risk, flex: 1}
+          - {id: detail, flex: 3}
+          - {id: resources, flex: 3}
+      - {id: hints, flex: 44}
+  regions:
+    title:
+      component: titleBar
+      title: Night run
+      stats:
+      - {icon: pin, value: 3/7}
+    map:
+      component: map
+      cursor: b2
+      nodes:
+      - {id: start, at: [0, 0.5], icon: home, state: done, label: Camp}
+      - {id: a1, at: [0.33, 0.15], icon: sword, state: done, label: Yard}
+      - {id: a2, at: [0.33, 0.85], icon: chest, state: open, label: Cache, risk: low}
+      - {id: b1, at: [0.66, 0.1], icon: flame, state: current, label: Furnace, risk: high}
+      - {id: b2, at: [0.66, 0.6], icon: question, state: open, label: Signal, risk: medium}
+      - {id: end, at: [1, 0.4], icon: skull, state: locked, label: Warden}
+      edges:
+      - {from: start, to: a1}
+      - {from: start, to: a2}
+      - {from: a1, to: b1}
+      - {from: a1, to: b2}
+      - {from: a2, to: b2}
+      - {from: b1, to: end}
+      - {from: b2, to: end}
+    risk: {component: riskBadge, level: medium}
+    detail:
+      component: panel
+      title: Signal
+      lines: [Something is still broadcasting., 'Reward: rare part']
+    resources:
+      component: resources
+      items:
+      - {icon: heart, value: 34, max: 50, tone: bad}
+      - {icon: bolt, value: 6, max: 9, tone: warn}
+    hints:
+      component: footerHints
+      hints:
+      - {key: DPAD, label: Move}
+      - {key: A, label: Choose}
+      - {key: B, label: Back}
+      - {key: START, label: Menu}

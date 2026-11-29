@@ -1,0 +1,41 @@
+id: humanoid/mirefaith/frame
+type: humanoid
+version: 1
+name: Mirefaith
+tags: [mech, mirefaith]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default]}
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [part/mirefaith/arm, part/mirefaith/head, part/mirefaith/leg, part/mirefaith/torso]
+body:
+  body_plan: biped mech
+  profile: humanoid
+  seed: 105
+  design: {width: 356, height: 340, origin: [178, 326]}
+  line: 1.15
+  ground: {rx: 92, at: [0, 2]}
+  particles: leaf
+  views: {symmetric: true, left: {project: false}, right: {project: false}}
+  mark: [plate, dark, glow]
+  anchors: {head: [0, 236], core: [0, 180], top: [0, 300], neck: [0, 210]}
+  palettes:
+    default: {plate: "#6f9a56", dark: "#3a5a45", glow: "#e4ff6a"}
+  skeleton:
+    pelvis: {at: [0, 122], role: core}
+    hip_l: {at: [22, 122], role: leg_l}
+    hip_r: {at: [-22, 122], role: leg_r}
+    shoulder_l: {parent: pelvis, at: [48, 72], role: arm_l}
+    shoulder_r: {parent: pelvis, at: [-48, 72], role: arm_r}
+    neck: {parent: pelvis, at: [0, 88], role: head}
+  parts:
+    - {id: leg_left, joint: hip_l, use: {asset: part/mirefaith/leg}}
+    - {id: leg_right, joint: hip_r, use: {asset: part/mirefaith/leg, flip: true}}
+    - {id: torso, joint: pelvis, use: {asset: part/mirefaith/torso}}
+    - {id: arm_left, joint: shoulder_l, use: {asset: part/mirefaith/arm}}
+    - {id: arm_right, joint: shoulder_r, use: {asset: part/mirefaith/arm, flip: true}}
+    - {id: head, joint: neck, use: {asset: part/mirefaith/head}}
+  poses:
+    idle: {}
+    triumph: {pelvis: {move: [0, 3]}}
+    beaten: {pelvis: {move: [0, -7]}, neck: {move: [0, -3]}}

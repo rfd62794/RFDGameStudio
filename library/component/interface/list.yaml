@@ -1,0 +1,35 @@
+id: component/interface/list
+type: component
+version: 1
+name: list
+tags: [interface]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+uses: [part/icevault/arm, part/mirefaith/arm, part/prismworks/arm, part/quicksilver/arm, part/tidalcapital/arm, part/trueflame/arm]
+body:
+  renderer: list
+  use: Rows with a cursor that scrolls
+  focusable: true
+  examples:
+  - name: parts
+    size: [320, 300]
+    props:
+      component: list
+      title: Arms
+      cursor: 1
+      items:
+      - {label: Frost mitt, detail: Guard 14, art: part/icevault/arm}
+      - {label: Ember claw, detail: Power 18, art: part/trueflame/arm, value: New, tone: good}
+      - {label: Prism lance, detail: Reach 21, art: part/prismworks/arm}
+      - {label: Anchor hoist, detail: Weight 25, art: part/tidalcapital/arm}
+      - {label: Root censer, detail: Locked, art: part/mirefaith/arm, disabled: true}
+      - {label: Wire pincer, detail: Speed 17, art: part/quicksilver/arm}
+  - name: settings
+    size: [380, 220]
+    props:
+      component: list
+      cursor: 0
+      items:
+      - {label: Sound, toggle: true, icon: sound}
+      - {label: Volume, slider: 0.6}
+      - {label: Text size, value: Large}
+      - {label: Flash effects, toggle: false}

@@ -1,0 +1,14 @@
+id: effect/ambient/bubbles
+type: effect
+version: 1
+name: Bubbles
+tags: [ambient]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 2.4
+  impact: 0
+  loop: true
+  layers:
+    - {type: emitter, at: ground, start: start, count: {q0: 3, q1: 7, q2: 16, q3: 30}, shape: dot, speed: [18, 40], angle: [262, 278], life: [1.0, 2.0], size: [2, 5], colour: [shield, flash], spread: 80, alpha: 0.6, end_scale: 1.2}

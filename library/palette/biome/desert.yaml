@@ -1,0 +1,8 @@
+id: palette/biome/desert
+type: palette
+version: 1
+name: Desert
+tags: [biome]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  colours: {base: "#ecd08a", light: "#fff0bc", deep: "#b88c48"}

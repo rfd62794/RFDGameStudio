@@ -1,0 +1,14 @@
+id: effect/ambient/smoke
+type: effect
+version: 1
+name: Smoke
+tags: [ambient]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 2.4
+  impact: 0
+  loop: true
+  layers:
+    - {type: emitter, at: source_core, start: start, count: {q0: 3, q1: 8, q2: 18, q3: 36}, shape: smoke, speed: [12, 30], angle: [255, 285], life: [1.1, 2.0], size: [5, 10], colour: smoke, gravity: -12, spread: 14, end_scale: 2.2, alpha: 0.45}

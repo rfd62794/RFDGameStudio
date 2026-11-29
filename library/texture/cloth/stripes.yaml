@@ -1,0 +1,17 @@
+id: texture/cloth/stripes
+type: texture
+version: 1
+name: Awning stripes
+tags: [cloth]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/cloth/crimson]
+body:
+  palette: palette/cloth/crimson
+  size: 64
+  seed: 8207
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: stripe, view2d: {type: poly, points: [[-24, -32], [-8, -32], [-8, 32], [-24, 32]]}, paint: light, tier: q0, repeat: {count: 2, step: [32, 0]}}
+    - {id: hem, view2d: {type: speckle, area: [-32, -32, 32, 32], count: 22, r: [0.5, 1]}, paint: deep, tier: q3}

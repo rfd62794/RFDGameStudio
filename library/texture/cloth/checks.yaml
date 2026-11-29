@@ -1,0 +1,18 @@
+id: texture/cloth/checks
+type: texture
+version: 1
+name: Checks
+tags: [cloth]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/cloth/crimson]
+body:
+  palette: palette/cloth/crimson
+  size: 64
+  seed: 3464
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: a, view2d: {type: poly, points: [[-32, 0], [0, 0], [0, 32], [-32, 32]]}, paint: light, tier: q0}
+    - {id: b, view2d: {type: poly, points: [[0, -32], [32, -32], [32, 0], [0, 0]]}, paint: light, tier: q0}
+    - {id: stitch, view2d: {type: dots, points: [[-32, 0], [32, 0]], count: 11, r: 1}, paint: deep, tier: q2}

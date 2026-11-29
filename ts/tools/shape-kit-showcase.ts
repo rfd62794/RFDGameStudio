@@ -13,10 +13,10 @@ import { createLibrary, type Library } from '../src/engine/shapeKit/art/library'
 import { SIZE_PRESETS, type SizeName } from '../src/engine/shapeKit/art/render';
 import { assetProblems, costRows } from '../src/engine/shapeKit/art/report';
 import { TIERS } from '../src/engine/shapeKit/art/types';
-import { contactSheets, uiSheets } from '../src/engine/shapeKit/showcase/contact';
+import { contactSheets, librarySheets, uiSheets } from '../src/engine/shapeKit/showcase/contact';
 import { showcasePage, type ByteRow, type CostSummary } from '../src/engine/shapeKit/showcase/page';
 import { reviewSheet } from '../src/engine/shapeKit/showcase/sheets';
-import { loadAssets, loadUi, type LoadedAsset } from './shapeKit/load';
+import { loadAssets, loadData, loadUi, type LoadedAsset } from './shapeKit/load';
 
 const BAKED: SizeName[] = ['icon', 'small', 'medium', 'large', 'hero', 'web'];
 
@@ -66,11 +66,12 @@ function costSummary(library: Library): CostSummary[] {
 
 async function main(): Promise<void> {
   const out = resolve(arg('--out', 'out/shape-kit'));
-  const loaded = loadAssets();
-  const library = createLibrary(loaded.map(a => a.def));
-  const ui = loadUi();
+  const data = loadData();
+  const loaded = loadAssets(data);
+  const library = createLibrary(data.assets);
+  const ui = loadUi(data);
   mkdirSync(join(out, 'sheets'), { recursive: true });
-  for (const [name, html] of Object.entries({ ...contactSheets(library), ...uiSheets(library, ui) })) {
+  for (const [name, html] of Object.entries({ ...contactSheets(library), ...uiSheets(library, ui), ...librarySheets(data, library) })) {
     writeFileSync(join(out, 'sheets', `${name}.html`), html);
   }
   const review = arg('--review', '');
@@ -87,7 +88,7 @@ async function main(): Promise<void> {
   });
   const bytes = byteRows(library, loaded, out);
   const costs = costSummary(library);
-  const html = showcasePage({ library, ui, bytes, costs, script: bundle.outputFiles[0].text });
+  const html = showcasePage({ library, data, ui, bytes, costs, script: bundle.outputFiles[0].text });
   writeFileSync(join(out, 'showcase.html'), html);
   writeFileSync(join(out, 'report.json'), JSON.stringify({
     costs, bytes,

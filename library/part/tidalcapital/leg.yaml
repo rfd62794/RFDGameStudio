@@ -1,0 +1,47 @@
+id: part/tidalcapital/leg
+type: part
+version: 1
+name: Tidalcapital leg
+tags: [mech, tidalcapital, leg]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default]}
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/brand/tidalcapital]
+body:
+  seed: 47979
+  body_plan: mech leg
+  profile: humanoid
+  design: {width: 130, height: 150, origin: [38, 22]}
+  line: 1.05
+  particles: bubble
+  mark: [plate, brass, dark]
+  anchors: {hip: [0, 0], knee: [12, -50], foot: [22, -116]}
+  palettes:
+    default: palette/brand/tidalcapital
+  skeleton:
+    hip: {at: [0, 0], role: leg_l}
+    knee: {parent: hip, at: [12, -50], role: leg_l}
+    foot: {parent: knee, at: [8, -58], role: leg_l}
+  parts:
+    - {id: mark, joint: hip, form: {type: extrude, depth: 40, points: [[-12, 8], [14, 8], [22, -46], [36, -52], [38, -92], [56, -102], [72, -121], [-26, -121], [-10, -102], [4, -94], [-4, -56], [-14, -8]]}, paint: plate, max_tier: q0}
+    - {id: rod, joint: hip, form: {type: taper, points: [[0, 0], [12, -50]], radii: [9, 9]}, paint: brass, tier: q1}
+    - id: cylinder
+      joint: knee
+      form: {type: extrude, depth: 36, points: [[-15, 6], [18, 4], [26, -48], [-8, -46]]}
+      paint: plate
+      tier: q1
+      major: true
+      tex:
+        - {id: band_a, view2d: {type: line, points: [[-18, -6], [26, -9]], width: 7}, paint: brass, tier: q2}
+        - {id: band_b, view2d: {type: line, points: [[-14, -35], [30, -38]], width: 7}, paint: brass, tier: q2}
+        - {id: window, view2d: {type: line, points: [[4, -16], [6, -28]], width: 5}, paint: glow, tier: q2}
+        - {id: patina, view2d: {type: speckle, area: [-8, -30, 18, -12], count: 10, r: [0.7, 1.8]}, paint: light, opacity: 0.7}
+    - {id: knee_gear, joint: knee, view2d: {type: star, at: [0, 0], r: [15, 11], n: 8}, paint: brass, flat: false, edge: true, sil: true, tier: q2}
+    - {id: flipper, joint: foot, form: {type: extrude, depth: 52, points: [[-14, 12], [14, 12], [34, 2], [52, -13], [38, -9], [30, -13], [16, -9], [4, -13], [-12, -9], [-34, -13], [-26, 0]]}, paint: dark, tier: q1, major: true, tex: [{id: ribs, view2d: {type: line, points: [[6, 8], [34, -8]], width: 2.4}, paint: brass, tier: q2}, {id: ribs_back, view2d: {type: line, points: [[-8, 8], [-24, -9]], width: 2.4}, paint: brass, tier: q2}]}
+    - {id: ankle, joint: foot, view2d: {type: oval, at: [0, 6], size: [20, 14]}, paint: brass, flat: false, edge: true, tier: q2}
+    - {id: hip_ball, joint: hip, view2d: {type: oval, at: [0, 0], size: [18, 18]}, paint: dark, flat: false, edge: true, tier: q2}
+  poses:
+    idle: {}
+    triumph: {}
+    beaten: {hip: {rotate: 4}, knee: {rotate: -7}}

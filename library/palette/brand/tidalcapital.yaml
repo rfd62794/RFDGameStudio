@@ -1,0 +1,8 @@
+id: palette/brand/tidalcapital
+type: palette
+version: 1
+name: Tidalcapital brand
+tags: [brand, mech]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  colours: {plate: "#2fa8a0", light: "#a8f0e0", dark: "#1c5568", brass: "#e8ac38", visor: "#0a2230", glow: "#fff08a"}

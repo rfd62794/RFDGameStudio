@@ -1,0 +1,18 @@
+id: component/interface/panel
+type: component
+version: 1
+name: panel
+tags: [interface]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  renderer: panel
+  use: Titled block of text
+  focusable: false
+  examples:
+  - name: info
+    size: [320, 130]
+    props:
+      component: panel
+      title: Orders
+      icon: info
+      lines: [Bring three cores back before the tide turns., Heat carries between fights.]

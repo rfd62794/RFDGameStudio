@@ -1,0 +1,33 @@
+id: item/loot/gem
+type: item
+version: 1
+name: Cut gem
+tags: [loot]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, sapphire, emerald, topaz]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 30405
+  body_plan: mineral
+  profile: prop
+  design: {width: 150, height: 150, origin: [75, 134]}
+  ground: {rx: 38}
+  particles: spark
+  mark: [gem, light, dark]
+  skeleton:
+    gem: {at: [0, 14]}
+  palettes:
+    default: {gem: "#e83a6a", light: "#ffc0d0", dark: "#8c1440"}
+    sapphire: {gem: "#2f7ae8", light: "#b4dcff", dark: "#12307a"}
+    emerald: {gem: "#22b86a", light: "#c0ffd8", dark: "#0a6040"}
+    topaz: {gem: "#ffb41f", light: "#fff2b0", dark: "#a05c08"}
+  views: {symmetric: true}
+  parts:
+    - {id: body, joint: gem, form: {type: extrude, depth: 40, points: [[-30, 90], [30, 90], [56, 60], [0, 0], [-56, 60]]}, paint: gem, major: true, tex: [{id: table, view2d: {type: poly, points: [[-30, 90], [30, 90], [18, 62], [-18, 62]]}, paint: light, tier: q0}, {id: left, view2d: {type: poly, points: [[-56, 60], [-30, 90], [-18, 62]]}, paint: gem, tone: 0.3, tier: q1}, {id: right, view2d: {type: poly, points: [[56, 60], [30, 90], [18, 62]]}, paint: dark, tier: q1}, {id: low_right, view2d: {type: poly, points: [[56, 60], [18, 62], [0, 0]]}, paint: dark, tier: q1}, {id: low_mid, view2d: {type: poly, points: [[-18, 62], [18, 62], [0, 0]]}, paint: gem, tier: q1}, {id: low_left, view2d: {type: poly, points: [[-56, 60], [-18, 62], [0, 0]]}, paint: gem, tone: 0.18, tier: q2}, {id: edges, view2d: {type: line, points: [[-56, 60], [-18, 62], [0, 0], [18, 62], [56, 60]], width: 1.6, smooth: false}, paint: light, opacity: 0.8, tier: q2}, {id: flash, view2d: {type: line, points: [[-22, 82], [-4, 82]], width: 4}, paint: "#ffffff", tier: q2}]}
+    - {id: aura, joint: gem, view2d: {type: glow, at: [0, 54], r: 62}, paint: gem, opacity: 0.5, tier: q3}
+    - {id: sparkle, joint: gem, view2d: {type: star, at: [-46, 94], r: [12, 3], n: 4}, paint: light, tier: q1}
+    - {id: sparkle_b, joint: gem, view2d: {type: star, at: [48, 34], r: [8, 2], n: 4}, paint: light, tier: q2}
+  poses:
+    idle: {}
+    float: {gem: {move: [0, 12], rotate: 8}}

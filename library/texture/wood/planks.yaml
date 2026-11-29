@@ -1,0 +1,21 @@
+id: texture/wood/planks
+type: texture
+version: 1
+name: Planks
+tags: [wood, floor]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/wood/oak]
+body:
+  palette: palette/wood/oak
+  size: 64
+  seed: 1201
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: seam_a, view2d: {type: line, points: [[-32, 10.7], [32, 10.7]], width: 2.4, smooth: false}, paint: deep, tier: q0}
+    - {id: seam_b, view2d: {type: line, points: [[-32, -10.7], [32, -10.7]], width: 2.4, smooth: false}, paint: deep, tier: q0}
+    - {id: seam_c, view2d: {type: line, points: [[-32, 32], [32, 32]], width: 2.4, smooth: false}, paint: deep, tier: q0}
+    - {id: butt, view2d: {type: line, points: [[-8, 10.7], [-8, 32]], width: 2.4, smooth: false}, paint: deep, tier: q1}
+    - {id: butt_b, view2d: {type: line, points: [[14, -10.7], [14, 10.7]], width: 2.4, smooth: false}, paint: deep, tier: q1}
+    - {id: grain, view2d: {type: grain, area: [-32, -32, 32, 32], count: 14, width: 0.9}, paint: light, tier: q2}

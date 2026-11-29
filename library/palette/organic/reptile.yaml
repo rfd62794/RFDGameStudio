@@ -1,0 +1,8 @@
+id: palette/organic/reptile
+type: palette
+version: 1
+name: Reptile
+tags: [organic]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  colours: {base: "#4a9c62", light: "#a8dc8c", deep: "#1f5c42"}

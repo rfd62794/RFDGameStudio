@@ -1,0 +1,21 @@
+id: component/interface/dialogue
+type: component
+version: 1
+name: dialogue
+tags: [interface]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+uses: [creature/forest/owl]
+body:
+  renderer: dialogue
+  use: Speaker, portrait, words and replies
+  focusable: true
+  examples:
+  - name: talk
+    size: [620, 180]
+    props:
+      component: dialogue
+      speaker: Old Owl
+      portrait: {art: creature/forest/owl}
+      text: The bridge washed out last night. Take the long way past the well.
+      choices: ['Where is the well?', I will manage.]
+      cursor: 0

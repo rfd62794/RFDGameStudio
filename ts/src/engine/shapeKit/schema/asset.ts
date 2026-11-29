@@ -39,6 +39,7 @@ const view2d = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('bricks'), area, size: z.tuple([pos, pos]), width: pos.optional() }),
   z.strictObject({ type: z.literal('grain'), area, count: z.number().int().positive(), width: pos.optional() }),
   z.strictObject({ type: z.literal('hexes'), area, r: pos, width: pos.optional() }),
+  z.strictObject({ type: z.literal('fill'), texture: z.string().regex(/^texture\/[a-z0-9_]+\/[a-z0-9_]+$/), scale: pos.optional() }),
 ]);
 
 export const jointRole = z.string().regex(
@@ -112,7 +113,7 @@ const viewSpec = z.strictObject({
 export const assetSchema = z.strictObject({
   asset: assetId,
   version: z.number().int().positive(),
-  kind: z.enum(['mech', 'part', 'creature', 'prop', 'item', 'icon', 'tile']),
+  kind: z.enum(['humanoid', 'part', 'creature', 'prop', 'structure', 'nature', 'item', 'icon', 'tile', 'texture']),
   name: z.string().min(1),
   body_plan: z.string().min(1),
   profile: profileName,

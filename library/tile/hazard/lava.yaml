@@ -1,0 +1,32 @@
+id: tile/hazard/lava
+type: tile
+version: 1
+name: Lava
+tags: [hazard]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  body_plan: terrain
+  profile: prop
+  seed: 91251
+  design: {width: 64, height: 64, origin: [32, 32]}
+  line: 0.32
+  particles: none
+  mark: [base, light, deep]
+  palettes:
+    default: {base: "#d8341f", light: "#ffd23f", deep: "#6e1420", hot: "#ff8a1f"}
+  skeleton:
+    wave: {at: [0, 0]}
+  parts:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base, tier: q0}
+    - {id: flow, joint: wave, view2d: {type: line, points: [[-32, 6], [-18, 14], [-4, 4], [8, -8], [22, -2], [32, 6]], width: 10}, paint: hot, tier: q0}
+    - {id: core, joint: wave, view2d: {type: line, points: [[-32, 6], [-18, 14], [-4, 4], [8, -8], [22, -2], [32, 6]], width: 3}, paint: light, tier: q1}
+    - {id: crust_a, view2d: {type: poly, points: [[-24, -12], [-10, -10], [-6, -24], [-20, -26]], smooth: true, tension: 0.8}, paint: deep, tier: q1}
+    - {id: crust_b, view2d: {type: poly, points: [[8, 26], [24, 24], [22, 12], [10, 14]], smooth: true, tension: 0.8}, paint: deep, tier: q1}
+    - {id: bubbles, view2d: {type: dots, points: [[10, -22], [-18, 24], [24, -18]], r: 2.8}, paint: light, tier: q2}
+    - {id: embers, view2d: {type: speckle, area: [-29, -29, 29, 29], count: 14, r: [0.6, 1.4]}, paint: light, tier: q3}
+  poses:
+    idle: {}
+    ripple: {wave: {move: [0, -5]}}

@@ -1,0 +1,41 @@
+id: item/tool/pickaxe
+type: item
+version: 1
+name: Pickaxe
+tags: [gear, tool]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, gold, obsidian]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 73552
+  body_plan: tool
+  profile: prop
+  design: {width: 180, height: 170, origin: [90, 154]}
+  ground: {rx: 44}
+  particles: spark
+  mark: [head, haft, wrap]
+  skeleton:
+    tool: {at: [0, 70]}
+  palettes:
+    default: {head: "#8c9ab8", light: "#d4def2", haft: "#a86a34", grain: "#5c3418", wrap: "#c83c44", deep: "#3c4664"}
+    gold: {head: "#f2b82a", light: "#fff0a0", haft: "#6a4a5a", grain: "#34222c", wrap: "#2f8ad8", deep: "#8a5a08"}
+    obsidian: {head: "#5a4688", light: "#b49af0", haft: "#8a8478", grain: "#4a443a", wrap: "#2ac8a0", deep: "#22143e"}
+  views: {symmetric: false}
+  parts:
+    - {id: haft, joint: tool, form: {type: taper, points: [[26, -58, 0], [-12, 42, 0]], radii: [8, 9]}, paint: haft, major: true, tex: [{id: grain, view2d: {type: line, points: [[22, -48], [-8, 32]], width: 1.6}, paint: grain}]}
+    - {id: grip, joint: tool, form: {type: taper, points: [[27, -60, 4], [16, -32, 4]], radii: [10, 10]}, paint: wrap, tier: q1, tex: [{id: wraps, view2d: {type: line, points: [[10, -52], [34, -44]], width: 2.4}, repeat: {count: 3, step: [-3.4, 8.8]}, paint: grain, tier: q2}]}
+    - id: head
+      joint: tool
+      form: {type: extrude, depth: 20, smooth: true, tension: 0.6, points: [[-76, 4], [-54, 34], [-30, 50], [-6, 56], [20, 52], [48, 36], [64, 8], [42, 24], [14, 32], [-12, 34], [-38, 26]]}
+      paint: head
+      major: true
+      tex:
+        - {id: edge, view2d: {type: line, points: [[-70, 10], [-52, 32], [-28, 46], [-6, 51], [20, 47], [46, 32], [60, 13]], width: 4}, paint: light, tier: q1}
+        - {id: dents, view2d: {type: speckle, area: [-44, 28, 36, 46], count: 16, r: [0.7, 1.8]}, paint: deep}
+    - {id: collar, joint: tool, form: {type: box, at: [-12, 42, 14], size: [25, 31, 8], turn: 22, round: 5}, paint: deep, tier: q1}
+    - {id: rivet, joint: tool, view2d: {type: dots, points: [[-15, 49], [-9, 35]], r: 3}, paint: light, tier: q2}
+    - {id: chips, view2d: {type: dots, points: [[-64, 60], [-74, 48], [-52, 68]], r: 4}, paint: haft, tier: q1, in: [strike]}
+  poses:
+    idle: {}
+    strike: {tool: {rotate: 34, move: [6, -4]}}

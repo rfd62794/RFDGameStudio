@@ -1,0 +1,15 @@
+id: effect/slash/claw
+type: effect
+version: 1
+name: Claw swipe
+tags: [slash]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 0.6
+  impact: 0.12
+  layers:
+    - {type: slash, at: target_core, start: impact, shift: [0, -9], life: 0.28, radius: 26, angle: [-70, 60], width: 4, colour: [flash, steel]}
+    - {type: slash, at: target_core, start: impact, offset: 0.05, life: 0.28, radius: 26, angle: [-70, 60], width: 4, colour: [flash, steel]}
+    - {type: slash, at: target_core, start: impact, offset: 0.1, shift: [0, 9], life: 0.28, radius: 26, angle: [-70, 60], width: 4, colour: [flash, steel]}

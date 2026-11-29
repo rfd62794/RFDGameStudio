@@ -1,0 +1,14 @@
+id: component/interface/banner
+type: component
+version: 1
+name: banner
+tags: [interface]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  renderer: banner
+  use: Large headline
+  focusable: false
+  examples:
+  - name: win
+    size: [420, 110]
+    props: {component: banner, title: Victory, subtitle: Three cores recovered, tone: good}

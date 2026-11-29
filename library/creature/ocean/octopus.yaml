@@ -1,0 +1,74 @@
+id: creature/ocean/octopus
+type: creature
+version: 1
+name: Octopus
+tags: [ocean, animal]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, violet, moss]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 37531
+  body_plan: cephalopod
+  profile: blob
+  design: {width: 232, height: 180, origin: [116, 164]}
+  ground: {rx: 86}
+  particles: bubble
+  mark: [skin, sucker, deep]
+  anchors: {head: [0, 110], mouth: [0, 62], top: [0, 148]}
+  palettes:
+    default: {skin: "#e8577a", sucker: "#ffd0cc", deep: "#8a2352", eye: "#5a1640", spot: "#b8335f"}
+    violet: {skin: "#8d62e0", sucker: "#e2d0ff", deep: "#3f238a", eye: "#26125a", spot: "#6a3fc0"}
+    moss: {skin: "#5da86a", sucker: "#e4f6b8", deep: "#23604a", eye: "#123a2a", spot: "#3d8454"}
+  skeleton:
+    head: {at: [0, 96], role: head}
+    left_arms: {at: [-14, 54], role: arm_r}
+    right_arms: {at: [14, 54], role: arm_l}
+  parts:
+    - {id: back_left, joint: left_arms, form: {type: taper, points: [[-4, 8, -20], [-34, 4, -20], [-58, 18, -20], [-70, 36, -20], [-60, 44, -20]], radii: [14, 10, 7, 4.5, 2.5]}, paint: skin, tone: -0.28, tier: q1}
+    - {id: back_right, joint: right_arms, form: {type: taper, points: [[4, 8, -20], [34, 4, -20], [58, 18, -20], [70, 36, -20], [60, 44, -20]], radii: [14, 10, 7, 4.5, 2.5]}, paint: skin, tone: -0.28, tier: q1}
+    - id: outer_left
+      joint: left_arms
+      form: {type: taper, points: [[-4, -2, 4], [-30, -24, 4], [-56, -42, 4], [-80, -40, 4], [-86, -22, 4], [-76, -18, 4]], radii: [16, 12, 9.5, 7, 4.5, 2.5]}
+      paint: skin
+      major: true
+      tex:
+        - {id: suckers, view2d: {type: dots, points: [[-14, -18], [-34, -33], [-56, -46], [-74, -44]], r: 3.4}, paint: sucker, tier: q2}
+    - id: outer_right
+      joint: right_arms
+      form: {type: taper, points: [[4, -2, 4], [30, -24, 4], [56, -42, 4], [80, -40, 4], [86, -22, 4], [76, -18, 4]], radii: [16, 12, 9.5, 7, 4.5, 2.5]}
+      paint: skin
+      major: true
+      tex:
+        - {id: suckers, view2d: {type: dots, points: [[14, -18], [34, -33], [56, -46], [74, -44]], r: 3.4}, paint: sucker, tier: q2}
+    - id: inner_left
+      joint: left_arms
+      form: {type: taper, points: [[8, -6, 12], [-2, -30, 12], [-20, -44, 12], [-36, -40, 12], [-34, -28, 12]], radii: [15, 11, 8, 5, 2.5]}
+      paint: skin
+      tex:
+        - {id: suckers, view2d: {type: dots, points: [[4, -22], [-8, -38], [-24, -46]], r: 3.6}, paint: sucker, tier: q1}
+    - id: inner_right
+      joint: right_arms
+      form: {type: taper, points: [[-8, -6, 12], [2, -30, 12], [20, -44, 12], [36, -40, 12], [34, -28, 12]], radii: [15, 11, 8, 5, 2.5]}
+      paint: skin
+      tex:
+        - {id: suckers, view2d: {type: dots, points: [[-4, -22], [8, -38], [24, -46]], r: 3.6}, paint: sucker, tier: q1}
+    - id: head
+      joint: head
+      form: {type: extrude, depth: 90, smooth: true, tension: 0.9, points: [[0, 54], [28, 48], [46, 28], [48, 2], [38, -22], [26, -42], [0, -50], [-26, -42], [-38, -22], [-48, 2], [-46, 28], [-28, 48]]}
+      paint: skin
+      major: true
+      tex:
+        - {id: spots, view2d: {type: speckle, area: [-38, 22, 38, 48], count: 20, r: [1.4, 4.4]}, paint: spot, opacity: 0.85, tier: q2}
+        - {id: freckle, view2d: {type: dots, points: [[-34, -20], [-28, -26], [-36, -28], [34, -20], [28, -26], [36, -28]], r: 1.5}, paint: deep}
+        - {id: wrinkle, view2d: {type: line, points: [[-22, 36], [0, 40], [22, 36]], width: 1.6}, repeat: {count: 2, step: [0, -6]}, paint: deep, opacity: 0.4}
+    - {id: eye_left, joint: head, view2d: {type: eye, at: [-18, -8], r: 13, iris: eye, look: [0.15, -0.1]}, out: [squint]}
+    - {id: eye_right, joint: head, view2d: {type: eye, at: [18, -8], r: 13, iris: eye, look: [-0.15, -0.1]}, out: [squint]}
+    - {id: lids, joint: head, view2d: {type: line, points: [[-28, -12], [-18, -4], [-8, -12]], width: 4}, mirror: true, paint: deep, in: [squint]}
+    - {id: mouth, joint: head, view2d: {type: oval, at: [0, -30], size: [12, 10]}, paint: deep, edge: true, tier: q1}
+    - {id: blush, joint: head, view2d: {type: oval, at: [-34, -24], size: [14, 8]}, mirror: true, paint: "#ff9aa8", opacity: 0.7, tier: q2}
+  views: {symmetric: true}
+  poses:
+    idle: {}
+    wave: {left_arms: {rotate: -14}, right_arms: {rotate: 24, move: [0, 4]}}
+    squint: {head: {scale: [1.06, 0.93]}}

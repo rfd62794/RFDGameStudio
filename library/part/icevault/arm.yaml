@@ -1,0 +1,75 @@
+id: part/icevault/arm
+type: part
+version: 1
+name: Icevault arm
+tags: [mech, icevault, arm]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default]}
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/brand/icevault]
+body:
+  body_plan: mech arm
+  profile: humanoid
+  seed: 63
+  design: {width: 180, height: 234, origin: [52, 110]}
+  line: 1.05
+  particles: snow
+  mark: [plate, dark, glow]
+  anchors: {shoulder: [0, 0], elbow: [22, -42], hand: [32, -96]}
+  palettes:
+    default: palette/brand/icevault
+  skeleton:
+    shoulder: {at: [0, 0], role: arm_l}
+    elbow: {parent: shoulder, at: [22, -42], role: arm_l}
+    fist: {parent: elbow, at: [8, -50], role: hand_l}
+  parts:
+    - id: mark
+      joint: shoulder
+      form: {type: extrude, depth: 30, points: [[-14, 18], [14, 22], [28, 6], [24, -16], [40, -52], [44, -76], [52, -82], [50, -112], [30, -118], [10, -106], [12, -80], [16, -76], [6, -44], [-4, -20], [-18, -6]]}
+      paint: plate
+      max_tier: q0
+    - {id: upper, joint: shoulder, form: {type: taper, points: [[0, 0], [22, -42]], radii: [12.5, 11]}, paint: joint, tier: q1}
+    - id: forearm
+      joint: elbow
+      form: {type: extrude, depth: 30, points: [[-15, 3], [8, 7], [23, -36], [-4, -43]]}
+      paint: plate
+      tier: q1
+      major: true
+      tex:
+        - {id: cuff, view2d: {type: poly, points: [[-12, -30], [30, -22], [30, -50], [-12, -50]]}, paint: light, flat: false, tier: q2}
+        - {id: stripe, view2d: {type: line, points: [[-4, -3], [8, -30]], width: 3.6}, paint: dark, tier: q2}
+        - {id: stripe_glow, view2d: {type: line, points: [[-1.5, -8.5], [5.5, -24]], width: 1.4}, paint: glow, tier: q3}
+        - {id: rivets, view2d: {type: dots, points: [[-2, -35], [8, -33], [18, -31]], r: 1.7}, paint: dark, tier: q3}
+        - {id: frost, view2d: {type: speckle, area: [-10, -20, 14, 4], count: 9, r: [0.5, 1.2]}, paint: "#ffffff", opacity: 0.75}
+    - {id: elbow_hub, joint: elbow, view2d: {type: ngon, at: [0, 0], r: 12, n: 6, turn: 30}, paint: dark, flat: false, edge: true, sil: true, tier: q2}
+    - {id: elbow_pin, joint: elbow, view2d: {type: oval, at: [0, 0], size: [8, 8]}, paint: light, edge: true, tier: q2}
+    - id: pad
+      joint: shoulder
+      form: {type: ellipsoid, at: [3, 3, 8], size: [48, 42, 34], power: 3.6, turn: -18}
+      paint: light
+      tier: q1
+      major: true
+      tex:
+        - {id: lower, view2d: {type: poly, points: [[-30, 0], [32, -12], [32, -34], [-30, -22]]}, paint: plate, flat: false, tier: q2}
+        - {id: seam, view2d: {type: line, points: [[-20, 8], [24, -3]], width: 1.5}, paint: visor, tier: q3}
+        - {id: rivets, view2d: {type: dots, points: [[-13, -9], [2, -13], [17, -17]], r: 1.8}, paint: visor, tier: q3}
+        - {id: frost, view2d: {type: speckle, area: [-16, 8, 18, 22], count: 9, r: [0.5, 1.2]}, paint: "#ffffff"}
+    - {id: pad_spike, joint: shoulder, form: {type: extrude, depth: 8, points: [[2, 21], [14, 38], [19, 19]]}, paint: light, tier: q2}
+    - id: fist
+      joint: fist
+      form: {type: ellipsoid, at: [2, -6, 6], size: [40, 36, 32], power: 3.8, turn: 12}
+      paint: dark
+      tier: q1
+      major: true
+      tex:
+        - {id: knuckle_plate, view2d: {type: poly, points: [[-26, 0], [28, 6], [28, 20], [-26, 20]]}, paint: plate, flat: false, tier: q2}
+        - {id: fingers, view2d: {type: line, points: [[-9, -14], [-7, -27]], width: 2.6}, repeat: {count: 3, step: [9, 2]}, paint: visor, tier: q3}
+        - {id: claw_tips, view2d: {type: dots, points: [[-12, -20], [-3, -18], [6, -16], [15, -14]], r: 1.8}, paint: light, tier: q3}
+    - {id: light_ring, joint: shoulder, view2d: {type: oval, at: [1, 2], size: [14, 14]}, paint: visor, edge: true, tier: q2}
+    - {id: light, joint: shoulder, view2d: {type: oval, at: [1, 2], size: [8, 8]}, paint: glow, tier: q2}
+    - {id: light_glow, joint: shoulder, view2d: {type: glow, at: [1, 2], r: 13}, paint: glow, tier: q3, out: [beaten]}
+  poses:
+    idle: {}
+    triumph: {shoulder: {rotate: 102}, elbow: {rotate: 50}}
+    beaten: {shoulder: {rotate: -17}, elbow: {rotate: -14}}

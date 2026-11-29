@@ -1,0 +1,87 @@
+id: creature/cave/bat
+type: creature
+version: 1
+name: Bat
+tags: [cave, monster, animal]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, blood, moss]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 66613
+  body_plan: flyer
+  profile: bird
+  design: {width: 224, height: 170, origin: [112, 158]}
+  ground: {rx: 38}
+  particles: spark
+  mark: [fur, wing, fang]
+  anchors: {head: [0, 100], mouth: [0, 68], top: [0, 140]}
+  palettes:
+    default: {fur: "#7a5aa6", wing: "#9a64b8", deep: "#43266a", ear: "#ff8ab4", fang: "#fff6e6", eye: "#ffb52e"}
+    blood: {fur: "#8a3c52", wing: "#c24a5c", deep: "#4a1428", ear: "#ffab8a", fang: "#ffffff", eye: "#ffe04a"}
+    moss: {fur: "#507a68", wing: "#72ac84", deep: "#244436", ear: "#ffd08a", fang: "#fffbe6", eye: "#ff6a4a"}
+  skeleton:
+    body: {at: [0, 76], role: core}
+    wing_l: {parent: body, at: [-18, 6], role: wing_r}
+    wing_r: {parent: body, at: [18, 6], role: wing_l}
+    head: {parent: body, at: [0, 10], role: head}
+    leg_r: {parent: body, at: [-9, -28], role: leg_r}
+    leg_l: {parent: body, at: [9, -28], role: leg_l}
+  parts:
+    - id: wing_left
+      joint: wing_l
+      form: {type: extrude, depth: 4, points: [[4, 8], [-22, 34], [-52, 46], [-86, 42], [-80, 26], [-86, 6], [-70, 8], [-66, -14], [-50, -4], [-40, -26], [-26, -8], [-8, -22], [6, -10]]}
+      paint: wing
+      major: true
+      tex:
+        - {id: arm_bone, view2d: {type: line, points: [[4, 4], [-24, 30], [-52, 42], [-86, 41]], width: 6}, paint: deep, tier: q1}
+        - {id: finger_a, view2d: {type: line, points: [[-50, 40], [-66, 22], [-84, 8]], width: 2.8}, paint: deep, tier: q2}
+        - {id: finger_b, view2d: {type: line, points: [[-50, 40], [-60, 14], [-64, -10]], width: 2.8}, paint: deep, tier: q2}
+        - {id: finger_c, view2d: {type: line, points: [[-50, 40], [-42, 10], [-39, -22]], width: 2.8}, paint: deep, tier: q2}
+        - {id: veins, view2d: {type: speckle, area: [-70, 0, -14, 22], count: 12, r: [0.8, 2]}, paint: deep, opacity: 0.5}
+    - id: wing_right
+      joint: wing_r
+      form: {type: extrude, depth: 4, points: [[-4, 8], [-6, -10], [8, -22], [26, -8], [40, -26], [50, -4], [66, -14], [70, 8], [86, 6], [80, 26], [86, 42], [52, 46], [22, 34]]}
+      paint: wing
+      major: true
+      tex:
+        - {id: arm_bone, view2d: {type: line, points: [[-4, 4], [24, 30], [52, 42], [86, 41]], width: 6}, paint: deep, tier: q1}
+        - {id: finger_a, view2d: {type: line, points: [[50, 40], [66, 22], [84, 8]], width: 2.8}, paint: deep, tier: q2}
+        - {id: finger_b, view2d: {type: line, points: [[50, 40], [60, 14], [64, -10]], width: 2.8}, paint: deep, tier: q2}
+        - {id: finger_c, view2d: {type: line, points: [[50, 40], [42, 10], [39, -22]], width: 2.8}, paint: deep, tier: q2}
+        - {id: veins, view2d: {type: speckle, area: [14, 0, 70, 22], count: 12, r: [0.8, 2]}, paint: deep, opacity: 0.5}
+    - {id: thumb, joint: wing_l, view2d: {type: poly, points: [[-52, 45], [-58, 58], [-46, 47]]}, paint: fang, edge: true, sil: true, tier: q2}
+    - {id: thumb_r, joint: wing_r, view2d: {type: poly, points: [[52, 45], [58, 58], [46, 47]]}, paint: fang, edge: true, sil: true, tier: q2}
+    - {id: foot, joint: leg_r, mirror_joint: leg_l, view2d: {type: line, points: [[0, 0], [-2, -12], [-7, -16]], width: 4.4, ink: true}, mirror: true, paint: ear, sil: true, tier: q1}
+    - id: ear_left
+      joint: head
+      form: {type: extrude, depth: 8, smooth: true, tension: 0.35, points: [[-26, 8], [-34, 48], [-6, 22]]}
+      paint: fur
+      tex:
+        - {id: inner, view2d: {type: poly, points: [[-23, 16], [-29, 38], [-12, 22]]}, paint: ear, tier: q1}
+    - id: ear_right
+      joint: head
+      form: {type: extrude, depth: 8, smooth: true, tension: 0.35, points: [[6, 22], [34, 48], [26, 8]]}
+      paint: fur
+      tex:
+        - {id: inner, view2d: {type: poly, points: [[12, 22], [29, 38], [23, 16]]}, paint: ear, tier: q1}
+    - id: body
+      joint: body
+      form: {type: ellipsoid, at: [0, 0, 10], size: [60, 68, 52], power: 2.2}
+      paint: fur
+      major: true
+      tex:
+        - {id: belly, view2d: {type: oval, at: [0, -22], size: [34, 26]}, paint: wing, flat: false, tier: q2}
+        - {id: chest_fur, view2d: {type: tufts, points: [[-20, -14], [-8, -22], [8, -22], [20, -14]], count: 9, size: 9, turn: -90}, paint: ear, opacity: 0.6}
+        - {id: brow_fur, view2d: {type: tufts, points: [[-18, 26], [0, 30], [18, 26]], count: 7, size: 8, turn: 90}, paint: deep}
+    - {id: eye, joint: head, view2d: {type: eye, at: [-12, -3], r: 10, iris: eye, look: [0.1, -0.1]}, mirror: true, out: [sleep]}
+    - {id: lid, joint: head, view2d: {type: line, points: [[-21, -2], [-12, -8], [-3, -2]], width: 3.6}, mirror: true, paint: deep, in: [sleep]}
+    - {id: brow, joint: head, view2d: {type: line, points: [[-25, 10], [-14, 8], [-4, 2]], width: 3.4}, mirror: true, paint: deep, tier: q2, out: [sleep]}
+    - {id: nose, joint: head, view2d: {type: poly, smooth: true, points: [[-5, -12], [5, -12], [0, -18]]}, paint: ear, edge: true, tier: q1}
+    - {id: mouth, joint: head, view2d: {type: poly, smooth: true, tension: 0.5, points: [[-13, -21], [0, -19], [13, -21], [0, -30]]}, paint: deep, edge: true, tier: q1}
+    - {id: fang, joint: head, view2d: {type: poly, points: [[-10, -21], [-4, -21], [-7, -31]]}, mirror: true, paint: fang, edge: true, tier: q1}
+  views: {symmetric: true}
+  poses:
+    idle: {}
+    swoop: {body: {rotate: 12, move: [0, -8]}, wing_l: {rotate: 26, scale: [0.86, 1]}, wing_r: {rotate: -26, scale: [0.86, 1]}}
+    sleep: {wing_l: {rotate: 58, scale: [0.6, 1]}, wing_r: {rotate: -58, scale: [0.6, 1]}}

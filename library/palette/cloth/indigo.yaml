@@ -1,0 +1,8 @@
+id: palette/cloth/indigo
+type: palette
+version: 1
+name: Indigo cloth
+tags: [cloth]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  colours: {base: "#4a58b8", light: "#b8c4f0", deep: "#232a6a"}

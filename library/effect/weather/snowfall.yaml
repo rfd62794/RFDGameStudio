@@ -1,0 +1,14 @@
+id: effect/weather/snowfall
+type: effect
+version: 1
+name: Snowfall
+tags: [weather]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 3.0
+  impact: 0
+  loop: true
+  layers:
+    - {type: emitter, at: screen, start: start, count: {q0: 8, q1: 24, q2: 60, q3: 130}, shape: dot, speed: [14, 34], angle: [75, 105], life: [1.6, 2.9], size: [1.5, 3.5], colour: [flash, steel], scatter: 320, end_scale: 1}

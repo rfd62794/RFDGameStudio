@@ -28,7 +28,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "tune": "vite-node tools/tune-sweep.ts --"
+    "tune": "vite-node tools/tune-sweep.ts --",
+    "art": "vite-node tools/art.ts --"
   },
   "dependencies": {
     "@google-cloud/monitoring": "^6.0.0",

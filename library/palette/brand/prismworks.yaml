@@ -1,0 +1,8 @@
+id: palette/brand/prismworks
+type: palette
+version: 1
+name: Prismworks brand
+tags: [brand, mech]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  colours: {plate: "#9d7cf4", light: "#e6dcff", dark: "#4c3596", cyan: "#6ff2ff", pink: "#ff8ad8", visor: "#1c1040", glow: "#ffe9ff"}

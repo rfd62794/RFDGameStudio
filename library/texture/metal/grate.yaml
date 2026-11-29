@@ -1,0 +1,17 @@
+id: texture/metal/grate
+type: texture
+version: 1
+name: Grate
+tags: [metal]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/metal/brass]
+body:
+  palette: palette/metal/brass
+  size: 64
+  seed: 333
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: slots, view2d: {type: line, points: [[-24, -24], [-24, 24]], width: 6, smooth: false}, paint: deep, tier: q0, repeat: {count: 4, step: [16, 0]}}
+    - {id: shine, view2d: {type: line, points: [[-19, -22], [-19, 22]], width: 1.4, smooth: false}, paint: light, tier: q2, repeat: {count: 4, step: [16, 0]}}

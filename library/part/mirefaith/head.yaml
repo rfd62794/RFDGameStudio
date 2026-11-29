@@ -1,0 +1,52 @@
+id: part/mirefaith/head
+type: part
+version: 1
+name: Mirefaith head
+tags: [mech, mirefaith, head]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default]}
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/brand/mirefaith]
+body:
+  seed: 10837
+  body_plan: mech head
+  profile: humanoid
+  design: {width: 150, height: 142, origin: [75, 114]}
+  line: 0.95
+  particles: leaf
+  mark: [plate, dark, glow]
+  anchors: {neck: [0, 0], eyes: [0, 30], crown: [0, 78]}
+  palettes:
+    default: palette/brand/mirefaith
+  skeleton:
+    head: {at: [0, 0], role: head}
+    lantern: {parent: head, at: [-36, 36]}
+  parts:
+    - {id: mark, joint: head, form: {type: extrude, depth: 40, smooth: true, tension: 0.5, points: [[-38, -4], [-36, 36], [-22, 62], [6, 80], [26, 58], [38, 34], [36, -4], [0, 6]]}, paint: plate, max_tier: q0}
+    - {id: root_l, joint: head, view2d: {type: line, points: [[-26, 50], [-44, 58], [-48, 74]], width: 5, ink: true}, paint: wood, sil: true, tier: q1}
+    - {id: root_r, joint: head, view2d: {type: line, points: [[26, 48], [42, 54], [50, 48], [56, 62]], width: 5, ink: true}, paint: wood, sil: true, tier: q2}
+    - {id: twig, joint: head, view2d: {type: line, points: [[-42, 58], [-56, 56]], width: 3.4, ink: true}, paint: wood, sil: true, tier: q2}
+    - id: hood
+      joint: head
+      form: {type: extrude, depth: 48, smooth: true, tension: 0.55, points: [[-38, -6], [-34, 36], [-20, 62], [8, 80], [8, 64], [26, 54], [36, 32], [38, -6], [20, 4], [0, -2], [-20, 4]]}
+      paint: plate
+      tier: q1
+      major: true
+      tex:
+        - {id: seam, view2d: {type: line, points: [[-30, 0], [-26, 34], [-14, 54], [6, 68]], width: 2}, paint: dark, tier: q2}
+        - {id: stitches, view2d: {type: dots, points: [[-30, 10], [-27, 32], [-18, 48], [-4, 61]], r: 1.4, count: 12}, paint: light, tier: q3}
+        - {id: moss, view2d: {type: speckle, area: [-30, 44, 30, 66], count: 28, r: [0.8, 2.4]}, paint: light, opacity: 0.8}
+        - {id: hem, view2d: {type: tufts, points: [[-34, 6], [-16, 4], [16, 4], [34, 6]], count: 11, size: 8, turn: -90}, paint: dark}
+    - {id: hollow, joint: head, view2d: {type: poly, smooth: true, tension: 0.75, points: [[0, 52], [20, 40], [24, 18], [12, 6], [-12, 6], [-24, 18], [-20, 40]]}, paint: visor, edge: true, tier: q1}
+    - {id: eye, joint: head, view2d: {type: oval, at: [0, 29], size: [19, 22]}, paint: glow, edge: true}
+    - {id: pupil, joint: head, view2d: {type: oval, at: [0, 29], size: [5, 15]}, paint: visor, tier: q2}
+    - {id: eye_glow, joint: head, view2d: {type: glow, at: [0, 29], r: 24}, paint: glow, tier: q3, out: [beaten]}
+    - {id: teeth, joint: head, view2d: {type: line, points: [[-9, 10], [-7, 15]], width: 2.4}, repeat: {count: 4, step: [5.4, 0]}, paint: light, tier: q3}
+    - {id: chain, joint: lantern, view2d: {type: line, points: [[0, 0], [-6, -10], [-6, -16]], width: 2.4}, paint: wood, sil: true, tier: q2}
+    - {id: lantern_body, joint: lantern, view2d: {type: ngon, at: [-6, -24], r: 9, n: 6, turn: 90}, paint: wood, flat: false, edge: true, sil: true, tier: q2}
+    - {id: lantern_light, joint: lantern, view2d: {type: oval, at: [-6, -24], size: [8, 9]}, paint: glow, tier: q2, out: [beaten]}
+  poses:
+    idle: {}
+    triumph: {head: {move: [0, 3]}, lantern: {rotate: -42}}
+    beaten: {head: {rotate: 14, move: [-3, -5]}, lantern: {rotate: 18}}

@@ -7,7 +7,8 @@ import { VIEWS } from '../art/views';
 import { COMPONENT_NAMES, renderComponent } from '../ui/render';
 import { renderScreen, sizeClasses } from '../ui/screen';
 import { escapeXml } from '../ui/text';
-import type { UiContent } from './contact';
+import type { LibraryData } from '../library/load';
+import { effectCells, prefabCells, type UiContent } from './contact';
 import { FONT_LINK } from './sheets';
 
 export interface ByteRow {
@@ -29,6 +30,8 @@ export interface CostSummary {
 
 export interface PageInput {
   library: Library;
+  /** The loaded library files, for prefabs and effects. */
+  data?: LibraryData;
   ui: UiContent;
   bytes: ByteRow[];
   costs: CostSummary[];
@@ -72,7 +75,8 @@ summary{cursor:pointer;min-height:40px;font-weight:700}
 const GROUPS: [string, string][] = [
   ['all', 'All'], ['inspect', 'Compare'], ['mechs', 'Mechs'], ['creatures', 'Creatures'],
   ['props', 'Props'], ['icons', 'Icons'], ['tiles', 'Tiles'], ['components', 'Components'],
-  ['layouts', 'Layouts'], ['reports', 'Measurements'],
+  ['layouts', 'Layouts'], ['prefabs', 'Prefabs'], ['textures', 'Textures'], ['effects', 'Effects'],
+  ['reports', 'Measurements'],
 ];
 
 const table = (head: string[], rows: (string | number)[][]) =>
@@ -83,7 +87,10 @@ const average = (values: number[]) =>
   values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : 0;
 
 export function showcasePage(input: PageInput): string {
-  const { library, ui, bytes, costs } = input;
+  const { library, ui, bytes, costs, data: files } = input;
+  const figures = (cells: string[]) => cells.join('')
+    .replace(/<div class="cell">/g, '<figure>').replace(/<div class="cap">/g, '<figcaption>')
+    .replace(/<\/div><\/div>/g, '</figcaption></figure>');
   const ids = createIdScope('pg');
   const section = (group: string, title: string, note: string, body: string) =>
     `<section data-group="${group}" id="${group}"><h2>${title}</h2><p>${note}</p>${body}</section>`;
@@ -114,15 +121,19 @@ export function showcasePage(input: PageInput): string {
   })).join('');
 
   const layouts = (['handheld', 'phone', 'desktop'] as const).map(cls => {
-    const shots = ui.layouts.filter(l => sizeClasses(l).includes(cls)).map(l =>
-      `<figure>${renderScreen(l, cls, { library, theme: ui.theme, ids })}<figcaption>${escapeXml(l.name)}: ${escapeXml(l.use)}</figcaption></figure>`).join('');
+    // Desktop screens are drawn by the script, which keeps the file small.
+    const shots = ui.layouts.filter(l => sizeClasses(l).includes(cls)).map(l => {
+      const svg = cls === 'desktop' ? '' : renderScreen(l, cls, { library, theme: ui.theme, ids });
+      const lazy = cls === 'desktop' ? ` data-screen="${l.layout}"` : '';
+      return `<figure${lazy}>${svg}<figcaption>${escapeXml(l.name)}: ${escapeXml(l.use)}</figcaption></figure>`;
+    }).join('');
     const label = { handheld: 'Handheld 640 x 480', phone: 'Phone 390 x 844', desktop: 'Desktop 1280 x 720' }[cls];
     const min = { handheld: 320, phone: 170, desktop: 460 }[cls];
     return `<h3>${label}</h3><div class="shots" style="--min:${min}px">${shots}</div>`;
   }).join('');
 
   const sizes = [...new Set(bytes.flatMap(r => Object.keys(r.png)))];
-  const coverageRows = library.ids().filter(id => !['icon', 'tile'].includes(library.get(id).kind))
+  const coverageRows = library.ids().filter(id => !['icon', 'tile', 'texture'].includes(library.get(id).kind))
     .map(id => [id, ...VIEWS.map(v => library.coverage(id)[v])]);
   const tally = VIEWS.map(v => {
     const counts: Record<string, number> = {};
@@ -151,27 +162,36 @@ export function showcasePage(input: PageInput): string {
     '<details><summary>Views of every sprite</summary>' + table(['asset', ...VIEWS], coverageRows) + '</details>';
 
   const count = (...kinds: ArtKind[]) => kinds.reduce((n, k) => n + library.ids(k).length, 0);
+  const extras = files
+    ? section('prefabs', 'Prefabs', 'Compositions of other files, each in its states. Effects are shown as one still moment.',
+      `<div class="shots" style="--min:320px">${figures(prefabCells(files, library, ids))}</div>`) +
+      section('textures', 'Textures', 'Square recipes that repeat without seams.', gallery(['texture'], 96, 110)) +
+      section('effects', 'Effects', 'Effect files in the effects module vocabulary. Still preview only; motion comes with that module.',
+        `<div class="gallery" style="--min:170px">${figures(effectCells(files))}</div>`)
+    : '';
   const data = JSON.stringify(library.ids().map(id => library.get(id))).replace(/</g, '\\u003c');
 
   return (
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
     `<title>Shape Kit</title>${FONT_LINK}<style>${CSS}</style></head><body><main>` +
-    `<h1>Shape kit</h1><p>${library.ids().length} assets stored as data and drawn by code: ${count('mech')} mechs, ${count('part')} mech parts, ` +
-    `${count('creature')} creatures, ${count('prop', 'item')} props and items, ${count('icon')} icons, ${count('tile')} terrain tiles; ` +
+    `<h1>Shape kit</h1><p>${library.ids().length} assets stored as data and drawn by code: ${count('humanoid')} mechs, ${count('part')} mech parts, ` +
+    `${count('creature')} creatures, ${count('prop', 'structure', 'nature', 'item')} objects and items, ${count('icon')} icons, ${count('tile')} terrain tiles; ` +
     `${COMPONENT_NAMES.length} UI components and ${ui.layouts.length} screen layouts. No bitmaps and no AI image models.</p>` +
     `<nav><div class="bar">${GROUPS.map(([k, l]) => `<button type="button" data-show="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('')}</div>` +
     `<div class="bar"><span>Gallery tier</span>${TIERS.map(t => `<button type="button" data-gallery-tier="${t}" aria-pressed="${t === 2}">q${t}</button>`).join('')}` +
     '<button type="button" id="toggle-cards">Card colour</button><button type="button" id="toggle-theme">Light / dark</button></div></nav>' +
     section('inspect', 'Compare one asset', 'Pick tier, size, pose, palette and view. Tap any card below to load it here.', inspect) +
-    section('mechs', 'Mechs', 'Six themes plus a mixed salvage build, each assembled from shared parts.', gallery(['mech'], 220, 150) + '<h3>Parts</h3>' + gallery(['part'], 130, 100)) +
+    section('mechs', 'Mechs', 'Six themes plus a mixed salvage build, each assembled from shared parts.', gallery(['humanoid'], 220, 150) + '<h3>Parts</h3>' + gallery(['part'], 130, 100)) +
     section('creatures', 'Creatures', 'Twelve body plans.', gallery(['creature'], 200, 140)) +
-    section('props', 'Props and items', 'Buildings, containers, nature, camp gear, loot and food.', gallery(['prop', 'item'], 200, 140)) +
+    section('props', 'Props and items', 'Buildings, containers, nature, camp gear, loot and food.', gallery(['prop', 'structure', 'nature', 'item'], 200, 140)) +
     section('icons', 'Icons', 'Tinted by the theme at draw time.', gallery(['icon'], 48, 84, false)) +
     section('tiles', 'Terrain tiles', 'Square tiles that repeat.', gallery(['tile'], 96, 110)) +
     section('components', 'UI components', 'Host-neutral descriptions drawn by the SVG renderer.', `<div class="shots" style="--min:300px">${components}</div>`) +
     section('layouts', 'Screen layouts', 'Layout trees for the studio resolver, filled with the components above.', layouts) +
+    extras +
     section('reports', 'Measurements', 'Measured on this build. 3D triangle counts are not produced yet.', reports) +
     `</main><script type="application/json" id="shape-kit-data">${data}</script>` +
+    `<script type="application/json" id="shape-kit-ui">${JSON.stringify({ theme: ui.theme, layouts: ui.layouts }).replace(/</g, '\\u003c')}</script>` +
     `<script>${input.script.replace(/<\/script/g, '<\\/script')}</script></body></html>`
   );
 }

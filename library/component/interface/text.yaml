@@ -1,0 +1,14 @@
+id: component/interface/text
+type: component
+version: 1
+name: text
+tags: [interface]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  renderer: text
+  use: Plain wrapped text
+  focusable: false
+  examples:
+  - name: centred
+    size: [360, 70]
+    props: {component: text, text: Nothing here yet. Win a fight to fill the bag., align: middle, tone: muted}

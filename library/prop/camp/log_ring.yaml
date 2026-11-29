@@ -1,0 +1,32 @@
+id: prop/camp/log_ring
+type: prop
+version: 1
+name: Log ring
+tags: [camp]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, spirit]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 7301
+  body_plan: fire base
+  profile: prop
+  design: {width: 170, height: 120, origin: [85, 102]}
+  ground: {rx: 74}
+  particles: ember
+  mark: [wood, end, stone]
+  anchors: {top: [0, 30], smoke: [0, 60]}
+  palettes:
+    default: {wood: "#8a5028", end: "#e0a868", stone: "#8a8ca4", deep: "#3a2014"}
+    spirit: {wood: "#6a5668", end: "#b89aa8", stone: "#6a7894", deep: "#221a30"}
+  views: {symmetric: true}
+  parts:
+    - {id: log_a, form: {type: taper, points: [[-54, 12, 20], [40, 34, 20]], radii: [11, 10]}, paint: wood, major: true, tex: [{id: bark, view2d: {type: line, points: [[-46, 14], [30, 32]], width: 1.6}, paint: deep}]}
+    - {id: log_b, form: {type: taper, points: [[54, 12, 26], [-40, 34, 26]], radii: [11, 10]}, paint: wood, major: true, tex: [{id: bark, view2d: {type: line, points: [[46, 14], [-30, 32]], width: 1.6}, paint: deep}]}
+    - {id: end_a, view2d: {type: oval, at: [-54, 12], size: [18, 21], turn: 14}, paint: end, edge: true, tier: q1}
+    - {id: end_b, view2d: {type: oval, at: [54, 12], size: [18, 21], turn: -14}, paint: end, edge: true, tier: q1}
+    - {id: stone, form: {type: ellipsoid, at: [-58, 4, 34], size: [30, 20, 24], power: 2.6}, paint: stone, repeat: {count: 5, step: [29, 0]}}
+    - {id: ash, view2d: {type: oval, at: [0, 12], size: [58, 16]}, paint: stone, tone: -0.3, edge: true, in: [cold]}
+  poses:
+    idle: {}
+    cold: {}

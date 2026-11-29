@@ -2,6 +2,9 @@
 
 import type { Library } from '../art/library';
 import type { ArtKind } from '../art/types';
+import { effectStill } from '../library/effects';
+import type { LibraryData } from '../library/load';
+import { prefabCost, renderPrefab, resolvePrefab } from '../library/prefab';
 import { createIdScope } from '../../artGen/primitives';
 import { renderComponent } from '../ui/render';
 import { renderScreen, sizeClasses } from '../ui/screen';
@@ -9,7 +12,7 @@ import type { ComponentDoc, LayoutFile, SizeClass, ThemeFile } from '../ui/types
 import { gridSheet, sheetPage, tierSheet, tileSheet, viewSheet, type GridItem } from './sheets';
 
 export const FLAGSHIP = [
-  'mech/icevault/frame', 'creature/forest/fox', 'creature/ocean/fish',
+  'humanoid/icevault/frame', 'creature/forest/fox', 'creature/ocean/fish',
   'creature/forest/owl', 'creature/blob/slime', 'prop/loot/chest',
 ];
 
@@ -24,12 +27,14 @@ export function contactSheets(library: Library): Record<string, string> {
   const of = (...kinds: ArtKind[]) => kinds.flatMap(kind => library.ids(kind));
   const creatures = of('creature');
   const half = Math.ceil(creatures.length / 2);
-  const props = of('prop', 'item');
+  const props = of('prop', 'structure', 'nature', 'item');
   const plain = (ids: readonly string[]) => ids.map(id => ({ id }));
-  const frames = of('mech');
+  const frames = of('humanoid');
   return {
     flagship: tierSheet(library, FLAGSHIP, 'Flagship six, q0 to q4'),
-    views: viewSheet(library, FLAGSHIP.concat('mech/mixed/salvage'), 'Front, left, right, back'),
+    views: viewSheet(library, FLAGSHIP.concat('humanoid/mixed/salvage'), 'Front, left, right, back'),
+    'views-creatures': viewSheet(
+      library, creatures.filter(id => !FLAGSHIP.includes(id)), 'Creature views'),
     mechs: gridSheet(library, frames.flatMap(id => library.poses(id).map(
       pose => ({ id, pose, label: `${library.get(id).name}: ${pose}` }))), 'Mechs, q3', { size: 310, tier: 3 }),
     'mech-parts': gridSheet(library, plain(of('part')), 'Mech parts, q2', { size: 150, tier: 2 }),
@@ -84,5 +89,49 @@ export function uiSheets(library: Library, ui: UiContent): Record<string, string
     'layouts-phone': layoutSheet(library, ui, 'phone'),
     'layouts-desktop': layoutSheet(library, ui, 'desktop'),
     'layouts-handheld-light': layoutSheet(library, ui, 'handheld', 'light'),
+  };
+}
+
+export function textureSheet(library: Library): string {
+  const ids = createIdScope('tx');
+  const body = library.ids('texture').map(id => {
+    const patch = [0, 1, 2].flatMap(row => [0, 1, 2].map(col => library.svg(id, {
+      tier: 2, width: 64, height: 64, x: col * 64, y: row * 64, ids,
+    }))).join('');
+    const tiers = ([0, 1, 3] as const).map(tier =>
+      `<div>${library.svg(id, { tier, width: 56, height: 56, ids })}<div class="cap">q${tier}</div></div>`).join('');
+    return `<div class="cell"><svg width="192" height="192" viewBox="0 0 192 192">${patch}</svg>` +
+      `<div class="row" style="padding:6px 0 0">${tiers}</div><div class="cap">${library.get(id).name}</div></div>`;
+  }).join('');
+  return sheetPage('Textures, 3 x 3 repeat', 1320, `<div class="row">${body}</div>`);
+}
+
+/** Every state of every prefab; effects are a still moment. */
+export function prefabCells(data: LibraryData, library: Library, ids = createIdScope('pre')): string[] {
+  return [...data.prefabs.keys()].sort().flatMap(id => {
+    const states = Object.keys(resolvePrefab(data, library, id).instances.length ? data.prefabs.get(id)?.states ?? {} : {});
+    return (states.length ? states : [undefined]).map(state => {
+      const resolved = resolvePrefab(data, library, id, { state });
+      const name = data.entries.get(id)!.envelope.name;
+      return `<div class="cell">${renderPrefab(data, resolved, { tier: 3, ids, width: 420 })}` +
+        `<div class="cap">${name}${state ? `: ${state}` : ''} (${prefabCost(data, resolved, 3)} shapes and particles at q3)</div></div>`;
+    });
+  });
+}
+
+export function effectCells(data: LibraryData): string[] {
+  return [...data.effects.keys()].sort().map(id => {
+    const effect = data.effects.get(id)!;
+    return `<div class="cell"><svg width="200" height="170" viewBox="0 0 200 170" xmlns="http://www.w3.org/2000/svg">` +
+      `<rect width="200" height="170" fill="#0b0f1a"/>${effectStill(id, effect, [100, 90], 'q2', 0.8)}</svg>` +
+      `<div class="cap">${data.entries.get(id)!.envelope.name}: ${effect.layers.map(l => l.type).join(', ')}</div></div>`;
+  });
+}
+
+export function librarySheets(data: LibraryData, library: Library): Record<string, string> {
+  return {
+    textures: textureSheet(library),
+    prefabs: sheetPage('Prefabs (effects shown as one still moment)', 1320, `<div class="row">${prefabCells(data, library).join('')}</div>`),
+    effects: sheetPage('Effects, one still moment at q2', 1320, `<div class="row">${effectCells(data).join('')}</div>`),
   };
 }

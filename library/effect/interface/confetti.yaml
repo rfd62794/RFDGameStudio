@@ -1,0 +1,13 @@
+id: effect/interface/confetti
+type: effect
+version: 1
+name: Confetti
+tags: [interface]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 2.0
+  impact: 0
+  layers:
+    - {type: emitter, at: screen, start: start, count: {q0: 8, q1: 20, q2: 50, q3: 110}, shape: square, speed: [80, 220], angle: [220, 320], life: [0.9, 1.8], size: [2, 4], colour: [confetti_a, confetti_b, gold], gravity: 220, spin: 540, end_scale: 1}

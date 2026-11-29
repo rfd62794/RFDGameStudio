@@ -1,0 +1,22 @@
+id: component/interface/modal
+type: component
+version: 1
+name: modal
+tags: [interface]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  renderer: modal
+  use: Menu over a dimmed screen
+  focusable: true
+  examples:
+  - name: pause
+    size: [400, 300]
+    props:
+      component: modal
+      title: Paused
+      text: The run is saved when you leave.
+      cursor: 0
+      options:
+      - {label: Resume, icon: play}
+      - {label: Settings, icon: gear}
+      - {label: Leave run, icon: home}

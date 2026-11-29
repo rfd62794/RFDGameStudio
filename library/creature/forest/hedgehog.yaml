@@ -1,0 +1,70 @@
+id: creature/forest/hedgehog
+type: creature
+version: 1
+name: Hedgehog
+tags: [forest, animal]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, frost, autumn]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 94182
+  body_plan: small critter
+  profile: quadruped
+  design: {width: 180, height: 130, origin: [94, 114]}
+  ground: {rx: 70}
+  particles: leaf
+  mark: [quill, face, nose]
+  anchors: {head: [-44, 44], mouth: [-70, 24], top: [8, 98]}
+  palettes:
+    default: {quill: "#8a5c46", tip: "#e8c79c", face: "#f3d6ae", nose: "#3a2230", foot: "#d99a86", eye: "#4a2a14"}
+    frost: {quill: "#7184b0", tip: "#e6f2ff", face: "#e8ecf8", nose: "#2b3052", foot: "#c0a4c4", eye: "#1f5f9a"}
+    autumn: {quill: "#b0442c", tip: "#ffc45a", face: "#ffe0b4", nose: "#42161c", foot: "#e08a70", eye: "#3a1408"}
+  skeleton:
+    core: {at: [8, 36], role: core}
+    head: {at: [-22, 36], role: head}
+    leg_fl: {at: [-30, 18], role: leg_fl}
+    leg_bl: {at: [30, 18], role: leg_bl}
+    leg_fr: {at: [-14, 18], role: leg_fr}
+    leg_br: {at: [44, 18], role: leg_br}
+  parts:
+    - {id: foot_far_front, joint: leg_fr, form: {type: ellipsoid, at: [0, -9, -14], size: [22, 15, 14]}, paint: foot, tone: -0.25, tier: q2}
+    - {id: foot_far_back, joint: leg_br, form: {type: ellipsoid, at: [0, -9, -14], size: [22, 15, 14]}, paint: foot, tone: -0.25, tier: q2}
+    - id: quills
+      joint: core
+      form: {type: extrude, depth: 70, points: [[-65, 13], [-49, 17], [-59, 29], [-43, 28], [-49, 42], [-34, 38], [-36, 53], [-22, 45], [-20, 60], [-10, 49], [-3, 63], [4, 49], [14, 61], [17, 47], [30, 56], [30, 41], [44, 47], [40, 32], [55, 34], [47, 21], [63, 19], [51, 9], [66, 3], [52, -4], [65, -13], [48, -22], [2, -26], [-38, -22], [-48, -6]]}
+      paint: quill
+      major: true
+      tex:
+        - {id: inner, view2d: {type: oval, at: [-10, -6], size: [96, 66]}, paint: quill, tone: -0.14, tier: q1}
+        - {id: tips_outer, view2d: {type: tufts, points: [[-52, 24], [-30, 44], [-2, 50], [26, 42], [48, 20], [56, -6]], count: 22, size: 11, turn: 40, width: 2}, paint: tip, tier: q2}
+        - {id: tips_mid, view2d: {type: tufts, points: [[-30, 26], [-6, 36], [20, 28], [38, 8], [42, -12]], count: 18, size: 10, turn: 35, width: 1.8}, paint: tip, opacity: 0.85}
+        - {id: tips_low, view2d: {type: tufts, points: [[-20, 10], [2, 18], [22, 6], [28, -12]], count: 13, size: 10, turn: 30, width: 1.6}, paint: tip, opacity: 0.7}
+    - id: face
+      joint: head
+      form: {type: extrude, smooth: true, tension: 0.7, depth: 40, points: [[-2, 26], [-22, 20], [-36, 4], [-54, -6], [-54, -14], [-38, -20], [-14, -26], [6, -22], [10, 0]]}
+      paint: face
+      major: true
+      out: [curl]
+      tex:
+        - {id: fringe, view2d: {type: tufts, points: [[6, 20], [10, 0], [2, -18]], count: 8, size: 10, turn: 190, width: 1.8}, paint: quill, tier: q2}
+    - id: curl_ball
+      joint: core
+      form: {type: extrude, depth: 70, points: [[-60, 18], [-76, 6], [-62, 0], [-78, -12], [-58, -16], [-66, -28], [-42, -25], [-28, -20], [-32, 10]]}
+      paint: quill
+      in: [curl]
+      tex:
+        - {id: tips, view2d: {type: tufts, points: [[-42, 10], [-54, -6], [-48, -20]], count: 9, size: 11, turn: 195, width: 1.8}, paint: tip, tier: q2}
+    - {id: ear, joint: head, form: {type: ellipsoid, at: [-4, 18, 22], size: [20, 21, 8]}, paint: face, out: [curl], tier: q1, tex: [{id: inner, view2d: {type: oval, at: [-4, 18], size: [10, 11]}, paint: foot}]}
+    - {id: nose, joint: head, form: {type: ellipsoid, at: [-53, -8, 14], size: [15, 14, 12]}, paint: nose, out: [curl]}
+    - {id: nose_shine, joint: head, view2d: {type: oval, at: [-55, -5], size: [5, 3.6]}, paint: "#ffffff", opacity: 0.85, tier: q2, out: [curl]}
+    - {id: eye, joint: head, view2d: {type: eye, at: [-23, 2], r: 7, iris: eye, look: [-0.3, -0.1]}, out: [curl]}
+    - {id: peek, joint: head, view2d: {type: line, points: [[-26, -6], [-20, -10], [-14, -6]], width: 3}, paint: tip, in: [curl]}
+    - {id: smile, joint: head, view2d: {type: line, points: [[-42, -16], [-32, -18], [-26, -13]], width: 2}, paint: nose, tier: q2, out: [curl]}
+    - {id: blush, joint: head, view2d: {type: oval, at: [-12, -9], size: [11, 7]}, paint: "#ff8a8a", opacity: 0.6, tier: q2, out: [curl]}
+    - {id: foot_front, joint: leg_fl, form: {type: ellipsoid, at: [0, -10, 20], size: [24, 16, 16]}, paint: foot}
+    - {id: foot_back, joint: leg_bl, form: {type: ellipsoid, at: [0, -10, 20], size: [24, 16, 16]}, paint: foot}
+  views: {facing: left, symmetric: true, right: {mirror: true}}
+  poses:
+    idle: {}
+    curl: {}

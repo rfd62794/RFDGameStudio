@@ -1,0 +1,30 @@
+id: component/interface/footer_hints
+type: component
+version: 1
+name: footerHints
+tags: [interface]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  renderer: footerHints
+  use: What each button does
+  focusable: false
+  examples:
+  - name: handheld
+    size: [640, 40]
+    props:
+      component: footerHints
+      hints:
+      - {key: DPAD, label: Move}
+      - {key: A, label: Choose}
+      - {key: B, label: Back}
+      - {key: START, label: Menu}
+  - name: phone
+    size: [390, 64]
+    props:
+      component: footerHints
+      hints:
+      - {key: A, label: Choose}
+      - {key: B, label: Back}
+      - {key: L, label: Prev tab}
+      - {key: R, label: Next tab}
+      - {key: START, label: Menu}

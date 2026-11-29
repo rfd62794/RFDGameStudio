@@ -1,0 +1,8 @@
+id: palette/stone/granite
+type: palette
+version: 1
+name: Granite
+tags: [stone]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  colours: {base: "#8a90a8", light: "#b4bacc", deep: "#545a74"}

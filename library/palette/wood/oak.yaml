@@ -1,0 +1,8 @@
+id: palette/wood/oak
+type: palette
+version: 1
+name: Oak
+tags: [wood]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  colours: {base: "#b47c42", light: "#d8a868", deep: "#6e4422"}

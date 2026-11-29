@@ -1,0 +1,72 @@
+id: creature/shore/crab
+type: creature
+version: 1
+name: Crab
+tags: [shore, animal]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, blue, moss]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 80939
+  body_plan: crustacean
+  profile: quadruped
+  design: {width: 220, height: 150, origin: [110, 134]}
+  ground: {rx: 86}
+  particles: bubble
+  mark: [shell, claw, belly]
+  anchors: {head: [0, 62], mouth: [0, 36], top: [0, 112]}
+  palettes:
+    default: {shell: "#ee5a3a", claw: "#ff7a45", belly: "#ffd2a6", deep: "#9c2a24", eye: "#2a1020"}
+    blue: {shell: "#3f86dc", claw: "#55b0f0", belly: "#d4f0ff", deep: "#1f3f8a", eye: "#101a3a"}
+    moss: {shell: "#8a9c3c", claw: "#b4c24a", belly: "#f0eeb0", deep: "#4a5a1e", eye: "#1a2008"}
+  skeleton:
+    body: {at: [0, 44], role: core}
+    claw_l: {parent: body, at: [-48, 10], role: arm_r}
+    claw_r: {parent: body, at: [48, 10], role: arm_l}
+    leg_br: {parent: body, at: [-40, 8], role: leg_br}
+    leg_bl: {parent: body, at: [40, 8], role: leg_bl}
+    leg_r: {parent: body, at: [-38, -2], role: leg_r}
+    leg_l: {parent: body, at: [38, -2], role: leg_l}
+    leg_fr: {parent: body, at: [-26, -12], role: leg_fr}
+    leg_fl: {parent: body, at: [26, -12], role: leg_fl}
+  parts:
+    - {id: leg_back, joint: leg_br, mirror_joint: leg_bl, form: {type: taper, points: [[0, 0, -14], [-30, 10, -14], [-50, -18, -14]], radii: [8, 6, 2.5]}, paint: shell, tone: -0.2, mirror: true}
+    - {id: leg_mid, joint: leg_r, mirror_joint: leg_l, form: {type: taper, points: [[0, 0, -6], [-28, 0, -6], [-42, -28, -6]], radii: [9, 6.5, 2.5]}, paint: shell, mirror: true}
+    - {id: leg_front, joint: leg_fr, mirror_joint: leg_fl, form: {type: taper, points: [[0, 0, 0], [-22, -6, 0], [-28, -30, 0]], radii: [9, 6.5, 2.5]}, paint: shell, tone: 0.06, mirror: true, tier: q1}
+    - {id: arm_left, joint: claw_l, form: {type: taper, points: [[8, -6], [-14, 4], [-18, 22]], radii: [10, 8, 10]}, paint: shell, tier: q1}
+    - {id: arm_right, joint: claw_r, form: {type: taper, points: [[-8, -6], [14, 4], [18, 22]], radii: [10, 8, 10]}, paint: shell, tier: q1}
+    - id: pincer_left
+      joint: claw_l
+      form: {type: extrude, depth: 22, smooth: true, tension: 0.6, points: [[-16, 14], [-36, 24], [-44, 44], [-36, 62], [-22, 68], [-28, 48], [-18, 42], [-8, 60], [-4, 66], [6, 50], [2, 28], [-6, 16]]}
+      paint: claw
+      major: true
+      tex:
+        - {id: tips, view2d: {type: poly, points: [[-60, 56], [20, 52], [20, 80], [-60, 80]]}, paint: belly, flat: false, tier: q2}
+        - {id: bumps, view2d: {type: dots, points: [[-30, 26], [-34, 36], [-4, 30], [-6, 40]], r: 2.2}, paint: deep}
+    - id: pincer_right
+      joint: claw_r
+      form: {type: extrude, depth: 22, smooth: true, tension: 0.6, points: [[16, 14], [6, 16], [-2, 28], [-6, 50], [4, 66], [8, 60], [18, 42], [28, 48], [22, 68], [36, 62], [44, 44], [36, 24]]}
+      paint: claw
+      major: true
+      tex:
+        - {id: tips, view2d: {type: poly, points: [[-20, 52], [60, 56], [60, 80], [-20, 80]]}, paint: belly, flat: false, tier: q2}
+        - {id: bumps, view2d: {type: dots, points: [[30, 26], [34, 36], [4, 30], [6, 40]], r: 2.2}, paint: deep}
+    - {id: stalk, joint: body, form: {type: taper, points: [[-17, 16, 8], [-20, 40, 8]], radii: [6, 5]}, paint: shell, mirror: true}
+    - id: shell
+      joint: body
+      form: {type: extrude, depth: 60, smooth: true, tension: 0.75, points: [[-54, 4], [-44, 20], [-22, 28], [0, 30], [22, 28], [44, 20], [54, 4], [40, -16], [16, -26], [-16, -26], [-40, -16]]}
+      paint: shell
+      major: true
+      tex:
+        - {id: belly, view2d: {type: oval, at: [0, -24], size: [74, 30]}, paint: belly, flat: false, tier: q1}
+        - {id: ridge, view2d: {type: line, points: [[-40, 10], [-20, 18], [0, 15], [20, 18], [40, 10]], width: 2.4}, paint: deep, opacity: 0.7, tier: q2}
+        - {id: bumps, view2d: {type: speckle, area: [-38, -2, 38, 22], count: 18, r: [1, 2.8]}, paint: deep, opacity: 0.7}
+        - {id: segments, view2d: {type: line, points: [[-14, -15], [0, -18], [14, -15]], width: 1.5}, repeat: {count: 2, step: [0, -5]}, paint: deep, opacity: 0.55}
+    - {id: eye, joint: body, view2d: {type: eye, at: [-20, 44], r: 10, iris: eye, look: [0.2, -0.15]}, mirror: true}
+    - {id: mouth, joint: body, view2d: {type: line, points: [[-13, -2], [0, -8], [13, -2]], width: 3.2}, paint: deep, tier: q1}
+    - {id: blush, joint: body, view2d: {type: oval, at: [-28, -2], size: [12, 7]}, mirror: true, paint: "#ffb0a0", opacity: 0.8, tier: q2}
+  views: {symmetric: true}
+  poses:
+    idle: {}
+    snap: {claw_l: {rotate: 20, move: [-2, 6]}, claw_r: {rotate: -20, move: [2, 6]}, body: {move: [0, 4]}}

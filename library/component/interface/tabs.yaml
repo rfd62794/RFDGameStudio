@@ -1,0 +1,18 @@
+id: component/interface/tabs
+type: component
+version: 1
+name: tabs
+tags: [interface]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  renderer: tabs
+  use: Sections switched with L and R
+  focusable: true
+  examples:
+  - name: shoulders
+    size: [480, 44]
+    props:
+      component: tabs
+      tabs: [Head, Chest, Arms, Legs]
+      active: 2
+      shoulders: true

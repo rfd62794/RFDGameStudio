@@ -1,0 +1,81 @@
+id: creature/pond/frog
+type: creature
+version: 1
+name: Frog
+tags: [pond, animal]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, dart, ember]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 65861
+  body_plan: amphibian
+  profile: quadruped
+  design: {width: 200, height: 156, origin: [100, 140]}
+  ground: {rx: 80}
+  particles: bubble
+  mark: [skin, belly, deep]
+  anchors: {head: [0, 80], mouth: [0, 42], top: [0, 104]}
+  palettes:
+    default: {skin: "#5cc944", belly: "#f4f2a4", deep: "#216b32", spot: "#2f8f3a", eye: "#f2a11c", blush: "#ff8a6a", mouth: "#1d4a2a"}
+    dart: {skin: "#2f8cf0", belly: "#9fe6ff", deep: "#162d7a", spot: "#14183c", eye: "#ffd23f", blush: "#c58aff", mouth: "#101c50"}
+    ember: {skin: "#ff7a2f", belly: "#ffe08a", deep: "#9a2a14", spot: "#4a1410", eye: "#7cf06a", blush: "#ff4a6a", mouth: "#5a160c"}
+  skeleton:
+    body: {at: [0, 0], role: core}
+    hind_l: {parent: body, at: [-40, 40], role: leg_br}
+    hind_r: {parent: body, at: [40, 40], role: leg_bl}
+    throat: {parent: body, at: [0, 30], role: jaw}
+    leg_fr: {parent: body, at: [-28, 38], role: leg_fr}
+    leg_fl: {parent: body, at: [28, 38], role: leg_fl}
+  parts:
+    - id: thigh_left
+      joint: hind_l
+      form: {type: extrude, smooth: true, depth: 30, points: [[4, 14], [-24, 8], [-42, -12], [-36, -30], [-18, -34], [4, -20], [10, -4]]}
+      paint: skin
+      tex:
+        - {id: bands, view2d: {type: stripes, area: [-44, -34, 4, 12], count: 3, width: 6, turn: 30}, paint: spot, opacity: 0.8, tier: q2}
+    - id: thigh_right
+      joint: hind_r
+      form: {type: extrude, smooth: true, depth: 30, points: [[-4, 14], [24, 8], [42, -12], [36, -30], [18, -34], [-4, -20], [-10, -4]]}
+      paint: skin
+      tex:
+        - {id: bands, view2d: {type: stripes, area: [-4, -34, 44, 12], count: 3, width: 6, turn: -30}, paint: spot, opacity: 0.8, tier: q2}
+    - {id: foot_left, joint: hind_l, view2d: {type: poly, smooth: true, tension: 0.5, points: [[-24, -28], [-48, -32], [-46, -38], [-36, -36], [-36, -41], [-26, -37], [-20, -41], [-14, -32]]}, paint: skin, flat: false, edge: true, sil: true, tier: q1}
+    - {id: foot_right, joint: hind_r, view2d: {type: poly, smooth: true, tension: 0.5, points: [[24, -28], [48, -32], [46, -38], [36, -36], [36, -41], [26, -37], [20, -41], [14, -32]]}, paint: skin, flat: false, edge: true, sil: true, tier: q1}
+    - {id: dome, joint: body, form: {type: ellipsoid, at: [-27, 78, -4], size: [42, 42, 36]}, paint: skin, mirror: true}
+    - id: body
+      joint: body
+      form: {type: extrude, smooth: true, depth: 60, points: [[-50, 22], [-56, 46], [-42, 68], [-16, 78], [16, 78], [42, 68], [56, 46], [50, 22], [26, 10], [-26, 10]]}
+      paint: skin
+      major: true
+      tex:
+        - {id: warts, view2d: {type: speckle, area: [-52, 52, 52, 76], count: 18, r: [1, 3]}, paint: spot, opacity: 0.85}
+        - {id: brow, view2d: {type: line, points: [[-40, 66], [-27, 62], [-14, 66]], width: 2}, mirror: true, paint: deep, opacity: 0.5, tier: q2}
+    - id: belly
+      joint: throat
+      form: {type: ellipsoid, at: [0, 0, 24], size: [68, 38, 30]}
+      paint: belly
+      tex:
+        - {id: ribs, view2d: {type: line, points: [[-22, -2], [0, -6], [22, -2]], width: 1.6}, repeat: {count: 3, step: [0, -6]}, paint: spot, opacity: 0.45}
+    - {id: sac, joint: throat, form: {type: ellipsoid, at: [0, 2, 40], size: [66, 50, 36]}, paint: belly, in: [croak], tex: [{id: stretch, view2d: {type: line, points: [[-24, -8], [0, -18], [24, -8]], width: 2}, paint: spot, opacity: 0.4, tier: q2}]}
+    - id: arm
+      joint: leg_fr
+      mirror_joint: leg_fl
+      form: {type: taper, points: [[0, 0, 30], [-4, -18, 30], [-5, -29, 30]], radii: [10, 6.5, 6.5]}
+      paint: skin
+      mirror: true
+    - {id: fingers, joint: leg_fr, mirror_joint: leg_fl, view2d: {type: line, points: [[-5, -30], [-17, -34]], width: 6, ink: true}, repeat: {count: 3, turn: 42, pivot: [-5, -30]}, mirror: true, paint: skin, sil: true, tier: q2}
+    - {id: finger_pads, joint: leg_fr, mirror_joint: leg_fl, view2d: {type: dots, points: [[-17, -34], [-11, -41], [-2, -42]], r: 3.4}, mirror: true, paint: belly, tier: q2}
+    - {id: eye_left, joint: body, view2d: {type: eye, at: [-27, 81], r: 14, iris: eye, look: [0.15, -0.1]}, out: [sleep]}
+    - {id: eye_right, joint: body, view2d: {type: eye, at: [27, 81], r: 14, iris: eye, look: [-0.15, -0.1]}, out: [sleep]}
+    - {id: lids, joint: body, view2d: {type: line, points: [[-37, 81], [-27, 74], [-17, 81]], width: 4}, mirror: true, paint: mouth, in: [sleep]}
+    - {id: mouth, joint: body, view2d: {type: line, points: [[-40, 54], [-22, 45], [0, 43], [22, 45], [40, 54]], width: 4}, paint: mouth, out: [croak]}
+    - {id: gape, joint: body, view2d: {type: oval, at: [0, 55], size: [34, 14]}, paint: mouth, edge: true, in: [croak]}
+    - {id: nostrils, joint: body, view2d: {type: dots, points: [[-7, 62], [7, 62]], r: 2}, paint: mouth, tier: q1}
+    - {id: blush, joint: body, view2d: {type: oval, at: [-39, 45], size: [14, 8]}, mirror: true, paint: blush, opacity: 0.7, tier: q2}
+  views: {symmetric: true}
+  poses:
+    idle: {}
+    croak: {throat: {scale: [1.06, 1.06]}}
+    leap: {body: {move: [0, 26], scale: [0.95, 1.06]}, hind_l: {rotate: 34, move: [-2, -8]}, hind_r: {rotate: -34, move: [2, -8]}}
+    sleep: {body: {scale: [1.04, 0.92]}}

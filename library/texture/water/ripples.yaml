@@ -1,0 +1,18 @@
+id: texture/water/ripples
+type: texture
+version: 1
+name: Water ripples
+tags: [water]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/biome/water]
+body:
+  palette: palette/biome/water
+  size: 64
+  seed: 8145
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: ripple, view2d: {type: line, points: [[-32, 14], [-16, 20], [0, 14], [16, 8], [32, 14]], width: 3.4}, paint: light, tier: q0}
+    - {id: ripple_b, view2d: {type: line, points: [[-32, -14], [-16, -8], [0, -14], [16, -20], [32, -14]], width: 3}, paint: deep, tier: q1}
+    - {id: glint, view2d: {type: speckle, area: [-32, -32, 32, 32], count: 14, r: [0.7, 1.6]}, paint: light, tier: q2}

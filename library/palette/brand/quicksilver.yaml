@@ -1,0 +1,8 @@
+id: palette/brand/quicksilver
+type: palette
+version: 1
+name: Quicksilver brand
+tags: [brand, mech]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  colours: {plate: "#a9bbd2", light: "#eef4fd", dark: "#4e5f7c", joint: "#6f80a0", visor: "#101b32", glow: "#52ffd0"}

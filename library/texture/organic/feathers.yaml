@@ -1,0 +1,17 @@
+id: texture/organic/feathers
+type: texture
+version: 1
+name: Feathers
+tags: [organic]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/wood/oak]
+body:
+  palette: palette/wood/oak
+  size: 64
+  seed: 6697
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: rows, view2d: {type: feathers, area: [-32, -32, 32, 32], size: 14, width: 2}, paint: deep, tier: q0}
+    - {id: light, view2d: {type: feathers, area: [-28, -28, 36, 36], size: 14, width: 1}, paint: light, tier: q2}

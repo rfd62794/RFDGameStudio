@@ -1,0 +1,32 @@
+id: item/gear/shield
+type: item
+version: 1
+name: Kite shield
+tags: [gear, armour]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, crimson, verdant]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 69205
+  body_plan: armour
+  profile: prop
+  design: {width: 160, height: 180, origin: [80, 164]}
+  ground: {rx: 46}
+  particles: spark
+  mark: [face, gold, mark]
+  palettes:
+    default: {face: "#3c6ad0", rim: "#c8d4ea", gold: "#ffc232", deep: "#1c2e74", mark: "#fff4d0"}
+    crimson: {face: "#c8343c", rim: "#f0c860", gold: "#fff0c0", deep: "#6a1020", mark: "#2c1420"}
+    verdant: {face: "#2f9a5a", rim: "#b89468", gold: "#e8ff8a", deep: "#0f4c34", mark: "#ffffff"}
+  views: {symmetric: true}
+  parts:
+    - {id: rim, form: {type: extrude, depth: 16, smooth: true, tension: 0.35, points: [[-62, 126], [-24, 136], [0, 140], [24, 136], [62, 126], [58, 78], [38, 34], [0, 4], [-38, 34], [-58, 78]]}, paint: rim, major: true, tex: [{id: rivets, view2d: {type: dots, points: [[-55, 120], [-27, 129], [0, 133], [27, 129], [55, 120], [51, 80], [32, 41], [0, 13], [-32, 41], [-51, 80]], r: 2.6}, paint: deep, tier: q2}]}
+    - {id: face, form: {type: extrude, depth: 6, at: [0, 0, 10], smooth: true, tension: 0.35, points: [[-48, 115], [-20, 124], [0, 126], [20, 124], [48, 115], [45, 78], [29, 44], [0, 20], [-29, 44], [-45, 78]]}, paint: face, major: true, tex: [{id: half, view2d: {type: poly, points: [[0, 130], [56, 122], [56, 10], [0, 10]]}, paint: deep, opacity: 0.45, tier: q1}, {id: scratch, view2d: {type: line, points: [[-34, 104], [-22, 94]], width: 1.6}, repeat: {count: 3, step: [5, 3]}, paint: rim, opacity: 0.7, tier: q3}, {id: gloss, view2d: {type: line, points: [[-38, 104], [-37, 80], [-26, 56]], width: 5}, paint: "#ffffff", opacity: 0.55, tier: q2}]}
+    - {id: emblem, view2d: {type: star, at: [0, 78], r: [31, 13], n: 5}, paint: gold, flat: false, edge: true}
+    - {id: boss, form: {type: ellipsoid, at: [0, 78, 18], size: [22, 22, 12]}, paint: mark, tier: q1}
+    - {id: chevron, view2d: {type: line, points: [[-24, 48], [0, 35], [24, 48]], width: 6, smooth: false}, paint: mark, tier: q1}
+    - {id: flash, view2d: {type: star, at: [44, 124], r: [12, 3], n: 4}, paint: "#ffffff", tier: q1, in: [block]}
+  poses:
+    idle: {}
+    block: {}

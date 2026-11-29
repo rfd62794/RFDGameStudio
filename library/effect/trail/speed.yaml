@@ -1,0 +1,13 @@
+id: effect/trail/speed
+type: effect
+version: 1
+name: Speed lines
+tags: [trail]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 0.5
+  impact: 0
+  layers:
+    - {type: speedlines, at: source_core, start: start, life: 0.35, angle: 0, count: {q0: 2, q1: 5, q2: 9, q3: 14}, length: [14, 36], travel: 80, across: 40, colour: [steel, flash]}

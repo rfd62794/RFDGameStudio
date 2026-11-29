@@ -1,0 +1,18 @@
+id: texture/ground/grass
+type: texture
+version: 1
+name: Grass
+tags: [ground]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/organic/leaf]
+body:
+  palette: palette/organic/leaf
+  size: 64
+  seed: 4580
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: tufts, view2d: {type: tufts, points: [[-22, 14], [18, 20]], count: 3, size: 11, turn: 90, width: 2.4}, paint: light, tier: q0}
+    - {id: low, view2d: {type: tufts, points: [[-14, -18], [24, -12]], count: 3, size: 10, turn: 90, width: 2.4}, paint: deep, tier: q1}
+    - {id: grit, view2d: {type: speckle, area: [-32, -32, 32, 32], count: 30, r: [0.6, 1.3]}, paint: deep, tier: q2}

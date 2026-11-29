@@ -1,0 +1,38 @@
+id: nature/forest/pine
+type: nature
+version: 1
+name: Pine
+tags: [nature, tree]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, frost, gold]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 85997
+  body_plan: tree
+  profile: prop
+  design: {width: 160, height: 210, origin: [80, 194]}
+  ground: {rx: 56}
+  particles: snow
+  mark: [leaf, trunk, snow]
+  anchors: {top: [0, 184], trunk: [0, 16]}
+  palettes:
+    default: {leaf: "#2f8a5c", deep: "#175040", light: "#6cc084", trunk: "#8a5a34", snow: "#eef8ff"}
+    frost: {leaf: "#4a86a8", deep: "#24486e", light: "#9ad4e8", trunk: "#6a5064", snow: "#ffffff"}
+    gold: {leaf: "#c89a2a", deep: "#7a4a14", light: "#ffd466", trunk: "#70401c", snow: "#fff6d0"}
+  skeleton:
+    crown: {at: [0, 30], role: head}
+  views: {symmetric: true}
+  parts:
+    - {id: trunk, form: {type: lathe, profile: [[17, 0], [11, 10], [10, 40]]}, paint: trunk, major: true, tex: [{id: bark, view2d: {type: grain, area: [-12, 4, 12, 34], count: 6, width: 1.2}, paint: deep}]}
+    - {id: tier_low, joint: crown, form: {type: extrude, depth: 80, points: [[-72, 0], [-30, 38], [-46, 38], [0, 74], [46, 38], [30, 38], [72, 0], [46, 8], [36, -4], [18, 8], [0, -4], [-18, 8], [-36, -4], [-46, 8]]}, paint: leaf, major: true, tex: [{id: needles, view2d: {type: tufts, points: [[-52, 14], [-20, 28], [20, 28], [52, 14]], count: 15, size: 9, turn: -90}, paint: deep}]}
+    - {id: tier_mid, joint: crown, form: {type: extrude, depth: 66, points: [[-58, 42], [-24, 74], [-36, 76], [0, 112], [36, 76], [24, 74], [58, 42], [36, 50], [26, 38], [12, 50], [0, 38], [-14, 50], [-28, 38], [-38, 50]]}, paint: leaf, major: true, tex: [{id: needles, view2d: {type: tufts, points: [[-40, 54], [-14, 68], [14, 68], [40, 54]], count: 12, size: 9, turn: -90}, paint: deep}]}
+    - {id: tier_top, joint: crown, form: {type: extrude, depth: 50, points: [[-42, 84], [-16, 112], [-22, 114], [0, 154], [22, 114], [16, 112], [42, 84], [24, 90], [14, 80], [0, 90], [-14, 80], [-24, 90]]}, paint: leaf, major: true, tex: [{id: needles, view2d: {type: tufts, points: [[-26, 94], [0, 108], [26, 94]], count: 8, size: 8, turn: -90}, paint: deep}]}
+    - {id: snow_top, joint: crown, view2d: {type: poly, smooth: true, tension: 0.5, points: [[0, 154], [15, 126], [7, 130], [3, 118], [-4, 130], [-14, 124]]}, paint: snow, edge: true, tier: q0}
+    - {id: snow_mid, joint: crown, view2d: {type: poly, smooth: true, tension: 0.5, points: [[-34, 78], [-18, 92], [-6, 84], [-14, 100], [-24, 96]]}, paint: snow, mirror: true, tier: q1}
+    - {id: snow_low, joint: crown, view2d: {type: poly, smooth: true, tension: 0.5, points: [[-60, 12], [-38, 32], [-24, 24], [-34, 40], [-44, 36]]}, paint: snow, mirror: true, tier: q1}
+    - {id: light, joint: crown, view2d: {type: dots, points: [[-28, 12], [24, 18], [-16, 52], [20, 62], [4, 96], [-10, 124]], r: 3}, paint: light, tier: q2}
+    - {id: drift, view2d: {type: oval, at: [0, 2], size: [74, 9]}, paint: snow, edge: true, tier: q2}
+  poses:
+    idle: {}
+    sway: {crown: {rotate: 5}}

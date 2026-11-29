@@ -1,0 +1,14 @@
+id: effect/aura/shield_up
+type: effect
+version: 1
+name: Shield up
+tags: [aura]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 0.9
+  impact: 0
+  layers:
+    - {type: shield, at: source_core, start: start, life: 0.8, radius: 32, colour: shield}
+    - {type: ring, at: source_core, start: start, life: 0.35, radius: [8, 42], width: [4, 1], colour: shield}

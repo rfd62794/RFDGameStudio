@@ -1,0 +1,35 @@
+id: item/loot/scroll
+type: item
+version: 1
+name: Scroll
+tags: [loot, quest]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, arcane, map]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 48454
+  body_plan: document
+  profile: prop
+  design: {width: 170, height: 160, origin: [85, 144]}
+  ground: {rx: 66}
+  particles: spark
+  mark: [paper, roll, seal]
+  palettes:
+    default: {paper: "#fbe8bc", roll: "#d8b074", deep: "#7a5028", ink: "#52382a", seal: "#d8343c", gold: "#ffc83a"}
+    arcane: {paper: "#e0d4ff", roll: "#9a84d8", deep: "#463078", ink: "#34205c", seal: "#2ac8b0", gold: "#ffe27a"}
+    map: {paper: "#d4ecc4", roll: "#8ab478", deep: "#2c5a38", ink: "#1c4030", seal: "#e8782a", gold: "#fff0a0"}
+  views: {symmetric: false}
+  parts:
+    - {id: sheet, form: {type: extrude, depth: 6, smooth: false, points: [[-52, 24], [-48, 112], [52, 112], [48, 24]]}, paint: paper, major: true, tex: [{id: text, view2d: {type: line, points: [[-36, 96], [-24, 99], [-12, 94], [2, 98], [18, 95], [34, 97]], width: 3}, repeat: {count: 4, step: [0, -15]}, paint: ink, opacity: 0.8, tier: q1}, {id: stains, view2d: {type: speckle, area: [-44, 32, 44, 104], count: 22, r: [0.8, 2.2]}, paint: roll, opacity: 0.6}, {id: rune, view2d: {type: star, at: [24, 42], r: [10, 4], n: 6}, paint: gold, tier: q2}]}
+    - {id: roll_top, form: {type: box, at: [0, 116, 10], size: [128, 22, 22], round: 11}, paint: roll, major: true}
+    - {id: roll_low, form: {type: box, at: [0, 20, 10], size: [128, 22, 22], round: 11}, paint: roll, major: true}
+    - {id: caps_top, view2d: {type: oval, at: [-64, 116], size: [14, 26]}, paint: deep, edge: true, sil: true, repeat: {count: 2, step: [128, 0]}, tier: q1}
+    - {id: caps_low, view2d: {type: oval, at: [-64, 20], size: [14, 26]}, paint: deep, edge: true, sil: true, repeat: {count: 2, step: [128, 0]}, tier: q1}
+    - {id: ribbon, view2d: {type: poly, points: [[-30, 30], [-34, 4], [-27, 10], [-20, 4], [-18, 30]]}, paint: seal, flat: false, edge: true, sil: true, tier: q1}
+    - {id: seal, view2d: {type: star, at: [-24, 32], r: [15, 11], n: 10}, paint: seal, flat: false, edge: true}
+    - {id: seal_mark, view2d: {type: oval, at: [-24, 32], size: [12, 12]}, paint: gold, edge: true, tier: q2}
+    - {id: magic, view2d: {type: glow, at: [0, 68], r: 62}, paint: gold, opacity: 0.7, tier: q1, in: [reading]}
+  poses:
+    idle: {}
+    reading: {}

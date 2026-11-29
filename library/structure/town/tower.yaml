@@ -1,0 +1,53 @@
+id: structure/town/tower
+type: structure
+version: 1
+name: Watch tower
+tags: [town, building]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, ember, fern]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 53973
+  body_plan: building
+  profile: prop
+  design: {width: 150, height: 210, origin: [75, 196]}
+  ground: {rx: 60}
+  particles: spark
+  mark: [stone, roof, deep]
+  anchors: {door: [0, 20], top: [0, 184]}
+  palettes:
+    default: {stone: "#b4aec4", dark: "#7a7498", deep: "#34305a", roof: "#4a74d8", flag: "#ff5a5a", glow: "#ffdc6a", wood: "#8a5a34"}
+    ember: {stone: "#c8a488", dark: "#92705e", deep: "#4a2a30", roof: "#c8403a", flag: "#ffc83a", glow: "#ffb03a", wood: "#6a3a24"}
+    fern: {stone: "#a8b8a0", dark: "#6e8470", deep: "#26403a", roof: "#8a54c0", flag: "#7affc0", glow: "#e8ff7a", wood: "#6a4a2a"}
+  views: {symmetric: false}
+  parts:
+    - {id: pole, view2d: {type: line, points: [[0, 168], [0, 192]], width: 3.4, ink: true}, paint: wood, sil: true, tier: q1}
+    - {id: flag, view2d: {type: poly, smooth: true, tension: 0.4, points: [[1, 192], [18, 190], [30, 183], [18, 180], [1, 178]]}, paint: flag, flat: false, edge: true, sil: true}
+    - id: shaft
+      form: {type: lathe, profile: [[44, 0], [36, 14], [32, 70], [34, 108]]}
+      paint: stone
+      major: true
+      tex:
+        - {id: courses, view2d: {type: bricks, area: [-44, 0, 44, 108], size: [20, 12], width: 1.4}, paint: dark, opacity: 0.8}
+        - {id: moss, view2d: {type: speckle, area: [-38, 0, -8, 26], count: 20, r: [1, 3]}, paint: "#6aa84a", opacity: 0.8}
+        - {id: foot, form: {type: box, at: [0, 5, 40], size: [92, 12, 2]}, paint: dark, tier: q1}
+    - id: gallery
+      form: {type: lathe, profile: [[36, 104], [48, 112], [48, 126]]}
+      paint: dark
+      major: true
+      tex:
+        - {id: corbels, view2d: {type: line, points: [[-36, 106], [-36, 114]], width: 5}, repeat: {count: 5, step: [18, 0]}, paint: deep, tier: q2}
+    - {id: merlon, form: {type: box, at: [-39, 132, 10], size: [16, 14, 14], round: 2}, paint: stone, repeat: {count: 4, step: [26, 0]}, tier: q1}
+    - {id: cabin, form: {type: lathe, profile: [[26, 122], [26, 146]]}, paint: stone, tier: q1, tex: [{id: courses, view2d: {type: bricks, area: [-26, 124, 26, 146], size: [15, 9], width: 1.2}, paint: dark}]}
+    - {id: roof, form: {type: lathe, profile: [[40, 140], [30, 148], [0, 176]]}, paint: roof, major: true, tex: [{id: shingles, view2d: {type: scales, area: [-38, 142, 38, 170], size: 10, width: 1.4}, paint: deep, opacity: 0.7}]}
+    - {id: finial, form: {type: ellipsoid, at: [0, 175], size: [10, 10, 10]}, paint: "#ffd23f", tier: q2}
+    - {id: slit, view2d: {type: poly, smooth: true, tension: 0.3, points: [[-6, 56], [-6, 72], [0, 78], [6, 72], [6, 56]]}, paint: deep, edge: true, tier: q1}
+    - {id: slit_light, view2d: {type: poly, points: [[-2.5, 58], [-2.5, 71], [2.5, 71], [2.5, 58]]}, paint: glow, tier: q2}
+    - {id: lamp_left, view2d: {type: oval, at: [-12, 134], size: [10, 12]}, paint: glow, edge: true, mirror: true, tier: q1}
+    - {id: lamp_glow, view2d: {type: glow, at: [-12, 134], r: 15}, paint: glow, mirror: true, tier: q3}
+    - {id: door, form: {type: extrude, depth: 4, at: [0, 0, 40], points: [[-14, 0], [-14, 28], [-8, 37], [0, 40], [8, 37], [14, 28], [14, 0]]}, paint: wood, tex: [{id: planks, view2d: {type: line, points: [[-7, 0], [-7, 38]], width: 1.4}, repeat: {count: 3, step: [7, 0]}, paint: deep, tier: q2}]}
+    - {id: ring, view2d: {type: oval, at: [6, 18], size: [6, 6]}, paint: glow, edge: true, tier: q2}
+  poses:
+    idle: {}
+    signal: {}

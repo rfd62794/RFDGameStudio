@@ -1,0 +1,28 @@
+id: component/interface/scene
+type: component
+version: 1
+name: scene
+tags: [interface]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+uses: [creature/forest/fox, creature/meadow/rabbit, nature/forest/oak, structure/town/house, structure/town/stall, structure/town/well, tile/ground/dirt, tile/ground/flowers, tile/ground/grass, tile/ground/path, tile/ground/path_corner, tile/land/farm, tile/land/forest, tile/water/shallow]
+body:
+  renderer: scene
+  use: Tile map with sprites and a cursor
+  focusable: true
+  examples:
+  - name: town
+    size: [420, 280]
+    props:
+      component: scene
+      cursor: [4, 4]
+      legend: {g: tile/ground/grass, f: tile/ground/flowers, p: tile/ground/path, c: tile/ground/path_corner,
+        w: tile/water/shallow, d: tile/ground/dirt, m: tile/land/farm, t: tile/land/forest}
+      map: [ttgggpggfgtt, tgfggpgggggt, gggggpggmmgg, dddddpddmmdd, ggfggpggmmgg, gggggpgggfgg, wwgggpggggww,
+        wwwggpgggwww]
+      sprites:
+      - {art: structure/town/house, at: [2, 1.3], scale: 2.6}
+      - {art: structure/town/stall, at: [8.5, 1], scale: 2.2}
+      - {art: structure/town/well, at: [3, 4.6], scale: 1.7}
+      - {art: nature/forest/oak, at: [10, 4.4], scale: 2}
+      - {art: creature/forest/fox, at: [4, 4], scale: 1.3}
+      - {art: creature/meadow/rabbit, at: [8, 5.6], scale: 1.1}

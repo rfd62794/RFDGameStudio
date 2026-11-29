@@ -1,0 +1,81 @@
+id: creature/cave/snake
+type: creature
+version: 1
+name: Snake
+tags: [cave, animal]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, coral, viper]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 94117
+  body_plan: serpent
+  profile: serpent
+  design: {width: 224, height: 180, origin: [118, 166]}
+  ground: {rx: 78}
+  particles: leaf
+  mark: [scale, belly, mark]
+  anchors: {head: [-26, 126], mouth: [-52, 116], top: [-24, 148]}
+  palettes:
+    default: {scale: "#4fae4a", belly: "#f2e08a", mark: "#1f6a34", tongue: "#ef3f5f", eye: "#ffcf1f", deep: "#175028"}
+    coral: {scale: "#e8503c", belly: "#fff0c0", mark: "#7a1830", tongue: "#7a2a8a", eye: "#9cf06a", deep: "#661020"}
+    viper: {scale: "#7a62c8", belly: "#d8ccff", mark: "#36246a", tongue: "#ff6f9a", eye: "#6af0e0", deep: "#2a1a58"}
+  skeleton:
+    neck: {at: [-4, 52], role: segment_1}
+    head: {parent: neck, at: [-18, 68], role: head}
+    segment_2: {at: [0, 10], role: segment_2}
+    segment_3: {at: [0, 42], role: segment_3}
+    tail: {at: [32, 18], role: tail}
+  parts:
+    - id: coil_back
+      joint: segment_3
+      form: {type: taper, points: [[44, -4, -8], [14, 4, -8], [-26, 2, -8], [-48, -10, -8]], radii: [13, 15, 15, 13]}
+      paint: scale
+      tone: -0.2
+      tex:
+        - {id: bands, view2d: {type: stripes, area: [-48, -16, 40, 22], count: 6, width: 7, turn: 20}, paint: mark, opacity: 0.8, tier: q2}
+    - id: tail
+      joint: tail
+      form: {type: taper, points: [[0, 0, 0], [28, 8, 0], [46, 26, 0], [38, 44, 0]], radii: [13, 10, 6, 1.5]}
+      paint: scale
+      tex:
+        - {id: bands, view2d: {type: stripes, area: [8, -2, 52, 46], count: 4, width: 5, turn: 40}, paint: mark, tier: q2}
+    - id: neck
+      joint: neck
+      form: {type: taper, points: [[16, -22, 4], [20, 4, 4], [0, 24, 4], [-16, 46, 4], [-18, 66, 4]], radii: [17, 16, 14, 12.5, 12]}
+      paint: scale
+      major: true
+      tex:
+        - {id: belly, view2d: {type: line, points: [[2, -24], [4, -2], [-14, 22], [-29, 46], [-31, 66]], width: 14}, paint: belly, tier: q0}
+        - {id: plates, view2d: {type: line, points: [[-4, -8], [12, -4]], width: 1.6}, repeat: {count: 8, step: [-4.2, 8.6]}, paint: mark, opacity: 0.55, tier: q2}
+        - {id: scales, view2d: {type: scales, area: [-14, -14, 34, 60], size: 9, width: 1}, paint: deep, opacity: 0.55}
+    - id: coil_front
+      joint: segment_2
+      form: {type: taper, points: [[-52, 20, 14], [-46, 4, 14], [-14, -2, 14], [22, 0, 14], [48, 12, 14]], radii: [14, 15, 16, 15, 13]}
+      paint: scale
+      major: true
+      tex:
+        - {id: belly, view2d: {type: line, points: [[-58, 10], [-40, -10], [-10, -16], [24, -13], [52, 2]], width: 11}, paint: belly, tier: q1}
+        - {id: diamonds, view2d: {type: ngon, at: [-32, 7], r: 7.5, n: 4, turn: 0}, repeat: {count: 4, step: [21, 1]}, paint: mark, tier: q1}
+        - {id: scales, view2d: {type: scales, area: [-54, -6, 52, 16], size: 9, width: 1}, paint: deep, opacity: 0.55}
+    - {id: tongue, joint: head, view2d: {type: line, points: [[-28, -9], [-40, -12], [-50, -7]], width: 3.4, ink: true}, paint: tongue, sil: true, tier: q1}
+    - {id: tongue_fork, joint: head, view2d: {type: line, points: [[-40, -12], [-49, -17]], width: 3, ink: true}, paint: tongue, sil: true, tier: q1}
+    - id: head
+      joint: head
+      form: {type: extrude, depth: 30, smooth: true, tension: 0.75, points: [[14, 14], [-6, 20], [-28, 10], [-38, -2], [-30, -12], [-10, -14], [8, -12], [18, 0]]}
+      paint: scale
+      major: true
+      tex:
+        - {id: jaw, view2d: {type: oval, at: [-16, -14], size: [52, 14], turn: 4}, paint: belly, flat: false, tier: q1}
+        - {id: crown, view2d: {type: poly, smooth: true, points: [[16, 14], [-4, 14], [-22, 7], [-8, 22], [14, 20]]}, paint: mark, tier: q2}
+        - {id: head_scales, view2d: {type: hexes, area: [-6, 6, 14, 18], r: 4.2, width: 0.9}, paint: deep, opacity: 0.6}
+    - {id: eye, joint: head, view2d: {type: eye, at: [-10, 4], r: 7.6, iris: eye, style: slit, look: [-0.3, 0]}, out: [sleep]}
+    - {id: lid, joint: head, view2d: {type: line, points: [[-18, 4], [-10, 0], [-2, 4]], width: 3}, paint: deep, in: [sleep]}
+    - {id: brow, joint: head, view2d: {type: line, points: [[-21, 11], [-10, 15], [1, 11]], width: 2.6}, paint: deep, tier: q1}
+    - {id: nostril, joint: head, view2d: {type: dots, points: [[-32, 1]], r: 1.8}, paint: deep, tier: q2}
+    - {id: smile, joint: head, view2d: {type: line, points: [[-35, -5], [-20, -9], [-6, -6]], width: 2}, paint: deep, tier: q1}
+  views: {facing: left, symmetric: true, right: {mirror: true}}
+  poses:
+    idle: {}
+    strike: {neck: {rotate: 30, move: [-4, 0]}, head: {rotate: -26}}
+    sleep: {neck: {rotate: 40, move: [2, -8]}, head: {rotate: -30}}

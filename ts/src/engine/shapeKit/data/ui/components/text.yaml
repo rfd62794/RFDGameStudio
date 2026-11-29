@@ -1,8 +1,0 @@
-id: text
-version: 1
-use: Plain wrapped text
-focusable: false
-examples:
-- name: centred
-  size: [360, 70]
-  props: {component: text, text: Nothing here yet. Win a fight to fill the bag., align: middle, tone: muted}

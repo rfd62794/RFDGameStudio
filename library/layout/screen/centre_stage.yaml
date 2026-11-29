@@ -1,0 +1,88 @@
+id: layout/screen/centre_stage
+type: layout
+version: 1
+name: Centre stage
+tags: [screen]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+uses: [humanoid/icevault/frame, tile/floor/metal]
+body:
+  use: fights and reveals
+  trees:
+    handheld:
+      direction: column
+      children:
+      - {id: title, flex: 52}
+      - flex: 388
+        children:
+        - flex: 5
+          direction: row
+          children:
+          - {id: left, flex: 1}
+          - {id: art, flex: 2}
+          - {id: right, flex: 1}
+        - {id: result, flex: 1}
+      - {id: hints, flex: 40}
+    phone:
+      direction: column
+      children:
+      - {id: title, flex: 60}
+      - flex: 720
+        children:
+        - {id: art, flex: 5}
+        - flex: 2
+          direction: row
+          children:
+          - {id: left, flex: 1}
+          - {id: right, flex: 1}
+        - {id: result, flex: 1}
+      - {id: hints, flex: 64}
+    desktop:
+      direction: column
+      children:
+      - {id: title, flex: 56}
+      - flex: 620
+        direction: row
+        children:
+        - {id: left, flex: 1}
+        - flex: 2
+          children:
+          - {id: art, flex: 6}
+          - {id: result, flex: 1}
+        - {id: right, flex: 1}
+      - {id: hints, flex: 44}
+  regions:
+    title:
+      component: titleBar
+      title: Reveal
+      stats:
+      - {icon: bolt, value: 7/9}
+    art:
+      component: stage
+      actors:
+      - {art: humanoid/icevault/frame, at: [0.5, 0.88], size: 0.62, pose: triumph}
+      sky: '#22365a'
+      floor: tile/floor/metal
+    left:
+      component: statBars
+      title: Frame
+      stats:
+      - {label: PWR, value: 18, max: 30}
+      - {label: GRD, value: 14, max: 30}
+      - {label: SPD, value: 10, max: 30}
+    right:
+      component: panel
+      title: Parts
+      lines: [Icevault set, Chill on hit, 6 of 6 fitted]
+    result:
+      component: buttons
+      cursor: 0
+      buttons:
+      - {label: Keep, icon: check}
+      - {label: Scrap, icon: cross, danger: true}
+    hints:
+      component: footerHints
+      hints:
+      - {key: DPAD, label: Move}
+      - {key: A, label: Choose}
+      - {key: B, label: Back}
+      - {key: START, label: Menu}

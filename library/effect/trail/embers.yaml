@@ -1,0 +1,13 @@
+id: effect/trail/embers
+type: effect
+version: 1
+name: Ember trail
+tags: [trail]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 0.9
+  impact: 0
+  layers:
+    - {type: emitter, at: source_core, start: start, count: {q0: 3, q1: 9, q2: 22, q3: 48}, shape: dot, speed: [20, 70], angle: [150, 210], life: [0.3, 0.7], size: [2, 3], colour: [spark, ember], gravity: -40, spread: 18}

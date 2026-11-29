@@ -17,7 +17,9 @@ export const TIER_NAMES: Record<Tier, string> = {
 };
 export type TierName = 'q0' | 'q1' | 'q2' | 'q3' | 'q4';
 
-export type ArtKind = 'mech' | 'part' | 'creature' | 'prop' | 'item' | 'icon' | 'tile';
+export type ArtKind =
+  | 'humanoid' | 'part' | 'creature' | 'prop' | 'structure' | 'nature' | 'item' | 'icon' | 'tile'
+  | 'texture';
 
 export type Vec = readonly number[];
 export type Vec3 = [number, number, number];
@@ -47,7 +49,9 @@ export type View2D =
   | { type: 'stripes'; area: [number, number, number, number]; count: number; width: number; turn?: number }
   | { type: 'bricks'; area: [number, number, number, number]; size: [number, number]; width?: number }
   | { type: 'grain'; area: [number, number, number, number]; count: number; width?: number }
-  | { type: 'hexes'; area: [number, number, number, number]; r: number; width?: number };
+  | { type: 'hexes'; area: [number, number, number, number]; r: number; width?: number }
+  /** A texture file tiled across the part this layer is clipped to. */
+  | { type: 'fill'; texture: string; scale?: number };
 
 export interface Repeat {
   count: number;

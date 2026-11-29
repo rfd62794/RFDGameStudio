@@ -1,0 +1,31 @@
+id: component/interface/map
+type: component
+version: 1
+name: map
+tags: [interface]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  renderer: map
+  use: Run map of nodes and edges
+  focusable: true
+  examples:
+  - name: run
+    size: [520, 280]
+    props:
+      component: map
+      cursor: b2
+      nodes:
+      - {id: start, at: [0, 0.5], icon: home, state: done, label: Camp}
+      - {id: a1, at: [0.33, 0.15], icon: sword, state: done, label: Yard}
+      - {id: a2, at: [0.33, 0.85], icon: chest, state: open, label: Cache, risk: low}
+      - {id: b1, at: [0.66, 0.1], icon: flame, state: current, label: Furnace, risk: high}
+      - {id: b2, at: [0.66, 0.6], icon: question, state: open, label: Signal, risk: medium}
+      - {id: end, at: [1, 0.4], icon: skull, state: locked, label: Warden}
+      edges:
+      - {from: start, to: a1}
+      - {from: start, to: a2}
+      - {from: a1, to: b1}
+      - {from: a1, to: b2}
+      - {from: a2, to: b2}
+      - {from: b1, to: end}
+      - {from: b2, to: end}

@@ -7,6 +7,8 @@ import { createIdScope } from '../../artGen/primitives';
 import { createLibrary } from '../art/library';
 import { TIERS, TIER_NAMES, type AssetDef, type Tier, type View } from '../art/types';
 import { VIEWS } from '../art/views';
+import { renderScreen } from '../ui/screen';
+import type { LayoutFile, ThemeFile } from '../ui/types';
 
 export const PICKER_SIZES: readonly [string, number, number][] = [
   ['32', 32, 32], ['64', 64, 64], ['128', 128, 128], ['192', 192, 192],
@@ -67,6 +69,16 @@ function start(): void {
     byId('pick-views').innerHTML = VIEWS.map(
       v => figure(draw(state.asset, state.tier, 150, 190, v), `${v}: ${coverage[v]}`)).join('');
   };
+
+  const ui = JSON.parse(document.getElementById('shape-kit-ui')?.textContent ?? 'null') as
+    { theme: ThemeFile; layouts: LayoutFile[] } | null;
+  document.querySelectorAll<HTMLElement>('[data-screen]').forEach(figureElement => {
+    const layout = ui?.layouts.find(l => l.layout === figureElement.dataset.screen);
+    if (ui && layout) {
+      figureElement.insertAdjacentHTML(
+        'afterbegin', renderScreen(layout, 'desktop', { library, theme: ui.theme, ids: scope }));
+    }
+  });
 
   select('pick-asset', library.ids().sort(), state.asset, v => {
     Object.assign(state, { asset: v, pose: 'idle', variant: 'default', view: '' });

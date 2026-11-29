@@ -1,0 +1,53 @@
+id: part/tidalcapital/head
+type: part
+version: 1
+name: Tidalcapital head
+tags: [mech, tidalcapital, head]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default]}
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/brand/tidalcapital]
+body:
+  seed: 6953
+  body_plan: mech head
+  profile: humanoid
+  design: {width: 150, height: 130, origin: [75, 110]}
+  line: 0.95
+  particles: bubble
+  mark: [plate, brass, dark]
+  anchors: {neck: [0, 0], eyes: [0, 32], crown: [0, 78]}
+  palettes:
+    default: palette/brand/tidalcapital
+  skeleton:
+    head: {at: [0, 0], role: head}
+    valve: {parent: head, at: [0, 66]}
+  parts:
+    - {id: mark, joint: head, form: {type: extrude, depth: 60, points: [[-42, 0], [-48, 22], [-42, 46], [-24, 62], [-6, 64], [-6, 74], [-20, 76], [-20, 82], [20, 82], [20, 76], [6, 74], [6, 64], [24, 62], [42, 46], [48, 22], [42, 0]]}, paint: brass, max_tier: q0}
+    - {id: porthole_mark, joint: head, view2d: {type: oval, at: [0, 32], size: [42, 40]}, paint: dark, max_tier: q0}
+    - {id: stem, joint: head, form: {type: box, at: [0, 66, 0], size: [10, 16, 10]}, paint: dark, tier: q2}
+    - {id: wheel, joint: valve, view2d: {type: line, points: [[-20, 9], [20, 9]], width: 7, ink: true}, paint: brass, sil: true, tier: q1}
+    - {id: knobs, joint: valve, view2d: {type: oval, at: [-21, 9], size: [10, 10]}, mirror: true, paint: brass, edge: true, sil: true, tier: q2}
+    - {id: ear, joint: head, form: {type: ellipsoid, at: [-40, 28, 4], size: [18, 28, 20]}, paint: brass, mirror: true, tier: q1, tex: [{id: bolt, view2d: {type: oval, at: [-42, 28], size: [8, 10]}, paint: dark, tier: q2}]}
+    - id: dome
+      joint: head
+      form: {type: ellipsoid, at: [0, 32, 2], size: [76, 70, 66]}
+      paint: plate
+      tier: q1
+      major: true
+      tex:
+        - {id: cap_band, view2d: {type: line, points: [[-34, 48], [-18, 57], [0, 60], [18, 57], [34, 48]], width: 6}, paint: brass, tier: q2}
+        - {id: patina, view2d: {type: speckle, area: [-30, 40, 30, 64], count: 22, r: [0.8, 2.2]}, paint: light, opacity: 0.7}
+        - {id: rivets, view2d: {type: dots, points: [[-27, 52], [-13, 59], [13, 59], [27, 52]], r: 1.7}, paint: visor, tier: q3}
+        - {id: seam, view2d: {type: line, points: [[-32, 12], [-18, 3], [0, 1], [18, 3], [32, 12]], width: 1.5}, paint: dark, tier: q3}
+    - {id: porthole_rim, joint: head, view2d: {type: oval, at: [0, 30], size: [46, 44]}, paint: brass, flat: false, edge: true, tier: q1}
+    - {id: porthole, joint: head, view2d: {type: oval, at: [0, 30], size: [33, 31]}, paint: visor, edge: true, tier: q1}
+    - {id: eye, joint: head, view2d: {type: oval, at: [-7, 31], size: [9, 11]}, mirror: true, paint: glow, tier: q1}
+    - {id: glint, joint: head, view2d: {type: line, points: [[-12, 38], [-5, 43], [3, 44]], width: 2.6}, paint: light, tier: q2}
+    - {id: porthole_bolts, joint: head, view2d: {type: dots, points: [[0, 49.5], [14, 44], [20, 30], [14, 16], [0, 10.5], [-14, 16], [-20, 30], [-14, 44]], r: 2}, paint: dark, tier: q2}
+    - {id: eye_glow, joint: head, view2d: {type: glow, at: [0, 31], r: 24}, paint: glow, tier: q3, opacity: 0.7, out: [beaten]}
+    - {id: collar, joint: head, form: {type: box, at: [0, -1, 30], size: [62, 12, 8], round: 5}, paint: brass, tier: q2}
+  poses:
+    idle: {}
+    triumph: {head: {move: [0, 3]}, valve: {rotate: 24}}
+    beaten: {head: {rotate: 12, move: [-3, -4]}, valve: {rotate: -34}}

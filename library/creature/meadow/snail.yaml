@@ -1,0 +1,56 @@
+id: creature/meadow/snail
+type: creature
+version: 1
+name: Snail
+tags: [meadow, animal]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, berry, slate]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  seed: 44230
+  body_plan: shelled
+  profile: serpent
+  design: {width: 200, height: 160, origin: [104, 146]}
+  ground: {rx: 82}
+  particles: leaf
+  mark: [shell, flesh, band]
+  anchors: {head: [-58, 52], mouth: [-70, 36], top: [20, 116]}
+  palettes:
+    default: {shell: "#e0803c", band: "#8a3a2a", flesh: "#b8dc6c", deep: "#5c8a30", shine: "#ffe6b8", eye: "#3a2408"}
+    berry: {shell: "#d0508c", band: "#6a1c5a", flesh: "#a8e4d0", deep: "#3a8a80", shine: "#ffd8ee", eye: "#0c3040"}
+    slate: {shell: "#6a86b8", band: "#2c3c70", flesh: "#e8d4b0", deep: "#a08458", shine: "#e4eeff", eye: "#2a1c10"}
+  skeleton:
+    shell: {at: [18, 56], role: core}
+    head: {at: [-50, 36], role: head}
+  parts:
+    - {id: stalk_far, joint: head, form: {type: taper, points: [[4, 10, -8], [-4, 34, -8], [-2, 52, -8]], radii: [7, 4.5, 4.5]}, paint: flesh, tone: -0.22, tier: q1}
+    - {id: eye_far, joint: head, view2d: {type: eye, at: [-2, 56], r: 8, iris: eye, look: [-0.3, 0]}, tier: q1}
+    - id: foot
+      form: {type: extrude, depth: 36, smooth: true, tension: 0.7, points: [[-66, 4], [-76, 18], [-74, 40], [-62, 54], [-46, 52], [-34, 36], [-14, 26], [30, 22], [64, 12], [88, 2], [40, -2], [-20, -2]]}
+      paint: flesh
+      major: true
+      tex:
+        - {id: sole, view2d: {type: line, points: [[-68, 7], [-30, 6], [20, 6], [70, 3]], width: 5}, paint: deep, opacity: 0.8, tier: q1}
+        - {id: warts, view2d: {type: speckle, area: [-70, 10, -30, 42], count: 14, r: [0.8, 2]}, paint: deep, opacity: 0.7}
+        - {id: folds, view2d: {type: line, points: [[30, 20], [38, 10], [36, 2]], width: 1.5}, repeat: {count: 4, step: [11, -2]}, paint: deep, opacity: 0.5}
+    - id: shell
+      joint: shell
+      form: {type: ellipsoid, size: [96, 92, 60], turn: 8}
+      paint: shell
+      major: true
+      tex:
+        - {id: whorl_outer, view2d: {type: line, points: [[-38, -22], [-42, 8], [-24, 32], [6, 38], [32, 22], [36, -6], [18, -26], [-8, -26], [-22, -8], [-18, 12], [0, 20], [16, 10], [16, -6], [4, -12], [-5, -4], [0, 4]], width: 7}, paint: band, tier: q0}
+        - {id: whorl_shine, view2d: {type: line, points: [[-32, -18], [-35, 6], [-19, 25], [5, 31], [26, 18], [29, -5], [15, -20], [-6, -20], [-15, -6], [-12, 8], [0, 13], [9, 7]], width: 2.2}, paint: shine, opacity: 0.7, tier: q2}
+        - {id: growth, view2d: {type: scales, area: [-40, -40, 44, 44], size: 13, width: 1}, paint: band, opacity: 0.3}
+        - {id: speckle, view2d: {type: speckle, area: [-40, -36, 40, 36], count: 20, r: [0.7, 1.8]}, paint: shine, opacity: 0.75}
+    - {id: gloss, joint: shell, view2d: {type: line, points: [[-37, 14], [-26, 30], [-8, 39]], width: 5}, paint: shine, opacity: 0.85, tier: q1}
+    - {id: stalk, joint: head, form: {type: taper, points: [[-10, 10, 10], [-24, 32, 10], [-30, 48, 10]], radii: [7.5, 5, 5]}, paint: flesh}
+    - {id: eye, joint: head, view2d: {type: eye, at: [-31, 53], r: 9.5, iris: eye, look: [-0.3, -0.1]}}
+    - {id: smile, joint: head, view2d: {type: line, points: [[-22, 4], [-15, -1], [-6, 2]], width: 2.6}, paint: deep, tier: q1}
+    - {id: blush, joint: head, view2d: {type: oval, at: [-3, 8], size: [11, 7]}, paint: "#ff8f8a", opacity: 0.7, tier: q2}
+    - {id: trail, view2d: {type: line, points: [[66, 0], [88, -1]], width: 3}, paint: shine, opacity: 0.55, tier: q2}
+  views: {facing: left, symmetric: true, right: {mirror: true}}
+  poses:
+    idle: {}
+    hide: {head: {move: [30, -18], scale: 0.5}, shell: {move: [-6, -6], rotate: -10}}

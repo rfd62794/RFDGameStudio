@@ -1,0 +1,18 @@
+id: texture/stone/gravel
+type: texture
+version: 1
+name: Gravel
+tags: [stone, ground]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+uses: [palette/stone/sandstone]
+body:
+  palette: palette/stone/sandstone
+  size: 64
+  seed: 4425
+  layers:
+    - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base}
+    - {id: big, view2d: {type: speckle, area: [-32, -32, 32, 32], count: 18, r: [2.4, 5]}, paint: light, tier: q0}
+    - {id: mid, view2d: {type: speckle, area: [-32, -32, 32, 32], count: 30, r: [1.2, 2.6]}, paint: deep, tier: q1}
+    - {id: fine, view2d: {type: speckle, area: [-32, -32, 32, 32], count: 50, r: [0.5, 1]}, paint: deep, tier: q3}

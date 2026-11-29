@@ -1,0 +1,11 @@
+id: prefab/camp/campfire_spirit
+type: prefab
+version: 1
+name: Spirit campfire
+tags: [camp, ambient]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+uses: [prefab/camp/campfire]
+extends: prefab/camp/campfire
+variants: {cold: {params: {warmth: spirit}}}
+body:
+  params: {warmth: spirit}

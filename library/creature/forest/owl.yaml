@@ -1,0 +1,137 @@
+id: creature/forest/owl
+type: creature
+version: 1
+name: Owl
+tags: [forest, animal, bird]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  palette: {default: default, options: [default, snowy, dusk]}
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  body_plan: bird
+  profile: bird
+  seed: 31
+  design: {width: 200, height: 200, origin: [100, 180]}
+  ground: {rx: 60, at: [0, -6]}
+  particles: spark
+  mark: [feather, cream, gold]
+  anchors: {head: [0, 108], mouth: [0, 90], top: [0, 156], perch: [0, 14]}
+  palettes:
+    default: {feather: "#ab6f41", deep: "#70432a", cream: "#f6e4c4", gold: "#f6b526", eye: "#e08a00", wood: "#8a5f40"}
+    snowy: {feather: "#dfe6f2", deep: "#8493ad", cream: "#ffffff", gold: "#f2b63a", eye: "#e0a500", wood: "#6d7c92"}
+    dusk: {feather: "#7872b4", deep: "#49407e", cream: "#d8d2f4", gold: "#ff9f45", eye: "#ff7a1f", wood: "#6a5078"}
+  skeleton:
+    body: {at: [0, 14], role: core}
+    head: {parent: body, at: [0, 94], role: head}
+    wing_l: {parent: body, at: [-45, 82], role: wing_r}
+    wing_r: {parent: body, at: [45, 82], role: wing_l}
+    leg_r: {parent: body, at: [-18, 6], role: leg_r}
+    leg_l: {parent: body, at: [18, 6], role: leg_l}
+  parts:
+    - id: branch
+      form: {type: taper, points: [[-82, 4, -10], [-30, 8, -10], [34, 6, -10], [80, 14, -10]], radii: [8, 8.5, 7.5, 5]}
+      paint: wood
+      tier: q1
+      tex:
+        - {id: bark, view2d: {type: grain, area: [-86, 1, 86, 18], count: 4, width: 1.2}, paint: deep}
+    - {id: twig, form: {type: taper, points: [[52, 8, -12], [66, 25, -12], [76, 29, -12]], radii: [4.5, 3, 1.5]}, paint: wood, tier: q2}
+    - {id: leaf, view2d: {type: poly, smooth: true, points: [[73, 29], [80, 40], [89, 39], [83, 29]]}, paint: "#58b45a", flat: false, edge: true, sil: true, tier: q2}
+    - {id: tail, joint: body, form: {type: extrude, depth: 8, smooth: true, tension: 0.5, points: [[-24, 8], [24, 8], [20, -10], [10, -8], [0, -15], [-10, -8], [-20, -10]]}, paint: deep, tier: q1}
+    - id: ear_left
+      joint: head
+      form: {type: extrude, depth: 10, smooth: true, tension: 0.5, points: [[-47, 4], [-53, 34], [-52, 50], [-36, 40], [-16, 28]]}
+      paint: feather
+      tex:
+        - {id: dark, view2d: {type: poly, points: [[-60, 30], [-40, 30], [-44, 58], [-60, 58]]}, paint: deep, tier: q1}
+        - {id: barbs, view2d: {type: tufts, points: [[-46, 18], [-42, 32]], count: 3, size: 11, turn: 105}, paint: cream}
+    - id: ear_right
+      joint: head
+      form: {type: extrude, depth: 10, smooth: true, tension: 0.5, points: [[16, 28], [36, 40], [52, 50], [53, 34], [47, 4]]}
+      paint: feather
+      tex:
+        - {id: dark, view2d: {type: poly, points: [[40, 30], [60, 30], [60, 58], [44, 58]]}, paint: deep, tier: q1}
+        - {id: barbs, view2d: {type: tufts, points: [[42, 32], [46, 18]], count: 3, size: 11, turn: 75}, paint: cream}
+    - id: body
+      joint: body
+      form: {type: extrude, depth: 60, smooth: true, points: [[0, 128], [32, 124], [50, 108], [55, 80], [55, 48], [44, 18], [24, 3], [0, 0], [-24, 3], [-44, 18], [-55, 48], [-55, 80], [-50, 108], [-32, 124]]}
+      paint: feather
+      major: true
+      tex:
+        - {id: side_feathers, view2d: {type: feathers, area: [-60, 8, 60, 60], size: 12, width: 1.4}, paint: deep, opacity: 0.8}
+        - {id: crown_feathers, view2d: {type: feathers, area: [-46, 110, 46, 128], size: 9, width: 1.3}, paint: cream, opacity: 0.65}
+    - id: belly
+      joint: body
+      form: {type: ellipsoid, at: [0, 38, 20], size: [66, 72, 40], power: 2.2}
+      paint: cream
+      tex:
+        - {id: chevrons_a, view2d: {type: line, points: [[-20, 56], [-14, 50], [-8, 56]], width: 2.6, smooth: false}, repeat: {count: 3, step: [14, 0]}, paint: deep, tier: q2}
+        - {id: chevrons_b, view2d: {type: line, points: [[-27, 42], [-21, 36], [-15, 42]], width: 2.6, smooth: false}, repeat: {count: 4, step: [14, 0]}, paint: deep, tier: q2}
+        - {id: chevrons_c, view2d: {type: line, points: [[-20, 28], [-14, 22], [-8, 28]], width: 2.6, smooth: false}, repeat: {count: 3, step: [14, 0]}, paint: deep, tier: q2}
+        - {id: down, view2d: {type: tufts, points: [[-24, 66], [-10, 62], [0, 66], [10, 62], [24, 66]], count: 9, size: 6, turn: -90}, paint: gold}
+        - {id: down_low, view2d: {type: tufts, points: [[-22, 16], [0, 11], [22, 16]], count: 7, size: 5, turn: -90}, paint: deep, opacity: 0.7}
+    - id: wing_left
+      joint: wing_l
+      form: {type: extrude, depth: 14, smooth: true, tension: 0.8, points: [[8, 6], [-8, -6], [-22, -30], [-25, -56], [-17, -76], [-9, -64], [-2, -72], [2, -56], [10, -60], [12, -36], [14, -12]]}
+      paint: deep
+      tex:
+        - {id: shoulder, view2d: {type: poly, smooth: true, points: [[-26, -26], [-6, -34], [16, -26], [20, 14], [-26, 14]]}, paint: feather, flat: false, tier: q1}
+        - {id: covert, view2d: {type: feathers, area: [-24, -30, 14, 2], size: 9, width: 1.3}, paint: cream, opacity: 0.8}
+        - {id: bars, view2d: {type: line, points: [[-22, -40], [-10, -45], [4, -42], [14, -36]], width: 2.4}, repeat: {count: 3, step: [0, -10]}, paint: cream, opacity: 0.75, tier: q2}
+    - id: wing_right
+      joint: wing_r
+      form: {type: extrude, depth: 14, smooth: true, tension: 0.8, points: [[-14, -12], [-12, -36], [-10, -60], [-2, -56], [2, -72], [9, -64], [17, -76], [25, -56], [22, -30], [8, -6], [-8, 6]]}
+      paint: deep
+      tex:
+        - {id: shoulder, view2d: {type: poly, smooth: true, points: [[26, -26], [6, -34], [-16, -26], [-20, 14], [26, 14]]}, paint: feather, flat: false, tier: q1}
+        - {id: covert, view2d: {type: feathers, area: [-14, -30, 24, 2], size: 9, width: 1.3}, paint: cream, opacity: 0.8}
+        - {id: bars, view2d: {type: line, points: [[-14, -36], [-4, -42], [10, -45], [22, -40]], width: 2.4}, repeat: {count: 3, step: [0, -10]}, paint: cream, opacity: 0.75, tier: q2}
+    - id: disc
+      joint: head
+      form: {type: ellipsoid, at: [-23, -3, 30], size: [52, 52, 16]}
+      paint: cream
+      mirror: true
+    - {id: disc_ring, joint: head, view2d: {type: tufts, points: [[-46, 6], [-48, -8], [-40, -22], [-26, -28]], count: 9, size: 5, turn: 200}, mirror: true, paint: deep, tier: q3}
+    - {id: brow, joint: head, view2d: {type: poly, smooth: true, tension: 0.4, points: [[-50, 20], [-30, 25], [-10, 17], [0, 6], [10, 17], [30, 25], [50, 20], [34, 31], [14, 28], [0, 19], [-14, 28], [-34, 31]]}, paint: deep, edge: true, tier: q1}
+    - {id: eye_left, joint: head, view2d: {type: eye, at: [-22, -3], r: 16, iris: eye, look: [0.15, 0]}, out: [sleep]}
+    - {id: eye_right, joint: head, view2d: {type: eye, at: [22, -3], r: 16, iris: eye, look: [-0.15, 0]}, out: [sleep]}
+    - {id: lids, joint: head, view2d: {type: line, points: [[-36, -2], [-22, -12], [-8, -2]], width: 4.5}, paint: deep, mirror: true, in: [sleep]}
+    - {id: beak, joint: head, form: {type: extrude, depth: 14, at: [0, 0, 36], smooth: true, tension: 0.45, points: [[-10, -8], [0, -5], [10, -8], [5, -22], [0, -30], [-5, -22]]}, paint: gold}
+    - {id: beak_ridge, joint: head, view2d: {type: line, points: [[0, -8], [1, -18], [0, -27]], width: 1.4}, paint: deep, opacity: 0.7, tier: q3}
+    - {id: toe, joint: leg_r, mirror_joint: leg_l, view2d: {type: line, points: [[-8, -2], [-10, -10], [-11, -15]], width: 6, ink: true}, repeat: {count: 3, step: [8, 0]}, mirror: true, paint: gold, tier: q1}
+    - {id: claw, joint: leg_r, mirror_joint: leg_l, view2d: {type: dots, points: [[-11, -16], [-3, -16], [5, -16]], r: 1.8}, mirror: true, paint: deep, tier: q3}
+  views:
+    symmetric: true
+    left:
+      joints:
+        head: {parent: body, at: [0, 94], role: head}
+      parts:
+        - {id: tail_side, form: {type: extrude, depth: 20, smooth: true, tension: 0.5, points: [[18, 36], [48, 16], [58, -6], [42, 0], [38, -10], [22, 8]]}, paint: deep}
+        - id: body_side
+          form: {type: extrude, depth: 70, smooth: true, points: [[-6, 142], [20, 136], [38, 116], [44, 84], [42, 52], [32, 26], [12, 14], [-16, 16], [-34, 32], [-40, 60], [-38, 92], [-34, 118], [-24, 134]]}
+          paint: feather
+          major: true
+          tex:
+            - {id: chest, view2d: {type: oval, at: [-34, 54], size: [34, 72], turn: -8}, paint: cream, flat: false, tier: q0}
+            - {id: chevrons, view2d: {type: line, points: [[-36, 68], [-30, 62], [-24, 68]], width: 2.4, smooth: false}, repeat: {count: 3, step: [2, -14]}, paint: deep, tier: q2}
+            - {id: barring, view2d: {type: feathers, area: [-14, 100, 36, 130], size: 10, width: 1.3}, paint: deep, opacity: 0.8}
+        - id: wing_side
+          form: {type: extrude, depth: 10, at: [0, 0, 40], smooth: true, tension: 0.8, points: [[-12, 96], [14, 98], [34, 80], [42, 52], [46, 24], [30, 32], [28, 22], [14, 38], [-4, 52], [-16, 74]]}
+          paint: deep
+          major: true
+          tex:
+            - {id: covert, view2d: {type: feathers, area: [-14, 66, 38, 94], size: 10, width: 1.3}, paint: cream, opacity: 0.8}
+            - {id: bars, view2d: {type: line, points: [[-6, 58], [14, 52], [40, 58]], width: 2.6}, repeat: {count: 3, step: [4, -9]}, paint: cream, opacity: 0.75, tier: q2}
+        - {id: ear_side, joint: head, form: {type: extrude, depth: 10, smooth: true, tension: 0.5, points: [[-24, 30], [-22, 62], [-4, 44], [4, 34]]}, paint: feather, tex: [{id: dark, view2d: {type: poly, points: [[-30, 46], [-4, 42], [-10, 70], [-30, 70]]}, paint: deep, tier: q1}]}
+        - {id: disc_side, joint: head, form: {type: ellipsoid, at: [-25, -2, 20], size: [30, 52, 16]}, paint: cream}
+        - {id: brow_side, joint: head, view2d: {type: poly, smooth: true, tension: 0.4, points: [[-42, 22], [-28, 25], [-12, 16], [4, 28], [-14, 30], [-30, 32]]}, paint: deep, edge: true, tier: q1}
+        - {id: eye_side, joint: head, view2d: {type: eye, at: [-28, -1], r: 13, iris: eye, look: [-0.35, 0]}, out: [sleep]}
+        - {id: lid_side, joint: head, view2d: {type: line, points: [[-40, 0], [-28, -9], [-16, 0]], width: 4.5}, paint: deep, in: [sleep]}
+        - {id: beak_side, joint: head, form: {type: extrude, depth: 12, smooth: true, tension: 0.45, points: [[-38, 2], [-52, -8], [-48, -22], [-40, -14], [-34, -6]]}, paint: gold}
+        - {id: toes_side, view2d: {type: line, points: [[-10, 18], [-18, 10], [-20, 4]], width: 6, ink: true}, repeat: {count: 2, step: [12, 0]}, paint: gold, sil: true, tier: q1}
+        - {id: branch_end, view2d: {type: oval, at: [-6, 4], size: [44, 17]}, paint: wood, flat: false, edge: true, sil: true, tier: q1}
+        - {id: rings, view2d: {type: oval, at: [-6, 4], size: [22, 8]}, paint: deep, opacity: 0.6, tier: q2}
+    right: {mirror: true}
+  poses:
+    idle: {}
+    flap: {body: {move: [0, 8]}, wing_l: {rotate: -38, move: [8, 4]}, wing_r: {rotate: 38, move: [-8, 4]}, head: {move: [0, 2]}}
+    sleep: {head: {move: [0, -6], rotate: 7}}

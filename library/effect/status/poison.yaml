@@ -1,0 +1,14 @@
+id: effect/status/poison
+type: effect
+version: 1
+name: Poisoned
+tags: [status]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+params:
+  scale: {default: 1, min: 0.5, max: 2}
+body:
+  duration: 1.4
+  impact: 0
+  layers:
+    - {type: tint, start: start, life: 0.5, alpha: 0.14, colour: status}
+    - {type: emitter, at: source_core, start: start, count: {q0: 3, q1: 8, q2: 18, q3: 34}, shape: dot, speed: [10, 36], angle: [250, 290], life: [0.6, 1.2], size: [2, 4], colour: [status, heal], gravity: -20, spread: 30}

@@ -1,0 +1,8 @@
+id: palette/stone/sandstone
+type: palette
+version: 1
+name: Sandstone
+tags: [stone]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+body:
+  colours: {base: "#c89a68", light: "#e8c698", deep: "#7e5634"}
