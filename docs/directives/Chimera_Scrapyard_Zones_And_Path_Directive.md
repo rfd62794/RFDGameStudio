@@ -70,6 +70,27 @@ journey."
 
 To settle in the stage 3 build and report: how much health one spent part restores (propose a value from the balance tests), and whether the saved part keeps its damage (default: it keeps it).
 
+## Parts catalogue and the Miyoo demo (owner, 2026-11-28)
+
+Robert: "I meant the Miyoo Demo on the Device, this becomes our Working Demo. I approve all
+recommendations, as well as ensuring there's a good set of parts, including random parts, and
+Partial Themed Sets, as well as Full Bodies, and look for Sprite Artwork safe to reuse based on
+License Types already used."
+
+- **The Miyoo app's demo becomes Chimera Scrapyard** once its screens work. Chimera Wilds stays in
+  the repository and the web arcade; only what the device app launches changes.
+- **Themes** come from the six brands already in `ts/src/engine/paperDoll/chimeraBrands.ts`:
+  Trueflame, Icevault, Quicksilver, Prismworks, Mirefaith, Tidalcapital.
+- **Full bodies:** one per brand, all six slots (36 parts).
+- **Partial themed sets:** wearing 2 or 4 parts of one brand gives a stated bonus; all 6 gives the
+  full-body bonus. Bonuses are data, and the balance test covers mixed and matched builds.
+- **Random parts:** an unbranded scrap pool of at least 12, starting from the existing Chimera
+  Wilds part ids, with stats rolled inside declared ranges from the run seed.
+- **Zones favour themes,** so beating a zone's foes is how its parts are unlocked.
+- **Art:** own generated paper-doll art first. Imported art only under licences already used here
+  (MIT, Apache-2.0), or CC0 as an approved no-obligation addition, with each asset's source, author
+  and licence recorded. Nothing with unclear terms.
+
 ## What NOT to do
 
 No screen, host or TypeScript changes; no other game; no new dependency; no push to main, merge or
