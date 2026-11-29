@@ -16,7 +16,7 @@ const PRIMITIVES: [&str; 7] = [
 ];
 
 pub struct Session {
-    pub lua: Lua,
+    pub _lua: Lua,
     /// The screen table returned by `screens/<game>.lua`.
     pub screen: Table,
     /// The state that screen keeps between intents.
@@ -102,7 +102,7 @@ pub fn load(root: &Path, screens: &Path, game_id: &str, seed: i64) -> Result<Ses
     let new: mlua::Function = screen.get("new")?;
     let state: Table = new.call((to_lua(&lua, &data)?, to_lua(&lua, &ui)?))?;
 
-    Ok(Session { lua, screen, state })
+    Ok(Session { _lua: lua, screen, state })
 }
 
 /// What the screen asks the host to draw. Plain text; no rendering knowledge.

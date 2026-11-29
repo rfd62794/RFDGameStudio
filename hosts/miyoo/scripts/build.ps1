@@ -1,5 +1,5 @@
 # Builds the host in Docker. -Test runs the PC-side headless tests;
-# -Package also assembles the Onion app folder in hosts/miyoo/out/.
+# -Package also assembles the device app folder in hosts/miyoo/out/App/.
 param(
     [switch]$Test,
     [switch]$Package,
@@ -20,15 +20,16 @@ $run = @("run", "--rm", "-v", "${Repo}:/repo",
          "-v", "rfdstudio-miyoo-cargo:/usr/local/cargo/registry", $Image)
 
 if ($Test) {
-    Invoke-Checked { docker @run cargo test }
+    Invoke-Checked { docker @run cargo test --locked }
 }
-Invoke-Checked { docker @run cargo build --release --target armv7-unknown-linux-gnueabihf }
+Invoke-Checked { docker @run cargo build --locked --release --target armv7-unknown-linux-gnueabihf }
 Invoke-Checked { docker @run file target/armv7-unknown-linux-gnueabihf/release/miyoo-host }
 
 if ($Package) {
     $App = Join-Path $HostDir "out/App/RFDStudio"
-    if (Test-Path (Join-Path $HostDir "out")) {
-        Remove-Item -Recurse -Force (Join-Path $HostDir "out")
+    # Only the package is rebuilt.
+    if (Test-Path (Join-Path $HostDir "out/App")) {
+        Remove-Item -Recurse -Force (Join-Path $HostDir "out/App")
     }
     New-Item -ItemType Directory -Force "$App/content/games", "$App/content/screens" | Out-Null
     Copy-Item "$HostDir/package/App/RFDStudio/config.json" $App
@@ -38,7 +39,13 @@ if ($Package) {
     Copy-Item "$HostDir/target/armv7-unknown-linux-gnueabihf/release/miyoo-host" $App
     # Game and engine files are copied byte for byte, never edited.
     Copy-Item -Recurse "$Repo/games/$Game" "$App/content/games/$Game"
-    Copy-Item -Recurse "$Repo/engine" "$App/content/engine"
+    Get-ChildItem "$App/content/games" -Recurse -Directory -Filter "__pycache__" |
+        Remove-Item -Recurse -Force
+    # Only the Lua the host loads: caches beside it can hold paths from this PC.
+    foreach ($part in "primitives", "systems") {
+        New-Item -ItemType Directory -Force "$App/content/engine/$part" | Out-Null
+        Copy-Item "$Repo/engine/$part/*.lua" "$App/content/engine/$part/"
+    }
     Copy-Item "$HostDir/screens/$Game.lua" "$App/content/screens/"
     Write-Host "Packaged: $App"
 }
