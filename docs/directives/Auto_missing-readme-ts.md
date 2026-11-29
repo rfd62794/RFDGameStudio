@@ -80,7 +80,7 @@ the finding that was inaccurate. And any refused command, verbatim.
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | - |
 | Base branch | - |
@@ -88,4 +88,5 @@ the finding that was inaccurate. And any refused command, verbatim.
 
 **Status log**
 - 2026-10-22 15:30 · backlog-policy · none → Queued — generated from a missing-readme finding authorised in backlog_policy.yaml
+- 2026-11-28 20:35 · robert-claude-laptop · Queued → Approved — lint override: False positive: dispatch-path-missing cites ts/README.md, the file this directive creates (triage 2026-11-28; Robert approved Local Devin use 2026-11-28). Review must confirm the file exists.
 <!-- queue:end -->
