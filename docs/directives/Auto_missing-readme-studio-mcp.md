@@ -80,12 +80,15 @@ the finding that was inaccurate. And any refused command, verbatim.
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | In progress |
 | Assigned to | devin |
-| Branch | - |
+| Branch | directive/rfdgamestudio-auto-missing-readme-studio-mcp |
 | Base branch | - |
+| Base commit | 69bc0952e94c428e64206feb4e917791e73f6eeb |
 | Policy | missing-readme |
 
 **Status log**
 - 2026-10-22 14:21 · backlog-policy · none → Queued — generated from a missing-readme finding authorised in backlog_policy.yaml
+- 2026-11-28 19:03 · robert-claude-laptop · Queued → Approved — lint override: False positive: dispatch-path-missing cites studio_mcp/README.md, which is the file this directive creates (triage 2026-11-28; Robert asked to dispatch pending work). Review must confirm the file exists.
+- 2026-11-28 19:07 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-auto-missing-readme-studio-mcp; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8JA1F5HGS8DKNRJPPBSE0SX
 <!-- queue:end -->
