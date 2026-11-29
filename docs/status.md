@@ -34,7 +34,7 @@ Both numbers are stale under ADR-016. A fix for a random pygame crash in the Pyt
 | Web 2D (React arcade) | Live |
 | Web 3D (three.js kit) | In the private ElderIchor repository. Crossing A1 into `packages/kit3d/` drafted, not started |
 | XR adapter | Seams directive drafted, waiting for the headset |
-| Native | Miyoo host (`hosts/miyoo/`) runs Chimera Wilds, proven November 28, 2026; in review, not on `main`. ADR-026 not written |
+| Native | Miyoo host (`hosts/miyoo/`) runs Chimera Wilds, proven November 28, 2026; on `main`. ADR-026 not written |
 | Server (town) | Private repository; invite-only test at play.rfditservices.com |
 
 ## Engine kit

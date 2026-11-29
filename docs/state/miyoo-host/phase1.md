@@ -48,3 +48,19 @@ Frame hashes (MD5 of the captured PNG files). Only the first is committed on its
 - The log does not record which commit the binary was built from.
 - Left, right, X, Y, SELECT and the shoulder buttons were not checked.
 - `launch.sh` always returns 0 to the stock menu, so how the menu treats another exit code was not tested.
+
+## Render harness run, 2026-11-28 about 19:56, host built from the render-harness sources
+
+**Scenario:** seed 42, script `focus_down,focus_up,confirm,confirm,open_menu,cancel,focus_down,confirm,open_menu,focus_down,confirm`, read from a harness file in the app folder.
+**Input method:** buttons were injected by software, as on the earlier run. No button was pressed by hand.
+
+| Check | Result |
+|---|---|
+| Frames compared with the PC golden frames | 11 of 11 pixel-identical (`step-00` to `step-10`) |
+| Frames | 11 |
+| Average frame time | 23339 us (draw plus present) |
+| Longest frame | 27534 us |
+| Longest draw | 4819 us |
+| Exit | 0 |
+
+The device log is committed as `render-run.log`. The log does not record the commit the binary was built from. Frame times are from one run and are not a general figure.

@@ -11,7 +11,7 @@
 **Done**
 
 - Game chosen and platform research (sections 2 and 3).
-- Source, build and packaging under `hosts/miyoo/`. `build.ps1 -Test -Package` passes: 2 unit and 4 headless tests, and a statically linked 32-bit ARM binary. `Cargo.lock` is committed.
+- Source, build and packaging under `hosts/miyoo/`. `build.ps1 -Test -Package` passes: 4 unit, 9 headless and 3 golden tests (counted from the test sources), and a statically linked 32-bit ARM binary. `Cargo.lock` is committed.
 - Device checked and found to run stock firmware, not Onion (section 3).
 - The SSH-based `deploy.ps1` is removed. Device tooling (transfer, button presses, capture) is kept outside this repository; it takes the packaged folder's path.
 - The host ran on the Miyoo Mini Plus on 2026-11-28. Results and evidence: `docs/state/miyoo-host/phase1.md`. Buttons were injected by software, not pressed by hand.
@@ -22,12 +22,10 @@
 
 - No boundary test for `hosts/` yet.
 - Physical buttons and the panel itself have not been checked by a person; ADR-028 does not claim them.
-- Not merged to main.
 
 **Next**
 
-1. Review and merge.
-2. Repeatable render checks on the PC and the device, under their own directive.
+1. Repeatable render checks on the PC and the device, under their own directive.
 
 ## 1. Why this exists
 
@@ -54,7 +52,7 @@ These replace any assumption below that the device runs Onion.
 | Remote access | No SSH, SFTP or Onion. Stock network access is not protected |
 | Tools | `wget`, `nc` (with `nc -l -p PORT`), `md5sum`; `gzip` not verified |
 | Apps | `/mnt/SDCARD/App/<Name>/` with `config.json` (`label`, `icon`, `iconsel`, `launch`, `description`) and `launch.sh` |
-| Screen | `/dev/fb0`, 640x480 visible, 640x960 virtual, 32 bpp BGRX, stride 2560, rotated 180 degrees; the visible page's y offset is the second number in `/sys/class/graphics/fb0/pan` |
+| Screen | `/dev/fb0`, 640x480 visible, 640x1440 virtual, 32 bpp BGRX, stride 2560, rotated 180 degrees; the visible page's y offset is the second number in `/sys/class/graphics/fb0/pan` |
 | Buttons | 16-byte `input_event` records written to `/dev/input/event0` work (Down, code 108) |
 
 Verified later the same day (`docs/state/miyoo-host/phase1.md`): the app is listed under Apps after a restart; the codes for Up, Down, A, B, START and MENU work as injected events; MENU opens the app's menu while it runs.
@@ -106,15 +104,15 @@ powershell -File hosts/miyoo/scripts/build.ps1 -Test -Package
 
 Then copy `hosts/miyoo/out/App/RFDStudio/` to `/mnt/SDCARD/App/` on the device, run it from Apps, quit, and read `run.log` in that folder.
 
-Expected: the diff is empty; `cargo test` reports 2 unit and 4 headless tests passed, 0 failed; `file` reports a 32-bit ARM, statically linked executable; the copied files match the packaged ones; the log has one `frame` line per screen update, a `frames N avg_us ... max_us ...` line and a final `exit 0` line.
+Expected: the diff is empty; `cargo test` reports 4 unit, 9 headless and 3 golden tests passed, 0 failed (counted from the test sources; not run for this change); `file` reports a 32-bit ARM, statically linked executable; the copied files match the packaged ones; the log has one `frame` line per screen update, a `frames N avg_us ... max_us ...` line and a final `exit 0` line.
 
 ## 6. Completion criteria
 
 Done condition:
 
-- [x] `RFD Studio` launches from Apps on the Miyoo Mini Plus.
+- [x] `RFD Studio` launches from Apps on the Miyoo Mini Plus (observed, not evidenced by a committed capture).
 - [x] D-pad moves focus, A confirms, B closes the menu, START opens it; MENU behaviour is recorded (it opens the same menu as START).
-- [x] Quit returns to the stock firmware with no error panel and a clean screen (limits in `docs/state/miyoo-host/phase1.md`).
+- [x] Quit returns to the stock firmware with no error panel and a clean screen (observed, not evidenced by a committed capture; limits in `docs/state/miyoo-host/phase1.md`).
 - [x] `run.log` holds the frame times and `exit 0`.
 - [x] Proof committed under `docs/state/miyoo-host/`, with model and firmware version: framebuffer captures and the run log, which replace the hand photo (ADR-028). Nothing private is shown.
 - [x] `games/` and `engine/` unchanged.

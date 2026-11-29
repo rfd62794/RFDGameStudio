@@ -15,15 +15,15 @@
 
 **Not done**
 
-- The render check has not been run on the device.
+- The render check ran on the device on 2026-11-28 about 19:56: 11 of 11 frames pixel-identical to the goldens, `exit 0`. Buttons were injected by software. Result: `docs/state/miyoo-host/phase1.md` (section "Render harness run") and `docs/state/miyoo-host/render-run.log`.
 - Frame-time budgets are provisional; they come from one device run.
 - Not pushed, not merged.
 
 **Next, in order**
 
 1. Push this branch with a normal `git push`.
-2. Push the rebuilt package to the device and run the render check.
-3. Record the result under `docs/state/miyoo-host/`.
+2. Done 2026-11-28: the rebuilt package ran the render check on the device.
+3. Done: the result is recorded under `docs/state/miyoo-host/`.
 
 ## 1. Why this exists
 
@@ -66,8 +66,8 @@ Done condition:
 - [x] Golden frames are committed; one changed pixel fails the test and writes a diff image.
 - [x] The device tooling's tests pass against the stand-in device.
 - [x] `games/` and `engine/` unchanged.
-- [ ] The render check passes on the Miyoo Mini Plus: every frame identical to its golden, frame times within budget, `exit 0`, and no harness file left on the device.
-- [ ] The device result is recorded under `docs/state/miyoo-host/`.
+- [ ] The render check passes on the Miyoo Mini Plus: every frame identical to its golden, frame times within budget, `exit 0`, and no harness file left on the device. The 2026-11-28 run shows identical frames and `exit 0`; the budget check and harness-file removal are not confirmed in the committed record.
+- [x] The device result is recorded under `docs/state/miyoo-host/`.
 
 ## 5. What NOT to do
 

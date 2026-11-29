@@ -143,7 +143,7 @@ Every host that runs Lua games exposes the same three functions:
 | `call(session, fn_name, *args)` | Calls a Lua function and returns plain data |
 | `get_schema(session, entity)` | Returns an entity's field definitions from `data.yaml` |
 
-*Runtimes that exist today:* Python (`studio/`, through `lupa`) and TypeScript (`ts/src/engine/`, through `fengari`, which implements Lua 5.3). A Rust runtime was planned in the original roadmap and has not been built; it is the subject of the planned ADR-026. Portable Lua is written to the subset that Lua 5.3 and 5.4 share.
+*Runtimes that exist today:* Python (`studio/`, through `lupa`) and TypeScript (`ts/src/engine/`, through `fengari`, which implements Lua 5.3). A Rust host now exists under `hosts/miyoo/` (through `mlua`, Lua 5.4); it runs one game, Chimera Wilds, on the Miyoo Mini Plus and is not a Studio runtime. A Rust runtime for the Studio was planned in the original roadmap and has not been built; it is the subject of the planned ADR-026. Portable Lua is written to the subset that Lua 5.3 and 5.4 share.
 
 ---
 
