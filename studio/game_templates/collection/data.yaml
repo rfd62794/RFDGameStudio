@@ -1,0 +1,19 @@
+game:
+  id: __ID__
+  name: __NAME__
+  version: "0.1.0"
+  studio: RFD IT Services
+
+economy:
+  start_coins: 10
+  pull_cost: 5
+  earn_min: 2
+  earn_max: 6
+
+items:
+  - { id: cog, name: Cog, note: Small and sturdy. }
+  - { id: gear, name: Gear, note: Turns things. }
+  - { id: spring, name: Spring, note: Bounces back. }
+  - { id: bolt, name: Bolt, note: Holds on. }
+  - { id: plate, name: Plate, note: Heavy cover. }
+  - { id: coil, name: Coil, note: Hums quietly. }
