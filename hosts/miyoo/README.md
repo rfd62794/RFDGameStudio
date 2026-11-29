@@ -1,0 +1,50 @@
+# Miyoo Mini Plus host
+
+Runs `games/chimera_wilds` on a Miyoo Mini Plus. The device is **supported** for that game (ADR-028): it ran on November 28, 2026, with the evidence in `docs/state/miyoo-host/`. Other Miyoo models, firmware and games are not covered. See `docs/directives/Miyoo_Host_Phase1_Directive.md`.
+
+Target: model MY354 on stock firmware 202306282128. SSH, SFTP and Onion are not needed.
+
+## Build
+
+Needs Docker. From the repository root:
+
+```
+powershell -File hosts/miyoo/scripts/build.ps1 -Test -Package
+```
+
+The app folder is written to `hosts/miyoo/out/App/RFDStudio/`.
+
+## Repeatable runs
+
+An optional harness file holds a seed and an input script:
+
+```
+seed 42
+script focus_down,confirm
+```
+
+`--harness FILE` reads it; `--seed` and `--script` override it; with no file the app plays normally. `launch.sh` passes `--harness harness.txt`, a file in the app folder that is not part of the package. On the device only the seed applies, and the buttons still come from the device. **A harness file left in the app folder fixes the seed for every start, so remove it after a test.**
+
+On a PC, `--headless --frames DIR` writes `step-NN.png` for the start and after each intent, using the device's renderer.
+
+## Golden frames
+
+`tests/golden/scenario.txt` is the standard run and `tests/golden/step-NN.png` are its frames. `build.ps1 -Test` fails if any pixel differs and writes diff images (changed pixels in magenta) under `target/tmp/golden-diff/`. After an intended change to the picture, run
+
+```
+powershell -File hosts/miyoo/scripts/build.ps1 -UpdateGolden
+```
+
+then look at every changed PNG before committing it. A device tool can run the same scenario on the Miyoo and compare its captures with these files.
+
+## Install
+
+Copy that folder to `/mnt/SDCARD/App/RFDStudio/` on the device, with a card reader or a device tool of your choice. Device tooling is not part of this repository. If `RFD Studio` is not listed under Apps afterwards, restart the device.
+
+Security: the stock firmware's network access is not protected. If you transfer files over the network, keep the device's Wi-Fi off the rest of the time, never use a shared or public network, and never write the device address into a file in this repository.
+
+## In the app
+
+D-pad moves focus, A confirms, B cancels, START or MENU opens the quit menu.
+
+`launch.sh` always returns 0 to the stock menu. The app's real exit code is the last line of `run.log`.

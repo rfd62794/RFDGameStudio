@@ -1,0 +1,59 @@
+# Builds the host in Docker. -Test runs the PC-side headless tests;
+# -Package also assembles the device app folder in hosts/miyoo/out/App/.
+# -UpdateGolden rewrites tests/golden/step-*.png from the PC headless run;
+# look at every changed image before committing it.
+param(
+    [switch]$Test,
+    [switch]$Package,
+    [switch]$UpdateGolden,
+    [string]$Game = "chimera_wilds"
+)
+$ErrorActionPreference = "Stop"
+$HostDir = Split-Path $PSScriptRoot -Parent
+$Repo = Split-Path (Split-Path $HostDir -Parent) -Parent
+$Image = "rfdstudio-miyoo-build"
+
+function Invoke-Checked([scriptblock]$Command) {
+    & $Command
+    if ($LASTEXITCODE -ne 0) { throw "command failed with exit $LASTEXITCODE" }
+}
+
+Invoke-Checked { docker build -t $Image $HostDir }
+$mounts = @("run", "--rm", "-v", "${Repo}:/repo",
+            "-v", "rfdstudio-miyoo-cargo:/usr/local/cargo/registry")
+$run = $mounts + $Image
+
+if ($UpdateGolden) {
+    $update = $mounts + @("-e", "UPDATE_GOLDEN=1", $Image)
+    Invoke-Checked { docker @update cargo test --locked --test golden }
+}
+if ($Test) {
+    Invoke-Checked { docker @run cargo test --locked }
+}
+Invoke-Checked { docker @run cargo build --locked --release --target armv7-unknown-linux-gnueabihf }
+Invoke-Checked { docker @run file target/armv7-unknown-linux-gnueabihf/release/miyoo-host }
+
+if ($Package) {
+    $App = Join-Path $HostDir "out/App/RFDStudio"
+    # Only the package is rebuilt.
+    if (Test-Path (Join-Path $HostDir "out/App")) {
+        Remove-Item -Recurse -Force (Join-Path $HostDir "out/App")
+    }
+    New-Item -ItemType Directory -Force "$App/content/games", "$App/content/screens" | Out-Null
+    Copy-Item "$HostDir/package/App/RFDStudio/config.json" $App
+    # launch.sh must reach the device with LF line endings.
+    $launch = (Get-Content -Raw "$HostDir/package/App/RFDStudio/launch.sh") -replace "`r`n", "`n"
+    [System.IO.File]::WriteAllText((Join-Path $App "launch.sh"), $launch)
+    Copy-Item "$HostDir/target/armv7-unknown-linux-gnueabihf/release/miyoo-host" $App
+    # Game and engine files are copied byte for byte, never edited.
+    Copy-Item -Recurse "$Repo/games/$Game" "$App/content/games/$Game"
+    Get-ChildItem "$App/content/games" -Recurse -Directory -Filter "__pycache__" |
+        Remove-Item -Recurse -Force
+    # Only the Lua the host loads: caches beside it can hold paths from this PC.
+    foreach ($part in "primitives", "systems") {
+        New-Item -ItemType Directory -Force "$App/content/engine/$part" | Out-Null
+        Copy-Item "$Repo/engine/$part/*.lua" "$App/content/engine/$part/"
+    }
+    Copy-Item "$HostDir/screens/$Game.lua" "$App/content/screens/"
+    Write-Host "Packaged: $App"
+}

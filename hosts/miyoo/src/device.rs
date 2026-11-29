@@ -1,0 +1,168 @@
+//! `/dev/fb0` and `/dev/input/event0`. The Mini Plus panel is mounted upside
+//! down, so every frame is written rotated by 180 degrees.
+
+use std::fs::{File, OpenOptions};
+use std::io::{self, Read};
+use std::os::fd::AsRawFd;
+
+use crate::intent::{pressed_key, Intent};
+use crate::render::{Canvas, HEIGHT, WIDTH};
+
+const FBIOGET_VSCREENINFO: u32 = 0x4600;
+const FBIOGET_FSCREENINFO: u32 = 0x4602;
+const FBIOPAN_DISPLAY: u32 = 0x4606;
+
+/// `struct fb_var_screeninfo` is 40 32-bit words (160 bytes) in `linux/fb.h`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct VarInfo {
+    xres: u32,
+    yres: u32,
+    xres_virtual: u32,
+    yres_virtual: u32,
+    xoffset: u32,
+    yoffset: u32,
+    bits_per_pixel: u32,
+    rest: [u32; 33],
+}
+
+/// `struct fb_fix_screeninfo`.
+#[repr(C)]
+struct FixInfo {
+    id: [u8; 16],
+    smem_start: libc::c_ulong,
+    smem_len: u32,
+    kind: u32,
+    type_aux: u32,
+    visual: u32,
+    xpanstep: u16,
+    ypanstep: u16,
+    ywrapstep: u16,
+    line_length: u32,
+    mmio_start: libc::c_ulong,
+    mmio_len: u32,
+    accel: u32,
+    capabilities: u16,
+    reserved: [u16; 2],
+}
+
+fn check(ret: libc::c_int, what: &str) -> io::Result<()> {
+    if ret < 0 {
+        let e = io::Error::last_os_error();
+        return Err(io::Error::new(e.kind(), format!("{what}: {e}")));
+    }
+    Ok(())
+}
+
+pub struct Framebuffer {
+    file: File,
+    var: VarInfo,
+    first_yoffset: u32,
+    map: *mut u8,
+    len: usize,
+    stride: usize,
+}
+
+impl Framebuffer {
+    pub fn open() -> io::Result<Framebuffer> {
+        let file = OpenOptions::new().read(true).write(true).open("/dev/fb0")?;
+        let fd = file.as_raw_fd();
+        // SAFETY: both structs match the kernel layouts and outlive the calls.
+        let (var, fix) = unsafe {
+            let mut var: VarInfo = std::mem::zeroed();
+            let mut fix: FixInfo = std::mem::zeroed();
+            check(libc::ioctl(fd, FBIOGET_VSCREENINFO as _, &mut var), "FBIOGET_VSCREENINFO")?;
+            check(libc::ioctl(fd, FBIOGET_FSCREENINFO as _, &mut fix), "FBIOGET_FSCREENINFO")?;
+            (var, fix)
+        };
+        eprintln!(
+            "fb0: {}x{} virtual {}x{} bpp {} stride {} yoffset {}",
+            var.xres, var.yres, var.xres_virtual, var.yres_virtual,
+            var.bits_per_pixel, fix.line_length, var.yoffset
+        );
+        if var.bits_per_pixel != 32 || (var.xres as usize) < WIDTH || (var.yres as usize) < HEIGHT {
+            return Err(io::Error::other("fb0 is not at least 640x480 at 32 bpp"));
+        }
+        let len = fix.smem_len as usize;
+        // SAFETY: maps the length the driver reports for this descriptor.
+        let map = unsafe {
+            libc::mmap(std::ptr::null_mut(), len, libc::PROT_READ | libc::PROT_WRITE,
+                libc::MAP_SHARED, fd, 0)
+        };
+        if map == libc::MAP_FAILED {
+            return Err(io::Error::last_os_error());
+        }
+        Ok(Framebuffer {
+            file, var, first_yoffset: var.yoffset, map: map.cast(), len,
+            stride: fix.line_length as usize,
+        })
+    }
+
+    /// Draws into the next page, then pans to it.
+    pub fn present(&mut self, canvas: &Canvas) -> io::Result<()> {
+        let yres = self.var.yres as usize;
+        let by_size = self.len / (self.stride * yres);
+        let pages = ((self.var.yres_virtual as usize) / yres).min(by_size).max(1);
+        let page = (self.var.yoffset as usize / yres + 1) % pages;
+        let left = (self.var.xres as usize - WIDTH) / 2;
+        let top = (yres - HEIGHT) / 2;
+        for y in 0..HEIGHT {
+            let row = page * yres + yres - 1 - (top + y);
+            for x in 0..WIDTH {
+                let col = self.var.xres as usize - 1 - (left + x);
+                let offset = row * self.stride + col * 4;
+                if offset + 4 <= self.len {
+                    // SAFETY: bounds checked above; offsets are 4-byte aligned.
+                    unsafe {
+                        self.map.add(offset).cast::<u32>()
+                            .write_volatile(canvas.pixels[y * WIDTH + x]);
+                    }
+                }
+            }
+        }
+        self.var.yoffset = (page * yres) as u32;
+        self.pan()
+    }
+
+    fn pan(&mut self) -> io::Result<()> {
+        // SAFETY: `var` is the struct the driver filled, with a new yoffset.
+        let ret = unsafe {
+            libc::ioctl(self.file.as_raw_fd(), FBIOPAN_DISPLAY as _, &mut self.var)
+        };
+        check(ret, "FBIOPAN_DISPLAY")
+    }
+}
+
+impl Drop for Framebuffer {
+    fn drop(&mut self) {
+        self.var.yoffset = self.first_yoffset;
+        if let Err(e) = self.pan() {
+            eprintln!("restore: {e}");
+        }
+        // SAFETY: unmaps exactly what `open` mapped.
+        unsafe { libc::munmap(self.map.cast(), self.len) };
+    }
+}
+
+pub struct Buttons {
+    file: File,
+}
+
+impl Buttons {
+    /// The device is not grabbed, so Onion's `keymon` keeps power and volume.
+    pub fn open() -> io::Result<Buttons> {
+        Ok(Buttons { file: File::open("/dev/input/event0")? })
+    }
+
+    /// Blocks until a mapped button is pressed.
+    pub fn next_intent(&mut self) -> io::Result<Intent> {
+        let size = std::mem::size_of::<libc::input_event>();
+        let mut record = vec![0u8; size];
+        loop {
+            self.file.read_exact(&mut record)?;
+            if let Some(intent) = pressed_key(&record).and_then(Intent::from_key) {
+                return Ok(intent);
+            }
+        }
+    }
+}
