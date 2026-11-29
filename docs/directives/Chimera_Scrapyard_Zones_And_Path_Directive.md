@@ -38,8 +38,30 @@ measured in the screen directive).
 - The path screen shows each next branch with its risk for the current mech.
 - The run is saved after every node.
 
-Open questions for Robert before stage 3: how long a run should be, whether anything carries over
-between runs, and whether repairs cost salvaged parts.
+## Owner decisions (2026-11-28)
+
+Robert: "I'm drawing from Dissonant Depths, any parts we can reuse would be wise. We can remove
+the old game and use this as the Working Demo. 30 minute runs, and we work on the Parts Available
+to Build from the Start, being based on the Opponents you defeat, or parts gotten on your
+journey."
+
+- A run targets **30 minutes**.
+- **Unlocks persist between runs:** the parts you may choose when building your starting mech are
+  those from opponents you have defeated or that you found on a journey. A small starter set is
+  always available. This is the only carry-over.
+- **Reuse Dissonance Depths' Lua** (`games/dissonance/logic/`), moving what both games need into
+  `engine/systems/` under ADR-014 with Dissonance's tests unchanged. Candidates, checked on
+  origin/main: `run_state.lua` (generate_branching_map, evaluate_map_balance,
+  generate_balanced_map, select_branch, advance_node, mark_node_resolved, lcg_advance),
+  `rooms.lua` (rewards, rest or attachment), `discovery.lua` (record and summarise discoveries:
+  the base for part unlocks), `enemies.lua` (tiered pools), `combat.lua` (element matrix and
+  residue, for a later stage).
+- The "set splitting path" is a map produced from a fixed seed by the balanced branching
+  generator, so a given run layout never changes underneath the player.
+- Retiring an old game is a separate step, taken only after this demo works and Robert has named
+  the game. Source is preserved (repository retirement rule).
+
+Open: whether repairs cost salvaged parts.
 
 ## What NOT to do
 
