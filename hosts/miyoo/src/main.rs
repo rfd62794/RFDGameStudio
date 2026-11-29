@@ -18,33 +18,25 @@
 //! running through errors and writes them on the screen (see `host.rs`). Release
 //! packages do not pass it.
 
-mod battle;
-mod battle_view;
-mod bench;
-mod contract;
 #[cfg(target_os = "linux")]
 mod device;
-mod harness;
-mod host;
-mod intent;
-mod layout;
-mod present;
-mod render;
-mod sprites;
-mod turn;
+#[cfg(any(target_os = "linux", test))]
+mod keys;
 
 use std::path::PathBuf;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use battle_view::Panel;
-use contract::{Result, View};
-use host::{Content, Host};
-use intent::Intent;
-use present::{Memory, Screen, Times};
-use render::Canvas;
-use sprites::Sprites;
+use host_core::battle_view::Panel;
+use host_core::contract::{Result, View};
+use host_core::host::{Content, Host};
+use host_core::intent::Intent;
+use host_core::present::{Memory, Screen, Times};
+use host_core::render::Canvas;
+use host_core::sprites::Sprites;
+use host_core::{bench, harness};
 
 /// How long each step of a reveal stays on the device's screen.
+#[cfg(target_os = "linux")]
 const REVEAL_HOLD: Duration = Duration::from_millis(70);
 /// How often dev mode looks for a changed `reload` file while no button is pressed.
 #[cfg(target_os = "linux")]

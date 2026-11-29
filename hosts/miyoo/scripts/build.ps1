@@ -39,11 +39,16 @@ if ($UpdateGolden) {
     Invoke-Checked { docker @update cargo test --locked --test golden }
 }
 if ($Test) {
+    # The runtime shared with the other native hosts, then this host.
+    $core = $mounts + @("-w", "/repo/hosts/core", $Image)
+    Invoke-Checked { docker @core cargo test --locked }
     Invoke-Checked { docker @run cargo test --locked }
     # The vector copy exists only for the device's CPU.
     Invoke-Checked {
-        docker @run cargo test --locked --release --target armv7-unknown-linux-gnueabihf --bin miyoo-host '--' turn:: present::
+        docker @core cargo test --locked --release --target armv7-unknown-linux-gnueabihf --lib '--' turn:: present::
     }
+    Invoke-Checked { docker @core cargo clippy --locked --all-targets -- -D warnings }
+    Invoke-Checked { docker @core cargo clippy --locked --target armv7-unknown-linux-gnueabihf -- -D warnings }
     Invoke-Checked { docker @run cargo clippy --locked --all-targets -- -D warnings }
     Invoke-Checked { docker @run cargo clippy --locked --target armv7-unknown-linux-gnueabihf -- -D warnings }
 }

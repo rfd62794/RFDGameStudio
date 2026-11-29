@@ -198,6 +198,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "host-core"
+version = "0.1.0"
+dependencies = [
+ "font8x8",
+ "libc",
+ "mlua",
+ "png",
+ "yaml-rust2",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -267,9 +278,8 @@ dependencies = [
 name = "miyoo-host"
 version = "0.1.0"
 dependencies = [
- "font8x8",
+ "host-core",
  "libc",
- "mlua",
  "png",
  "sha2",
  "yaml-rust2",

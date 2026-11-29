@@ -24,6 +24,12 @@ pub struct Canvas {
     pub pixels: Vec<u32>,
 }
 
+impl Default for Canvas {
+    fn default() -> Canvas {
+        Canvas::new()
+    }
+}
+
 impl Canvas {
     pub fn new() -> Canvas {
         Canvas { pixels: vec![BG; WIDTH * HEIGHT] }

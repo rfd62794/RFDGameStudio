@@ -6,9 +6,11 @@ use std::io::{self, Read};
 use std::os::fd::AsRawFd;
 use std::time::{Duration, Instant};
 
-use crate::intent::{pressed_key, Intent};
-use crate::present::{chosen, Copier, Geometry, Method, Screen, Times};
-use crate::render::{Canvas, HEIGHT, WIDTH};
+use host_core::intent::Intent;
+use host_core::present::{chosen, Copier, Geometry, Method, Screen, Times};
+use host_core::render::{Canvas, HEIGHT, WIDTH};
+
+use crate::keys::{from_key, pressed_key};
 
 const FBIOGET_VSCREENINFO: u32 = 0x4600;
 const FBIOGET_FSCREENINFO: u32 = 0x4602;
@@ -212,7 +214,7 @@ impl Buttons {
                 }
             }
             self.file.read_exact(&mut record)?;
-            if let Some(intent) = pressed_key(&record).and_then(Intent::from_key) {
+            if let Some(intent) = pressed_key(&record).and_then(from_key) {
                 return Ok(Some(intent));
             }
         }

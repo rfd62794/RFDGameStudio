@@ -35,7 +35,8 @@ impl Folder {
         );
         let dir = std::env::temp_dir().join(name);
         let _ = fs::remove_dir_all(&dir);
-        let host = Path::new(env!("CARGO_MANIFEST_DIR"));
+        // The screens and sprites the tests use are the Miyoo host's.
+        let host = Path::new(env!("CARGO_MANIFEST_DIR")).join("../miyoo");
         for part in ["engine/primitives", "engine/systems", "games/chimera_wilds"] {
             copy(&host.join("../..").join(part), &dir.join(part));
         }

@@ -12,8 +12,9 @@ use crate::sprites::{Art, Sprites};
 
 const POSES: [&str; 3] = ["idle", "beaten", "triumph"];
 
+/// The host whose screens and sprites the tests use: the Miyoo's.
 pub fn host() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../miyoo")
 }
 
 fn session() -> Session {

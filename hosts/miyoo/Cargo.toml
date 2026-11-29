@@ -6,14 +6,15 @@ license = "MIT"
 publish = false
 
 [dependencies]
-mlua = { version = "=0.12.3", features = ["lua54", "vendored"] }
-yaml-rust2 = "=0.13.2"
-font8x8 = "=0.3.1"
+# The runtime every native host shares.
+host-core = { path = "../core" }
 libc = "=0.2.191"
-png = "=0.17.16"
 
-# The packaging gate compares each sprite with its approved checksum.
+# The tests read the sprites and frames. The packaging gate compares each sprite
+# with its approved checksum.
 [dev-dependencies]
+yaml-rust2 = "=0.13.2"
+png = "=0.17.16"
 sha2 = "=0.10.9"
 
 [profile.release]

@@ -4,6 +4,8 @@ Runs `games/chimera_wilds` on a Miyoo Mini Plus. The device is **supported** for
 
 Target: model MY354 on stock firmware 202306282128. SSH, SFTP and Onion are not needed.
 
+The runtime it shares with the other native hosts (the game contract, reload, layout, drawing, the run loop) is the `hosts/core` crate; this folder holds the device's framebuffer and buttons, its screen scripts and sprites, and its packaging. `hosts/pc` runs the same games in a window on a PC.
+
 ## Build
 
 Needs Docker. From the repository root:
@@ -50,7 +52,7 @@ then look at every changed PNG before committing it. A device tool can run the s
 
 ## The screen
 
-The spacing plan is a set of constants in `src/layout.rs`: a title bar with power, endurance and record; the creature in the middle on a 256 x 320 canvas; each part's name in a column beside it, with a thin line to the part; one result line; two actions side by side; a footer of hints. A test lays out every chimera in every pose with the longest strings and fails if a text box overlaps another or the figure, if anything leaves the screen, or if a line ends anywhere but on its own part.
+The spacing plan is a set of constants in `../core/src/layout.rs`: a title bar with power, endurance and record; the creature in the middle on a 256 x 320 canvas; each part's name in a column beside it, with a thin line to the part; one result line; two actions side by side; a footer of hints. A test lays out every chimera in every pose with the longest strings and fails if a text box overlaps another or the figure, if anything leaves the screen, or if a line ends anywhere but on its own part.
 
 ## The figure
 
@@ -66,7 +68,7 @@ The rolled chimera is drawn from the layers in `sprites/` (how they are made, wh
 
 It runs on the rules in `games/chimera_scrapyard`; the calls and events it uses are listed at the top of the screen script. After a win a part can be salvaged and fitted, and the next rival follows. Nothing is saved: quitting ends the run. `tests/test_miyoo_scrapyard_screen.py` drives the screen on the rules from Python. Animation tables are not read yet: each creature carries the name of the clip it should play.
 
-Review frames of every state: `cargo test review_frames -- --ignored` writes them to `out/review/battle-states/`.
+Review frames of every state: `cargo test review_frames -- --ignored`, run in `hosts/core`, writes them to `hosts/miyoo/out/review/battle-states/`.
 
 ## Install
 
