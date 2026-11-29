@@ -97,7 +97,8 @@ function tutorial_check(script)
       end
       if s.mode == "choose" then
         local a = s.allow
-        if type(a) ~= "table" or not ALLOW_SETS[a.set] or a.id == nil then
+        if type(a) ~= "table" or not ALLOW_SETS[a.set]
+            or type(a.id) ~= "string" or a.id == "" then
           add("step '" .. tostring(s.id) .. "' choose needs allow.set and allow.id")
         end
       end
@@ -137,7 +138,7 @@ function tutorial_check(script)
       add("hint " .. i .. " is not a table")
     else
       check_id(h, "hint", i)
-      if type(h.when) ~= "table" then
+      if type(h.when) ~= "table" or type(h.when.type) ~= "string" or h.when.type == "" then
         add("hint '" .. tostring(h.id) .. "' has no when")
       end
     end

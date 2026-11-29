@@ -208,6 +208,8 @@ class TestCheck:
                 "bad point.side",
             ),
             (lambda s: s["hints"][0].pop("when"), "has no when"),
+            (lambda s: s["hints"][0].update(when={}), "has no when"),
+            (lambda s: s["steps"][1]["allow"].update(id=""), "allow.set and allow.id"),
         ],
     )
     def test_check_rejects(self, env, mutate, expected):
