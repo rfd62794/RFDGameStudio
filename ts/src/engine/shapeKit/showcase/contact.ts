@@ -2,7 +2,11 @@
 
 import type { Library } from '../art/library';
 import type { ArtKind } from '../art/types';
-import { gridSheet, tierSheet, tileSheet, viewSheet, type GridItem } from './sheets';
+import { createIdScope } from '../../artGen/primitives';
+import { renderComponent } from '../ui/render';
+import { renderScreen, sizeClasses } from '../ui/screen';
+import type { ComponentDoc, LayoutFile, SizeClass, ThemeFile } from '../ui/types';
+import { gridSheet, sheetPage, tierSheet, tileSheet, viewSheet, type GridItem } from './sheets';
 
 export const FLAGSHIP = [
   'mech/icevault/frame', 'creature/forest/fox', 'creature/ocean/fish',
@@ -41,5 +45,44 @@ export function contactSheets(library: Library): Record<string, string> {
     'Props and items, second pose', { size: 160, tier: 2 }),
     icons: gridSheet(library, plain(of('icon')), 'UI icons', { size: 64, tier: 2 }),
     tiles: tileSheet(library, of('tile'), 'Terrain tiles, 3 x 3 repeat'),
+  };
+}
+
+export interface UiContent {
+  theme: ThemeFile;
+  components: ComponentDoc[];
+  layouts: LayoutFile[];
+}
+
+export function componentSheet(library: Library, ui: UiContent, mode: string): string {
+  const ids = createIdScope(`cs-${mode}`);
+  const bg = ui.theme.themes[mode].colours.bg;
+  const body = ui.components.flatMap(doc => doc.examples.map(example => {
+    const [w, h] = example.size;
+    const svg = renderComponent(example.props, { x: 0, y: 0, w, h }, { library, theme: ui.theme, mode, ids });
+    return `<div class="cell" style="background:${bg}">${svg}<div class="cap" style="color:#8b96ad">${doc.id}: ${example.name}</div></div>`;
+  })).join('');
+  return sheetPage(`UI components, ${mode} theme`, 1320, `<div class="row" style="align-items:flex-start">${body}</div>`);
+}
+
+export function layoutSheet(
+  library: Library, ui: UiContent, cls: SizeClass, mode = 'dark',
+): string {
+  const ids = createIdScope(`ls-${cls}-${mode}`);
+  const body = ui.layouts.filter(l => sizeClasses(l).includes(cls)).map(layout =>
+    `<div class="cell">${renderScreen(layout, cls, { library, theme: ui.theme, mode, ids })}` +
+    `<div class="cap">${layout.name}: ${layout.use}</div></div>`).join('');
+  const width = cls === 'desktop' ? 2660 : cls === 'phone' ? 2080 : 1360;
+  return sheetPage(`Layouts at ${cls} size, ${mode} theme`, width, `<div class="row">${body}</div>`);
+}
+
+export function uiSheets(library: Library, ui: UiContent): Record<string, string> {
+  return {
+    'components-dark': componentSheet(library, ui, 'dark'),
+    'components-light': componentSheet(library, ui, 'light'),
+    'layouts-handheld': layoutSheet(library, ui, 'handheld'),
+    'layouts-phone': layoutSheet(library, ui, 'phone'),
+    'layouts-desktop': layoutSheet(library, ui, 'desktop'),
+    'layouts-handheld-light': layoutSheet(library, ui, 'handheld', 'light'),
   };
 }

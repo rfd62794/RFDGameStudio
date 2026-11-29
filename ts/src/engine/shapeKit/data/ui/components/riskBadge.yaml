@@ -1,0 +1,11 @@
+id: riskBadge
+version: 1
+use: Risk shown by word, pips and colour
+focusable: false
+examples:
+- name: low
+  size: [260, 44]
+  props: {component: riskBadge, level: low}
+- name: extreme
+  size: [300, 44]
+  props: {component: riskBadge, level: extreme, note: heat}

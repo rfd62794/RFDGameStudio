@@ -11,7 +11,7 @@ line: 1.15
 provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
 ground: {rx: 92, at: [0, 2]}
 particles: spark
-views: {symmetric: false}
+views: {symmetric: false, left: {project: false}, right: {project: false}}
 mark: [plate, dark, glow]
 anchors: {head: [0, 242], core: [0, 180], top: [0, 300], neck: [0, 216]}
 palettes:

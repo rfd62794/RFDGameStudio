@@ -1,0 +1,15 @@
+id: stage
+version: 1
+use: Art placed on a floor
+focusable: false
+examples:
+- name: fight
+  size: [420, 260]
+  props:
+    component: stage
+    sky: '#243456'
+    floor: tile/floor/metal
+    actors:
+    - {art: mech/icevault/frame, at: [0.25, 0.86], size: 0.44}
+    - {art: mech/trueflame/frame, at: [0.75, 0.86], size: 0.44}
+    caption: Round 2

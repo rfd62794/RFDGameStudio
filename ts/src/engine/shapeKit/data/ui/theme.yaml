@@ -1,0 +1,19 @@
+version: 1
+spacing: 8
+radius: 8
+font: {sm: 14, md: 16, lg: 20, xl: 28, xxl: 44}
+family: {body: '''Atkinson Hyperlegible'', ''Segoe UI'', system-ui, sans-serif', display: '''Chakra Petch'',
+    ''Segoe UI'', system-ui, sans-serif'}
+themes:
+  dark:
+    colours: {bg: '#0f1117', surface: '#1a1d27', surface2: '#262b40', border: '#3a4163', text: '#e8eaf0',
+      muted: '#a3a9c2', accent: '#6c8ef7', onAccent: '#0b1020', good: '#34d399', warn: '#fbbf24', bad: '#f87171',
+      focus: '#ffe066'}
+  light:
+    colours: {bg: '#e9edf5', surface: '#ffffff', surface2: '#e1e7f4', border: '#b6c0d8', text: '#172033',
+      muted: '#4c5674', accent: '#2f55c8', onAccent: '#ffffff', good: '#0f7a52', warn: '#8a5a00', bad: '#b4232f',
+      focus: '#d97706'}
+  handheld:
+    colours: {bg: '#000000', surface: '#12141c', surface2: '#242a3c', border: '#59658c', text: '#ffffff',
+      muted: '#c3cae0', accent: '#8fb0ff', onAccent: '#000000', good: '#4dffb0', warn: '#ffd23f', bad: '#ff7a7a',
+      focus: '#ffff55'}

@@ -1,0 +1,89 @@
+layout: split_pick
+version: 1
+name: Split pick
+use: builder, shop, zones
+trees:
+  handheld:
+    direction: column
+    children:
+    - {id: title, flex: 52}
+    - flex: 388
+      children:
+      - {id: tabs, flex: 44}
+      - flex: 344
+        direction: row
+        children:
+        - {id: list, flex: 1}
+        - flex: 1
+          children:
+          - {id: preview, flex: 5}
+          - {id: compare, flex: 5}
+    - {id: hints, flex: 40}
+  phone:
+    direction: column
+    children:
+    - {id: title, flex: 60}
+    - flex: 720
+      children:
+      - {id: tabs, flex: 52}
+      - {id: preview, flex: 220}
+      - {id: compare, flex: 190}
+      - {id: list, flex: 258}
+    - {id: hints, flex: 64}
+  desktop:
+    direction: column
+    children:
+    - {id: title, flex: 56}
+    - flex: 620
+      children:
+      - {id: tabs, flex: 48}
+      - flex: 572
+        direction: row
+        children:
+        - {id: list, flex: 3}
+        - {id: preview, flex: 5}
+        - {id: compare, flex: 4}
+    - {id: hints, flex: 44}
+regions:
+  title:
+    component: titleBar
+    title: Builder
+    stats:
+    - {icon: coin, value: '240'}
+  tabs:
+    component: tabs
+    tabs: [Head, Chest, Arms, Legs]
+    active: 2
+    shoulders: true
+  list:
+    component: list
+    title: Arms
+    cursor: 1
+    items:
+    - {label: Frost mitt, detail: Guard 14, art: mech/icevault/arm}
+    - {label: Ember claw, detail: Power 18, art: mech/trueflame/arm, value: New, tone: good}
+    - {label: Prism lance, detail: Reach 21, art: mech/prismworks/arm}
+    - {label: Anchor hoist, detail: Weight 25, art: mech/tidalcapital/arm}
+    - {label: Root censer, detail: Locked, art: mech/mirefaith/arm, disabled: true}
+    - {label: Wire pincer, detail: Speed 17, art: mech/quicksilver/arm}
+  preview:
+    component: stage
+    actors:
+    - {art: mech/mixed/salvage, at: [0.5, 0.94], size: 0.7}
+    sky: '#1f2c48'
+  compare:
+    component: comparison
+    left: Equipped
+    right: Ember claw
+    rows:
+    - {label: Power, a: 12, b: 18}
+    - {label: Guard, a: 14, b: 9}
+    - {label: Heat, a: 3, b: 6, lowerBetter: true}
+    - {label: Speed, a: 10, b: 10}
+  hints:
+    component: footerHints
+    hints:
+    - {key: A, label: Fit part}
+    - {key: B, label: Back}
+    - {key: L, label: Prev}
+    - {key: R, label: Next}

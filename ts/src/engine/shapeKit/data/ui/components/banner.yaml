@@ -1,0 +1,8 @@
+id: banner
+version: 1
+use: Large headline
+focusable: false
+examples:
+- name: win
+  size: [420, 110]
+  props: {component: banner, title: Victory, subtitle: Three cores recovered, tone: good}

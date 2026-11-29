@@ -1,0 +1,8 @@
+id: tooltip
+version: 1
+use: Explains the thing under the cursor
+focusable: false
+examples:
+- name: left
+  size: [260, 90]
+  props: {component: tooltip, pointer: left, title: Prism lance, text: Splits a hit across two parts.}

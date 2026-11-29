@@ -1,0 +1,95 @@
+layout: inventory
+version: 1
+name: Inventory
+use: bag with equipment
+trees:
+  handheld:
+    direction: column
+    children:
+    - {id: title, flex: 52}
+    - flex: 388
+      children:
+      - {id: tabs, flex: 44}
+      - flex: 344
+        direction: row
+        children:
+        - flex: 2
+          children:
+          - {id: hero, flex: 3}
+          - {id: stats, flex: 2}
+        - {id: grid, flex: 3}
+    - {id: hints, flex: 40}
+  phone:
+    direction: column
+    children:
+    - {id: title, flex: 60}
+    - flex: 720
+      children:
+      - {id: tabs, flex: 52}
+      - {id: hero, flex: 220}
+      - {id: grid, flex: 300}
+      - {id: stats, flex: 148}
+    - {id: hints, flex: 64}
+  desktop:
+    direction: column
+    children:
+    - {id: title, flex: 56}
+    - flex: 620
+      children:
+      - {id: tabs, flex: 48}
+      - flex: 572
+        direction: row
+        children:
+        - {id: hero, flex: 3}
+        - {id: grid, flex: 5}
+        - {id: stats, flex: 3}
+    - {id: hints, flex: 44}
+regions:
+  title:
+    component: titleBar
+    title: Pack
+    stats:
+    - {icon: bag, value: 12/15}
+    - {icon: coin, value: '240'}
+  tabs:
+    component: tabs
+    tabs: [Items, Gear, Quest]
+    active: 0
+    shoulders: true
+  hero:
+    component: stage
+    actors:
+    - {art: creature/forest/fox, at: [0.5, 0.9], size: 0.72}
+    sky: '#25324e'
+  grid:
+    component: grid
+    columns: 4
+    cursor: 6
+    cells:
+    - {art: item/loot/potion, count: 3}
+    - {art: item/gear/sword, rarity: rare}
+    - {art: item/gear/shield}
+    - {art: item/loot/coins, count: 240}
+    - {art: item/loot/gem, rarity: epic}
+    - {art: item/food/apple, count: 5}
+    - {art: item/loot/key, rarity: legend}
+    - {art: item/food/bread, count: 2}
+    - {art: item/tool/pickaxe}
+    - {art: item/loot/scroll, rarity: rare}
+    - {art: item/loot/potion, variant: mana, count: 1}
+    - {art: item/loot/gem, variant: emerald}
+    - {locked: true}
+    - {}
+    - {}
+  stats:
+    component: statBars
+    stats:
+    - {label: HP, value: 34, max: 50, tone: bad}
+    - {label: PWR, value: 12, max: 30}
+    - {label: GRD, value: 9, max: 30, tone: good}
+  hints:
+    component: footerHints
+    hints:
+    - {key: A, label: Use}
+    - {key: X, label: Drop}
+    - {key: B, label: Close}

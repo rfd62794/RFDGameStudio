@@ -1,0 +1,11 @@
+id: budgetMeter
+version: 1
+use: Spend against a limit, with a preview
+focusable: false
+examples:
+- name: within
+  size: [320, 72]
+  props: {component: budgetMeter, label: Weight, used: 42, pending: 9, limit: 60, unit: t}
+- name: over
+  size: [320, 72]
+  props: {component: budgetMeter, label: Heat, used: 52, pending: 18, limit: 60}

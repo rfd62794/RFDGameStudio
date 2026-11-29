@@ -1,0 +1,104 @@
+layout: dashboard
+version: 1
+name: Dashboard
+use: management overview
+trees:
+  handheld:
+    direction: column
+    children:
+    - {id: title, flex: 52}
+    - flex: 388
+      children:
+      - {id: summary, flex: 52}
+      - flex: 220
+        direction: row
+        children:
+        - {id: crew, flex: 1}
+        - {id: stats, flex: 1}
+      - {id: budget, flex: 70}
+      - {id: notice, flex: 46}
+    - {id: hints, flex: 40}
+  phone:
+    direction: column
+    children:
+    - {id: title, flex: 60}
+    - flex: 720
+      children:
+      - {id: summary, flex: 70}
+      - {id: crew, flex: 260}
+      - {id: stats, flex: 200}
+      - {id: budget, flex: 90}
+      - {id: notice, flex: 100}
+    - {id: hints, flex: 64}
+  desktop:
+    direction: column
+    children:
+    - {id: title, flex: 56}
+    - flex: 620
+      children:
+      - {id: summary, flex: 60}
+      - flex: 440
+        direction: row
+        children:
+        - {id: crew, flex: 1}
+        - {id: stats, flex: 1}
+        - {id: map, flex: 2}
+      - flex: 120
+        direction: row
+        children:
+        - {id: budget, flex: 1}
+        - {id: notice, flex: 1}
+    - {id: hints, flex: 44}
+regions:
+  title: {component: titleBar, title: Workshop, subtitle: Week 6}
+  summary:
+    component: resources
+    items:
+    - {icon: coin, value: 1240, tone: warn}
+    - {icon: user, value: 5}
+    - {icon: trophy, value: 3, tone: good}
+    - {icon: warning, value: 1, tone: bad}
+  crew:
+    component: list
+    title: Crew
+    cursor: 0
+    items:
+    - {label: Fox, art: creature/forest/fox, value: Ready, tone: good}
+    - {label: Owl, art: creature/forest/owl, value: Rest}
+    - {label: Slime, art: creature/blob/slime, value: Hurt, tone: bad}
+    - {label: Frog, art: creature/pond/frog, value: Away}
+  stats:
+    component: statBars
+    title: Stores
+    stats:
+    - {label: Wood, value: 62, max: 100}
+    - {label: Ore, value: 28, max: 100, tone: warn}
+    - {label: Food, value: 81, max: 100, tone: good}
+    - {label: Parts, value: 12, max: 100, tone: bad}
+  map:
+    component: map
+    cursor: b2
+    nodes:
+    - {id: start, at: [0, 0.5], icon: home, state: done, label: Camp}
+    - {id: a1, at: [0.33, 0.15], icon: sword, state: done, label: Yard}
+    - {id: a2, at: [0.33, 0.85], icon: chest, state: open, label: Cache, risk: low}
+    - {id: b1, at: [0.66, 0.1], icon: flame, state: current, label: Furnace, risk: high}
+    - {id: b2, at: [0.66, 0.6], icon: question, state: open, label: Signal, risk: medium}
+    - {id: end, at: [1, 0.4], icon: skull, state: locked, label: Warden}
+    edges:
+    - {from: start, to: a1}
+    - {from: start, to: a2}
+    - {from: a1, to: b1}
+    - {from: a1, to: b2}
+    - {from: a2, to: b2}
+    - {from: b1, to: end}
+    - {from: b2, to: end}
+  budget: {component: budgetMeter, label: Upkeep, used: 340, pending: 60, limit: 500}
+  notice: {component: toast, text: Slime needs a medic, tone: warn, icon: warning}
+  hints:
+    component: footerHints
+    hints:
+    - {key: DPAD, label: Move}
+    - {key: A, label: Choose}
+    - {key: B, label: Back}
+    - {key: START, label: Menu}

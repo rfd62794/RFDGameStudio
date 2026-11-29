@@ -1,0 +1,53 @@
+layout: dialogue
+version: 1
+name: Dialogue
+use: conversations
+trees:
+  handheld:
+    direction: column
+    children:
+    - {id: title, flex: 52}
+    - flex: 388
+      children:
+      - {id: art, flex: 3}
+      - {id: talk, flex: 2}
+    - {id: hints, flex: 40}
+  phone:
+    direction: column
+    children:
+    - {id: title, flex: 60}
+    - flex: 720
+      children:
+      - {id: art, flex: 4}
+      - {id: talk, flex: 3}
+    - {id: hints, flex: 64}
+  desktop:
+    direction: column
+    children:
+    - {id: title, flex: 56}
+    - flex: 620
+      children:
+      - {id: art, flex: 5}
+      - {id: talk, flex: 2}
+    - {id: hints, flex: 44}
+regions:
+  title: {component: titleBar, title: The old well}
+  art:
+    component: stage
+    actors:
+    - {art: creature/forest/owl, at: [0.74, 0.84], size: 0.4}
+    - {art: creature/forest/fox, at: [0.27, 0.86], size: 0.4, pose: alert, view: right}
+    sky: '#243a52'
+    floor: tile/ground/grass
+  talk:
+    component: dialogue
+    speaker: Old Owl
+    portrait: {art: creature/forest/owl}
+    text: The bridge washed out last night. Take the long way past the well.
+    choices: ['Where is the well?', I will manage.]
+    cursor: 0
+  hints:
+    component: footerHints
+    hints:
+    - {key: A, label: Reply}
+    - {key: B, label: Leave}

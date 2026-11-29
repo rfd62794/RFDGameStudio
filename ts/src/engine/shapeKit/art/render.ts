@@ -39,6 +39,8 @@ export interface RenderOptions {
   ids?: IdScope;
   /** Light edge that keeps dark shapes readable on dark backgrounds. */
   halo?: string | false;
+  /** Crop the view to what is drawn (thumbnails of parts with roomy design boxes). */
+  crop?: boolean;
   /** Solid colour behind the art. */
   background?: string;
   title?: string;
@@ -101,7 +103,10 @@ export function renderDrawing(drawing: Drawing, opts: RenderOptions = {}): strin
   const pre = ids.next(
     `${drawing.asset}-${drawing.pose}-${drawing.variant}-${drawing.view}-q${tier}-${width}x${height}`);
   const U = drawing.unit;
-  const pxPerUnit = Math.min(width / drawing.width, height / drawing.height);
+  const view = opts.crop
+    ? contentBox(drawing, tier)
+    : ([0, 0, drawing.width, drawing.height] as const);
+  const pxPerUnit = Math.min(width / view[2], height / view[3]);
   const outer = Math.max(OUTER[tier] * U, 2 / pxPerUnit);
   const inner = INNER[tier] > 0 ? Math.max(INNER[tier] * U, 1 / pxPerUnit) : 0;
   const haloColour = opts.halo === undefined ? DEFAULT_HALO : opts.halo;
@@ -242,9 +247,21 @@ export function renderDrawing(drawing: Drawing, opts: RenderOptions = {}): strin
     ? `<rect width="${drawing.width}" height="${drawing.height}" fill="${opts.background}"/>` : '';
   return (
     `<svg xmlns="http://www.w3.org/2000/svg"${position} width="${fmt(width)}" height="${fmt(height)}" ` +
-    `viewBox="0 0 ${drawing.width} ${drawing.height}" role="img" aria-label="${label}">` +
+    `viewBox="${view.map(fmt).join(' ')}" role="img" aria-label="${label}">` +
     `<defs>${defs.join('')}</defs>${back}${body}</svg>`
   );
+}
+
+/** [x, y, width, height] around everything a tier draws, outline included. */
+export function contentBox(drawing: Drawing, tier: Tier): [number, number, number, number] {
+  const solid = opsAt(drawing.ops, tier).filter(op => op.k !== 'glow');
+  if (!solid.length) return [0, 0, drawing.width, drawing.height];
+  const margin = 9 * drawing.unit;
+  const x0 = Math.min(...solid.map(op => op.box[0])) - margin;
+  const y0 = Math.min(...solid.map(op => op.box[1])) - margin;
+  const x1 = Math.max(...solid.map(op => op.box[2])) + margin;
+  const y1 = Math.max(...solid.map(op => op.box[3])) + margin;
+  return [x0, y0, x1 - x0, y1 - y0];
 }
 
 /** q4 scene backing: a lit disc and a floor behind the subject. */

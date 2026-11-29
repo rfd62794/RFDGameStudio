@@ -1,0 +1,21 @@
+id: scene
+version: 1
+use: Tile map with sprites and a cursor
+focusable: true
+examples:
+- name: town
+  size: [420, 280]
+  props:
+    component: scene
+    cursor: [4, 4]
+    legend: {g: tile/ground/grass, f: tile/ground/flowers, p: tile/ground/path, c: tile/ground/path_corner,
+      w: tile/water/shallow, d: tile/ground/dirt, m: tile/land/farm, t: tile/land/forest}
+    map: [ttgggpggfgtt, tgfggpgggggt, gggggpggmmgg, dddddpddmmdd, ggfggpggmmgg, gggggpgggfgg, wwgggpggggww,
+      wwwggpgggwww]
+    sprites:
+    - {art: prop/town/house, at: [2, 1.3], scale: 2.6}
+    - {art: prop/town/stall, at: [8.5, 1], scale: 2.2}
+    - {art: prop/town/well, at: [3, 4.6], scale: 1.7}
+    - {art: prop/nature/oak, at: [10, 4.4], scale: 2}
+    - {art: creature/forest/fox, at: [4, 4], scale: 1.3}
+    - {art: creature/meadow/rabbit, at: [8, 5.6], scale: 1.1}

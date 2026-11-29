@@ -1,0 +1,12 @@
+id: panel
+version: 1
+use: Titled block of text
+focusable: false
+examples:
+- name: info
+  size: [320, 130]
+  props:
+    component: panel
+    title: Orders
+    icon: info
+    lines: [Bring three cores back before the tide turns., Heat carries between fights.]

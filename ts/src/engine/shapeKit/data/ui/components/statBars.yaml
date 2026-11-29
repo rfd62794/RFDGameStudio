@@ -1,0 +1,15 @@
+id: statBars
+version: 1
+use: Named values with bars and change
+focusable: false
+examples:
+- name: mech
+  size: [320, 180]
+  props:
+    component: statBars
+    title: Frame
+    stats:
+    - {label: Power, value: 18, max: 30, delta: 6}
+    - {label: Guard, value: 9, max: 30, delta: -5, tone: good}
+    - {label: Heat, value: 21, max: 30, tone: bad}
+    - {label: Speed, value: 14, max: 30}

@@ -2,8 +2,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileAsset } from '../../src/engine/shapeKit/compile';
+import { compileAsset, compileComponentDoc, compileLayout, compileTheme } from '../../src/engine/shapeKit/compile';
 import type { AssetDef } from '../../src/engine/shapeKit/art/types';
+import type { ComponentDoc, LayoutFile, ThemeFile } from '../../src/engine/shapeKit/ui/types';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = resolve(here, '..', '..', 'src', 'engine', 'shapeKit', 'data');
@@ -36,4 +37,20 @@ export function loadAssets(dir: string = ASSET_DIR): LoadedAsset[] {
     const text = readText(path);
     return { def: compileAsset(text, file), file, recipeBytes: Buffer.byteLength(text) };
   });
+}
+
+export interface UiData {
+  theme: ThemeFile;
+  components: ComponentDoc[];
+  layouts: LayoutFile[];
+}
+
+export function loadUi(dir: string = join(DATA_DIR, 'ui')): UiData {
+  const each = <T>(sub: string, compile: (text: string, file: string) => T): T[] =>
+    yamlFiles(join(dir, sub)).map(path => compile(readText(path), relative(dir, path)));
+  return {
+    theme: compileTheme(readText(join(dir, 'theme.yaml'))),
+    components: each('components', compileComponentDoc),
+    layouts: each('layouts', compileLayout),
+  };
 }

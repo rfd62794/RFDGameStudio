@@ -1,0 +1,60 @@
+layout: title_screen
+version: 1
+name: Title screen
+use: game start
+trees:
+  handheld:
+    direction: column
+    children:
+    - flex: 440
+      children:
+      - {id: logo, flex: 2}
+      - flex: 4
+        direction: row
+        children:
+        - {id: art, flex: 3}
+        - {id: menu, flex: 2}
+    - {id: hints, flex: 40}
+  phone:
+    direction: column
+    children:
+    - flex: 780
+      children:
+      - {id: logo, flex: 2}
+      - {id: art, flex: 4}
+      - {id: menu, flex: 3}
+    - {id: hints, flex: 64}
+  desktop:
+    direction: column
+    children:
+    - flex: 676
+      direction: row
+      children:
+      - {id: art, flex: 1}
+      - flex: 1
+        children:
+        - {id: logo, flex: 2}
+        - {id: menu, flex: 3}
+    - {id: hints, flex: 44}
+regions:
+  logo: {component: banner, title: Lantern Vale, subtitle: A sample title screen, tone: warn}
+  art:
+    component: stage
+    actors:
+    - {art: creature/forest/fox, at: [0.34, 0.86], size: 0.58}
+    - {art: creature/forest/owl, at: [0.74, 0.62], size: 0.42}
+    sky: '#1c3050'
+    floor: tile/ground/grass
+  menu:
+    component: buttons
+    direction: column
+    cursor: 0
+    buttons:
+    - {label: Continue, icon: play}
+    - {label: New game, icon: plus}
+    - {label: Settings, icon: gear}
+  hints:
+    component: footerHints
+    hints:
+    - {key: DPAD, label: Move}
+    - {key: A, label: Choose}

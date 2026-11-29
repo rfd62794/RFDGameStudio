@@ -33,7 +33,7 @@ interface Kit {
   box(x: number, y: number, w: number, h: number, fill: string, o?: { stroke?: string; sw?: number; r?: number; o?: number }): string;
   text(x: number, y: number, text: string, o?: TextOpts): string;
   icon(id: string, x: number, y: number, size: number, colour: string, cut?: string): string;
-  art(id: string, x: number, y: number, w: number, h: number, o?: { pose?: string; variant?: string; view?: View; tier?: Tier }): string;
+  art(id: string, x: number, y: number, w: number, h: number, o?: { pose?: string; variant?: string; view?: View; tier?: Tier; crop?: boolean }): string;
   toneColour(tone?: Tone): string;
 }
 
@@ -96,6 +96,7 @@ function makeKit(ctx: UiContext, rect: Rect, ids: IdScope): Kit {
       if (w < 8 || h < 8) return '';
       return ctx.library.svg(id, {
         x, y, width: w, height: h, ids, pose: o.pose, variant: o.variant, view: o.view,
+        crop: o.crop,
         tier: o.tier ?? tierForSize(Math.min(w, h)),
       });
     },
@@ -129,7 +130,7 @@ function slotDrawing(k: Kit, slot: Slot, x: number, y: number, size: number, sel
   const inner = size * 0.78;
   const off = (size - inner) / 2;
   if (slot.locked) out += k.icon('lock', x + size * 0.28, y + size * 0.28, size * 0.44, k.c.muted, k.c.surface2);
-  else if (slot.art) out += k.art(slot.art, x + off, y + off, inner, inner, { variant: slot.variant });
+  else if (slot.art) out += k.art(slot.art, x + off, y + off, inner, inner, { variant: slot.variant, crop: true });
   else if (slot.icon) out += k.icon(slot.icon, x + size * 0.22, y + size * 0.22, size * 0.56, k.c.text, k.c.surface2);
   if (slot.count !== undefined && size >= 40) {
     const label = String(slot.count);
@@ -270,7 +271,7 @@ const renderers: { [N in Component['component']]: (k: Kit, p: Of<N>, ctx: UiCont
       let left = x + 18;
       const pic = Math.min(h - 4, 40);
       if (item.art) {
-        out += k.art(item.art, left, y + (h - pic) / 2, pic, pic);
+        out += k.art(item.art, left, y + (h - pic) / 2, pic, pic, { crop: true });
         left += pic + k.s;
       } else if (item.icon) {
         out += k.icon(item.icon, left, y + h / 2 - 11, 22, k.toneColour(item.tone), back);
@@ -508,7 +509,7 @@ const renderers: { [N in Component['component']]: (k: Kit, p: Of<N>, ctx: UiCont
     let out = frame(k).body;
     const r = clamp(Math.min(k.w, k.h) * 0.075, 16, 28);
     const px = (at: [number, number]): [number, number] =>
-      [r + k.s * 2 + at[0] * (k.w - 2 * (r + k.s * 2)), r + k.s * 2 + at[1] * (k.h - 2 * (r + k.s * 2) - 22)];
+      [r + k.s * 2 + at[0] * (k.w - 2 * (r + k.s * 2)), r + k.s * 2 + at[1] * (k.h - 2 * (r + k.s * 2) - 26)];
     const byId = new Map(p.nodes.map(n => [n.id, n]));
     for (const edge of p.edges) {
       const a = byId.get(edge.from);
@@ -532,7 +533,7 @@ const renderers: { [N in Component['component']]: (k: Kit, p: Of<N>, ctx: UiCont
       out += `<circle cx="${fmt(x)}" cy="${fmt(y)}" r="${fmt(r)}" fill="${fill}" stroke="${node.risk ? k.toneColour(RISK[node.risk].tone) : k.c.border}" stroke-width="3"/>`;
       out += k.icon(node.state === 'locked' ? 'lock' : node.icon, x - r * 0.62, y - r * 0.62, r * 1.24, ink, fill);
       if (node.label) {
-        out += k.text(clamp(x, 44, k.w - 44), y + r + 14, node.label, { anchor: 'middle', colour: node.state === 'locked' ? k.c.muted : k.c.text, width: 84 });
+        out += k.text(clamp(x, 44, k.w - 44), y + r + 19, node.label, { anchor: 'middle', colour: node.state === 'locked' ? k.c.muted : k.c.text, width: 84 });
       }
       if (node.risk && y - r - 12 > 6) out += pips(k, x - 20, y - r - 9, node.risk, 8);
     }

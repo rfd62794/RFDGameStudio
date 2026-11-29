@@ -1,0 +1,11 @@
+id: toast
+version: 1
+use: Short passing message
+focusable: false
+examples:
+- name: good
+  size: [360, 56]
+  props: {component: toast, text: Part salvaged, tone: good, icon: check}
+- name: warn
+  size: [360, 56]
+  props: {component: toast, text: Heat is high, tone: warn, icon: warning}

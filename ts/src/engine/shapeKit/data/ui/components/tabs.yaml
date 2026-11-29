@@ -1,0 +1,12 @@
+id: tabs
+version: 1
+use: Sections switched with L and R
+focusable: true
+examples:
+- name: shoulders
+  size: [480, 44]
+  props:
+    component: tabs
+    tabs: [Head, Chest, Arms, Legs]
+    active: 2
+    shoulders: true
