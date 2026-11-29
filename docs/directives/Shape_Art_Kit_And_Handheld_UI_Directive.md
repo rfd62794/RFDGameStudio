@@ -254,6 +254,26 @@ left/right mirror for symmetric assets only; otherwise the front view, reported 
 Asymmetric assets are not mirrored as finished art. The battle screen's flip of the opponent is a
 stopgap until side views exist.
 
+## Part F: textures, common objects and imports
+
+Owner, 2026-11-28: "The Box Models need to be converted into the Asset Library where possible, as
+well as Common Objects, Textures, etc, into Data/YAML where possible."
+
+- **Textures are data:** a YAML recipe of maths layers (fill, stripes, spots, checker, brick,
+  planks, noise, scales, weave, rivets, grain, ripple) with palette, scale and seed. It tiles
+  without seams, resolves per quality tier, applies to a 2D shape or a 3D face, and bakes for
+  small devices.
+- **Common objects** (crate, barrel, door, fence, wall, roof, table, chair, lamp, well, signpost,
+  rock, bush, tree, tools, food, containers) are assets built from 3D forms, so all four views
+  come from one file, and they reuse each other by id.
+- **Box models** become the `box` form through a converter from a neutral cuboid-and-bone input.
+  Marks and paint become texture layers.
+- **Provenance gate:** an asset enters this public repository only with a record showing where it
+  was made and its licence. Material from a private project is converted into private staging and
+  crosses only after that record exists, following the AGENTS.md crossing checklist: no upstream
+  names or data, no private prefixes, fresh history.
+- A coverage report lists what converted fully, what lost detail and what stays unconverted.
+
 ## What NOT to do
 
 No game rules in a host. No imported art without the licence rule and a visual check. No AI
