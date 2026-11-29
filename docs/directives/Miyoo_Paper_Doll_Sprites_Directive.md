@@ -10,20 +10,22 @@
 
 **Done**
 
-- Layers generated from the studio's paper doll and committed under `hosts/miyoo/sprites/`.
+- Layers generated from the studio's paper doll and committed under `hosts/miyoo/sprites/`; a second build gives the same 40 files.
 - The host composites them: the rolled parts, a part-by-part reveal, and a pose and panel colour for a win and a loss.
-- Golden frames cover the pictures, including the reveal steps.
+- An earlier side-view build was shown on the device. The owner reports it works and needs better art and spacing.
 
 **Not done**
 
-- Not run on the device; draw time on the device is not measured.
-- Two parts show placeholders (`chest_light`, `leg_sprint`): no art exists for them.
+- `tests/golden.rs` fails: it still expects seed 42, and the scenario now says seed 2. The golden frames are the old text-only ones.
+- The unit, headless and sprite tests have not run. Clippy reported one lint, which was fixed; it has not run since.
+- The committed front view has not run on a device, and no package was built from it.
+- Two parts show placeholders (`chest_light`, `leg_sprint`).
 - Not pushed, not merged.
 
 **Next, in order**
 
-1. Push the package to the device, run the render check, and read the reveal and frame times from `run.log`.
-2. Draw the two missing parts.
+1. Make the golden test read the seed from `scenario.txt`, rebuild the goldens, and run every test.
+2. Better art and a planned screen layout.
 
 ## 1. Why this exists
 
@@ -54,9 +56,9 @@ Expected: the diff is empty; the sprites match; `cargo test` passes with 0 faile
 
 Done condition:
 
-- [x] Every part id resolves to a picture for every pose, checked by a test.
-- [x] The figure shows the parts rolled, with a reveal and win and loss poses.
-- [x] Golden frames include the pictures; one changed pixel fails.
+- [ ] Every part id resolves to a picture for every pose, checked by a test (written, not run).
+- [ ] The figure shows the parts rolled, with a reveal and win and loss poses (built, not verified by tests).
+- [ ] Golden frames include the pictures; one changed pixel fails.
 - [x] Parts without matching art are marked on screen and listed.
 - [x] `games/` and `engine/` unchanged.
 - [ ] The render check passes on the Miyoo Mini Plus, and draw times are recorded.
