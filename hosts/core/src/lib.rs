@@ -2,6 +2,7 @@
 //! contract, reload, layout, drawing, and copying frames into memory shaped
 //! like a framebuffer. Nothing here knows a device, a window or a game.
 
+pub mod app;
 mod battle;
 pub mod battle_view;
 pub mod bench;
@@ -12,5 +13,6 @@ pub mod intent;
 pub mod layout;
 pub mod present;
 pub mod render;
+pub mod runner;
 pub mod sprites;
 pub mod turn;

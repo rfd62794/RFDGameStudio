@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 use host_core::intent::Intent;
 use host_core::present::{chosen, Copier, Geometry, Method, Screen, Times};
 use host_core::render::{Canvas, HEIGHT, WIDTH};
+use host_core::runner::{Event, Front};
 
 use crate::keys::{from_key, pressed_key};
 
@@ -218,6 +219,40 @@ impl Buttons {
                 return Ok(Some(intent));
             }
         }
+    }
+}
+
+/// The panel and the buttons, as the shared loop plays on them.
+pub struct Device {
+    // Declared first, so that the screen is put back before the buttons close.
+    fb: Framebuffer,
+    buttons: Buttons,
+}
+
+impl Device {
+    pub fn open() -> io::Result<Device> {
+        let buttons = Buttons::open()?;
+        let fb = Framebuffer::open()?;
+        Ok(Device { fb, buttons })
+    }
+}
+
+impl Front for Device {
+    fn present(&mut self, canvas: &Canvas) -> io::Result<Times> {
+        self.fb.present(canvas)
+    }
+
+    /// Presses made meanwhile wait in the input queue.
+    fn hold(&mut self, time: Duration) -> io::Result<()> {
+        std::thread::sleep(time);
+        Ok(())
+    }
+
+    fn next(&mut self, wait: Option<Duration>) -> io::Result<Event> {
+        Ok(match self.buttons.next_intent(wait)? {
+            Some(intent) => Event::Pressed(intent),
+            None => Event::Idle,
+        })
     }
 }
 

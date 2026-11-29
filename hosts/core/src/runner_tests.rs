@@ -1,0 +1,197 @@
+//! The run loop on a screen and buttons that only write down what was asked.
+
+use std::collections::VecDeque;
+use std::path::PathBuf;
+
+use super::*;
+use crate::host::Content;
+use crate::layout::screen_tests::host as miyoo;
+
+/// One thing the loop asked for.
+#[derive(Debug, PartialEq)]
+enum Did {
+    /// A frame, named by its pixels.
+    Show(u64),
+    Hold(Duration),
+    Wait(Option<Duration>),
+}
+
+/// What a wait is answered with.
+enum Answer {
+    Say(Event),
+    /// Writes the reload file, then says nothing happened.
+    Touch(PathBuf),
+}
+
+use Answer::{Say, Touch};
+
+#[derive(Default)]
+struct Fake {
+    answers: VecDeque<Answer>,
+    did: Vec<Did>,
+}
+
+impl Fake {
+    fn answering(answers: impl IntoIterator<Item = Answer>) -> Fake {
+        Fake {
+            answers: answers.into_iter().collect(),
+            did: Vec::new(),
+        }
+    }
+
+    /// What was asked, with every frame alike.
+    fn shape(&self) -> Vec<Did> {
+        self.did
+            .iter()
+            .map(|did| match did {
+                Did::Show(_) => Did::Show(0),
+                Did::Hold(time) => Did::Hold(*time),
+                Did::Wait(wait) => Did::Wait(*wait),
+            })
+            .collect()
+    }
+}
+
+fn mark(canvas: &Canvas) -> u64 {
+    canvas
+        .pixels
+        .iter()
+        .fold(0, |sum: u64, p| sum.wrapping_mul(31).wrapping_add(u64::from(*p)))
+}
+
+impl Front for Fake {
+    fn present(&mut self, canvas: &Canvas) -> io::Result<Times> {
+        self.did.push(Did::Show(mark(canvas)));
+        Ok(Times::default())
+    }
+
+    fn hold(&mut self, time: Duration) -> io::Result<()> {
+        self.did.push(Did::Hold(time));
+        Ok(())
+    }
+
+    fn next(&mut self, wait: Option<Duration>) -> io::Result<Event> {
+        self.did.push(Did::Wait(wait));
+        match self.answers.pop_front() {
+            Some(Say(event)) => Ok(event),
+            Some(Touch(path)) => {
+                std::fs::write(path, "again")?;
+                Ok(Event::Idle)
+            }
+            None => Err(io::Error::other("the loop asked for more than the test gives")),
+        }
+    }
+}
+
+fn start(dev: bool) -> Host {
+    let content = Content {
+        root: miyoo().join("../.."),
+        screens: miyoo().join("screens"),
+        sprites: miyoo().join("sprites"),
+        game: "chimera_wilds".into(),
+        seed: 2,
+    };
+    Host::start(content, dev).expect("starts")
+}
+
+fn run(host: &mut Host, front: &mut Fake) -> FrameTimes {
+    let mut times = FrameTimes::default();
+    play(host, front, &mut Canvas::new(), &mut times).expect("plays");
+    assert!(front.answers.is_empty(), "the loop stopped early");
+    times
+}
+
+fn press(intent: Intent) -> Answer {
+    Say(Event::Pressed(intent))
+}
+
+const CLOSE: Answer = Say(Event::Closed);
+const SHOW: Did = Did::Show(0);
+const BLOCK: Did = Did::Wait(None);
+
+#[test]
+fn the_screen_is_shown_then_a_press_is_awaited_without_a_limit() {
+    let mut front = Fake::answering([CLOSE]);
+    let times = run(&mut start(false), &mut front);
+    assert_eq!(front.shape(), [SHOW, BLOCK]);
+    assert_eq!(times.count, 1);
+}
+
+#[test]
+fn a_new_figure_is_revealed_a_step_at_a_time_before_the_screen_settles() {
+    let mut front = Fake::answering([press(Intent::Confirm), CLOSE]);
+    let times = run(&mut start(false), &mut front);
+    let step = || [SHOW, Did::Hold(REVEAL_HOLD)];
+    let mut expected = vec![SHOW, BLOCK];
+    for _ in 0..6 {
+        expected.extend(step());
+    }
+    expected.extend([SHOW, BLOCK]);
+    assert_eq!(front.shape(), expected);
+    assert_eq!(times.count, 2, "reveal steps are not settled screens");
+}
+
+#[test]
+fn a_press_changes_the_picture_and_the_same_figure_is_not_revealed_again() {
+    let mut front = Fake::answering([press(Intent::Confirm), press(Intent::FocusRight), CLOSE]);
+    run(&mut start(false), &mut front);
+    let tail = &front.did[front.did.len() - 4..];
+    let [Did::Show(before), Did::Wait(None), Did::Show(after), Did::Wait(None)] = tail else {
+        panic!("{tail:?}");
+    };
+    assert_ne!(before, after);
+}
+
+#[test]
+fn quitting_from_the_menu_ends_the_run() {
+    let mut front = Fake::answering([
+        press(Intent::OpenMenu),
+        press(Intent::FocusDown),
+        press(Intent::Confirm),
+    ]);
+    let times = run(&mut start(false), &mut front);
+    assert_eq!(times.count, 3);
+}
+
+#[test]
+fn dev_mode_wakes_for_a_changed_reload_file_and_draws_again() {
+    let marker = std::env::temp_dir().join(format!("host-core-runner-{}", std::process::id()));
+    let _ = std::fs::remove_file(&marker);
+    let mut host = start(true);
+    host.watch(marker.clone());
+    let mut front = Fake::answering([Say(Event::Idle), Touch(marker.clone()), CLOSE]);
+    run(&mut host, &mut front);
+    let _ = std::fs::remove_file(&marker);
+    let poll = Did::Wait(Some(RELOAD_POLL));
+    // Nothing is drawn after a wait that found nothing new.
+    assert_eq!(
+        front.shape(),
+        [
+            SHOW,
+            poll,
+            Did::Wait(Some(RELOAD_POLL)),
+            SHOW,
+            Did::Wait(Some(RELOAD_POLL))
+        ]
+    );
+}
+
+#[test]
+fn a_failing_screen_ends_the_run_with_its_error() {
+    struct Broken;
+    impl Front for Broken {
+        fn present(&mut self, _: &Canvas) -> io::Result<Times> {
+            Err(io::Error::other("no screen"))
+        }
+        fn hold(&mut self, _: Duration) -> io::Result<()> {
+            Ok(())
+        }
+        fn next(&mut self, _: Option<Duration>) -> io::Result<Event> {
+            Ok(Event::Closed)
+        }
+    }
+    let mut times = FrameTimes::default();
+    let error = play(&mut start(false), &mut Broken, &mut Canvas::new(), &mut times)
+        .expect_err("fails");
+    assert!(error.to_string().contains("no screen"), "{error}");
+}

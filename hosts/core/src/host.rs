@@ -87,6 +87,15 @@ impl Host {
         })
     }
 
+    /// In dev mode, watches `marker` instead of `reload` in the content folder.
+    pub fn watch(&mut self, marker: PathBuf) {
+        if let Some(dev) = &mut self.dev {
+            // What is already there asks for nothing.
+            dev.seen = fs::read(&marker).ok();
+            dev.marker = marker;
+        }
+    }
+
     pub fn is_dev(&self) -> bool {
         self.dev.is_some()
     }
