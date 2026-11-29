@@ -248,6 +248,12 @@ need them left/right until we have front/back images for all parts." Every asset
 and mirror the opponent at draw time. A back view replaces the mirrored front part by part once
 every part in use has one.
 
+**Default views** (owner, 2026-11-28): front, left, right and back for models and sprites. Each
+view resolves in order: authored 2D layers; projection of the 3D forms (yaw 0, 90, 180, 270); a
+left/right mirror for symmetric assets only; otherwise the front view, reported as missing.
+Asymmetric assets are not mirrored as finished art. The battle screen's flip of the opponent is a
+stopgap until side views exist.
+
 ## What NOT to do
 
 No game rules in a host. No imported art without the licence rule and a visual check. No AI
