@@ -8,6 +8,8 @@ use std::path::Path;
 use mlua::{Lua, Table, Value};
 use yaml_rust2::{Yaml, YamlLoader};
 
+use crate::battle_view::{self, Battle};
+
 pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
 /// Same order as `PRIMITIVE_LOAD_ORDER` in `studio/loader.py`.
@@ -117,6 +119,8 @@ pub struct View {
     pub actions: Vec<String>,
     pub focus: usize,
     pub figure: Option<Figure>,
+    /// Present for a screen of two creatures, which replaces the rest.
+    pub battle: Option<Battle>,
 }
 
 /// One line saying how the last turn went.
@@ -132,18 +136,41 @@ pub enum Verdict {
 }
 
 /// A paper-doll figure: which part pictures, what each is called, in which pose.
-/// `key` changes when it is a new figure, which the host reveals part by part.
+/// `key` changes when it is a new figure, which the host reveals part by part;
+/// without one there is no reveal.
 pub struct Figure {
     pub parts: Vec<String>,
     /// The name of each part, in the order of `parts`.
     pub names: Vec<String>,
     pub pose: String,
-    pub key: i64,
+    pub key: Option<i64>,
+    /// Which drawing of each part: `front`, unless the screen asks for another.
+    pub view: String,
+    /// Turned left to right, so that it faces the other way.
+    pub mirror: bool,
+    /// The ids of the parts that are broken, which are greyed.
+    pub broken: Vec<String>,
 }
 
-fn strings(table: &Table, key: &str) -> Result<Vec<String>> {
+pub fn strings(table: &Table, key: &str) -> Result<Vec<String>> {
     let items: Table = table.get(key)?;
     Ok(items.sequence_values::<String>().collect::<mlua::Result<_>>()?)
+}
+
+pub fn figure(table: &Table) -> Result<Figure> {
+    let broken = match table.get::<Option<Table>>("broken")? {
+        Some(_) => strings(table, "broken")?,
+        None => Vec::new(),
+    };
+    Ok(Figure {
+        parts: strings(table, "parts")?,
+        names: strings(table, "names")?,
+        pose: table.get("pose")?,
+        key: table.get("key")?,
+        view: table.get::<Option<String>>("view")?.unwrap_or_else(|| "front".into()),
+        mirror: table.get::<Option<bool>>("mirror")?.unwrap_or(false),
+        broken,
+    })
 }
 
 fn outcome(table: &Table) -> Result<Outcome> {
@@ -162,18 +189,12 @@ impl Session {
     pub fn view(&self) -> Result<View> {
         let f: mlua::Function = self.screen.get("view")?;
         let t: Table = f.call(self.state.clone())?;
-        let figure = match t.get::<Option<Table>>("figure")? {
-            Some(f) => Some(Figure {
-                parts: strings(&f, "parts")?,
-                names: strings(&f, "names")?,
-                pose: f.get("pose")?,
-                key: f.get("key")?,
-            }),
-            None => None,
-        };
+        let drawn = t.get::<Option<Table>>("figure")?;
         let result = t.get::<Option<Table>>("result")?;
+        let battle = t.get::<Option<Table>>("battle")?;
         Ok(View {
-            figure,
+            figure: drawn.as_ref().map(figure).transpose()?,
+            battle: battle.as_ref().map(battle_view::battle).transpose()?,
             result: result.as_ref().map(outcome).transpose()?,
             title: t.get("title")?,
             status: t.get("status")?,

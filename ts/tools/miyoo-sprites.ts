@@ -24,6 +24,8 @@ interface Job {
   part: string | null;
   slot: string | null;
   pose: string;
+  /** Which drawing of the part this is. Only the front exists so far. */
+  view?: 'front';
   pivot?: Point;
   anchors?: Record<string, Point>;
   label_y?: number;
@@ -60,7 +62,7 @@ function main(out: string): void {
         Object.entries(anchors).map(([key, point]) => [key, rounded(point)]),
       );
       jobs.push({
-        file, part: id, slot: part.slot, pose: name, pivot: rounded(pivot), anchors: named,
+        file, part: id, slot: part.slot, pose: name, view: 'front', pivot: rounded(pivot), anchors: named,
         label_y: Math.round(anchors.label[1]) + (pose.nameShift[part.slot] ?? 0),
       });
     }

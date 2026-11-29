@@ -144,9 +144,10 @@ fn every_part_id_resolves_to_a_sprite_for_every_pose() {
         let entry = &layout["parts"][id.as_str()];
         assert!(!entry.is_badvalue(), "{id} has no sprite");
         assert_eq!(entry["slot"].as_str(), Some(slot.as_str()), "{id}");
-        assert_eq!(keys(&entry["poses"]), POSES.map(String::from).into(), "{id}");
+        assert!(keys(&entry["views"]).contains("front"), "{id}");
+        assert_eq!(keys(&entry["views"]["front"]), POSES.map(String::from).into(), "{id}");
         for pose in POSES {
-            let picture = &entry["poses"][pose];
+            let picture = &entry["views"]["front"][pose];
             layer(picture, canvas);
             for name in wanted(slot) {
                 let (x, y) = pair(&picture["anchors"][*name]);
@@ -171,7 +172,7 @@ fn the_three_poses_look_different() {
     let layout = layout();
     for (id, _) in parts() {
         let at = |pose: &str| {
-            let picture = &layout["parts"][id.as_str()]["poses"][pose];
+            let picture = &layout["parts"][id.as_str()]["views"]["front"][pose];
             let found = layer(picture, canvas(&layout));
             (found.top, found.solid)
         };
@@ -194,7 +195,7 @@ fn every_part_keeps_clear_of_the_canvas_edge_in_every_pose() {
     let mut problems = Vec::new();
     for (id, _) in parts() {
         for pose in POSES {
-            let found = layer(&layout["parts"][id.as_str()]["poses"][pose], size);
+            let found = layer(&layout["parts"][id.as_str()]["views"]["front"][pose], size);
             let clear = found.left.min(found.top)
                 .min(size.0 - found.right)
                 .min(size.1 - found.bottom);
@@ -216,7 +217,7 @@ fn every_foot_is_flat_on_one_ground_line() {
             continue;
         }
         for pose in POSES {
-            let picture = &layout["parts"][id.as_str()]["poses"][pose];
+            let picture = &layout["parts"][id.as_str()]["views"]["front"][pose];
             bottoms.push((layer(picture, canvas(&layout)).bottom, format!("{id} {pose}")));
         }
     }
@@ -236,7 +237,7 @@ fn every_head_stands_over_the_middle() {
     let size = canvas(&layout);
     for (id, slot) in parts() {
         if slot == "head" {
-            let found = layer(&layout["parts"][id.as_str()]["poses"]["idle"], size);
+            let found = layer(&layout["parts"][id.as_str()]["views"]["front"]["idle"], size);
             let off = found.left + found.right - size.0;
             assert!(off.abs() <= 4, "{id}: {off} half pixels off centre");
         }
@@ -256,7 +257,7 @@ fn nothing_floats_whatever_the_parts() {
         let found: BTreeMap<String, (String, Layer, Yaml)> = parts()
             .into_iter()
             .map(|(id, slot)| {
-                let picture = layout["parts"][id.as_str()]["poses"][pose].clone();
+                let picture = layout["parts"][id.as_str()]["views"]["front"][pose].clone();
                 (id, (slot, layer(&picture, size), picture))
             })
             .collect();

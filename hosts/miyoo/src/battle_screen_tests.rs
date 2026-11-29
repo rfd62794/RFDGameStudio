@@ -1,0 +1,517 @@
+//! The battle and inspect screens as the Scrapyard screen script gives them,
+//! driven by its buttons against the STAND-IN rules, for every mix of parts on
+//! both sides.
+
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use super::*;
+use crate::battle_view::Panel;
+use crate::contract::{self, Session};
+use crate::layout::Mark;
+use crate::sprites::Sprites;
+use crate::layout::{self, screen_tests as shared};
+
+#[allow(dead_code)]
+mod standin {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/standin_root.rs"
+    ));
+}
+
+/// Intents that walk the menu, both lists, every target, the events of two
+/// turns, and back.
+const WALK: &[&str] = &[
+    "confirm", "focus_down", "focus_down", "focus_down", "focus_right", "focus_up", "focus_up",
+    "focus_up", "focus_left", "confirm", "focus_right", "focus_right", "focus_right",
+    "focus_right", "focus_right", "focus_right", "confirm", "focus_right", "confirm", "confirm",
+    "confirm", "confirm", "confirm", "confirm", "confirm", "confirm", "confirm", "confirm",
+    "confirm", "confirm", "confirm", "focus_right", "confirm", "confirm", "focus_down", "confirm",
+    "cancel", "cancel", "cancel", "cancel", "cancel", "cancel", "cancel", "cancel", "cancel",
+];
+
+fn session() -> Session {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let name = format!(
+        "miyoo-standin-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    );
+    let root: PathBuf = standin::standin_root(&std::env::temp_dir().join(name));
+    let session = contract::load(&root, &shared::host().join("screens"), "chimera_scrapyard", 1)
+        .expect("the game loads");
+    std::fs::remove_dir_all(&root).expect("root removed");
+    session
+}
+
+fn mixes() -> Vec<Vec<String>> {
+    shared::combinations(&shared::host().join("../../games/chimera_wilds/data.yaml"))
+}
+
+/// Puts the screen at the menu of a fight between creatures of these parts, with
+/// every part and core at `health` percent. `phase` other than `fight` ends it.
+fn show(session: &Session, mine: &[String], theirs: &[String], phase: &str, health: u32) {
+    let set: mlua::Function = session
+        ._lua
+        .load(
+            r#"return function(s, mine, theirs, phase, health)
+                 local by_id = {}
+                 for seed = 1, 400 do
+                   for _, part in pairs(generate_foe({ seed = seed, fight_no = 0 }).parts) do
+                     by_id[part.id] = part
+                   end
+                 end
+                 local function creature(ids)
+                   local parts = {}
+                   for i, id in ipairs(ids) do
+                     local part = {}
+                     for k, v in pairs(assert(by_id[id], id)) do part[k] = v end
+                     part.left = {}
+                     for k, v in pairs(by_id[id].left) do part.left[k] = v end
+                     part.health = part.max_health * health // 100
+                     part.destroyed = part.health <= 0
+                     parts[s.slots[i]] = part
+                   end
+                   local core = 60 + parts.chest.endurance
+                   return { parts = parts, core = math.max(1, core * health // 100), core_max = core }
+                 end
+                 s.run.player, s.run.foe = creature(mine), creature(theirs)
+                 s.run.phase, s.run.salvaged, s.rivals = phase, false, 999
+                 s.run.skills = { patch = 2, overclock = 2 }
+                 s.mode = ({ fight = "menu", won = "salvage", lost = "lost" })[phase]
+                 s.cursor, s.pick, s.inspect, s.queue = 1, 1, nil, {}
+               end"#,
+        )
+        .eval()
+        .expect("test helper");
+    set.call::<()>((session.state.clone(), mine.to_vec(), theirs.to_vec(), phase, health))
+        .expect("state set");
+}
+
+/// Both creatures inside their halves, every word whole, at the full size, on the
+/// screen, and clear of the other words and of the creatures.
+fn check(session: &Session, sprites: &Sprites, what: &str) {
+    let view = session.view().unwrap_or_else(|e| panic!("{what}: {e}"));
+    let Some(battle) = view.battle.as_ref() else {
+        // An inspection: the labelled screen.
+        let figure = view.figure.as_ref().expect("one creature");
+        let plan = layout::plan(&view, sprites, None);
+        shared::check_boxes(&plan, (sprites.width, sprites.height), what);
+        shared::check_names(&plan, figure, what);
+        return;
+    };
+    let plan = layout::plan(&view, sprites, None);
+    assert_eq!(plan.figures.len(), 2, "{what}");
+    assert!(!plan.figures[0].art.mirror && plan.figures[1].art.mirror, "{what}");
+
+    let words: Vec<Rect> = plan.texts.iter().map(|t| t.rect()).collect();
+    for (n, a) in words.iter().enumerate() {
+        assert!(shared::inside(*a, shared::SCREEN), "{what}: {:?}", plan.texts[n]);
+        for (m, b) in words.iter().enumerate().skip(n + 1) {
+            assert!(
+                !shared::overlap(*a, *b),
+                "{what}: {:?} over {:?}",
+                plan.texts[n],
+                plan.texts[m]
+            );
+        }
+    }
+    for (fill, _) in &plan.fills {
+        assert!(shared::inside(*fill, shared::SCREEN), "{what}: {fill:?}");
+    }
+    for (half, staged) in HALVES.iter().zip(&plan.figures) {
+        assert_eq!(staged.art.tags.len(), 6, "{what}");
+        for layer in &staged.art.layers {
+            let drawn = Rect::new(
+                staged.at.0 + layer.x,
+                staged.at.1 + layer.y,
+                layer.width(),
+                layer.height(),
+            );
+            assert!(shared::inside(drawn, *half), "{what}: {drawn:?} leaves {half:?}");
+            for (n, word) in words.iter().enumerate() {
+                assert!(
+                    !shared::overlap(drawn, *word),
+                    "{what}: {:?} over a creature",
+                    plan.texts[n]
+                );
+            }
+        }
+    }
+
+    let written: Vec<&str> = plan.texts.iter().map(|t| t.text.as_str()).collect();
+    let mut expected = vec![battle.message.clone()];
+    for side in [&battle.mine, &battle.theirs] {
+        expected.extend([side.owner.clone(), side.core.text.clone()]);
+        expected.extend(side.pips.iter().map(|p| p.label.clone()));
+    }
+    match &battle.panel {
+        Panel::Buttons { items, .. } => expected.extend(items.iter().cloned()),
+        Panel::Lines(lines) => expected.extend(lines.iter().cloned()),
+        Panel::Grid { cells, .. } => {
+            for cell in cells {
+                expected.extend([cell.title.clone(), cell.note.clone(), cell.detail.clone()]);
+            }
+        }
+    }
+    for text in expected.iter().filter(|t| !t.is_empty()) {
+        assert!(written.contains(&text.as_str()), "{what}: {text} is missing");
+    }
+    assert!(plan.texts.iter().all(|t| t.scale == 2), "{what}: shrunk text {written:?}");
+}
+
+#[test]
+fn every_screen_of_a_fight_fits_for_every_mix_on_both_sides() {
+    let (session, sprites) = (session(), shared::sprites());
+    let mixes = mixes();
+    assert_eq!(mixes.len(), 36, "the game's parts changed");
+    for (i, mine) in mixes.iter().enumerate() {
+        let theirs = &mixes[mixes.len() - 1 - i];
+        show(&session, mine, theirs, "fight", 100);
+        for (step, intent) in WALK.iter().enumerate() {
+            session.handle(intent).expect("intent");
+            check(&session, &sprites, &format!("mix {i} step {step} {intent}"));
+        }
+        // Standing, in triumph and beaten, hurt and broken.
+        for phase in ["fight", "won", "lost"] {
+            for health in [100, 40, 0] {
+                show(&session, mine, theirs, phase, health);
+                check(&session, &sprites, &format!("mix {i} {phase} at {health}"));
+            }
+        }
+    }
+}
+
+#[test]
+fn each_pip_is_on_the_side_where_its_part_is_drawn() {
+    let (session, sprites) = (session(), shared::sprites());
+    for ids in &mixes() {
+        for phase in ["fight", "won", "lost"] {
+            show(&session, ids, ids, phase, 100);
+            let view = session.view().expect("view");
+            let battle = view.battle.as_ref().expect("battle");
+            let plan = layout::plan(&view, &sprites, None);
+            for (at, side) in [&battle.mine, &battle.theirs].into_iter().enumerate() {
+                let half = HALVES[at];
+                let staged = &plan.figures[at];
+                let label_x = |label: &str| {
+                    plan.texts
+                        .iter()
+                        .find(|t| t.text == label && t.y > PIP_Y && t.x / (WIDTH / 2) == at)
+                        .unwrap_or_else(|| panic!("{label} is missing"))
+                        .x
+                };
+                for (left, right) in [("left_arm", "right_arm"), ("left_leg", "right_leg")] {
+                    let place = |slot: &str| {
+                        let n = side.pips.iter().position(|p| p.slot == slot).expect("pip");
+                        let id = &side.figure.parts[n];
+                        let tag = staged.art.tags.iter().find(|t| &t.id == id).expect("tag");
+                        (label_x(&side.pips[n].label), staged.at.0 + tag.anchor.0)
+                    };
+                    let ((left_pip, left_part), (right_pip, right_part)) =
+                        (place(left), place(right));
+                    assert_eq!(
+                        left_pip < right_pip,
+                        left_part < right_part,
+                        "{ids:?} {phase} side {at}"
+                    );
+                    // Yours shows its left arm on the left; the mirrored one does not.
+                    assert_eq!(left_part < half.x + half.w / 2, at == 0);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn the_mirrored_creature_is_the_front_art_turned_round() {
+    let (session, sprites) = (session(), shared::sprites());
+    let ids = &mixes()[0];
+    show(&session, ids, ids, "fight", 100);
+    let view = session.view().expect("view");
+    let plan = layout::plan(&view, &sprites, None);
+    let (mine, theirs) = (&plan.figures[0].art, &plan.figures[1].art);
+    assert_eq!(mine.layers.len(), theirs.layers.len());
+    for (a, b) in mine.layers.iter().zip(&theirs.layers) {
+        assert_eq!(a.part, b.part);
+        assert_eq!((a.width(), a.height(), a.y), (b.width(), b.height(), b.y));
+        assert_eq!(a.x + b.x + a.width(), sprites.width, "{:?}", a.part);
+        for row in 0..a.height() {
+            for col in 0..a.width() {
+                assert_eq!(a.pixel(col, row), b.pixel(a.width() - 1 - col, row));
+            }
+        }
+    }
+}
+
+#[test]
+fn the_chosen_target_is_marked_on_the_rival_and_the_core_once_it_is_chosen() {
+    let (session, sprites) = (session(), shared::sprites());
+    let ids = &mixes()[0];
+    show(&session, ids, ids, "fight", 100);
+    // Fight, the first move, then its first target: the rival's head.
+    session.handle("confirm").expect("fight");
+    session.handle("confirm").expect("move");
+    let view = session.view().expect("view");
+    let battle = view.battle.as_ref().expect("battle");
+    assert_eq!(battle.theirs.marked.as_ref(), Some(&ids[0]));
+    assert_eq!(battle.mine.marked, None);
+    let plan = layout::plan(&view, &sprites, None);
+    assert_eq!(
+        plan.figures[1].mark,
+        Some((Mark::Part(ids[0].clone()), MARKS[1]))
+    );
+    assert_eq!(plan.figures[0].mark, None);
+    // The framed pip is the head's.
+    assert_eq!(plan.fills.iter().filter(|(_, c)| *c == MARKS[1]).count(), 1);
+    drop(plan);
+
+    // One step back from the first target is the core, refused while covered.
+    session.handle("focus_left").expect("core");
+    let view = session.view().expect("view");
+    let plan = layout::plan(&view, &sprites, None);
+    let (mark, _) = plan.figures[1].mark.as_ref().expect("a mark");
+    let Mark::Core((x, y)) = mark else {
+        panic!("{mark:?}");
+    };
+    assert!(shared::inside(Rect::new(*x - 16, *y - 16, 33, 33), HALVES[1]));
+    let said: Vec<&str> = plan.texts.iter().map(|t| t.text.as_str()).collect();
+    assert!(said.contains(&"The core is not exposed."), "{said:?}");
+}
+
+#[test]
+fn broken_parts_are_greyed() {
+    let (session, sprites) = (session(), shared::sprites());
+    let ids = &mixes()[0];
+    show(&session, ids, ids, "fight", 100);
+    let view = session.view().expect("view");
+    let plan = layout::plan(&view, &sprites, None);
+    assert!(plan.figures.iter().all(|f| f.art.layers.iter().all(|l| !l.broken)));
+    drop(plan);
+    show(&session, ids, ids, "fight", 0);
+    let view = session.view().expect("view");
+    let plan = layout::plan(&view, &sprites, None);
+    for staged in &plan.figures {
+        let parts: Vec<_> = staged.art.layers.iter().filter(|l| l.part.is_some()).collect();
+        assert_eq!(parts.len(), 6);
+        for layer in parts {
+            assert!(layer.broken);
+            let row = layer.height() / 2;
+            assert!((0..layer.width()).all(|col| {
+                let p = layer.pixel(col, row);
+                p[0] == p[1] && p[1] == p[2]
+            }));
+        }
+    }
+}
+
+#[test]
+fn inspecting_either_creature_names_each_part_where_it_is() {
+    let (session, sprites) = (session(), shared::sprites());
+    let mut problems = Vec::new();
+    for ids in &mixes() {
+        for (phase, health) in [("fight", 100), ("won", 100), ("lost", 100), ("fight", 0)] {
+            show(&session, ids, ids, phase, health);
+            session.handle("select").expect("inspect");
+            for theirs in [false, true] {
+                let view = session.view().expect("view");
+                let figure = view.figure.as_ref().expect("one creature");
+                assert_eq!(figure.mirror, theirs);
+                let plan = layout::plan(&view, &sprites, None);
+                let what = format!("{ids:?} {phase} mirrored {theirs}");
+                shared::check_boxes(&plan, (sprites.width, sprites.height), &what);
+                shared::check_names(&plan, figure, &what);
+                // The right arm is named on the right unless the creature is turned.
+                let arm = plan
+                    .leaders
+                    .iter()
+                    .find(|l| l.part == figure.parts[3])
+                    .expect("right arm");
+                assert_eq!(arm.from.0 < WIDTH / 2, theirs, "{what}");
+                problems.extend(shared::stray_lines(&plan, figure));
+                drop(plan);
+                session.handle("tab_next").expect("other side");
+            }
+            session.handle("select").expect("close");
+        }
+    }
+    problems.sort();
+    problems.dedup();
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+/// Runs a line of Lua on the screen's state, to set a scene.
+fn tweak(session: &Session, code: &str) {
+    let set: mlua::Function = session
+        ._lua
+        .load(format!("return function(s) {code} end"))
+        .eval()
+        .expect("tweak parses");
+    set.call::<()>(session.state.clone()).expect("tweak runs");
+}
+
+fn press(session: &Session, intents: &[&str]) {
+    for intent in intents {
+        session.handle(intent).expect("intent");
+    }
+}
+
+fn message(session: &Session) -> String {
+    let view = session.view().expect("view");
+    view.battle.expect("battle").message
+}
+
+/// Reads events until the message starts with `wanted`, taking further turns with
+/// the first move on the target `right` steps along if one ends first. A miss is
+/// only a turn lost, so this ends.
+fn read_until(session: &Session, right: usize, wanted: &str) {
+    for _ in 0..400 {
+        let said = message(session);
+        if said.starts_with(wanted) {
+            return;
+        }
+        if said == "What will you do?" {
+            press(session, &["confirm", "confirm"]);
+            press(session, &vec!["focus_right"; right]);
+        }
+        press(session, &["confirm"]);
+    }
+    panic!("never said {wanted}: {}", message(session));
+}
+
+/// A fight in which the rival is one hit from losing, and cannot be missed for long.
+fn nearly_won(session: &Session, ids: &[String]) {
+    show(session, ids, ids, "fight", 100);
+    tweak(session, "s.run.foe.core = 1; s.run.player.core = 999; s.run.player.core_max = 999");
+}
+
+#[test]
+fn a_win_offers_a_part_and_goes_on_to_the_next_rival() {
+    let session = session();
+    let ids = &mixes()[0];
+    for choice in ["confirm", "cancel"] {
+        nearly_won(&session, ids);
+        read_until(&session, 1, "YOU WIN.");
+        // The end is read out standing apart: you in triumph, the rival beaten.
+        let view = session.view().expect("view");
+        let battle = view.battle.expect("battle");
+        assert_eq!(
+            (battle.mine.figure.pose.as_str(), battle.theirs.figure.pose.as_str()),
+            ("triumph", "beaten")
+        );
+        assert_eq!(battle.mine.clip.as_deref(), Some("victory"));
+        assert_eq!(battle.theirs.clip.as_deref(), Some("faint"));
+        press(&session, &["confirm"]);
+        assert_eq!(message(&session), "YOU WIN. Take a part?");
+        press(&session, &["confirm"]);
+        assert!(message(&session).starts_with("Fit the "), "{}", message(&session));
+        press(&session, &[choice]);
+        let view = session.view().expect("view");
+        assert_eq!(view.battle.expect("battle").theirs.owner, "RIVAL 1000");
+    }
+}
+
+#[test]
+fn a_loss_starts_a_new_run() {
+    let session = session();
+    let ids = &mixes()[0];
+    show(&session, ids, ids, "fight", 100);
+    tweak(&session, "s.run.player.core = 1; s.run.foe.core = 999; s.run.foe.core_max = 999");
+    read_until(&session, 0, "YOU LOSE.");
+    press(&session, &["confirm", "confirm"]);
+    let view = session.view().expect("view");
+    assert_eq!(view.battle.expect("battle").theirs.owner, "RIVAL 1");
+}
+
+/// Writes one frame of each state of the battle screen for the visual check, to
+/// `out/review/battle-states/`.
+#[test]
+#[ignore = "writes the review frames: cargo test review_frames -- --ignored"]
+fn review_frames() {
+    let (session, sprites) = (session(), shared::sprites());
+    let mixes = mixes();
+    let dir = shared::host().join("out/review/battle-states");
+    if dir.exists() {
+        std::fs::remove_dir_all(&dir).expect("old frames removed");
+    }
+    std::fs::create_dir_all(&dir).expect("folder");
+    let save = |name: &str, menu: Option<usize>| {
+        let view = session.view().expect("view");
+        let mut canvas = crate::render::Canvas::new();
+        canvas.draw(&layout::plan(&view, &sprites, None), menu);
+        let png = canvas.to_png().expect("png");
+        std::fs::write(dir.join(format!("{name}.png")), png).expect("frame written");
+    };
+    let (mine, theirs) = (&mixes[9], &mixes[26]);
+    let fresh = || show(&session, mine, theirs, "fight", 100);
+
+    fresh();
+    save("01-menu", None);
+    press(&session, &["confirm"]);
+    save("02-moves", None);
+    press(&session, &["focus_down", "focus_down"]);
+    save("03-moves-page-2", None);
+    fresh();
+    press(&session, &["confirm", "confirm"]);
+    save("04-target-head", None);
+    press(&session, &["focus_right"]);
+    save("05-target-chest", None);
+    press(&session, &["focus_right"]);
+    save("06-target-arm-mirrored", None);
+    press(&session, &["focus_left", "focus_left", "focus_left"]);
+    save("07-core-covered", None);
+    fresh();
+    tweak(&session, "local c = s.run.foe.parts.chest; c.health = 0; c.destroyed = true");
+    press(&session, &["confirm", "confirm", "focus_left"]);
+    save("08-core-exposed", None);
+    fresh();
+    press(&session, &["confirm", "confirm", "confirm"]);
+    save("09-event-move", None);
+    read_until(&session, 0, "Foe HEAD takes");
+    save("10-event-part-damage", None);
+    fresh();
+    tweak(&session, "s.run.foe.parts.head.health = 1");
+    press(&session, &["confirm", "confirm"]);
+    read_until(&session, 0, "Foe HEAD is destroyed!");
+    save("11-event-destroyed", None);
+    fresh();
+    press(&session, &["focus_right", "confirm"]);
+    save("12-skills", None);
+    tweak(&session, "s.run.player.parts.left_arm.health = 11");
+    press(&session, &["confirm"]);
+    save("13-skill-target-own-part", None);
+    show(&session, mine, theirs, "fight", 40);
+    tweak(
+        &session,
+        "for _, side in ipairs({ s.run.player, s.run.foe }) do
+           for _, slot in ipairs({ 'left_arm', 'right_leg' }) do
+             side.parts[slot].health, side.parts[slot].destroyed = 0, true
+           end
+         end",
+    );
+    save("14-hurt-and-broken", None);
+    press(&session, &["select"]);
+    save("15-inspect-yours", None);
+    press(&session, &["tab_next"]);
+    save("16-inspect-theirs-mirrored", None);
+    nearly_won(&session, mine);
+    tweak(&session, "s.run.player.core, s.run.player.core_max = 61, 100");
+    read_until(&session, 1, "YOU WIN.");
+    save("17-win", None);
+    press(&session, &["confirm"]);
+    save("18-salvage", None);
+    press(&session, &["confirm"]);
+    save("19-equip", None);
+    show(&session, theirs, mine, "fight", 100);
+    tweak(&session, "s.run.player.core = 1");
+    read_until(&session, 0, "YOU LOSE.");
+    save("20-lose", None);
+    fresh();
+    save("21-quit-menu", Some(0));
+    for (n, (a, b)) in [(0, 35), (17, 4), (30, 13)].into_iter().enumerate() {
+        show(&session, &mixes[a], &mixes[b], "fight", 100);
+        save(&format!("{}-mix", 22 + n), None);
+    }
+}
+

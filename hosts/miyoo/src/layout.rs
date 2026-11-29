@@ -14,8 +14,9 @@
 //! Nothing here knows a game rule: the view says what to write, and the figure's
 //! layout file says where each part's line ends and how high its name sits.
 
+use crate::battle;
 use crate::contract::{Verdict, View};
-use crate::sprites::{Art, Tag};
+use crate::sprites::{Art, Sprites, Tag};
 
 pub const WIDTH: usize = 640;
 pub const HEIGHT: usize = 480;
@@ -98,14 +99,29 @@ pub struct Leader {
     pub part: String,
 }
 
+/// A figure and the screen position of its canvas.
+pub struct Staged<'a> {
+    pub at: (usize, usize),
+    pub art: Art<'a>,
+    /// What is picked out on this figure, and in which colour.
+    pub mark: Option<(Mark, u32)>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Mark {
+    /// A ring round the part with this id.
+    Part(String),
+    /// A diamond for the core, about this screen pixel.
+    Core((usize, usize)),
+}
+
 #[derive(Default)]
-pub struct Plan {
-    /// Flat areas, painted first.
+pub struct Plan<'a> {
+    /// Flat areas, painted first, in order.
     pub fills: Vec<(Rect, u32)>,
     pub texts: Vec<Text>,
     pub leaders: Vec<Leader>,
-    /// Top left of the figure's canvas.
-    pub figure: (usize, usize),
+    pub figures: Vec<Staged<'a>>,
 }
 
 fn width_of(text: &str, scale: usize) -> usize {
@@ -163,13 +179,28 @@ fn stack(column: Rect, blocks: &[(usize, usize)]) -> Vec<usize> {
     tops
 }
 
-impl Plan {
+impl Plan<'_> {
     fn text(&mut self, x: usize, y: usize, scale: usize, colour: u32, text: String) {
         self.texts.push(Text { x, y, scale, colour, text });
     }
 
+    /// Text at the left of `area`, in the middle of its height.
+    pub fn left(&mut self, area: Rect, colour: u32, text: &str) {
+        let (text, scale) = fit(text, area.w);
+        let y = area.y + area.h.saturating_sub(GLYPH * scale) / 2;
+        self.text(area.x, y, scale, colour, text);
+    }
+
+    /// Text at the right of `area`, in the middle of its height.
+    pub fn right(&mut self, area: Rect, colour: u32, text: &str) {
+        let (text, scale) = fit(text, area.w);
+        let x = area.x + area.w - width_of(&text, scale);
+        let y = area.y + area.h.saturating_sub(GLYPH * scale) / 2;
+        self.text(x, y, scale, colour, text);
+    }
+
     /// Text in the middle of `area`.
-    fn centred(&mut self, area: Rect, colour: u32, text: &str) {
+    pub fn centred(&mut self, area: Rect, colour: u32, text: &str) {
         let (text, scale) = fit(text, area.w);
         let x = area.x + (area.w - width_of(&text, scale)) / 2;
         let y = area.y + area.h.saturating_sub(GLYPH * scale) / 2;
@@ -189,8 +220,8 @@ impl Plan {
         self.text(x, middle(status_scale), status_scale, DIM, status);
     }
 
-    /// The names of one side's parts, each with its line.
-    fn names(&mut self, column: Rect, left: bool, tags: &[(&Tag, &str)]) {
+    /// The names of one side's parts, each with its line to the figure at `at`.
+    fn names(&mut self, at: (usize, usize), column: Rect, left: bool, tags: &[(&Tag, &str)]) {
         let mut side: Vec<(Vec<String>, &Tag)> = tags
             .iter()
             .filter(|(tag, _)| tag.left == left)
@@ -201,7 +232,7 @@ impl Plan {
             .iter()
             .map(|(lines, tag)| {
                 let height = (lines.len() * NAME_LINE).saturating_sub(NAME_LINE - GLYPH * SCALE);
-                (self.figure.1 + tag.label_y, height)
+                (at.1 + tag.label_y, height)
             })
             .collect();
         for ((lines, tag), (top, &(_, height))) in
@@ -225,7 +256,7 @@ impl Plan {
             };
             self.leaders.push(Leader {
                 from: (from_x, top + height / 2),
-                to: (self.figure.0 + tag.anchor.0, self.figure.1 + tag.anchor.1),
+                to: (at.0 + tag.anchor.0, at.1 + tag.anchor.1),
                 part: tag.id.clone(),
             });
         }
@@ -245,32 +276,35 @@ impl Plan {
     }
 }
 
-/// Lays out `view`. `art` is the figure as it is to be shown, with a tag for each
-/// part on screen; `settled` is false while a new figure is still appearing, and
-/// the result waits until then.
-pub fn plan(view: &View, art: Option<&Art>, canvas: (usize, usize), settled: bool) -> Plan {
-    let mut plan = Plan {
-        figure: (STAGE.x + STAGE.w.saturating_sub(canvas.0) / 2, STAGE.y),
-        ..Plan::default()
-    };
+/// Lays out `view`. `shown` is how many slots of a new figure have appeared
+/// while it is still appearing; the result waits until it is whole.
+pub fn plan<'a>(view: &View, sprites: &'a Sprites, shown: Option<usize>) -> Plan<'a> {
+    if let Some(sides) = &view.battle {
+        return battle::plan(sides, sprites);
+    }
+    let mut plan = Plan::default();
     plan.title_bar(&view.title, &view.status);
 
-    if let (Some(figure), Some(art)) = (&view.figure, art) {
+    if let Some(figure) = &view.figure {
+        let pose = if shown.is_some() { "idle" } else { &figure.pose };
+        let art = sprites.art(figure, pose, shown.unwrap_or(sprites.reveal_steps()));
+        let at = (STAGE.x + STAGE.w.saturating_sub(sprites.width) / 2, STAGE.y);
         let tags: Vec<(&Tag, &str)> = art
             .tags
             .iter()
             .filter_map(|tag| {
-                let at = figure.parts.iter().position(|id| *id == tag.id)?;
-                Some((tag, figure.names.get(at)?.as_str()))
+                let index = figure.parts.iter().position(|id| *id == tag.id)?;
+                Some((tag, figure.names.get(index)?.as_str()))
             })
             .collect();
-        plan.names(LEFT_COLUMN, true, &tags);
-        plan.names(RIGHT_COLUMN, false, &tags);
+        plan.names(at, LEFT_COLUMN, true, &tags);
+        plan.names(at, RIGHT_COLUMN, false, &tags);
+        plan.figures.push(Staged { at, art, mark: None });
     }
     if let Some(notice) = &view.notice {
         plan.centred(STAGE, DIM, notice);
     }
-    if let Some(result) = view.result.as_ref().filter(|_| settled) {
+    if let Some(result) = view.result.as_ref().filter(|_| shown.is_none()) {
         let colour = match result.verdict {
             Verdict::Win => WIN,
             Verdict::Loss => LOSS,
@@ -287,7 +321,7 @@ pub fn plan(view: &View, art: Option<&Art>, canvas: (usize, usize), settled: boo
 
 #[cfg(test)]
 #[path = "layout_screen_tests.rs"]
-mod screen_tests;
+pub mod screen_tests;
 
 #[cfg(test)]
 mod tests {

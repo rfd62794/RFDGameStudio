@@ -9,7 +9,7 @@ use std::path::Path;
 
 use yaml_rust2::{Yaml, YamlLoader};
 
-use crate::contract::Result;
+use crate::contract::{Figure, Result};
 
 pub struct Sprite {
     /// Where the picture sits inside the figure's canvas.
@@ -31,7 +31,8 @@ struct Pose {
 
 struct Part {
     slot: String,
-    poses: HashMap<String, Pose>,
+    /// The poses of each drawing of the part, by view: `front`, and any added later.
+    views: HashMap<String, HashMap<String, Pose>>,
 }
 
 /// How to name a part that is on screen.
@@ -43,15 +44,66 @@ pub struct Tag {
     pub label_y: usize,
 }
 
-/// What to put on the screen for one frame, back to front.
+/// A sprite as it is to be shown: where in the canvas, which way round, and
+/// whether its part is broken.
+pub struct Layer<'a> {
+    sprite: &'a Sprite,
+    pub x: usize,
+    pub y: usize,
+    /// The part it draws; the backdrop draws none.
+    pub part: Option<String>,
+    mirrored: bool,
+    pub broken: bool,
+}
+
+impl<'a> Layer<'a> {
+    pub fn plain(sprite: &'a Sprite) -> Layer<'a> {
+        Layer {
+            sprite,
+            x: sprite.x,
+            y: sprite.y,
+            part: None,
+            mirrored: false,
+            broken: false,
+        }
+    }
+
+    pub fn width(&self) -> usize {
+        self.sprite.width
+    }
+
+    pub fn height(&self) -> usize {
+        self.sprite.rgba.len() / 4 / self.sprite.width
+    }
+
+    /// The straight RGBA of a pixel, as shown: turned round if mirrored, grey
+    /// and dim if broken.
+    pub fn pixel(&self, col: usize, row: usize) -> [u8; 4] {
+        let col = if self.mirrored { self.sprite.width - 1 - col } else { col };
+        let at = (row * self.sprite.width + col) * 4;
+        let p = &self.sprite.rgba[at..at + 4];
+        if !self.broken {
+            return [p[0], p[1], p[2], p[3]];
+        }
+        // Its brightness, dimmed but lifted so that it still reads on the dark screen.
+        let light = (u32::from(p[0]) * 3 + u32::from(p[1]) * 6 + u32::from(p[2])) / 10;
+        let grey = if light < 24 { light } else { 40 + light * 2 / 5 } as u8;
+        [grey, grey, grey, p[3]]
+    }
+}
+
+/// What to put on the screen for one figure, back to front.
 pub struct Art<'a> {
-    pub layers: Vec<&'a Sprite>,
+    pub layers: Vec<Layer<'a>>,
     /// One for each part among the layers, in the same order.
     pub tags: Vec<Tag>,
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub mirror: bool,
 }
 
 pub struct Sprites {
     pub width: usize,
+    #[cfg_attr(not(test), allow(dead_code))]
     pub height: usize,
     draw_order: Vec<String>,
     reveal_order: Vec<String>,
@@ -159,7 +211,7 @@ impl Sprites {
                 id.to_string(),
                 Part {
                     slot: slot.to_string(),
-                    poses: poses(&node["poses"], |entry| pose(dir, entry))?,
+                    views: poses(&node["views"], |view| poses(view, |entry| pose(dir, entry)))?,
                 },
             );
         }
@@ -179,17 +231,60 @@ impl Sprites {
         self.reveal_order.len()
     }
 
-    /// The figure made of `ids` in `pose`, showing the first `shown` slots of the
-    /// reveal order. A part without a picture is reported and left out.
-    pub fn art(&self, ids: &[String], pose: &str, shown: usize) -> Art<'_> {
+    /// Whether the names of a slot go left of the figure, and its row from the
+    /// top: head and chest, then arms, then legs.
+    pub fn place_of(&self, slot: &str) -> (bool, usize) {
+        let row = self.reveal_order.iter().position(|s| s == slot).unwrap_or(0) / 2;
+        (self.left_slots.iter().any(|s| s == slot), row)
+    }
+
+    /// The slot a part belongs in.
+    pub fn slot_of(&self, id: &str) -> Option<&str> {
+        self.parts.get(id).map(|part| part.slot.as_str())
+    }
+
+    fn layer<'a>(&self, figure: &Figure, sprite: &'a Sprite, part: Option<&String>) -> Layer<'a> {
+        let x = if figure.mirror {
+            self.width.saturating_sub(sprite.x + sprite.width)
+        } else {
+            sprite.x
+        };
+        Layer {
+            x,
+            part: part.cloned(),
+            mirrored: figure.mirror,
+            broken: part.is_some_and(|id| figure.broken.contains(id)),
+            ..Layer::plain(sprite)
+        }
+    }
+
+    /// `figure` in `pose`, showing the first `shown` slots of the reveal order. A
+    /// part without a picture is reported and left out. A view a part has no
+    /// drawing for falls back to the front.
+    pub fn art(&self, figure: &Figure, pose: &str, shown: usize) -> Art<'_> {
         let visible = &self.reveal_order[..shown.min(self.reveal_order.len())];
-        let mut layers: Vec<&Sprite> = self.shadows.get(pose).into_iter().collect();
-        for id in ids {
-            if self
-                .parts
-                .get(id)
-                .is_none_or(|p| !p.poses.contains_key(pose))
-            {
+        let mirrored = figure.mirror;
+        // Where a point or a rectangle `width` wide at `x` lands once turned round.
+        let turned = |x: usize, width: usize| {
+            if mirrored {
+                self.width.saturating_sub(x + width)
+            } else {
+                x
+            }
+        };
+        let drawing = |id: &String| {
+            let part = self.parts.get(id)?;
+            let poses = part.views.get(&figure.view).or_else(|| part.views.get("front"))?;
+            Some((part, poses.get(pose)?))
+        };
+        let mut layers: Vec<Layer> = self
+            .shadows
+            .get(pose)
+            .map(|shadow| self.layer(figure, shadow, None))
+            .into_iter()
+            .collect();
+        for id in &figure.parts {
+            if drawing(id).is_none() {
                 eprintln!("no sprite for {id} ({pose})");
             }
         }
@@ -198,22 +293,23 @@ impl Sprites {
             if !visible.contains(slot) {
                 continue;
             }
-            for id in ids {
-                let Some(part) = self.parts.get(id).filter(|part| &part.slot == slot) else {
+            for id in &figure.parts {
+                let Some((part, worn)) = drawing(id).filter(|(part, _)| &part.slot == slot) else {
                     continue;
                 };
-                let Some(worn) = part.poses.get(pose) else {
-                    continue;
-                };
-                layers.push(&worn.sprite);
+                layers.push(self.layer(figure, &worn.sprite, Some(id)));
                 tags.push(Tag {
                     id: id.clone(),
-                    left: self.left_slots.contains(slot),
-                    anchor: worn.anchor,
+                    left: self.left_slots.contains(&part.slot) != mirrored,
+                    anchor: (turned(worn.anchor.0, 1), worn.anchor.1),
                     label_y: worn.label_y,
                 });
             }
         }
-        Art { layers, tags }
+        Art {
+            layers,
+            tags,
+            mirror: mirrored,
+        }
     }
 }

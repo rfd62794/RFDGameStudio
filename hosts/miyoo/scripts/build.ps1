@@ -51,6 +51,8 @@ if ($Package) {
     Copy-Item "$HostDir/package/App/RFDStudio/config.json" $App
     # launch.sh must reach the device with LF line endings.
     $launch = (Get-Content -Raw "$HostDir/package/App/RFDStudio/launch.sh") -replace "`r`n", "`n"
+    # The app starts the game that was packaged.
+    $launch = $launch -replace "--game chimera_wilds", "--game $Game"
     [System.IO.File]::WriteAllText((Join-Path $App "launch.sh"), $launch)
     Copy-Item "$HostDir/target/armv7-unknown-linux-gnueabihf/release/miyoo-host" $App
     # Game and engine files are copied byte for byte, never edited.

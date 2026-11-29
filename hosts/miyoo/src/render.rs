@@ -2,8 +2,8 @@
 
 use font8x8::{UnicodeFonts, BASIC_FONTS};
 
-use crate::layout::{Plan, BAR, DIM, FOCUS, TEXT};
-use crate::sprites::{Art, Sprite};
+use crate::layout::{Mark, Plan, Staged, BAR, DIM, FOCUS, TEXT};
+use crate::sprites::Layer;
 
 pub use crate::layout::{HEIGHT, WIDTH};
 
@@ -11,6 +11,8 @@ const BG: u32 = 0xFF10_1418;
 /// The line from a name to its part, and the dot where it ends.
 const LEADER: u32 = 0xFFC9_D4DE;
 const LEADER_EDGE: u32 = 0xFF05_080B;
+/// How far the outline round a picked part reaches past it.
+const MARK_REACH: isize = 3;
 /// The quit menu's box, in the middle of the screen: x, y, width, height.
 const MENU: (usize, usize, usize, usize) = (160, 160, 320, 140);
 
@@ -46,14 +48,13 @@ impl Canvas {
         }
     }
 
-    /// Alpha-composites a picture with its top left at `(x, y)`.
-    pub fn blend(&mut self, x: usize, y: usize, sprite: &Sprite) {
-        for (row, line) in sprite.rgba.chunks_exact(sprite.width * 4).enumerate() {
-            if y + row >= HEIGHT {
-                break;
-            }
-            let start = (y + row) * WIDTH + x;
-            for (col, p) in line.chunks_exact(4).take(WIDTH.saturating_sub(x)).enumerate() {
+    /// Alpha-composites a layer of the figure whose canvas is at `at`.
+    pub fn blend(&mut self, at: (usize, usize), layer: &Layer) {
+        let (left, top) = (at.0 + layer.x, at.1 + layer.y);
+        for row in 0..layer.height().min(HEIGHT.saturating_sub(top)) {
+            let start = (top + row) * WIDTH + left;
+            for col in 0..layer.width().min(WIDTH.saturating_sub(left)) {
+                let p = layer.pixel(col, row);
                 let alpha = u32::from(p[3]);
                 if alpha == 0 {
                     continue;
@@ -65,6 +66,71 @@ impl Canvas {
                 };
                 *under = 0xFF00_0000 | mix(p[0], 16) << 16 | mix(p[1], 8) << 8 | mix(p[2], 0);
             }
+        }
+    }
+
+    /// Draws `colour` round the solid pixels of a layer.
+    fn outline(&mut self, at: (usize, usize), layer: &Layer, colour: u32) {
+        let (width, height) = (layer.width() as isize, layer.height() as isize);
+        let solid = |col: isize, row: isize| {
+            (0..width).contains(&col)
+                && (0..height).contains(&row)
+                && layer.pixel(col as usize, row as usize)[3] >= 128
+        };
+        for row in -MARK_REACH..height + MARK_REACH {
+            for col in -MARK_REACH..width + MARK_REACH {
+                if solid(col, row) {
+                    continue;
+                }
+                let near = (-MARK_REACH..=MARK_REACH).any(|dy| {
+                    (-MARK_REACH..=MARK_REACH).any(|dx| {
+                        dx * dx + dy * dy <= MARK_REACH * MARK_REACH && solid(col + dx, row + dy)
+                    })
+                });
+                let x = (at.0 + layer.x) as isize + col;
+                let y = (at.1 + layer.y) as isize + row;
+                if near && (0..WIDTH as isize).contains(&x) && (0..HEIGHT as isize).contains(&y) {
+                    self.pixels[y as usize * WIDTH + x as usize] = colour;
+                }
+            }
+        }
+    }
+
+    /// A diamond ring about `(x, y)`: the core.
+    fn diamond(&mut self, x: usize, y: usize, colour: u32) {
+        const SIZE: isize = 16;
+        for dy in -SIZE..=SIZE {
+            for dx in -SIZE..=SIZE {
+                let distance = dx.abs() + dy.abs();
+                let shade = match distance {
+                    12..=15 => colour,
+                    10..=11 | 16 => LEADER_EDGE,
+                    0..=4 => colour,
+                    _ => continue,
+                };
+                let (px, py) = (x as isize + dx, y as isize + dy);
+                self.rect(px.max(0) as usize, py.max(0) as usize, 1, 1, shade);
+            }
+        }
+    }
+
+    fn figure(&mut self, staged: &Staged) {
+        for layer in &staged.art.layers {
+            self.blend(staged.at, layer);
+        }
+    }
+
+    /// Marks go on top of every figure.
+    fn mark(&mut self, staged: &Staged) {
+        match &staged.mark {
+            Some((Mark::Core((x, y)), colour)) => self.diamond(*x, *y, *colour),
+            Some((Mark::Part(id), colour)) => {
+                let worn = staged.art.layers.iter().find(|l| l.part.as_ref() == Some(id));
+                if let Some(layer) = worn {
+                    self.outline(staged.at, layer, *colour);
+                }
+            }
+            None => {}
         }
     }
 
@@ -86,13 +152,16 @@ impl Canvas {
         }
     }
 
-    pub fn draw(&mut self, plan: &Plan, art: Option<&Art>, menu_focus: Option<usize>) {
+    pub fn draw(&mut self, plan: &Plan, menu_focus: Option<usize>) {
         self.rect(0, 0, WIDTH, HEIGHT, BG);
         for (area, colour) in &plan.fills {
             self.rect(area.x, area.y, area.w, area.h, *colour);
         }
-        for layer in art.iter().flat_map(|art| &art.layers) {
-            self.blend(plan.figure.0 + layer.x, plan.figure.1 + layer.y, layer);
+        for staged in &plan.figures {
+            self.figure(staged);
+        }
+        for staged in &plan.figures {
+            self.mark(staged);
         }
         for leader in &plan.leaders {
             self.line(leader.from, leader.to, LEADER);
@@ -150,11 +219,12 @@ impl Canvas {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::sprites::Sprite;
 
     #[test]
     fn the_quit_menu_dims_the_screen_and_marks_its_choice() {
         let mut canvas = Canvas::new();
-        canvas.draw(&Plan::default(), None, Some(1));
+        canvas.draw(&Plan::default(), Some(1));
         let at = |x: usize, y: usize| canvas.pixels[y * WIDTH + x];
         assert_eq!(at(0, 0), 0xFF08_0A0C);
         assert_eq!(at(MENU.0 + 18, MENU.1 + 52 + 36), FOCUS);
@@ -179,9 +249,28 @@ mod tests {
             width: 3,
             rgba: vec![200, 100, 50, 255, 200, 100, 50, 0, 200, 100, 50, 128],
         };
-        canvas.blend(0, 0, &sprite);
+        let layer = Layer::plain(&sprite);
+        canvas.blend((0, 0), &layer);
         assert_eq!(canvas.pixels[..3], [0xFFC8_6432, 0xFF00_0000, 0xFF64_3219]);
-        canvas.blend(WIDTH - 1, HEIGHT - 1, &sprite);
+        canvas.blend((WIDTH - 1, HEIGHT - 1), &layer);
         assert_eq!(canvas.pixels[WIDTH * HEIGHT - 1], 0xFFC8_6432);
+    }
+
+    #[test]
+    fn a_marked_part_is_ringed_without_being_painted_over() {
+        let mut canvas = Canvas::new();
+        let sprite = Sprite {
+            x: 10,
+            y: 10,
+            width: 1,
+            rgba: vec![200, 100, 50, 255],
+        };
+        let layer = Layer::plain(&sprite);
+        canvas.blend((0, 0), &layer);
+        canvas.outline((0, 0), &layer, LEADER);
+        let at = |x: usize, y: usize| canvas.pixels[y * WIDTH + x];
+        assert_eq!(at(10, 10), 0xFFC8_6432);
+        assert_eq!((at(13, 10), at(10, 7), at(12, 12)), (LEADER, LEADER, LEADER));
+        assert_eq!(at(14, 10), BG);
     }
 }

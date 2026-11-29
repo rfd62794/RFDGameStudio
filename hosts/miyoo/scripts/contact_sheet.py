@@ -38,6 +38,10 @@ class Sprites:
         self.layout = json.loads((folder / "layout.json").read_text(encoding="utf-8"))
         self.size = (self.layout["canvas"]["width"], self.layout["canvas"]["height"])
         self.parts = self.layout["parts"]
+        for part in self.parts.values():
+            # Older layouts held one drawing per part, directly under "poses".
+            if "views" in part:
+                part["poses"] = part["views"]["front"]
 
     def layer(self, canvas, entry):
         picture = Image.open(self.folder / entry["file"]).convert("RGBA")

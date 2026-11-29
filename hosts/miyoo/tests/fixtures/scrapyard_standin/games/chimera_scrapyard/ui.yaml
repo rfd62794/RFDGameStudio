@@ -1,0 +1,6 @@
+# STAND-IN, NOT THE GAME: see logic.lua beside this file.
+regions:
+  header:
+    component: app_header
+    bindings:
+      title: "Chimera Scrapyard"

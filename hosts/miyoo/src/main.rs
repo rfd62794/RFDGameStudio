@@ -8,6 +8,8 @@
 //! `harness.rs`); flags override it, and a missing file means normal play. On
 //! the device only the seed applies: buttons still come from the device.
 
+mod battle;
+mod battle_view;
 mod contract;
 #[cfg(target_os = "linux")]
 mod device;
@@ -20,6 +22,7 @@ mod sprites;
 use std::path::PathBuf;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use battle_view::Panel;
 use contract::{Result, Session, View};
 use intent::Intent;
 use render::Canvas;
@@ -115,22 +118,16 @@ impl App {
     }
 }
 
-/// Draws `view`. With `shown`, the figure is part-way through its reveal and
+/// Draws `view`. With `shown`, its figure is part-way through its reveal and
 /// still in the idle pose.
 fn draw(canvas: &mut Canvas, view: &View, sprites: &Sprites, menu: Option<usize>, shown: Option<usize>) {
-    let art = view.figure.as_ref().map(|figure| {
-        let pose = if shown.is_some() { "idle" } else { &figure.pose };
-        sprites.art(&figure.parts, pose, shown.unwrap_or(sprites.reveal_steps()))
-    });
-    let size = (sprites.width, sprites.height);
-    let plan = layout::plan(view, art.as_ref(), size, shown.is_none());
-    canvas.draw(&plan, art.as_ref(), menu);
+    canvas.draw(&layout::plan(view, sprites, shown), menu);
 }
 
 /// The reveal steps owed before `view` settles: all of them for a new figure,
 /// none otherwise.
 fn reveal(view: &View, last: &mut Option<i64>, sprites: &Sprites) -> std::ops::RangeInclusive<usize> {
-    let key = view.figure.as_ref().map(|f| f.key);
+    let key = view.figure.as_ref().and_then(|f| f.key);
     if key.is_some() && key != *last {
         *last = key;
         1..=sprites.reveal_steps()
@@ -142,13 +139,39 @@ fn reveal(view: &View, last: &mut Option<i64>, sprites: &Sprites) -> std::ops::R
 }
 
 /// The words of a view, for the headless runner's log.
-fn said(view: &View) -> Vec<&str> {
-    let names = view.figure.iter().flat_map(|figure| &figure.names);
-    std::iter::once(view.status.as_str())
-        .chain(names.map(String::as_str))
-        .chain(view.notice.as_deref())
-        .chain(view.result.as_ref().map(|result| result.text.as_str()))
-        .collect()
+fn said(view: &View) -> Vec<String> {
+    let mut words = Vec::new();
+    if let Some(battle) = &view.battle {
+        for side in [&battle.mine, &battle.theirs] {
+            words.push(side.owner.clone());
+            words.push(side.core.text.clone());
+            words.extend(side.pips.iter().map(|p| format!("{} {}", p.label, p.share)));
+            words.extend(side.clip.iter().map(|clip| format!("clip {clip}")));
+        }
+        words.push(battle.message.clone());
+        match &battle.panel {
+            Panel::Buttons { items, focus } => {
+                words.extend(items.iter().enumerate().map(|(i, item)| {
+                    let mark = if i + 1 == *focus { "*" } else { " " };
+                    format!("{mark}{item}")
+                }));
+            }
+            Panel::Grid { cells, focus } => {
+                words.extend(cells.iter().enumerate().map(|(i, c)| {
+                    let mark = if i + 1 == *focus { "*" } else { " " };
+                    format!("{mark}{} | {} | {}", c.title, c.note, c.detail)
+                }));
+            }
+            Panel::Lines(lines) => words.extend(lines.iter().cloned()),
+        }
+        return words;
+    }
+    words.push(view.title.clone());
+    words.push(view.status.clone());
+    words.extend(view.figure.iter().flat_map(|figure| figure.names.iter().cloned()));
+    words.extend(view.notice.iter().cloned());
+    words.extend(view.result.iter().map(|result| result.text.clone()));
+    words
 }
 
 #[derive(Default)]

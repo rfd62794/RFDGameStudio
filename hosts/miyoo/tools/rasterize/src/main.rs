@@ -184,8 +184,10 @@ fn run(source: &Path, target: &Path) -> Result<()> {
             fs::remove_file(path)?;
         }
     }
-    // Part id to (slot, pose lines), and the shadow's pose lines, all sorted.
-    let mut parts: BTreeMap<String, (String, BTreeMap<String, String>)> = BTreeMap::new();
+    // Part id to its slot and, by view, its pose lines; and the shadow's pose
+    // lines. All sorted.
+    type Poses = BTreeMap<String, String>;
+    let mut parts: BTreeMap<String, (String, BTreeMap<String, Poses>)> = BTreeMap::new();
     let mut shadows = BTreeMap::new();
     for job in jobs["jobs"].as_vec().ok_or("no jobs")? {
         let name = text(job, "file")?;
@@ -219,10 +221,13 @@ fn run(source: &Path, target: &Path) -> Result<()> {
         match job["part"].as_str() {
             Some(id) => {
                 let slot = text(job, "slot")?.to_string();
+                let view = text(job, "view")?.to_string();
                 parts
                     .entry(id.to_string())
                     .or_insert_with(|| (slot, BTreeMap::new()))
                     .1
+                    .entry(view)
+                    .or_default()
                     .insert(pose, line);
             }
             None => {
@@ -236,10 +241,14 @@ fn run(source: &Path, target: &Path) -> Result<()> {
     };
     let part_lines: Vec<String> = parts
         .iter()
-        .map(|(id, (slot, lines))| {
+        .map(|(id, (slot, views))| {
+            let views: Vec<String> = views
+                .iter()
+                .map(|(view, lines)| format!("\"{view}\":{}", poses(lines)))
+                .collect();
             format!(
-                "  \"{id}\":{{\"slot\":\"{slot}\",\"poses\":{}}}",
-                poses(lines)
+                "  \"{id}\":{{\"slot\":\"{slot}\",\"views\":{{{}}}}}",
+                views.join(",")
             )
         })
         .collect();

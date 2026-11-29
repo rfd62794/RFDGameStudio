@@ -46,7 +46,7 @@ for (const [name, pose] of Object.entries(POSES)) {
       const { content } = place(part, pose);
       writeFileSync(join(out, `${id}-${name}.svg`), document(gradient(part.palette) + content));
       jobs.push({
-        file: `${id}-${name}`, part: id, slot: part.slot, pose: name,
+        file: `${id}-${name}`, part: id, slot: part.slot, pose: name, view: 'front',
         pivot: [0, 0], anchors: { label: [0, 0] }, label_y: 0,
       });
     }
