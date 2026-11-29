@@ -12,6 +12,10 @@ font8x8 = "=0.3.1"
 libc = "=0.2.191"
 png = "=0.17.16"
 
+# The packaging gate compares each sprite with its approved checksum.
+[dev-dependencies]
+sha2 = "=0.10.9"
+
 [profile.release]
 opt-level = 3
 lto = true

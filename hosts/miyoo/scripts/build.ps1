@@ -1,5 +1,6 @@
 # Builds the host in Docker. -Test runs the PC-side headless tests;
-# -Package also assembles the device app folder in hosts/miyoo/out/App/.
+# -Package also assembles the device app folder in hosts/miyoo/out/App/. It
+# first refuses any sprite that sprites/approved.json does not list as it is.
 # -UpdateGolden rewrites tests/golden/step-*.png from the PC headless run;
 # look at every changed image before committing it.
 param(
@@ -25,6 +26,10 @@ $mounts = @("run", "--rm", "-v", "${Repo}:/repo",
             "-v", "rfdstudio-miyoo-cargo:/usr/local/cargo/registry")
 $run = $mounts + $Image
 
+# Nothing is built for the device from art that has not had its visual check.
+if ($Package) {
+    Invoke-Checked { docker @run cargo test --locked --test approval -- --ignored }
+}
 if ($UpdateGolden) {
     $update = $mounts + @("-e", "UPDATE_GOLDEN=1", $Image)
     Invoke-Checked { docker @update cargo test --locked --test golden }
