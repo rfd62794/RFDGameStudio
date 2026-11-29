@@ -1,0 +1,40 @@
+asset: prop/town/anvil
+version: 1
+seed: 85114
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: prop
+name: Anvil
+body_plan: tool station
+profile: prop
+tags: [town, craft]
+design: {width: 200, height: 156, origin: [100, 140]}
+ground: {rx: 76}
+particles: ember
+mark: [iron, wood, hot]
+palettes:
+  default: {iron: "#76809e", light: "#b8c0da", deep: "#323a58", wood: "#8a5a30", grain: "#52301a", hot: "#ff8a1f", core: "#ffe46a"}
+  bronze: {iron: "#b4844a", light: "#e8c084", deep: "#5e3c1e", wood: "#6a4a3a", grain: "#342018", hot: "#ff5a3a", core: "#ffc83a"}
+  void: {iron: "#5a4a8a", light: "#9a86d0", deep: "#241a48", wood: "#4a3a58", grain: "#221830", hot: "#4af0d0", core: "#e0fff6"}
+views: {symmetric: false}
+parts:
+  - {id: stump, form: {type: lathe, profile: [[46, 0], [38, 10], [38, 38]]}, paint: wood, major: true, tex: [{id: bark, view2d: {type: grain, area: [-40, 4, 40, 34], count: 12, width: 1.2}, paint: grain}]}
+  - {id: foot, form: {type: extrude, depth: 50, points: [[-40, 36], [-30, 50], [30, 50], [40, 36]]}, paint: iron, tone: -0.15, tier: q1}
+  - {id: waist, form: {type: extrude, depth: 34, smooth: true, tension: 0.3, points: [[-28, 48], [-16, 60], [-20, 74], [24, 74], [18, 60], [30, 48]]}, paint: iron}
+  - id: face
+    form: {type: extrude, depth: 46, points: [[-80, 94], [-50, 100], [60, 100], [66, 94], [66, 80], [40, 72], [-34, 72], [-56, 84]]}
+    paint: iron
+    major: true
+    tex:
+      - {id: top, view2d: {type: poly, points: [[-84, 95], [-50, 93], [70, 93], [70, 106], [-84, 106]]}, paint: light, flat: false, tier: q1}
+      - {id: hole, view2d: {type: poly, points: [[44, 99], [54, 99], [52, 95], [46, 95]]}, paint: deep, tier: q2}
+      - {id: scratches, view2d: {type: grain, area: [-44, 76, 50, 90], count: 7, width: 0.9}, paint: light, opacity: 0.6}
+      - {id: heat, view2d: {type: oval, at: [-8, 96], size: [50, 8]}, paint: hot, tier: q1, in: [forging]}
+  - {id: ingot, form: {type: box, at: [-8, 105, 4], size: [38, 10, 14], round: 3}, paint: hot, in: [forging]}
+  - {id: ingot_core, view2d: {type: line, points: [[-22, 106], [6, 106]], width: 3}, paint: core, tier: q1, in: [forging]}
+  - {id: haft, view2d: {type: line, points: [[16, 108], [54, 132]], width: 7, ink: true}, paint: wood, sil: true, tier: q1}
+  - {id: hammer, form: {type: box, at: [14, 108, 16], size: [20, 32, 18], turn: -32, round: 4}, paint: light, tier: q1}
+  - {id: sparks, view2d: {type: star, at: [-34, 118], r: [9, 2.2], n: 4}, paint: core, tier: q1, in: [forging]}
+  - {id: spark_dots, view2d: {type: dots, points: [[-46, 108], [-22, 126], [34, 112], [-52, 126]], r: 2.6}, paint: core, tier: q2, in: [forging]}
+poses:
+  idle: {}
+  forging: {}

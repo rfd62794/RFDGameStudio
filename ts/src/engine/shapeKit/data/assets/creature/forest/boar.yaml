@@ -1,0 +1,86 @@
+asset: creature/forest/boar
+version: 1
+seed: 33615
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: creature
+name: Boar
+body_plan: four legs
+profile: quadruped
+tags: [forest, animal]
+design: {width: 204, height: 180, origin: [108, 164]}
+ground: {rx: 80}
+particles: leaf
+mark: [fur, bristle, tusk]
+anchors: {head: [-56, 70], mouth: [-80, 42], top: [8, 126]}
+palettes:
+  default: {fur: "#a2603c", bristle: "#6a3a52", belly: "#d19468", snout: "#ec9892", tusk: "#fff1d2", hoof: "#4a2c3a", eye: "#ffb02e"}
+  ash: {fur: "#7d8497", bristle: "#45496a", belly: "#b5bccd", snout: "#d99ab0", tusk: "#f4f6ff", hoof: "#30344a", eye: "#ff6a3d"}
+  rust: {fur: "#c2572f", bristle: "#7a2438", belly: "#eaa070", snout: "#ffaf95", tusk: "#fff6dc", hoof: "#52202a", eye: "#ffd24a"}
+skeleton:
+  body: {at: [0, 60], role: core}
+  head: {parent: body, at: [-42, 6], role: head}
+  tail: {parent: body, at: [60, 8], role: tail}
+  leg_fl: {at: [-26, 48], role: leg_fl}
+  leg_bl: {at: [44, 48], role: leg_bl}
+  leg_fr: {at: [-6, 46], role: leg_fr}
+  leg_br: {at: [26, 46], role: leg_br}
+parts:
+  - {id: tail, joint: tail, view2d: {type: line, points: [[0, 0], [16, 4], [18, 18], [9, 16], [16, 6], [26, 6]], width: 4.5, ink: true}, paint: fur, sil: true, tier: q1}
+  - {id: leg_far_fore, joint: leg_fr, form: {type: taper, points: [[0, 0, -16], [-2, -22, -16], [-6, -40, -16]], radii: [10, 7, 7.5]}, paint: fur, tone: -0.35, tier: q1}
+  - {id: leg_far_hind, joint: leg_br, form: {type: taper, points: [[0, 0, -16], [2, -22, -16], [-2, -40, -16]], radii: [11, 7, 7.5]}, paint: fur, tone: -0.35, tier: q1}
+  - id: ridge
+    joint: body
+    form: {type: extrude, depth: 14, points: [[-42, 24], [-40, 50], [-26, 38], [-20, 60], [-6, 42], [4, 62], [14, 43], [28, 56], [32, 39], [48, 42], [46, 28], [62, 22], [48, 10], [0, 24]]}
+    paint: bristle
+    major: true
+  - id: body
+    joint: body
+    form: {type: extrude, smooth: true, depth: 56, points: [[-34, 32], [2, 42], [38, 34], [62, 14], [64, -14], [46, -32], [8, -38], [-26, -32], [-46, -12], [-50, 14]]}
+    paint: fur
+    major: true
+    tex:
+      - {id: belly, view2d: {type: oval, at: [6, -36], size: [90, 30]}, paint: belly, flat: false, tier: q1}
+      - {id: mane, view2d: {type: tufts, points: [[-30, 28], [0, 36], [32, 28], [52, 14]], count: 13, size: 12, turn: -70, width: 2}, paint: bristle}
+      - {id: flank, view2d: {type: tufts, points: [[-18, 6], [6, -4], [30, 4], [50, -8]], count: 9, size: 8, turn: -55}, paint: bristle, opacity: 0.7}
+  - id: leg_near_fore
+    joint: leg_fl
+    form: {type: taper, points: [[0, 0, 14], [-4, -24, 14], [-6, -41, 14]], radii: [13, 8.5, 8.5]}
+    paint: fur
+  - id: leg_near_hind
+    joint: leg_bl
+    form: {type: taper, points: [[0, 0, 14], [8, -24, 14], [4, -41, 14]], radii: [16, 8.5, 8.5]}
+    paint: fur
+  - {id: hoof_fore, joint: leg_fl, form: {type: box, at: [-6, -43, 16], size: [19, 10, 18], round: 3}, paint: hoof, tier: q1}
+  - {id: hoof_hind, joint: leg_bl, form: {type: box, at: [4, -43, 16], size: [19, 10, 18], round: 3}, paint: hoof, tier: q1}
+  - {id: tusk_far, joint: head, form: {type: taper, points: [[-26, -20, -8], [-44, -14, -8], [-44, 4, -8]], radii: [3.5, 2.6, 0.7]}, paint: tusk, tone: -0.25, tier: q2}
+  - id: head
+    joint: head
+    form: {type: extrude, smooth: true, tension: 0.6, depth: 40, points: [[6, 28], [-14, 30], [-30, 12], [-46, -2], [-48, -22], [-30, -32], [-6, -28], [14, -12], [20, 12]]}
+    paint: fur
+    major: true
+    tex:
+      - {id: jaw, view2d: {type: oval, at: [-16, -28], size: [56, 24], turn: 8}, paint: belly, flat: false, tier: q2}
+      - {id: brow_fur, view2d: {type: tufts, points: [[-20, 24], [0, 28], [14, 18]], count: 6, size: 9, turn: -60}, paint: bristle}
+  - id: ear
+    joint: head
+    form: {type: extrude, depth: 8, smooth: true, tension: 0.5, points: [[-2, 20], [4, 36], [18, 46], [22, 28], [16, 14]]}
+    paint: fur
+    tier: q1
+    tex:
+      - {id: inner, view2d: {type: poly, smooth: true, tension: 0.5, points: [[4, 22], [14, 39], [16, 22]]}, paint: snout}
+  - id: snout
+    joint: head
+    form: {type: ellipsoid, at: [-47, -13, 10], size: [17, 28, 22], turn: -20}
+    paint: snout
+    tier: q1
+  - {id: nostrils, joint: head, view2d: {type: dots, points: [[-49, -8], [-45, -18]], r: 2.6}, paint: hoof, tier: q1}
+  - {id: tusk, joint: head, form: {type: taper, points: [[-24, -24, 24], [-44, -28, 24], [-52, -6, 24]], radii: [5.5, 4, 0.8]}, paint: tusk}
+  - {id: eye, joint: head, view2d: {type: eye, at: [-14, 7], r: 6.5, iris: eye, look: [-0.4, -0.1]}, out: [sleep]}
+  - {id: lid, joint: head, view2d: {type: line, points: [[-21, 7], [-14, 3], [-7, 7]], width: 3}, paint: hoof, in: [sleep]}
+  - {id: brow, joint: head, view2d: {type: line, points: [[-25, 11], [-16, 17], [-4, 17]], width: 3.4}, paint: hoof, tier: q1, out: [sleep]}
+  - {id: mouth, joint: head, view2d: {type: line, points: [[-38, -27], [-24, -29], [-14, -22]], width: 2}, paint: hoof, tier: q2}
+views: {facing: left, symmetric: true, right: {mirror: true}}
+poses:
+  idle: {}
+  charge: {body: {rotate: 9, move: [-2, -3]}, head: {rotate: 14, move: [-2, -4]}, tail: {rotate: 28}}
+  sleep: {body: {move: [0, -10]}, head: {rotate: 12, move: [0, -8]}}

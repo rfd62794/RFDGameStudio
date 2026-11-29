@@ -1,0 +1,36 @@
+asset: mech/quicksilver/frame
+version: 1
+kind: mech
+name: Quicksilver
+body_plan: biped mech
+profile: humanoid
+tags: [mech, quicksilver]
+seed: 85
+design: {width: 356, height: 340, origin: [178, 326]}
+line: 1.15
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+ground: {rx: 92, at: [0, 2]}
+particles: spark
+views: {symmetric: true}
+mark: [plate, dark, glow]
+anchors: {head: [0, 242], core: [0, 180], top: [0, 300], neck: [0, 216]}
+palettes:
+  default: {plate: "#a9bbd2", dark: "#4e5f7c", glow: "#52ffd0"}
+skeleton:
+  pelvis: {at: [0, 122], role: core}
+  hip_l: {at: [16, 122], role: leg_l}
+  hip_r: {at: [-16, 122], role: leg_r}
+  shoulder_l: {parent: pelvis, at: [44, 74], role: arm_l}
+  shoulder_r: {parent: pelvis, at: [-44, 74], role: arm_r}
+  neck: {parent: pelvis, at: [0, 94], role: head}
+parts:
+  - {id: leg_left, joint: hip_l, use: {asset: mech/quicksilver/leg}}
+  - {id: leg_right, joint: hip_r, use: {asset: mech/quicksilver/leg, flip: true}}
+  - {id: torso, joint: pelvis, use: {asset: mech/quicksilver/torso}}
+  - {id: arm_left, joint: shoulder_l, use: {asset: mech/quicksilver/arm}}
+  - {id: arm_right, joint: shoulder_r, use: {asset: mech/quicksilver/arm, flip: true}}
+  - {id: head, joint: neck, use: {asset: mech/quicksilver/head}}
+poses:
+  idle: {}
+  triumph: {pelvis: {move: [0, 3]}}
+  beaten: {pelvis: {move: [0, -7]}, neck: {move: [0, -3]}}

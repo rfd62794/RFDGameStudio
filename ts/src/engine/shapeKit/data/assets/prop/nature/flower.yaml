@@ -1,0 +1,38 @@
+asset: prop/nature/flower
+version: 1
+seed: 20426
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: prop
+name: Wild flowers
+body_plan: plant
+profile: prop
+tags: [nature]
+design: {width: 150, height: 170, origin: [75, 156]}
+ground: {rx: 46}
+particles: leaf
+mark: [petal, leaf, gold]
+palettes:
+  default: {petal: "#ff6fa8", petal_b: "#8c74f2", gold: "#ffd23f", leaf: "#52b04a", deep: "#226a38"}
+  sun: {petal: "#ffb02e", petal_b: "#ff6a4a", gold: "#7a3a14", leaf: "#6cb83a", deep: "#2c6a30"}
+  frost: {petal: "#8ad8ff", petal_b: "#e8f4ff", gold: "#4a6ad8", leaf: "#48b8a0", deep: "#1c6070"}
+skeleton:
+  stem_a: {at: [0, 2]}
+  stem_b: {at: [-18, 2]}
+  stem_c: {at: [20, 2]}
+views: {symmetric: false}
+parts:
+  - {id: leaf_left, form: {type: extrude, depth: 6, smooth: true, points: [[-4, 4], [-30, 8], [-52, 28], [-26, 28]]}, paint: leaf, major: true, tex: [{id: vein, view2d: {type: line, points: [[-8, 8], [-30, 18], [-46, 26]], width: 1.8}, paint: deep}]}
+  - {id: leaf_right, form: {type: extrude, depth: 6, smooth: true, points: [[4, 4], [26, 24], [54, 24], [32, 6]]}, paint: leaf, major: true, tex: [{id: vein, view2d: {type: line, points: [[8, 8], [28, 18], [48, 23]], width: 1.8}, paint: deep}]}
+  - {id: stalk_a, joint: stem_a, view2d: {type: line, points: [[0, 0], [-4, 52], [4, 104]], width: 6, ink: true}, paint: leaf, sil: true}
+  - {id: stalk_b, joint: stem_b, view2d: {type: line, points: [[0, 0], [-16, 32], [-22, 62]], width: 5, ink: true}, paint: leaf, sil: true, tier: q1}
+  - {id: stalk_c, joint: stem_c, view2d: {type: line, points: [[0, 0], [16, 26], [26, 50]], width: 5, ink: true}, paint: leaf, sil: true, tier: q1}
+  - {id: bloom_a, joint: stem_a, form: {type: ellipsoid, at: [4, 125, 0], size: [20, 34, 10]}, paint: petal, repeat: {count: 6, turn: 60, pivot: [4, 108]}}
+  - {id: core_a, joint: stem_a, form: {type: ellipsoid, at: [4, 108, 8], size: [27, 27, 14]}, paint: gold, tex: [{id: seeds, view2d: {type: speckle, area: [-5, 99, 13, 117], count: 16, r: [0.8, 1.7]}, paint: deep}]}
+  - {id: bloom_b, joint: stem_b, form: {type: ellipsoid, at: [-22, 75, 6], size: [15, 22, 8]}, paint: petal_b, repeat: {count: 5, turn: 72, pivot: [-22, 64]}, tier: q1}
+  - {id: core_b, joint: stem_b, view2d: {type: oval, at: [-22, 64], size: [15, 15]}, paint: gold, flat: false, edge: true, tier: q1}
+  - {id: bloom_c, joint: stem_c, form: {type: ellipsoid, at: [26, 60, 10], size: [13, 18, 8]}, paint: petal, tone: 0.35, repeat: {count: 5, turn: 72, pivot: [26, 51]}, tier: q1}
+  - {id: core_c, joint: stem_c, view2d: {type: oval, at: [26, 51], size: [12, 12]}, paint: gold, flat: false, edge: true, tier: q1}
+  - {id: grass, view2d: {type: tufts, points: [[-30, 0], [-10, 1], [12, 1], [34, 0]], count: 9, size: 14, turn: 90, width: 3}, paint: deep, tier: q2}
+poses:
+  idle: {}
+  sway: {stem_a: {rotate: 8}, stem_b: {rotate: 6}, stem_c: {rotate: -6}}

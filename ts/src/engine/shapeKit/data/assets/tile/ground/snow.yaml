@@ -1,0 +1,23 @@
+asset: tile/ground/snow
+version: 1
+kind: tile
+name: Snow
+body_plan: terrain
+profile: prop
+seed: 56822
+design: {width: 64, height: 64, origin: [32, 32]}
+line: 0.32
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+particles: none
+mark: [base, light, deep]
+palettes:
+  default: {base: "#e4f0ff", light: "#ffffff", deep: "#a8c4e8"}
+parts:
+  - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base, tier: q0}
+  - {id: drift, view2d: {type: poly, points: [[-24, -8], [-10, 2], [6, -6], [-6, -18], [-20, -18]], smooth: true, tension: 0.8}, paint: light, tier: q1}
+  - {id: hollow, view2d: {type: line, points: [[4, 18], [14, 14], [24, 18]], width: 3}, paint: deep, tier: q1}
+  - {id: flakes, view2d: {type: speckle, area: [-29, -29, 29, 29], count: 26, r: [0.6, 1.5]}, paint: deep, tier: q2}
+  - {id: sparks, view2d: {type: speckle, area: [-29, -29, 29, 29], count: 12, r: [0.7, 1.3]}, paint: light, tier: q3}
+  - {id: spark, view2d: {type: star, at: [18, -18], r: [5, 1.2], n: 4, turn: 90}, paint: light, tier: q2}
+poses:
+  idle: {}

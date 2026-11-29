@@ -1,0 +1,33 @@
+asset: prop/camp/lantern
+version: 1
+seed: 5353
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: prop
+name: Lantern
+body_plan: lamp
+profile: prop
+tags: [camp, light]
+design: {width: 140, height: 190, origin: [70, 174]}
+ground: {rx: 44}
+particles: spark
+mark: [metal, glass, core]
+palettes:
+  default: {metal: "#6a7494", deep: "#2c3250", glass: "#ffd45a", core: "#fff8c8", gold: "#e0a83a"}
+  fae: {metal: "#7a5aa0", deep: "#2e1e4e", glass: "#6affc8", core: "#e8fff4", gold: "#ffa8e0"}
+  ruby: {metal: "#5a5660", deep: "#24202a", glass: "#ff6a5a", core: "#ffe0c8", gold: "#c8c8d8"}
+views: {symmetric: true}
+parts:
+  - {id: halo, view2d: {type: glow, at: [0, 66], r: 66}, paint: glass, opacity: 0.6, tier: q2, out: [off]}
+  - {id: handle, view2d: {type: line, points: [[-24, 112], [-30, 140], [-16, 158], [0, 162], [16, 158], [30, 140], [24, 112]], width: 5.4, ink: true}, paint: metal, sil: true}
+  - {id: base, form: {type: lathe, profile: [[40, 0], [44, 10], [34, 20], [28, 24]]}, paint: metal, major: true}
+  - {id: glass, form: {type: lathe, smooth: false, profile: [[24, 24], [38, 46], [38, 78], [24, 104]]}, paint: glass, major: true, tex: [{id: shine, view2d: {type: line, points: [[-26, 46], [-27, 66], [-24, 84]], width: 6}, paint: core, tier: q2, out: [off]}]}
+  - {id: flame, form: {type: extrude, depth: 8, at: [0, 0, 36], smooth: true, tension: 0.75, points: [[0, 90], [10, 70], [12, 56], [0, 46], [-12, 56], [-9, 72]]}, paint: core, flat: true, out: [off]}
+  - {id: wick, view2d: {type: line, points: [[0, 38], [0, 52]], width: 3}, paint: deep, tier: q1}
+  - {id: bar, view2d: {type: line, points: [[-24, 24], [-34, 48], [-34, 76], [-22, 104]], width: 4}, mirror: true, paint: metal, tier: q1}
+  - {id: band, view2d: {type: line, points: [[-38, 62], [38, 62]], width: 3}, paint: metal, tier: q3}
+  - {id: top, form: {type: lathe, profile: [[30, 102], [36, 110], [18, 122], [8, 126]]}, paint: metal, major: true}
+  - {id: knob, form: {type: ellipsoid, at: [0, 128], size: [14, 12, 14]}, paint: gold, tier: q1}
+  - {id: rivets, view2d: {type: dots, points: [[-34, 9], [-16, 9], [0, 9], [16, 9], [34, 9], [-22, 110], [0, 111], [22, 110]], r: 2.2}, paint: gold, tier: q2}
+poses:
+  idle: {}
+  off: {}

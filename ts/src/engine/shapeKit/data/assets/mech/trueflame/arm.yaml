@@ -1,0 +1,57 @@
+asset: mech/trueflame/arm
+version: 1
+seed: 26667
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: part
+name: Trueflame arm
+body_plan: mech arm
+profile: humanoid
+tags: [mech, trueflame, arm]
+design: {width: 180, height: 252, origin: [52, 118]}
+line: 1.05
+particles: ember
+mark: [plate, dark, glow]
+anchors: {shoulder: [0, 0], elbow: [24, -40], hand: [34, -90]}
+palettes:
+  default: {plate: "#ee5a2c", light: "#ffae52", dark: "#8c2a28", joint: "#6a3a46", visor: "#2a0c16", glow: "#ffe36e"}
+skeleton:
+  shoulder: {at: [0, 0], role: arm_l}
+  elbow: {parent: shoulder, at: [24, -40], role: arm_l}
+  fist: {parent: elbow, at: [8, -44], role: hand_l}
+parts:
+  - {id: mark, joint: shoulder, form: {type: extrude, depth: 24, points: [[-14, 12], [8, 28], [34, 24], [24, -4], [34, -34], [48, -36], [40, -46], [46, -76], [52, -112], [40, -94], [34, -118], [28, -94], [16, -108], [20, -78], [14, -40], [2, -14]]}, paint: plate, max_tier: q0}
+  - {id: upper, joint: shoulder, form: {type: taper, points: [[0, 0], [24, -40]], radii: [11, 8]}, paint: joint, tier: q1}
+  - {id: elbow_blade, joint: elbow, form: {type: extrude, depth: 8, points: [[6, 6], [30, 14], [18, -8]]}, paint: light, tier: q3}
+  - id: forearm
+    joint: elbow
+    form: {type: extrude, depth: 28, points: [[-10, 4], [10, 8], [22, -16], [20, -40], [8, -46], [-4, -40], [-10, -18]]}
+    paint: plate
+    tier: q1
+    major: true
+    tex:
+      - {id: cuff, view2d: {type: poly, points: [[-16, -30], [6, -24], [28, -30], [28, -52], [-16, -52]]}, paint: dark, flat: false, tier: q2}
+      - {id: vein, view2d: {type: line, points: [[0, -2], [8, -14], [4, -20], [9, -26]], width: 2.6, smooth: false}, paint: glow, tier: q2}
+      - {id: rivets, view2d: {type: dots, points: [[-2, -36], [8, -39], [16, -35]], r: 1.8}, paint: glow, tier: q3}
+      - {id: soot, view2d: {type: speckle, area: [-6, -12, 18, 6], count: 10, r: [0.5, 1.3]}, paint: visor, opacity: 0.6}
+  - {id: elbow_hub, joint: elbow, view2d: {type: oval, at: [0, 0], size: [17, 17]}, paint: dark, flat: false, edge: true, sil: true, tier: q2}
+  - id: pad
+    joint: shoulder
+    form: {type: extrude, depth: 32, points: [[-15, 8], [-2, 22], [14, 27], [36, 26], [26, 12], [24, -6], [8, -14], [-8, -8]]}
+    paint: light
+    tier: q1
+    major: true
+    tex:
+      - {id: lower, view2d: {type: poly, points: [[-22, 0], [6, 2], [40, 20], [40, -22], [-22, -22]]}, paint: plate, flat: false, tier: q2}
+      - {id: seam, view2d: {type: line, points: [[-8, 10], [6, 16], [22, 20]], width: 1.5}, paint: visor, tier: q3}
+      - {id: rivets, view2d: {type: dots, points: [[-4, -6], [10, -5], [20, 6]], r: 1.7}, paint: glow, tier: q3}
+  - {id: spike, joint: shoulder, form: {type: extrude, depth: 8, points: [[0, 20], [6, 42], [14, 25]]}, paint: glow, tier: q2}
+  - {id: claw_back, joint: fist, form: {type: taper, points: [[-4, -2, -4], [-18, -16, -4], [-12, -32, -4]], radii: [6, 4.5, 0.6]}, paint: glow, tone: -0.15, tier: q2}
+  - {id: claw_mid, joint: fist, form: {type: taper, points: [[2, -4, 2], [6, -20, 2], [2, -38, 2]], radii: [6.5, 4.5, 0.6]}, paint: glow, tier: q1}
+  - {id: claw_front, joint: fist, form: {type: taper, points: [[8, -2, 6], [24, -14, 6], [22, -32, 6]], radii: [6, 4.5, 0.6]}, paint: glow, tier: q1}
+  - {id: palm, joint: fist, form: {type: ellipsoid, at: [1, -2, 8], size: [24, 20, 20], power: 2.8}, paint: dark, tier: q2}
+  - {id: shoulder_core, joint: shoulder, view2d: {type: ngon, at: [4, 4], r: 7, n: 3, turn: 90}, paint: glow, edge: true, tier: q2}
+  - {id: core_glow, joint: shoulder, view2d: {type: glow, at: [4, 4], r: 13}, paint: glow, tier: q3, out: [beaten]}
+poses:
+  idle: {}
+  triumph: {shoulder: {rotate: 102}, elbow: {rotate: 46}}
+  beaten: {shoulder: {rotate: -17}, elbow: {rotate: -14}}

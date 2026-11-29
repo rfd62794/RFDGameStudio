@@ -1,0 +1,69 @@
+asset: creature/ocean/shark
+version: 1
+seed: 19850
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: creature
+name: Shark
+body_plan: fish
+profile: fish
+tags: [ocean, animal]
+design: {width: 220, height: 150, origin: [112, 134]}
+ground: {rx: 66}
+particles: bubble
+mark: [hide, belly, deep]
+anchors: {head: [-70, 70], mouth: [-72, 54], top: [6, 122], tail: [90, 70]}
+palettes:
+  default: {hide: "#6f95b8", belly: "#eef6ff", deep: "#3b5c85", mouth: "#4a1830", eye: "#101c3a"}
+  reef: {hide: "#b48f6a", belly: "#fff0d8", deep: "#74533a", mouth: "#4a1820", eye: "#1a1008"}
+  abyss: {hide: "#58509a", belly: "#c8c4f0", deep: "#2c2662", mouth: "#2a0a2a", eye: "#ff4f6a"}
+skeleton:
+  body: {at: [0, 64], role: core}
+  tail: {parent: body, at: [56, 2], role: tail}
+  jaw: {parent: body, at: [-48, -10], role: jaw}
+  fin: {parent: body, at: [-4, -8], role: fin}
+  fin_far: {parent: body, at: [-16, -16], role: fin}
+  fin_top: {parent: body, at: [0, 22], role: fin}
+parts:
+  - id: tail_fin
+    joint: tail
+    form: {type: extrude, depth: 6, smooth: true, tension: 0.45, points: [[-6, 8], [18, 12], [40, 46], [48, 44], [34, 6], [30, -2], [38, -28], [30, -28], [14, -8], [-6, -8]]}
+    paint: hide
+    major: true
+  - {id: fin_far, joint: fin_far, form: {type: extrude, depth: 5, smooth: true, tension: 0.5, points: [[-8, 0], [8, -26], [22, -28], [18, -4]]}, paint: deep, tier: q1}
+  - {id: dorsal, joint: fin_top, form: {type: extrude, depth: 6, smooth: true, tension: 0.5, points: [[-24, 0], [-2, 28], [16, 36], [14, 18], [22, 0]]}, paint: hide, major: true}
+  - {id: dorsal_back, joint: body, form: {type: extrude, depth: 5, points: [[32, 16], [46, 28], [48, 12]]}, paint: deep, tier: q1}
+  - {id: anal, joint: body, form: {type: extrude, depth: 5, points: [[30, -16], [48, -26], [46, -8]]}, paint: deep, tier: q2}
+  - id: body
+    joint: body
+    form: {type: extrude, depth: 44, smooth: true, tension: 0.85, points: [[-92, -2], [-74, 14], [-44, 26], [-8, 28], [30, 20], [62, 8], [66, -4], [34, -16], [-6, -26], [-44, -26], [-72, -16]]}
+    paint: hide
+    major: true
+    tex:
+      - {id: belly, view2d: {type: poly, smooth: true, tension: 0.6, points: [[-100, -2], [-62, -4], [-30, 0], [4, -6], [38, -8], [70, 2], [70, -40], [-100, -40]]}, paint: belly, flat: false, tier: q0}
+      - {id: counter, view2d: {type: line, points: [[-56, 15], [-20, 18], [16, 13], [46, 5]], width: 3}, paint: deep, opacity: 0.7, tier: q2}
+      - {id: skin, view2d: {type: speckle, area: [-50, 2, 44, 24], count: 26, r: [0.6, 1.5]}, paint: deep, opacity: 0.7}
+      - {id: scar, view2d: {type: line, points: [[4, 12], [16, 4]], width: 1.6}, repeat: {count: 3, step: [7, 1]}, paint: belly, opacity: 0.75, tier: q3}
+  - {id: gills, joint: body, view2d: {type: line, points: [[-34, 8], [-30, -4], [-35, -17]], width: 2.4}, repeat: {count: 3, step: [8, 0]}, paint: deep, tier: q1}
+  - id: mouth
+    joint: jaw
+    form: {type: extrude, depth: 6, smooth: true, tension: 0.45, points: [[-34, -1], [-12, 0], [8, 6], [0, -8], [-18, -13]]}
+    paint: mouth
+    flat: true
+    tex:
+      - {id: upper_teeth, view2d: {type: poly, points: [[-34, 2], [-28, -7], [-23, 0], [-18, -8], [-13, 0], [-8, -7], [-3, 1], [2, -4], [6, 7], [-34, 8]]}, paint: "#ffffff", tier: q1}
+      - {id: lower_teeth, view2d: {type: poly, points: [[-24, -16], [-19, -7], [-14, -13], [-9, -5], [-3, -10], [2, -2], [4, -16]]}, paint: "#ffffff", tier: q2}
+  - id: fin
+    joint: fin
+    form: {type: extrude, depth: 6, smooth: true, tension: 0.5, points: [[-10, 0], [4, -20], [28, -40], [38, -38], [22, -14], [18, 0]]}
+    paint: hide
+    major: true
+    tex:
+      - {id: tip, view2d: {type: oval, at: [34, -39], size: [24, 16], turn: -30}, paint: deep, tier: q2}
+  - {id: eye, joint: body, view2d: {type: eye, at: [-60, 7], r: 6.4, iris: eye, look: [-0.3, 0]}}
+  - {id: brow, joint: body, view2d: {type: line, points: [[-71, 13], [-60, 18], [-49, 12]], width: 3}, paint: deep, tier: q1}
+  - {id: nostril, joint: body, view2d: {type: dots, points: [[-84, 2]], r: 1.8}, paint: deep, tier: q2}
+  - {id: bubbles, view2d: {type: dots, points: [[-96, 92], [-88, 106], [-100, 114]], r: 3}, paint: belly, opacity: 0.6, tier: q2}
+views: {facing: left, symmetric: true, right: {mirror: true}}
+poses:
+  idle: {}
+  hunt: {body: {rotate: -7}, jaw: {rotate: 14, move: [0, -3]}, tail: {rotate: 16}}

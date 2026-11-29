@@ -1,0 +1,46 @@
+asset: mech/tidalcapital/torso
+version: 1
+seed: 56332
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: part
+name: Tidalcapital torso
+body_plan: mech torso
+profile: humanoid
+tags: [mech, tidalcapital, torso]
+design: {width: 160, height: 140, origin: [80, 116]}
+line: 1.05
+particles: bubble
+mark: [plate, brass, dark]
+anchors: {neck: [0, 90], shoulder_left: [58, 72], shoulder_right: [-58, 72], core: [0, 52]}
+palettes:
+  default: {plate: "#2fa8a0", light: "#a8f0e0", dark: "#1c5568", brass: "#e8ac38", visor: "#0a2230", glow: "#fff08a"}
+skeleton:
+  root: {at: [0, 0], role: core}
+parts:
+  - {id: mark, form: {type: extrude, depth: 60, points: [[-38, 94], [38, 94], [58, 70], [62, 46], [50, 18], [30, 8], [28, -12], [-28, -12], [-30, 8], [-50, 18], [-62, 46], [-58, 70]]}, paint: plate, max_tier: q0}
+  - {id: pelvis, form: {type: box, at: [0, 2, 0], size: [62, 28, 40], round: 8}, paint: dark, tier: q1, tex: [{id: buckle, view2d: {type: oval, at: [0, 3], size: [17, 17]}, paint: brass, tier: q2}]}
+  - {id: waist, form: {type: lathe, profile: [[22, 12], [22, 24]]}, paint: brass, tier: q2}
+  - {id: tank, form: {type: lathe, profile: [[10, 72], [13, 80], [13, 104], [8, 108]]}, paint: dark, tier: q2}
+  - id: barrel
+    form: {type: lathe, smooth: false, profile: [[40, 20], [56, 34], [62, 52], [56, 76], [36, 92]]}
+    paint: plate
+    tier: q1
+    major: true
+    tex:
+      - {id: band_low, view2d: {type: line, points: [[-58, 37], [-30, 30], [0, 28], [30, 30], [58, 37]], width: 8}, paint: brass, tier: q1}
+      - {id: band_high, view2d: {type: line, points: [[-56, 74], [-30, 80], [0, 82], [30, 80], [56, 74]], width: 8}, paint: brass, tier: q1}
+      - {id: band_rivets, view2d: {type: dots, points: [[-40, 32], [-20, 29], [20, 29], [40, 32], [-40, 78], [-20, 81], [20, 81], [40, 78]], r: 2}, paint: visor, tier: q3}
+      - {id: ledger, view2d: {type: line, points: [[-48, 46], [-36, 46]], width: 2.6}, repeat: {count: 4, step: [0, 7]}, mirror: true, paint: light, tier: q3}
+      - {id: patina, view2d: {type: speckle, area: [-50, 40, 50, 72], count: 30, r: [0.8, 2.2]}, paint: light, opacity: 0.6}
+  - {id: wheel_rim, view2d: {type: oval, at: [0, 54], size: [44, 44]}, paint: brass, flat: false, edge: true, tier: q1}
+  - {id: wheel_hole, view2d: {type: oval, at: [0, 54], size: [30, 30]}, paint: visor, edge: true, tier: q2}
+  - {id: spokes, view2d: {type: line, points: [[0, 63], [0, 76]], width: 5}, repeat: {count: 6, turn: 60, pivot: [0, 54]}, paint: brass, tier: q2}
+  - {id: coin, view2d: {type: oval, at: [0, 54], size: [18, 18]}, paint: glow, edge: true}
+  - {id: coin_mark, view2d: {type: poly, points: [[0, 60], [4, 54], [0, 48], [-4, 54]]}, paint: brass, tier: q2}
+  - {id: core_glow, view2d: {type: glow, at: [0, 54], r: 30}, paint: glow, tier: q3, out: [beaten]}
+  - {id: gauge, view2d: {type: oval, at: [-36, 66], size: [16, 16]}, paint: light, edge: true, tier: q2}
+  - {id: needle, view2d: {type: line, points: [[-36, 66], [-32, 71]], width: 2}, paint: visor, tier: q2}
+poses:
+  idle: {}
+  triumph: {}
+  beaten: {}

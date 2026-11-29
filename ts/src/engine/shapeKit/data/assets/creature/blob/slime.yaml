@@ -1,0 +1,79 @@
+asset: creature/blob/slime
+version: 1
+kind: creature
+name: Slime
+body_plan: blob
+profile: blob
+tags: [blob, monster]
+seed: 41
+design: {width: 200, height: 200, origin: [96, 162]}
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+ground: {rx: 82}
+particles: bubble
+mark: [gel, core, mouth]
+anchors: {head: [0, 78], mouth: [0, 30], top: [-4, 100], core: [16, 44]}
+palettes:
+  default: {gel: "#6fd53c", core: "#c4f56a", mouth: "#164a1c", tongue: "#ff7f8e", blush: "#ff8f70", shine: "#f2ffe0"}
+  azure: {gel: "#2fb4f2", core: "#a4ecff", mouth: "#0c3866", tongue: "#ff8fb0", blush: "#c79bff", shine: "#eafaff"}
+  lava: {gel: "#ff7a2f", core: "#ffd75c", mouth: "#5a1408", tongue: "#ffcf6b", blush: "#ff3d5e", shine: "#fff2d0"}
+  grape: {gel: "#a66cf0", core: "#dcc2ff", mouth: "#2e1260", tongue: "#ff8fb0", blush: "#ff77c8", shine: "#f6ecff"}
+skeleton:
+  body: {at: [0, 0], role: core}
+  face: {parent: body, at: [-2, 42], role: head}
+  drops: {parent: body, at: [64, 90]}
+parts:
+  - id: body
+    joint: body
+    form: {type: extrude, depth: 120, smooth: true, points: [[-74, 8], [-78, 30], [-66, 62], [-40, 88], [-8, 100], [26, 94], [56, 70], [74, 38], [78, 14], [66, 1], [44, 4], [24, -2], [2, 5], [-22, -1], [-44, 5], [-64, 0]]}
+    paint: gel
+    major: true
+    tex:
+      - {id: core, view2d: {type: oval, at: [24, 30], size: [74, 52], turn: -14}, paint: core, flat: true, opacity: 0.55, tier: q2}
+      - {id: bubbles, view2d: {type: speckle, area: [-60, 8, 64, 38], count: 16, r: [1.2, 3.6]}, paint: shine, opacity: 0.65}
+      - {id: pool, view2d: {type: line, points: [[-66, 14], [-30, 8], [10, 12], [48, 9], [70, 17]], width: 4}, paint: core, opacity: 0.7, tier: q2}
+  - {id: gloss, joint: body, view2d: {type: line, points: [[-58, 48], [-46, 70], [-26, 84], [-8, 88]], width: 8}, paint: shine, opacity: 0.85, tier: q1}
+  - {id: gloss_dot, joint: body, view2d: {type: oval, at: [-62, 32], size: [8, 10]}, paint: shine, opacity: 0.85, tier: q2}
+  - {id: drop_a, joint: drops, form: {type: ellipsoid, size: [22, 22, 22]}, paint: gel}
+  - {id: drop_b, joint: drops, form: {type: ellipsoid, at: [18, 26], size: [11, 11, 11]}, paint: gel}
+  - {id: drop_shine, joint: drops, view2d: {type: dots, points: [[-4, 4], [15, 28]], r: 2.4}, paint: shine, tier: q2}
+  - {id: blush, joint: face, view2d: {type: oval, at: [-42, -8], size: [18, 10]}, mirror: true, paint: blush, opacity: 0.65, tier: q2}
+  - {id: eye_left, joint: face, view2d: {type: eye, at: [-24, 12], r: 14, iris: mouth, look: [0.1, -0.2]}, out: [sleep]}
+  - {id: eye_right, joint: face, view2d: {type: eye, at: [24, 12], r: 14, iris: mouth, look: [-0.1, -0.2]}, out: [sleep]}
+  - {id: lids, joint: face, view2d: {type: line, points: [[-34, 12], [-24, 5], [-14, 12]], width: 4.5}, mirror: true, paint: mouth, in: [sleep]}
+  - id: mouth
+    joint: face
+    form: {type: extrude, depth: 4, at: [0, 0, 70], smooth: true, tension: 0.6, points: [[-18, -8], [0, -11], [18, -8], [10, -22], [0, -26], [-10, -22]]}
+    paint: mouth
+    flat: true
+    out: [sleep]
+    tex:
+      - {id: tongue, view2d: {type: oval, at: [0, -26], size: [22, 14]}, paint: tongue, tier: q2}
+      - {id: tooth, view2d: {type: poly, points: [[-12, -7], [-5, -8], [-8, -15]]}, paint: "#ffffff", tier: q3}
+  - {id: snore_mouth, joint: face, view2d: {type: oval, at: [0, -16], size: [10, 12]}, paint: mouth, edge: true, in: [sleep]}
+  - {id: sparkle, view2d: {type: star, at: [-76, 100], r: [9, 2.4], n: 4}, paint: shine, tier: q3}
+  - {id: sparkle_b, view2d: {type: star, at: [-60, 118], r: [5, 1.4], n: 4}, paint: shine, tier: q3}
+views:
+  symmetric: true
+  left:
+    parts:
+      - id: body_side
+        joint: body
+        form: {type: extrude, depth: 130, smooth: true, points: [[-62, 8], [-64, 34], [-54, 66], [-30, 90], [-2, 98], [28, 90], [52, 66], [66, 34], [70, 12], [56, 1], [36, 5], [16, -2], [-4, 4], [-26, -1], [-46, 4], [-58, 0]]}
+        paint: gel
+        major: true
+        tex:
+          - {id: core, view2d: {type: oval, at: [18, 30], size: [64, 48], turn: -14}, paint: core, flat: true, opacity: 0.55, tier: q2}
+          - {id: bubbles, view2d: {type: speckle, area: [-46, 8, 54, 38], count: 14, r: [1.2, 3.6]}, paint: shine, opacity: 0.65}
+          - {id: pool, view2d: {type: line, points: [[-56, 14], [-20, 8], [16, 12], [60, 14]], width: 4}, paint: core, opacity: 0.7, tier: q2}
+      - {id: gloss, joint: body, view2d: {type: line, points: [[-48, 54], [-34, 74], [-12, 86], [8, 88]], width: 8}, paint: shine, opacity: 0.85, tier: q1}
+      - {id: drop_a, joint: drops, form: {type: ellipsoid, at: [-10, 4], size: [20, 20, 20]}, paint: gel}
+      - {id: drop_b, joint: drops, form: {type: ellipsoid, at: [4, 28], size: [10, 10, 10]}, paint: gel}
+      - {id: blush, joint: face, view2d: {type: oval, at: [-34, -8], size: [15, 10]}, paint: blush, opacity: 0.65, tier: q2}
+      - {id: eye_side, joint: face, view2d: {type: eye, at: [-38, 12], r: 13, iris: mouth, look: [-0.35, -0.2]}, out: [sleep]}
+      - {id: lid_side, joint: face, view2d: {type: line, points: [[-48, 12], [-38, 5], [-28, 12]], width: 4.5}, paint: mouth, in: [sleep]}
+      - {id: mouth_side, joint: face, view2d: {type: poly, smooth: true, tension: 0.6, points: [[-62, -9], [-50, -11], [-42, -8], [-50, -22], [-58, -20]]}, paint: mouth, edge: true}
+  right: {mirror: true}
+poses:
+  idle: {}
+  hop: {body: {scale: [0.86, 1.22], move: [0, 20]}, face: {scale: [1.1, 0.86]}, drops: {move: [4, -10]}}
+  sleep: {body: {scale: [1.1, 0.74]}, face: {scale: [0.92, 1.2]}, drops: {move: [-6, -14]}}

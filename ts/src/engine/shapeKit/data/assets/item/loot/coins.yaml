@@ -1,0 +1,31 @@
+asset: item/loot/coins
+version: 1
+seed: 17280
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: item
+name: Coin stacks
+body_plan: treasure
+profile: prop
+tags: [loot]
+design: {width: 180, height: 140, origin: [90, 124]}
+ground: {rx: 72}
+particles: spark
+mark: [gold, deep, light]
+palettes:
+  default: {gold: "#f6bb28", light: "#fff09a", deep: "#9a6208"}
+  silver: {gold: "#b4c2da", light: "#f8fbff", deep: "#56648a"}
+  copper: {gold: "#e0844a", light: "#ffc8a0", deep: "#88381c"}
+views: {symmetric: false}
+parts:
+  - {id: stack_a, form: {type: box, at: [-34, 8, -10], size: [52, 15, 52], round: 7}, paint: gold, major: true, repeat: {count: 5, step: [1, 12.5]}}
+  - {id: top_a, form: {type: ellipsoid, at: [-30, 65, -10], size: [52, 17, 52]}, paint: gold, tex: [{id: inner, view2d: {type: oval, at: [-30, 65], size: [36, 9]}, paint: light, tier: q2}]}
+  - {id: stack_b, form: {type: box, at: [28, 8, 6], size: [52, 15, 52], round: 7}, paint: gold, major: true, repeat: {count: 3, step: [-1, 12.5]}}
+  - {id: top_b, form: {type: ellipsoid, at: [26, 40, 6], size: [52, 17, 52]}, paint: gold, tex: [{id: inner, view2d: {type: oval, at: [26, 40], size: [36, 9]}, paint: light, tier: q2}]}
+  - {id: ridges, view2d: {type: line, points: [[-48, 5], [-48, 12]], width: 1.6}, repeat: {count: 5, step: [7, 0]}, paint: deep, tier: q3}
+  - {id: standing, form: {type: ellipsoid, at: [55, 22, 28], size: [42, 44, 10], turn: -16}, paint: gold, major: true, tex: [{id: ring, view2d: {type: oval, at: [55, 22], size: [28, 30], turn: -16}, paint: deep, tier: q1}, {id: face, view2d: {type: oval, at: [55, 22], size: [22, 24], turn: -16}, paint: gold, flat: false, tier: q1}, {id: mark, view2d: {type: star, at: [55, 22], r: [9, 4], n: 5}, paint: light, tier: q2}]}
+  - {id: loose, form: {type: ellipsoid, at: [-62, 8, 30], size: [36, 15, 30], turn: 8}, paint: gold, tier: q1, tex: [{id: inner, view2d: {type: oval, at: [-62, 8], size: [22, 7], turn: 8}, paint: light, tier: q2}]}
+  - {id: sparkle, view2d: {type: star, at: [-62, 78], r: [11, 2.6], n: 4}, paint: light, tier: q1}
+  - {id: sparkle_b, view2d: {type: star, at: [48, 70], r: [8, 2], n: 4}, paint: light, tier: q2}
+poses:
+  idle: {}
+  glint: {}

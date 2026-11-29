@@ -1,0 +1,88 @@
+asset: creature/meadow/rabbit
+version: 1
+seed: 68366
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: creature
+name: Rabbit
+body_plan: small critter
+profile: quadruped
+tags: [meadow, animal]
+design: {width: 196, height: 212, origin: [96, 196]}
+ground: {rx: 66, at: [6, 0]}
+particles: leaf
+mark: [coat, cream, pink]
+anchors: {head: [-30, 94], mouth: [-52, 82], top: [-4, 170]}
+palettes:
+  default: {coat: "#b9a394", cream: "#fff6ea", pink: "#f58fa4", shade: "#7a6360", eye: "#6a3a1a", nose: "#c94f6c"}
+  honey: {coat: "#e0a45c", cream: "#fff1d6", pink: "#f78a86", shade: "#94602f", eye: "#4a2a10", nose: "#c0485c"}
+  coal: {coat: "#66708f", cream: "#dfe5f6", pink: "#e88ac0", shade: "#363d5c", eye: "#ff5a6e", nose: "#b05a8c"}
+skeleton:
+  body: {at: [0, 0], role: core}
+  head: {parent: body, at: [-28, 94], role: head}
+  ear_near: {parent: head, at: [12, 18]}
+  ear_far: {parent: head, at: [-6, 20]}
+  leg_bl: {at: [26, 24], role: leg_bl}
+  leg_br: {at: [14, 24], role: leg_br}
+  leg_fl: {at: [-30, 46], role: leg_fl}
+  leg_fr: {at: [-18, 44], role: leg_fr}
+  tail: {parent: body, at: [52, 38], role: tail}
+parts:
+  - {id: tail, joint: tail, form: {type: ellipsoid, at: [10, 2, -6], size: [34, 32, 30]}, paint: cream, tex: [{id: puff, view2d: {type: tufts, points: [[0, 10], [16, 6], [14, -10]], count: 7, size: 7, turn: -30}, paint: shade, opacity: 0.4}]}
+  - {id: foot_far, joint: leg_br, form: {type: ellipsoid, at: [-16, -12, -14], size: [46, 15, 18], turn: 4}, paint: coat, tone: -0.3, tier: q1}
+  - id: ear_far
+    joint: ear_far
+    form: {type: taper, points: [[0, -4, -6], [-12, 22, -6], [-18, 48, -6], [-16, 60, -6]], radii: [8, 11, 9, 4]}
+    paint: coat
+    tone: -0.2
+    tex:
+      - {id: inner, view2d: {type: poly, smooth: true, points: [[-5, 6], [-15, 28], [-20, 50], [-13, 52], [-6, 30]]}, paint: pink, tier: q2}
+  - id: body
+    joint: body
+    form: {type: extrude, smooth: true, depth: 50, points: [[-34, 80], [-6, 84], [28, 74], [52, 52], [56, 28], [44, 12], [10, 6], [-24, 14], [-42, 34], [-46, 60]]}
+    paint: coat
+    major: true
+    tex:
+      - {id: chest, view2d: {type: oval, at: [-38, 44], size: [34, 56], turn: 12}, paint: cream, flat: false, tier: q1}
+      - {id: chest_fur, view2d: {type: tufts, points: [[-30, 66], [-22, 46], [-26, 24]], count: 9, size: 8, turn: -35}, paint: cream}
+      - {id: back_fur, view2d: {type: tufts, points: [[-4, 76], [28, 66], [46, 46]], count: 10, size: 7, turn: -50}, paint: shade, opacity: 0.5}
+  - id: haunch
+    joint: body
+    form: {type: ellipsoid, at: [26, 36, 18], size: [60, 56, 30], turn: -14}
+    paint: coat
+    edge: false
+    sil: false
+    tier: q1
+    tex:
+      - {id: haunch_fur, view2d: {type: tufts, points: [[14, 20], [32, 14], [48, 26]], count: 7, size: 7, turn: -60}, paint: shade, opacity: 0.45}
+  - {id: haunch_line, joint: body, view2d: {type: line, points: [[28, 63], [3, 52], [-2, 32], [8, 17]], width: 2.4}, paint: shade, tier: q1}
+  - {id: foot, joint: leg_bl, form: {type: ellipsoid, at: [-18, -14, 24], size: [54, 18, 22]}, paint: cream}
+  - {id: paw_far, joint: leg_fr, form: {type: taper, points: [[0, 0, -8], [-2, -24, -8], [-2, -36, -8]], radii: [9, 7, 7]}, paint: coat, tone: -0.2, tier: q2}
+  - {id: paw, joint: leg_fl, form: {type: taper, points: [[0, 0, 26], [-8, -24, 26], [-10, -37, 26]], radii: [11, 7.5, 8]}, paint: coat, tex: [{id: tip, view2d: {type: oval, at: [-10, -38], size: [22, 16]}, paint: cream, tier: q2}]}
+  - {id: toes, joint: leg_fl, view2d: {type: line, points: [[-14, -43], [-13, -38]], width: 1.4}, repeat: {count: 3, step: [4.5, 0]}, paint: shade, tier: q3}
+  - id: ear_near
+    joint: ear_near
+    form: {type: taper, points: [[-2, -2, 8], [8, 24, 8], [18, 46, 8], [26, 56, 8]], radii: [9, 13, 10, 4]}
+    paint: coat
+    tex:
+      - {id: inner, view2d: {type: poly, smooth: true, points: [[0, 10], [10, 28], [20, 48], [25, 50], [18, 28], [7, 8]]}, paint: pink, tier: q1}
+      - {id: vein, view2d: {type: line, points: [[4, 14], [12, 30], [19, 44]], width: 1.2}, paint: nose, opacity: 0.6}
+  - id: head
+    joint: head
+    form: {type: ellipsoid, at: [-2, 0, 14], size: [58, 52, 44], power: 2.2, turn: 10}
+    paint: coat
+    major: true
+    tex:
+      - {id: muzzle, view2d: {type: oval, at: [-22, -13], size: [34, 28]}, paint: cream, flat: false, tier: q1}
+      - {id: crown_fur, view2d: {type: tufts, points: [[-14, 20], [2, 22], [16, 14]], count: 6, size: 7, turn: -80}, paint: shade, opacity: 0.45}
+  - {id: eye, joint: head, view2d: {type: eye, at: [-8, 4], r: 9, iris: eye, look: [-0.3, -0.1]}, out: [sleep]}
+  - {id: lid, joint: head, view2d: {type: line, points: [[-17, 4], [-8, -2], [1, 4]], width: 3.4}, paint: shade, in: [sleep]}
+  - {id: blush, joint: head, view2d: {type: oval, at: [-3, -12], size: [14, 8]}, paint: pink, opacity: 0.65, tier: q2}
+  - {id: nose, joint: head, view2d: {type: poly, smooth: true, tension: 0.6, points: [[-33, -5], [-24, -4], [-28, -12]]}, paint: nose, edge: true, tier: q1}
+  - {id: mouth, joint: head, view2d: {type: line, points: [[-28, -12], [-28, -17], [-22, -20]], width: 1.8}, paint: shade, tier: q2}
+  - {id: tooth, joint: head, view2d: {type: poly, points: [[-27, -18], [-22, -19], [-23, -25], [-27, -24]]}, paint: "#ffffff", edge: true, tier: q2}
+  - {id: whiskers, joint: head, view2d: {type: line, points: [[-28, -9], [-42, -8], [-53, -4]], width: 1}, repeat: {count: 3, turn: 12, pivot: [-26, -11]}, paint: cream, tier: q3}
+views: {facing: left, symmetric: true, right: {mirror: true}}
+poses:
+  idle: {}
+  hop: {body: {rotate: -10, move: [4, 14]}, ear_near: {rotate: -26}, ear_far: {rotate: -34}}
+  sleep: {head: {move: [2, -14], rotate: 12}, ear_near: {rotate: -62, move: [2, -4]}, ear_far: {rotate: -70}}

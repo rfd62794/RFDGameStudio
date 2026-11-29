@@ -1,0 +1,40 @@
+asset: prop/storage/crate
+version: 1
+seed: 48968
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: prop
+name: Crate
+body_plan: container
+profile: prop
+tags: [storage, container]
+design: {width: 188, height: 176, origin: [96, 160]}
+ground: {rx: 76}
+particles: spark
+mark: [wood, frame, deep]
+anchors: {top: [0, 120], inside: [0, 70]}
+palettes:
+  default: {wood: "#cc9450", frame: "#9a6230", deep: "#543016", nail: "#c8d0e0", mark: "#3a6ac8", straw: "#f6d462"}
+  navy: {wood: "#6a8ab8", frame: "#3e5a8a", deep: "#1c2c50", nail: "#ffe27a", mark: "#ffb03a", straw: "#e8f0a0"}
+  rust: {wood: "#b86a48", frame: "#843c2c", deep: "#401a14", nail: "#d8c8b8", mark: "#ffe8c0", straw: "#ffd070"}
+views: {symmetric: true}
+parts:
+  - {id: straw, view2d: {type: line, points: [[-40, 112], [-30, 136], [-14, 116], [-2, 140], [12, 114], [26, 134], [40, 112]], width: 6, smooth: false, ink: true}, paint: straw, sil: true, in: [open]}
+  - {id: lid_open, form: {type: extrude, depth: 8, points: [[-66, 118], [-90, 142], [-30, 152], [-12, 126]]}, paint: frame, in: [open], tex: [{id: brace, view2d: {type: line, points: [[-78, 134], [-22, 140]], width: 5}, paint: deep, tier: q1}]}
+  - id: body
+    form: {type: box, at: [0, 58], size: [136, 116, 130], round: 4}
+    paint: wood
+    major: true
+    tex:
+      - {id: boards, view2d: {type: line, points: [[-68, 30], [68, 30]], width: 2.4}, repeat: {count: 3, step: [0, 29]}, paint: deep, opacity: 0.75, tier: q1}
+      - {id: grain, view2d: {type: grain, area: [-60, 6, 60, 108], count: 16, width: 1}, paint: deep, opacity: 0.45}
+      - {id: knots, view2d: {type: dots, points: [[-32, 44], [28, 84], [36, 20]], r: 3}, paint: deep, opacity: 0.7}
+  - {id: brace, view2d: {type: line, points: [[-54, 14], [54, 102]], width: 17}, paint: frame, tier: q0}
+  - {id: brace_edge, view2d: {type: line, points: [[-50, 11], [58, 99]], width: 2}, paint: deep, opacity: 0.6, tier: q2}
+  - {id: rail_top, form: {type: box, at: [0, 108, 68], size: [136, 18, 4], round: 3}, paint: frame}
+  - {id: rail_bottom, form: {type: box, at: [0, 9, 68], size: [136, 18, 4], round: 3}, paint: frame}
+  - {id: stile, form: {type: box, at: [-59, 58, 70], size: [18, 116, 4], round: 3}, paint: frame, mirror: true}
+  - {id: nails, view2d: {type: dots, points: [[-59, 108], [-59, 80], [-59, 36], [-59, 9], [-30, 108], [-30, 9]], r: 2.6}, mirror: true, paint: nail, tier: q2}
+  - {id: stencil, view2d: {type: star, at: [28, 40], r: [15, 6], n: 5}, paint: mark, opacity: 0.9, tier: q2}
+poses:
+  idle: {}
+  open: {}

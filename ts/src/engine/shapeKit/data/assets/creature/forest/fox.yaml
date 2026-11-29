@@ -1,0 +1,189 @@
+asset: creature/forest/fox
+version: 1
+kind: creature
+name: Fox
+body_plan: four legs
+profile: quadruped
+tags: [forest, animal]
+seed: 11
+design: {width: 212, height: 200, origin: [96, 184]}
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+ground: {rx: 76, at: [8, 0]}
+particles: leaf
+mark: [fur, cream, sock]
+anchors: {head: [-36, 106], mouth: [-36, 76], top: [-34, 168], tail: [74, 112]}
+palettes:
+  default: {fur: "#ee7a26", cream: "#fff0d8", sock: "#6e3320", dark: "#3b2030", eye: "#c26a00", nose: "#2b1826"}
+  arctic: {fur: "#cfe0f2", cream: "#ffffff", sock: "#7b8fb0", dark: "#34405c", eye: "#2f86c9", nose: "#232c44"}
+  shadow: {fur: "#6d5aa8", cream: "#d9ccff", sock: "#3c2f6b", dark: "#2a1f4a", eye: "#ffb02e", nose: "#1d1533"}
+skeleton:
+  body: {at: [0, 46], role: core}
+  head: {parent: body, at: [-36, 48], role: head}
+  tail: {parent: body, at: [42, 10], role: tail}
+  leg_fl: {at: [-10, 52], role: leg_fl}
+  leg_fr: {at: [-26, 50], role: leg_fr}
+  leg_bl: {at: [40, 44], role: leg_bl}
+  leg_br: {at: [20, 46], role: leg_br}
+parts:
+  - id: tail
+    joint: tail
+    form: {type: extrude, smooth: true, depth: 22, points: [[-8, 6], [8, 22], [22, 34], [28, 56], [38, 76], [50, 60], [58, 34], [53, 6], [36, -14], [14, -22], [-6, -12]]}
+    paint: fur
+    major: true
+    tex:
+      - {id: tip, view2d: {type: poly, points: [[8, 44], [22, 50], [28, 40], [37, 49], [44, 38], [52, 46], [72, 40], [72, 90], [8, 90]]}, paint: cream, flat: false, tier: q0}
+      - {id: tail_fur, view2d: {type: tufts, points: [[8, 4], [26, 6], [40, 14], [47, 30]], count: 7, size: 9, turn: 55}, paint: sock, opacity: 0.55}
+      - {id: tip_fur, view2d: {type: tufts, points: [[32, 54], [42, 52], [49, 54]], count: 4, size: 8, turn: 80}, paint: sock, opacity: 0.35}
+  - {id: leg_far_hind, joint: leg_br, form: {type: taper, points: [[0, 0, -14], [10, -18, -14], [0, -32, -14], [0, -42, -14]], radii: [10, 6.5, 5, 6]}, paint: sock, tone: -0.12, tier: q1}
+  - {id: leg_far_fore, joint: leg_fr, form: {type: taper, points: [[0, 0, -14], [-4, -20, -14], [-8, -35, -14], [-12, -46, -14]], radii: [9, 6, 5, 6]}, paint: sock, tone: -0.12, tier: q1}
+  - id: body
+    joint: body
+    form: {type: extrude, smooth: true, depth: 40, points: [[-40, 22], [-14, 30], [18, 28], [44, 16], [56, -2], [48, -20], [22, -24], [-8, -16], [-32, -10], [-46, 6]]}
+    paint: fur
+    major: true
+    tex:
+      - {id: belly, view2d: {type: poly, smooth: true, points: [[-38, -2], [-18, -8], [4, -10], [24, -16], [30, -34], [-40, -34]]}, paint: cream, flat: false, tier: q1}
+      - {id: back_fur, view2d: {type: tufts, points: [[-12, 22], [8, 21], [28, 14], [40, 4]], count: 6, size: 8, turn: -25}, paint: sock, opacity: 0.4}
+      - {id: flank_fur, view2d: {type: tufts, points: [[-14, 6], [4, 4], [10, -4]], count: 4, size: 7, turn: -20}, paint: sock, opacity: 0.35}
+  - id: bib
+    joint: body
+    form: {type: extrude, smooth: true, depth: 30, points: [[-42, 24], [-26, 14], [-14, 6], [-20, -4], [-17, -12], [-28, -10], [-32, -20], [-42, -8], [-46, 8]]}
+    paint: cream
+    tier: q1
+    tex:
+      - {id: bib_fur, view2d: {type: tufts, points: [[-40, 12], [-28, 2], [-20, -6]], count: 5, size: 7, turn: -75}, paint: sock, opacity: 0.35}
+  - id: leg_near_hind
+    joint: leg_bl
+    form: {type: taper, points: [[0, 0, 12], [12, -16, 12], [2, -30, 12], [3, -39, 12]], radii: [10, 6.5, 5.2, 6.5]}
+    paint: fur
+    tex:
+      - {id: sock, view2d: {type: poly, points: [[-20, -48], [30, -48], [30, -22], [12, -27], [4, -21], [-4, -27], [-20, -22]]}, paint: sock, flat: false, tier: q0}
+  - id: haunch
+    joint: body
+    form: {type: ellipsoid, at: [35, 1, 14], size: [40, 44, 28], turn: -22}
+    paint: fur
+    tier: q1
+    edge: false
+    sil: false
+    tex:
+      - {id: haunch_fur, view2d: {type: tufts, points: [[24, -9], [35, -16], [46, -11]], count: 4, size: 7, turn: -55}, paint: sock, opacity: 0.4}
+  - {id: haunch_line, joint: body, view2d: {type: line, points: [[27, 20], [17, 7], [18, -10], [27, -20]], width: 2.2}, paint: sock, tier: q1}
+  - {id: paw_near_hind, joint: leg_bl, form: {type: ellipsoid, at: [-2, -39, 14], size: [20, 11, 12]}, paint: sock, tier: q2}
+  - id: leg_near_fore
+    joint: leg_fl
+    form: {type: taper, points: [[0, 0, 14], [2, -20, 14], [-3, -36, 14], [-5, -47, 14]], radii: [11, 6.8, 5.5, 6.5]}
+    paint: fur
+    tex:
+      - {id: sock, view2d: {type: poly, points: [[-24, -56], [18, -56], [18, -24], [4, -29], [-2, -22], [-8, -29], [-24, -24]]}, paint: sock, flat: false, tier: q0}
+  - {id: paw_near_fore, joint: leg_fl, form: {type: ellipsoid, at: [-9, -47, 16], size: [20, 11, 12]}, paint: sock, tier: q2}
+  - {id: toes, joint: leg_fl, view2d: {type: line, points: [[-13, -51], [-13, -46]], width: 1.4}, repeat: {count: 3, step: [4, 0]}, paint: nose, tier: q3}
+  - {id: toes_hind, joint: leg_bl, view2d: {type: line, points: [[-7, -43], [-7, -38]], width: 1.4}, repeat: {count: 3, step: [4, 0]}, paint: nose, tier: q3}
+  # q0 mark: head and ears as one silhouette
+  - id: head_mark
+    joint: head
+    form: {type: extrude, depth: 30, points: [[-37, 5], [-26, 14], [-32, 68], [-6, 38], [8, 40], [34, 68], [28, 18], [40, 3], [20, -4], [7, -21], [-7, -21], [-20, -5]]}
+    paint: fur
+    max_tier: q0
+    tex:
+      - {id: muzzle, view2d: {type: poly, points: [[-40, 7], [-14, 5], [0, -3], [14, 5], [42, 5], [20, -24], [-20, -24]]}, paint: cream, tier: q0}
+  - id: ear_left
+    joint: head
+    form: {type: extrude, depth: 8, smooth: true, tension: 0.5, points: [[-27, 16], [-32, 46], [-33, 68], [-22, 60], [-3, 36], [-10, 22]]}
+    paint: fur
+    tier: q1
+    tex:
+      - {id: inner, view2d: {type: poly, smooth: true, tension: 0.5, points: [[-25, 26], [-29, 58], [-12, 36]]}, paint: dark, tier: q1}
+      - {id: tip, view2d: {type: poly, points: [[-40, 54], [-22, 52], [-24, 76], [-40, 76]]}, paint: sock, tier: q2}
+      - {id: ear_fur, view2d: {type: tufts, points: [[-22, 28], [-15, 32]], count: 3, size: 9, turn: 105}, paint: cream}
+  - id: ear_right
+    joint: head
+    form: {type: extrude, depth: 8, smooth: true, tension: 0.5, points: [[4, 36], [22, 59], [34, 68], [34, 46], [29, 16], [12, 22]]}
+    paint: fur
+    tier: q1
+    tex:
+      - {id: inner, view2d: {type: poly, smooth: true, tension: 0.5, points: [[13, 36], [29, 58], [26, 26]]}, paint: dark, tier: q1}
+      - {id: tip, view2d: {type: poly, points: [[22, 52], [40, 54], [40, 76], [24, 76]]}, paint: sock, tier: q2}
+      - {id: ear_fur, view2d: {type: tufts, points: [[16, 32], [23, 28]], count: 3, size: 9, turn: 75}, paint: cream}
+  - id: head
+    joint: head
+    form: {type: extrude, depth: 34, smooth: true, tension: 0.55, points: [[-39, 3], [-27, 13], [-22, 31], [-10, 41], [0, 42], [11, 41], [23, 31], [28, 14], [40, 3], [26, -1], [28, -6], [16, -8], [8, -20], [0, -23], [-8, -20], [-16, -8], [-28, -6], [-26, -1]]}
+    paint: fur
+    tier: q1
+    major: true
+    tex:
+      - {id: muzzle, view2d: {type: poly, smooth: true, tension: 0.45, points: [[-44, 8], [-24, 4], [-11, 5], [-5, -2], [0, 12], [5, -2], [11, 5], [24, 4], [45, 8], [30, -14], [10, -28], [-10, -28], [-30, -14]]}, paint: cream, flat: false, tier: q1}
+      - {id: brow_fur, view2d: {type: tufts, points: [[-12, 33], [0, 36], [12, 33]], count: 5, size: 7, turn: 90}, paint: sock, opacity: 0.5}
+      - {id: cheek_fur_l, view2d: {type: tufts, points: [[-30, 4], [-18, -8]], count: 4, size: 7, turn: 215}, paint: sock, opacity: 0.35}
+      - {id: cheek_fur_r, view2d: {type: tufts, points: [[18, -8], [30, 4]], count: 4, size: 7, turn: -35}, paint: sock, opacity: 0.35}
+  - {id: eye_left, joint: head, view2d: {type: eye, at: [-14, 13], r: 7.6, iris: eye, look: [0.1, -0.1]}, out: [sleep]}
+  - {id: eye_right, joint: head, view2d: {type: eye, at: [14, 13], r: 7.6, iris: eye, look: [-0.1, -0.1]}, out: [sleep]}
+  - {id: lid_left, joint: head, view2d: {type: line, points: [[-22, 14], [-14, 9], [-6, 14]], width: 3}, paint: nose, in: [sleep]}
+  - {id: lid_right, joint: head, view2d: {type: line, points: [[6, 14], [14, 9], [22, 14]], width: 3}, paint: nose, in: [sleep]}
+  - {id: brow, joint: head, view2d: {type: line, points: [[-23, 22], [-15, 25], [-7, 21]], width: 2}, paint: sock, tier: q3, mirror: true, out: [sleep]}
+  - {id: nose, joint: head, view2d: {type: poly, smooth: true, tension: 0.6, points: [[-8, -11], [0, -9], [8, -11], [3, -18], [0, -19], [-3, -18]]}, paint: nose, tier: q1, edge: true}
+  - {id: nose_shine, joint: head, view2d: {type: oval, at: [-3, -12], size: [5, 2.6]}, paint: "#ffffff", opacity: 0.8, tier: q2}
+  - {id: mouth, joint: head, view2d: {type: line, points: [[-8, -22], [-3, -24], [0, -20], [3, -24], [8, -22]], width: 1.6, smooth: false}, paint: nose, tier: q2}
+  - {id: whiskers, joint: head, view2d: {type: line, points: [[-11, -14], [-26, -16], [-40, -13]], width: 1}, repeat: {count: 2, turn: 9, pivot: [-11, -14]}, mirror: true, paint: sock, tier: q3}
+views:
+  facing: left
+  symmetric: true
+  right: {mirror: true}
+  front:
+    joints:
+      head: {parent: body, at: [0, 48], role: head}
+    parts:
+      - id: tail_side
+        form: {type: extrude, smooth: true, depth: 22, at: [0, 0, -30], points: [[18, 20], [44, 34], [56, 60], [66, 92], [80, 70], [82, 40], [66, 12], [36, 6]]}
+        paint: fur
+        major: true
+        tex:
+          - {id: tip, view2d: {type: poly, points: [[44, 66], [58, 72], [66, 62], [74, 72], [90, 66], [90, 110], [44, 110]]}, paint: cream, flat: false}
+      - {id: haunches, form: {type: ellipsoid, at: [-30, 30, -12], size: [36, 46, 30]}, paint: fur, tone: -0.12, mirror: true}
+      - {id: hind_paws, form: {type: ellipsoid, at: [-34, 6, 0], size: [24, 13, 16]}, paint: sock, mirror: true, tier: q1}
+      - id: chest
+        form: {type: extrude, smooth: true, depth: 40, points: [[-22, 78], [22, 78], [32, 52], [30, 26], [16, 14], [-16, 14], [-30, 26], [-32, 52]]}
+        paint: fur
+        major: true
+        tex:
+          - {id: bib, view2d: {type: poly, smooth: true, points: [[-20, 82], [20, 82], [20, 54], [10, 40], [13, 32], [3, 34], [0, 22], [-3, 34], [-13, 32], [-10, 40], [-20, 54]]}, paint: cream, flat: false, tier: q0}
+          - {id: bib_fur, view2d: {type: tufts, points: [[-16, 56], [0, 44], [16, 56]], count: 7, size: 8, turn: -90}, paint: sock, opacity: 0.35}
+      - id: forelegs
+        form: {type: taper, points: [[-13, 40, 14], [-13, 20, 14], [-14, 5, 14]], radii: [9.5, 7, 7]}
+        paint: fur
+        mirror: true
+        tex:
+          - {id: sock, view2d: {type: poly, points: [[-28, -4], [4, -4], [4, 26], [-8, 20], [-14, 27], [-20, 20], [-28, 26]]}, paint: sock, flat: false, tier: q0}
+      - {id: front_toes, view2d: {type: line, points: [[-18, 1], [-18, 6]], width: 1.4}, repeat: {count: 3, step: [4, 0]}, mirror: true, paint: nose, tier: q3}
+    reuse: [head_mark, ear_left, ear_right, head, eye_left, eye_right, lid_left, lid_right, brow, nose, nose_shine, mouth, whiskers]
+  back:
+    joints:
+      head: {parent: body, at: [0, 48], role: head}
+    parts:
+      - {id: haunches, form: {type: ellipsoid, at: [-27, 32, -10], size: [42, 52, 30]}, paint: fur, mirror: true}
+      - {id: hind_paws, form: {type: ellipsoid, at: [-32, 6, 0], size: [26, 13, 16]}, paint: sock, mirror: true, tier: q1}
+      - {id: rump, form: {type: ellipsoid, at: [0, 44, 0], size: [62, 68, 40]}, paint: fur, major: true}
+      - id: back_ears
+        joint: head
+        form: {type: extrude, depth: 8, smooth: true, tension: 0.5, points: [[-27, 16], [-32, 46], [-33, 68], [-22, 60], [-3, 36], [-10, 22]]}
+        paint: fur
+        mirror: true
+        tex:
+          - {id: tip, view2d: {type: poly, points: [[-40, 46], [-18, 50], [-24, 76], [-40, 76]]}, paint: sock, tier: q0}
+      - id: skull
+        joint: head
+        form: {type: extrude, depth: 34, smooth: true, tension: 0.6, points: [[-34, 4], [-22, 30], [0, 40], [22, 30], [34, 4], [22, -10], [0, -16], [-22, -10]]}
+        paint: fur
+        major: true
+        tex:
+          - {id: nape, view2d: {type: tufts, points: [[-18, -4], [0, -10], [18, -4]], count: 8, size: 9, turn: -90}, paint: sock, opacity: 0.45}
+      - id: tail_back
+        form: {type: extrude, smooth: true, depth: 22, at: [0, 0, 24], points: [[-10, 36], [-24, 24], [-28, 8], [-14, -2], [4, 0], [22, 10], [26, 28], [14, 40]]}
+        paint: fur
+        major: true
+        tex:
+          - {id: tip, view2d: {type: poly, points: [[-34, 12], [-18, 18], [-8, 10], [2, 18], [14, 12], [30, 18], [30, -10], [-34, -10]]}, paint: cream, flat: false, tier: q0}
+          - {id: fur, view2d: {type: tufts, points: [[-18, 28], [0, 24], [18, 28]], count: 7, size: 8, turn: -90}, paint: sock, opacity: 0.4}
+poses:
+  idle: {}
+  sleep: {body: {move: [0, -12]}, head: {rotate: 20, move: [2, -28]}, tail: {rotate: 34, move: [-4, -4]}}
+  alert: {head: {rotate: -6, move: [2, 6]}, tail: {rotate: -16}}

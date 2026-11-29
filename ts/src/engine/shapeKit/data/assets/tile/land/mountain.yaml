@@ -1,0 +1,23 @@
+asset: tile/land/mountain
+version: 1
+kind: tile
+name: Mountain
+body_plan: terrain
+profile: prop
+seed: 27112
+design: {width: 64, height: 64, origin: [32, 32]}
+line: 0.32
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+particles: none
+mark: [base, light, deep]
+palettes:
+  default: {base: "#4f9e46", light: "#eef6ff", deep: "#4e5070", rock: "#8a8ca8"}
+parts:
+  - {id: base, view2d: {type: poly, points: [[-32, -32], [32, -32], [32, 32], [-32, 32]]}, paint: base, tier: q0}
+  - {id: peak, view2d: {type: poly, points: [[-4, 25], [28, -22], [-28, -22]]}, paint: rock, tier: q0, edge: true}
+  - {id: cap, view2d: {type: poly, points: [[-4, 25], [8, 8], [1, 11], [-4, 4], [-10, 11], [-15, 8]]}, paint: light, tier: q0}
+  - {id: shade, view2d: {type: poly, points: [[-4, 25], [28, -22], [4, -22]]}, paint: deep, opacity: 0.5, tier: q1}
+  - {id: ridge, view2d: {type: line, points: [[-4, 4], [2, -8], [-4, -22]], width: 2, smooth: false}, paint: deep, tier: q2}
+  - {id: stones, view2d: {type: dots, points: [[-24, -26], [22, -27], [10, -25]], r: 2.4}, paint: rock, tier: q2}
+poses:
+  idle: {}

@@ -1,0 +1,45 @@
+asset: prop/town/signpost
+version: 1
+seed: 65598
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: prop
+name: Signpost
+body_plan: structure
+profile: prop
+tags: [town, path]
+design: {width: 170, height: 190, origin: [85, 174]}
+ground: {rx: 48}
+particles: leaf
+mark: [board, post, ink]
+palettes:
+  default: {board: "#d8a45c", post: "#8a5a30", deep: "#52301a", mark: "#fff2d0", grass: "#52b04a", nail: "#c8d0e0"}
+  frost: {board: "#a8c4e0", post: "#5c6c90", deep: "#2a3458", mark: "#ffffff", grass: "#e8f4ff", nail: "#ffd23f"}
+  haunt: {board: "#8a7a9c", post: "#50405c", deep: "#261a30", mark: "#9affb0", grass: "#6a5a8a", nail: "#e8e0f0"}
+views: {symmetric: false}
+parts:
+  - {id: post, form: {type: box, at: [0, 70, -6], size: [16, 142, 16], round: 3}, paint: post, major: true, tex: [{id: grain, view2d: {type: grain, area: [-7, 4, 7, 136], count: 18, width: 0.9}, paint: deep}]}
+  - {id: cap, form: {type: extrude, depth: 16, at: [0, 0, -6], points: [[-10, 140], [0, 156], [10, 140]]}, paint: post, tier: q1}
+  - id: right
+    form: {type: extrude, depth: 8, points: [[-30, 132], [48, 134], [70, 120], [48, 104], [-30, 106]]}
+    paint: board
+    major: true
+    tex:
+      - {id: text, view2d: {type: line, points: [[-18, 120], [-8, 124], [2, 117], [14, 123], [26, 118], [40, 121]], width: 3.4}, paint: deep, tier: q1}
+      - {id: grain, view2d: {type: grain, area: [-28, 108, 52, 130], count: 6, width: 0.9}, paint: deep, opacity: 0.6}
+  - id: left
+    form: {type: extrude, depth: 8, points: [[34, 92], [-46, 94], [-70, 78], [-46, 64], [34, 66]]}
+    paint: board
+    tone: -0.1
+    major: true
+    tex:
+      - {id: text, view2d: {type: line, points: [[-42, 78], [-30, 83], [-18, 76], [-4, 82], [10, 77], [22, 80]], width: 3.4}, paint: deep, tier: q1}
+      - {id: grain, view2d: {type: grain, area: [-50, 68, 32, 90], count: 6, width: 0.9}, paint: deep, opacity: 0.6}
+  - {id: nails, view2d: {type: dots, points: [[0, 128], [0, 110], [0, 88], [0, 70]], r: 2.6}, paint: nail, tier: q2}
+  - {id: stones, form: {type: ellipsoid, at: [-18, 6, 6], size: [28, 18, 20]}, paint: nail, tone: -0.35, repeat: {count: 2, step: [36, 0]}, tier: q1}
+  - {id: grass, view2d: {type: tufts, points: [[-34, 0], [-14, 1], [14, 1], [36, 0]], count: 10, size: 13, turn: 90, width: 3}, paint: grass, tier: q2}
+  - {id: bird, view2d: {type: poly, smooth: true, points: [[-28, 134], [-32, 144], [-22, 150], [-14, 144], [-6, 142], [-14, 134]]}, paint: mark, flat: false, edge: true, sil: true, tier: q2, in: [perch]}
+  - {id: bird_beak, view2d: {type: poly, points: [[-31, 145], [-40, 142], [-31, 140]]}, paint: "#ffb02e", edge: true, tier: q2, in: [perch]}
+  - {id: bird_eye, view2d: {type: eye, at: [-25, 144], r: 2.8, style: dot}, tier: q2, in: [perch]}
+poses:
+  idle: {}
+  perch: {}

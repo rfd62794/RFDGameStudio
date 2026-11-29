@@ -1,0 +1,45 @@
+asset: prop/nature/oak
+version: 1
+seed: 7739
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: prop
+name: Round oak
+body_plan: tree
+profile: prop
+tags: [nature, tree]
+design: {width: 200, height: 218, origin: [100, 202]}
+ground: {rx: 72}
+particles: leaf
+mark: [leaf, trunk, fruit]
+anchors: {top: [0, 184], trunk: [0, 40]}
+palettes:
+  default: {leaf: "#4fae48", light: "#86d45a", deep: "#216a3a", trunk: "#9a6434", bark: "#5a3418", fruit: "#ff5a47"}
+  autumn: {leaf: "#e8842a", light: "#ffc24a", deep: "#a0382a", trunk: "#84502c", bark: "#4a2814", fruit: "#8a2a4a"}
+  blossom: {leaf: "#f28ab8", light: "#ffc4dc", deep: "#b04a8a", trunk: "#8a5a50", bark: "#4a2a30", fruit: "#fff4c0"}
+skeleton:
+  crown: {at: [0, 112], role: head}
+views: {symmetric: false}
+parts:
+  - id: trunk
+    form: {type: extrude, depth: 30, smooth: true, tension: 0.45, points: [[-28, 0], [-13, 12], [-11, 50], [-14, 80], [-32, 104], [-20, 108], [-4, 90], [0, 118], [8, 92], [26, 108], [34, 100], [14, 78], [12, 46], [15, 12], [30, 0], [12, 3], [0, 0], [-12, 4]]}
+    paint: trunk
+    major: true
+    tex:
+      - {id: bark, view2d: {type: line, points: [[-5, 6], [-3, 34], [-6, 62]], width: 2.4}, paint: bark, tier: q1}
+      - {id: bark_b, view2d: {type: line, points: [[6, 18], [4, 44], [7, 74]], width: 2}, paint: bark, tier: q2}
+      - {id: knot, view2d: {type: oval, at: [3, 40], size: [8, 12]}, paint: bark, tier: q2}
+  - {id: clump_left, joint: crown, form: {type: ellipsoid, at: [-46, 6, -6], size: [86, 76, 70]}, paint: leaf, major: true, tex: [{id: leaves, view2d: {type: scales, area: [-90, -30, -4, 40], size: 13, width: 1.4}, paint: deep, opacity: 0.55}]}
+  - {id: clump_right, joint: crown, form: {type: ellipsoid, at: [48, 8, -6], size: [86, 76, 70]}, paint: leaf, major: true, tex: [{id: leaves, view2d: {type: scales, area: [6, -30, 92, 40], size: 13, width: 1.4}, paint: deep, opacity: 0.55}]}
+  - {id: clump_top, joint: crown, form: {type: ellipsoid, at: [0, 36, 0], size: [108, 90, 90]}, paint: leaf, major: true, tex: [{id: shine, view2d: {type: oval, at: [-12, 52], size: [66, 40], turn: 8}, paint: light, flat: true, tier: q2}, {id: leaves, view2d: {type: scales, area: [-52, -8, 52, 78], size: 14, width: 1.4}, paint: deep, opacity: 0.5}]}
+  - {id: clump_low, joint: crown, form: {type: ellipsoid, at: [4, -8, 20], size: [82, 54, 60]}, paint: leaf, tone: -0.1, tier: q1, tex: [{id: leaves, view2d: {type: scales, area: [-36, -34, 44, 18], size: 12, width: 1.3}, paint: deep, opacity: 0.6}]}
+  - {id: sprig_a, joint: crown, view2d: {type: dots, points: [[-80, 22], [-62, 44], [-30, 70], [8, 80], [46, 60], [76, 34], [86, 6]], r: 6.5}, paint: light, tier: q3}
+  - {id: apple_a, joint: crown, view2d: {type: oval, at: [-50, -2], size: [14, 14]}, paint: fruit, flat: false, edge: true, tier: q0}
+  - {id: apple_b, joint: crown, view2d: {type: oval, at: [34, 26], size: [14, 14]}, paint: fruit, flat: false, edge: true, tier: q0}
+  - {id: apple_c, joint: crown, view2d: {type: oval, at: [-8, 14], size: [13, 13]}, paint: fruit, flat: false, edge: true, tier: q1}
+  - {id: apple_d, joint: crown, view2d: {type: oval, at: [56, -8], size: [13, 13]}, paint: fruit, flat: false, edge: true, tier: q2}
+  - {id: apple_e, joint: crown, view2d: {type: oval, at: [-22, 52], size: [12, 12]}, paint: fruit, flat: false, edge: true, tier: q2}
+  - {id: apple_shine, joint: crown, view2d: {type: dots, points: [[-53, 1], [31, 29], [-11, 17]], r: 2.4}, paint: "#ffffff", tier: q2}
+  - {id: grass, view2d: {type: tufts, points: [[-46, 0], [-34, 1], [34, 1], [48, 0]], count: 8, size: 10, turn: 90, width: 2.4}, paint: light, tier: q2}
+poses:
+  idle: {}
+  sway: {crown: {rotate: 6, move: [-4, 0]}}

@@ -1,0 +1,54 @@
+asset: mech/quicksilver/arm
+version: 1
+seed: 70921
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: part
+name: Quicksilver arm
+body_plan: mech arm
+profile: humanoid
+tags: [mech, quicksilver, arm]
+design: {width: 180, height: 256, origin: [52, 120]}
+line: 1.05
+particles: spark
+mark: [plate, dark, glow]
+anchors: {shoulder: [0, 0], elbow: [24, -44], hand: [34, -98]}
+palettes:
+  default: {plate: "#a9bbd2", light: "#eef4fd", dark: "#4e5f7c", joint: "#6f80a0", visor: "#101b32", glow: "#52ffd0"}
+skeleton:
+  shoulder: {at: [0, 0], role: arm_l}
+  elbow: {parent: shoulder, at: [24, -44], role: arm_l}
+  fist: {parent: elbow, at: [8, -42], role: hand_l}
+parts:
+  - {id: mark, joint: shoulder, form: {type: extrude, depth: 20, smooth: true, tension: 0.5, points: [[-12, 8], [4, 15], [15, 2], [30, -38], [39, -80], [50, -96], [40, -116], [38, -100], [32, -94], [26, -102], [26, -118], [16, -98], [26, -80], [17, -46], [2, -14]]}, paint: plate, max_tier: q0}
+  - {id: upper, joint: shoulder, form: {type: taper, points: [[0, 0], [24, -44]], radii: [8, 6]}, paint: plate, tier: q1}
+  - id: forearm
+    joint: elbow
+    form: {type: taper, points: [[0, 0], [4, -18], [8, -40]], radii: [5.5, 9, 6]}
+    paint: plate
+    tier: q1
+    major: true
+    tex:
+      - {id: stripe, view2d: {type: line, points: [[1, -10], [6, -30]], width: 3}, paint: glow, tier: q2}
+      - {id: cuff, view2d: {type: poly, points: [[-8, -32], [22, -28], [22, -52], [-8, -52]]}, paint: dark, flat: false, tier: q2}
+  - {id: elbow_ring, joint: elbow, view2d: {type: oval, at: [0, 0], size: [17, 17]}, paint: dark, flat: false, edge: true, sil: true, tier: q2}
+  - {id: elbow_light, joint: elbow, view2d: {type: oval, at: [0, 0], size: [7, 7]}, paint: glow, edge: true, tier: q2}
+  - {id: pincer_in, joint: fist, form: {type: taper, points: [[-2, -4], [-16, -14], [-12, -30], [-2, -34]], radii: [5.5, 5, 3.5, 1]}, paint: light, tier: q1}
+  - {id: pincer_out, joint: fist, form: {type: taper, points: [[4, -4], [18, -12], [18, -28], [8, -34]], radii: [5.5, 5, 3.5, 1]}, paint: light, tier: q1}
+  - {id: wrist, joint: fist, form: {type: ellipsoid, at: [1, -2, 6], size: [18, 18, 16]}, paint: dark, tier: q2}
+  - id: pad
+    joint: shoulder
+    form: {type: ellipsoid, at: [1, 2, 8], size: [34, 32, 30]}
+    paint: light
+    tier: q1
+    major: true
+    tex:
+      - {id: lower, view2d: {type: oval, at: [6, -14], size: [40, 24], turn: -18}, paint: plate, flat: false, tier: q2}
+      - {id: seam, view2d: {type: line, points: [[-14, -2], [0, -6], [16, -2]], width: 1.4}, paint: dark, tier: q3}
+  - {id: light_ring, joint: shoulder, view2d: {type: oval, at: [1, 3], size: [13, 13]}, paint: visor, edge: true, tier: q2}
+  - {id: light, joint: shoulder, view2d: {type: oval, at: [1, 3], size: [7, 7]}, paint: glow, tier: q2}
+  - {id: light_glow, joint: shoulder, view2d: {type: glow, at: [1, 3], r: 12}, paint: glow, tier: q3, out: [beaten]}
+  - {id: spark, joint: fist, view2d: {type: glow, at: [3, -24], r: 13}, paint: glow, tier: q3, in: [triumph]}
+poses:
+  idle: {}
+  triumph: {shoulder: {rotate: 104}, elbow: {rotate: 44}}
+  beaten: {shoulder: {rotate: -17}, elbow: {rotate: -16}}

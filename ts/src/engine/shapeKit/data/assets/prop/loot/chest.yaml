@@ -1,0 +1,125 @@
+asset: prop/loot/chest
+version: 1
+kind: prop
+name: Treasure chest
+body_plan: container
+profile: prop
+tags: [loot, container]
+seed: 53
+design: {width: 200, height: 200, origin: [100, 180]}
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+ground: {rx: 84, at: [0, 1]}
+particles: spark
+mark: [wood, gold, dark]
+anchors: {lid: [0, 132], lock: [0, 62], top: [0, 134], inside: [0, 82]}
+palettes:
+  default: {wood: "#a8672f", plank: "#6f3f1c", gold: "#f5bd22", dark: "#3a2014", inner: "#5a2630", gem: "#ec4aa4", jade: "#38d6a0", shine: "#fff4b8"}
+  iron: {wood: "#5d718f", plank: "#33435e", gold: "#c9d4e6", dark: "#171f30", inner: "#2a2f4a", gem: "#5ecbff", jade: "#a98bff", shine: "#ffffff"}
+  royal: {wood: "#8a2f6a", plank: "#571a45", gold: "#ffcf3f", dark: "#2c0c22", inner: "#321040", gem: "#46e0ff", jade: "#7cff8a", shine: "#fff7cc"}
+skeleton:
+  lid: {at: [0, 76], role: lid}
+parts:
+  # open lid and treasure, behind the box front
+  - id: lid_open
+    joint: lid
+    form: {type: extrude, depth: 8, points: [[-64, 10], [-60, 52], [-48, 70], [-24, 79], [24, 79], [48, 70], [60, 52], [64, 10]]}
+    paint: wood
+    in: [open]
+    tex:
+      - {id: hollow, view2d: {type: poly, points: [[-54, 10], [-50, 48], [-40, 61], [-20, 69], [20, 69], [40, 61], [50, 48], [54, 10]]}, paint: inner, flat: false, tier: q0}
+      - {id: ribs, view2d: {type: line, points: [[-30, 10], [-27, 68]], width: 3}, repeat: {count: 3, step: [28.5, 0]}, paint: dark, opacity: 0.7, tier: q3}
+  - {id: glow_in, view2d: {type: glow, at: [0, 96], r: 66}, paint: shine, opacity: 0.8, tier: q3, in: [open]}
+  - id: pile
+    form: {type: extrude, depth: 40, smooth: true, points: [[-54, 72], [-42, 102], [-20, 98], [-2, 118], [18, 104], [38, 112], [54, 72]]}
+    paint: gold
+    in: [open]
+    tex:
+      - {id: coin_rims, view2d: {type: scales, area: [-54, 74, 54, 112], size: 13, width: 1.6}, paint: plank, opacity: 0.7, tier: q2}
+  - {id: coin_a, view2d: {type: oval, at: [-30, 102], size: [18, 16]}, paint: gold, flat: false, edge: true, in: [open], tier: q1}
+  - {id: coin_b, view2d: {type: oval, at: [42, 102], size: [16, 12], turn: 30}, paint: gold, flat: false, edge: true, in: [open], tier: q2}
+  - {id: coin_c, view2d: {type: oval, at: [50, 132], size: [12, 14]}, paint: gold, flat: false, edge: true, sil: true, in: [open], tier: q2}
+  - {id: ruby, form: {type: extrude, depth: 8, points: [[-6, 122], [7, 125], [12, 113], [1, 101], [-11, 112]]}, paint: gem, in: [open]}
+  - {id: jade, form: {type: extrude, depth: 8, points: [[20, 110], [28, 117], [36, 108], [32, 96], [22, 97]]}, paint: jade, in: [open], tier: q1}
+  - {id: glints, view2d: {type: star, at: [-28, 128], r: [8, 2], n: 4}, paint: shine, tier: q3, in: [open]}
+  - {id: glints_b, view2d: {type: star, at: [24, 136], r: [6, 1.6], n: 4}, paint: shine, tier: q3, in: [open]}
+  # closed lid
+  - id: lid
+    joint: lid
+    form: {type: extrude, depth: 90, points: [[-66, 0], [-66, 22], [-58, 38], [-42, 49], [-20, 55], [20, 55], [42, 49], [58, 38], [66, 22], [66, 0]]}
+    paint: wood
+    major: true
+    out: [open]
+    tex:
+      - {id: lid_grain, view2d: {type: grain, area: [-64, 4, 64, 52], count: 8, width: 1.2}, paint: plank, opacity: 0.85}
+      - {id: lid_seam_a, view2d: {type: line, points: [[-66, 19], [66, 19]], width: 2.4}, paint: plank, tier: q1}
+      - {id: lid_seam_b, view2d: {type: line, points: [[-60, 37], [60, 37]], width: 2.4}, paint: plank, tier: q1}
+      - {id: strap, form: {type: box, at: [-44, 28], size: [15, 62, 92]}, paint: gold, mirror: true, tier: q0}
+      - {id: strap_rivets, view2d: {type: dots, points: [[-44, 12], [-44, 28], [-44, 43]], r: 2.6}, paint: shine, mirror: true, tier: q3}
+  - id: box
+    form: {type: extrude, depth: 90, points: [[-66, 76], [66, 76], [60, 8], [54, 3], [-54, 3], [-60, 8]]}
+    paint: wood
+    major: true
+    tex:
+      - {id: box_grain, view2d: {type: grain, area: [-62, 6, 62, 70], count: 9, width: 1.2}, paint: plank, opacity: 0.85}
+      - {id: seam_a, view2d: {type: line, points: [[-66, 48], [66, 48]], width: 2.4}, paint: plank, tier: q1}
+      - {id: seam_b, view2d: {type: line, points: [[-66, 25], [66, 25]], width: 2.4}, paint: plank, tier: q1}
+      - {id: strap, form: {type: box, at: [-44, 40], size: [15, 80, 92]}, paint: gold, mirror: true, tier: q0}
+      - {id: strap_rivets, view2d: {type: dots, points: [[-44, 14], [-44, 31], [-44, 48], [-44, 63]], r: 2.6}, paint: shine, mirror: true, tier: q3}
+      - {id: foot, form: {type: box, at: [0, 6], size: [140, 11, 92]}, paint: plank, tier: q2}
+  - id: corner
+    form: {type: extrude, depth: 8, points: [[-66, 3], [-48, 3], [-48, 9], [-57, 11], [-58, 22], [-64, 22]]}
+    paint: gold
+    mirror: true
+    tier: q2
+  - id: rim
+    form: {type: box, at: [0, 76, 46], size: [140, 13, 6], round: 3}
+    paint: gold
+    out: [open]
+    tex:
+      - {id: rim_rivets, view2d: {type: dots, points: [[-60, 76], [60, 76]], count: 9, r: 2.2}, paint: shine}
+  - id: rim_open
+    form: {type: box, at: [0, 74, 46], size: [140, 11, 6], round: 3}
+    paint: gold
+    in: [open]
+    tex:
+      - {id: rim_rivets, view2d: {type: dots, points: [[-60, 74], [60, 74]], count: 9, r: 2}, paint: shine}
+  - id: lock
+    form: {type: ellipsoid, at: [0, 60, 50], size: [36, 40, 10], power: 3.4}
+    paint: gold
+    tex:
+      - {id: face, view2d: {type: oval, at: [0, 60], size: [24, 28]}, paint: gold, tone: 0.28, flat: true, tier: q2}
+      - {id: lock_rivets, view2d: {type: dots, points: [[-12, 74], [12, 74], [-12, 46], [12, 46]], r: 2}, paint: dark}
+  - {id: keyhole, view2d: {type: oval, at: [0, 64], size: [11, 11]}, paint: dark}
+  - {id: keyslot, view2d: {type: poly, points: [[-3.4, 63], [3.4, 63], [5.4, 49], [-5.4, 49]]}, paint: dark, tier: q1}
+views:
+  symmetric: true
+  left:
+    parts:
+      - id: lid_side
+        joint: lid
+        form: {type: extrude, depth: 128, points: [[-46, 0], [-46, 24], [-36, 42], [-18, 53], [0, 56], [18, 53], [36, 42], [46, 24], [46, 0]]}
+        paint: wood
+        major: true
+        tex:
+          - {id: grain, view2d: {type: grain, area: [-44, 4, 44, 50], count: 7, width: 1.2}, paint: plank, opacity: 0.85}
+          - {id: arc, view2d: {type: line, points: [[-37, 0], [-36, 22], [-28, 34], [-14, 43], [0, 45], [14, 43], [28, 34], [36, 22], [37, 0]], width: 9}, paint: gold, tier: q0}
+          - {id: rivets, view2d: {type: dots, points: [[-37, 10], [-30, 31], [-12, 43], [12, 43], [30, 31], [37, 10]], r: 2.4}, paint: shine}
+      - id: box_side
+        form: {type: extrude, depth: 128, points: [[-46, 76], [46, 76], [44, 8], [40, 3], [-40, 3], [-44, 8]]}
+        paint: wood
+        major: true
+        tex:
+          - {id: grain, view2d: {type: grain, area: [-42, 6, 42, 70], count: 9, width: 1.2}, paint: plank, opacity: 0.85}
+          - {id: seam_a, view2d: {type: line, points: [[-46, 48], [46, 48]], width: 2.4}, paint: plank, tier: q1}
+          - {id: seam_b, view2d: {type: line, points: [[-46, 25], [46, 25]], width: 2.4}, paint: plank, tier: q1}
+          - {id: posts, form: {type: box, at: [-39, 40], size: [14, 80, 4]}, paint: gold, mirror: true, tier: q0}
+          - {id: rivets, view2d: {type: dots, points: [[-39, 14], [-39, 31], [-39, 48], [-39, 63]], r: 2.4}, mirror: true, paint: shine, tier: q3}
+          - {id: foot, form: {type: box, at: [0, 6], size: [96, 11, 4]}, paint: plank, tier: q2}
+      - {id: rim_side, form: {type: box, at: [0, 76, 66], size: [100, 13, 4], round: 3}, paint: gold}
+      - {id: lock_edge, form: {type: box, at: [-52, 60, 0], size: [10, 28, 20], round: 4}, paint: gold, tier: q1}
+      - {id: handle_plate, view2d: {type: oval, at: [0, 56], size: [18, 18]}, paint: gold, flat: false, edge: true, tier: q1}
+      - {id: handle, view2d: {type: line, points: [[-9, 54], [-13, 40], [0, 33], [13, 40], [9, 54]], width: 5, ink: true}, paint: gold, tier: q1}
+  right: {mirror: true}
+poses:
+  idle: {}
+  open: {}

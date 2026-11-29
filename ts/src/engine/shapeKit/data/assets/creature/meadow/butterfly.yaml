@@ -1,0 +1,78 @@
+asset: creature/meadow/butterfly
+version: 1
+seed: 59950
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: creature
+name: Butterfly
+body_plan: winged insect
+profile: bird
+tags: [meadow, insect]
+design: {width: 200, height: 180, origin: [100, 168]}
+ground: {rx: 36}
+particles: spark
+mark: [wing, trim, body]
+anchors: {head: [0, 112], mouth: [0, 104], top: [0, 152]}
+palettes:
+  default: {wing: "#ff9a2e", wing_low: "#ffd34a", trim: "#6a2f6e", body: "#5a4a86", dot: "#fff6d8", eye: "#33205a"}
+  morpho: {wing: "#2f9bff", wing_low: "#62e0f4", trim: "#1d2a70", body: "#4a4a80", dot: "#e8fbff", eye: "#1a1a50"}
+  orchid: {wing: "#e45ad0", wing_low: "#a98cff", trim: "#4a1a60", body: "#5a3a76", dot: "#fff0fb", eye: "#30104a"}
+skeleton:
+  body: {at: [0, 84], role: core}
+  wing_l: {parent: body, at: [-5, 6], role: wing_r}
+  wing_r: {parent: body, at: [5, 6], role: wing_l}
+parts:
+  - id: upper_left
+    joint: wing_l
+    form: {type: extrude, depth: 4, smooth: true, tension: 0.8, points: [[2, 4], [-20, 40], [-52, 58], [-82, 56], [-86, 34], [-74, 8], [-44, -4], [-12, -4]]}
+    paint: wing
+    major: true
+    tex:
+      - {id: edge, view2d: {type: line, points: [[-18, 38], [-52, 56], [-80, 53], [-83, 34], [-72, 10]], width: 15}, paint: trim, tier: q1}
+      - {id: edge_dots, view2d: {type: dots, points: [[-38, 51], [-56, 55], [-74, 52], [-82, 40], [-78, 24]], r: 3}, paint: dot, tier: q2}
+      - {id: spot, view2d: {type: oval, at: [-52, 28], size: [24, 18], turn: -25}, paint: dot, flat: false, edge: true, tier: q1}
+      - {id: spot_core, view2d: {type: oval, at: [-52, 28], size: [10, 8], turn: -25}, paint: trim, tier: q2}
+      - {id: veins, view2d: {type: line, points: [[-2, 2], [-30, 18], [-62, 44]], width: 1.5}, repeat: {count: 4, turn: 16, pivot: [-2, 2]}, paint: trim, opacity: 0.7}
+  - id: upper_right
+    joint: wing_r
+    form: {type: extrude, depth: 4, smooth: true, tension: 0.8, points: [[-2, 4], [12, -4], [44, -4], [74, 8], [86, 34], [82, 56], [52, 58], [20, 40]]}
+    paint: wing
+    major: true
+    tex:
+      - {id: edge, view2d: {type: line, points: [[18, 38], [52, 56], [80, 53], [83, 34], [72, 10]], width: 15}, paint: trim, tier: q1}
+      - {id: edge_dots, view2d: {type: dots, points: [[38, 51], [56, 55], [74, 52], [82, 40], [78, 24]], r: 3}, paint: dot, tier: q2}
+      - {id: spot, view2d: {type: oval, at: [52, 28], size: [24, 18], turn: 25}, paint: dot, flat: false, edge: true, tier: q1}
+      - {id: spot_core, view2d: {type: oval, at: [52, 28], size: [10, 8], turn: 25}, paint: trim, tier: q2}
+      - {id: veins, view2d: {type: line, points: [[2, 2], [30, 18], [62, 44]], width: 1.5}, repeat: {count: 4, turn: -16, pivot: [2, 2]}, paint: trim, opacity: 0.7}
+  - id: lower_left
+    joint: wing_l
+    form: {type: extrude, depth: 4, smooth: true, tension: 0.8, points: [[0, -6], [-30, -8], [-58, -22], [-56, -44], [-38, -54], [-28, -66], [-22, -52], [-6, -34]]}
+    paint: wing_low
+    major: true
+    tex:
+      - {id: edge, view2d: {type: line, points: [[-52, -26], [-52, -42], [-36, -52], [-24, -56]], width: 10}, paint: trim, tier: q1}
+      - {id: spot, view2d: {type: oval, at: [-32, -28], size: [17, 17]}, paint: wing, flat: false, edge: true, tier: q2}
+      - {id: dots, view2d: {type: dots, points: [[-50, -36], [-45, -46], [-34, -52]], r: 2.4}, paint: dot, tier: q2}
+  - id: lower_right
+    joint: wing_r
+    form: {type: extrude, depth: 4, smooth: true, tension: 0.8, points: [[0, -6], [6, -34], [22, -52], [28, -66], [38, -54], [56, -44], [58, -22], [30, -8]]}
+    paint: wing_low
+    major: true
+    tex:
+      - {id: edge, view2d: {type: line, points: [[52, -26], [52, -42], [36, -52], [24, -56]], width: 10}, paint: trim, tier: q1}
+      - {id: spot, view2d: {type: oval, at: [32, -28], size: [17, 17]}, paint: wing, flat: false, edge: true, tier: q2}
+      - {id: dots, view2d: {type: dots, points: [[50, -36], [45, -46], [34, -52]], r: 2.4}, paint: dot, tier: q2}
+  - id: abdomen
+    joint: body
+    form: {type: taper, points: [[0, 6, 10], [0, -20, 10], [0, -44, 10]], radii: [9, 10, 4]}
+    paint: body
+    tex:
+      - {id: rings, view2d: {type: line, points: [[-12, -8], [0, -12], [12, -8]], width: 2.4}, repeat: {count: 4, step: [0, -8]}, paint: wing_low, tier: q2}
+  - {id: antenna, joint: body, view2d: {type: line, points: [[-5, 34], [-12, 52], [-24, 62]], width: 3.2, ink: true}, mirror: true, paint: body, sil: true, tier: q1}
+  - {id: antenna_tip, joint: body, view2d: {type: oval, at: [-25, 63], size: [9, 9]}, mirror: true, paint: wing, edge: true, sil: true, tier: q1}
+  - {id: head, joint: body, form: {type: ellipsoid, at: [0, 24, 14], size: [32, 30, 24]}, paint: body}
+  - {id: eye, joint: body, view2d: {type: eye, at: [-7, 26], r: 6.4, iris: eye, look: [0.1, 0]}, mirror: true, tier: q1}
+  - {id: smile, joint: body, view2d: {type: line, points: [[-5, 16], [0, 13], [5, 16]], width: 1.8}, paint: dot, tier: q2}
+views: {symmetric: true}
+poses:
+  idle: {}
+  flap: {wing_l: {scale: [0.62, 1.04], rotate: -8}, wing_r: {scale: [0.62, 1.04], rotate: 8}, body: {move: [0, 6]}}

@@ -1,0 +1,35 @@
+asset: item/food/apple
+version: 1
+seed: 6818
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: item
+name: Apple
+body_plan: food
+profile: prop
+tags: [food, consumable]
+design: {width: 150, height: 160, origin: [75, 144]}
+ground: {rx: 46}
+particles: leaf
+mark: [skin, leaf, stem]
+palettes:
+  default: {skin: "#e8343c", light: "#ff9a7a", deep: "#8a1030", leaf: "#52b848", stem: "#7a4a24", flesh: "#fff2c8"}
+  green: {skin: "#8cc82a", light: "#e4ff9a", deep: "#46741a", leaf: "#2f9a5a", stem: "#6a4420", flesh: "#fffbe0"}
+  gold: {skin: "#ffb81f", light: "#fff2a0", deep: "#b06008", leaf: "#48a870", stem: "#5a3a2a", flesh: "#fff8d8"}
+views: {symmetric: false}
+parts:
+  - id: body
+    form: {type: extrude, depth: 90, smooth: true, tension: 0.85, points: [[0, 90], [20, 100], [44, 92], [56, 66], [50, 34], [32, 10], [14, 4], [0, 10], [-14, 4], [-32, 10], [-50, 34], [-56, 66], [-44, 92], [-20, 100]]}
+    paint: skin
+    major: true
+    tex:
+      - {id: blush, view2d: {type: oval, at: [-20, 66], size: [44, 52], turn: 14}, paint: light, flat: true, opacity: 0.45, tier: q2}
+      - {id: freckles, view2d: {type: speckle, area: [-44, 18, 44, 82], count: 36, r: [0.6, 1.5]}, paint: flesh, opacity: 0.65}
+      - {id: bite, view2d: {type: poly, smooth: true, points: [[56, 80], [34, 76], [40, 62], [28, 52], [40, 40], [34, 28], [60, 30]]}, paint: flesh, flat: false, edge: true, tier: q0, in: [bitten]}
+      - {id: seed, view2d: {type: oval, at: [42, 52], size: [7, 11], turn: 20}, paint: stem, tier: q1, in: [bitten]}
+  - {id: stem, view2d: {type: line, points: [[0, 90], [2, 110], [10, 124]], width: 6, ink: true}, paint: stem, sil: true}
+  - {id: leaf, view2d: {type: poly, smooth: true, points: [[3, 108], [18, 126], [44, 124], [30, 106]]}, paint: leaf, flat: false, edge: true, sil: true}
+  - {id: vein, view2d: {type: line, points: [[8, 111], [22, 117], [36, 120]], width: 1.8}, paint: stem, opacity: 0.7, tier: q2}
+  - {id: gloss, view2d: {type: line, points: [[-40, 62], [-36, 80], [-22, 90]], width: 7}, paint: "#ffffff", opacity: 0.85, tier: q1}
+poses:
+  idle: {}
+  bitten: {}

@@ -1,0 +1,35 @@
+asset: item/food/bread
+version: 1
+seed: 67609
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: item
+name: Bread loaf
+body_plan: food
+profile: prop
+tags: [food, consumable]
+design: {width: 180, height: 130, origin: [90, 114]}
+ground: {rx: 74}
+particles: spark
+mark: [crust, crumb, deep]
+palettes:
+  default: {crust: "#d8903c", crumb: "#ffe4ac", deep: "#8a4a18", flour: "#fff6e0", cloth: "#d84a50"}
+  rye: {crust: "#94603c", crumb: "#e0c4a0", deep: "#4c2c18", flour: "#f0e4d0", cloth: "#3a7ac8"}
+  sweet: {crust: "#f0a05a", crumb: "#fff0c8", deep: "#b0582a", flour: "#ffffff", cloth: "#7a58c0"}
+views: {symmetric: true}
+parts:
+  - {id: cloth, form: {type: extrude, depth: 90, smooth: false, points: [[-80, 2], [-58, 22], [58, 22], [82, 2]]}, paint: cloth, major: true, tier: q1, tex: [{id: checks, view2d: {type: line, points: [[-60, 0], [-48, 22]], width: 5}, repeat: {count: 7, step: [19, 0]}, paint: flour, opacity: 0.6, tier: q2}]}
+  - id: loaf
+    form: {type: extrude, depth: 64, smooth: true, tension: 0.8, points: [[-66, 14], [-70, 42], [-50, 66], [-20, 78], [20, 78], [50, 66], [70, 42], [66, 14], [34, 6], [-34, 6]]}
+    paint: crust
+    major: true
+    tex:
+      - {id: slash, view2d: {type: poly, smooth: true, points: [[-42, 60], [-34, 68], [-18, 46], [-24, 40]]}, paint: crumb, flat: false, edge: true, tier: q0}
+      - {id: slash_mid, view2d: {type: poly, smooth: true, points: [[-8, 72], [2, 76], [14, 52], [8, 46]]}, paint: crumb, flat: false, edge: true, tier: q1}
+      - {id: slash_right, view2d: {type: poly, smooth: true, points: [[26, 68], [36, 66], [46, 44], [40, 40]]}, paint: crumb, flat: false, edge: true, tier: q1}
+      - {id: flour, view2d: {type: speckle, area: [-52, 40, 52, 74], count: 34, r: [0.7, 1.7]}, paint: flour, opacity: 0.85}
+      - {id: toast, view2d: {type: line, points: [[-58, 18], [-20, 12], [20, 12], [58, 18]], width: 6}, paint: deep, opacity: 0.55, tier: q2}
+  - {id: steam, view2d: {type: line, points: [[-16, 82], [-22, 90], [-14, 98], [-20, 106]], width: 3.4}, repeat: {count: 3, step: [18, 0]}, paint: flour, opacity: 0.75, tier: q1, in: [warm]}
+  - {id: crumbs, view2d: {type: dots, points: [[-76, 6], [-70, 12], [72, 8], [66, 3]], r: 2.4}, paint: crumb, tier: q3}
+poses:
+  idle: {}
+  warm: {}

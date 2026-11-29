@@ -1,0 +1,33 @@
+asset: item/gear/sword
+version: 1
+seed: 66619
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: item
+name: Short sword
+body_plan: weapon
+profile: prop
+tags: [gear, weapon]
+design: {width: 160, height: 190, origin: [80, 172]}
+ground: {rx: 40}
+particles: spark
+mark: [blade, gold, grip]
+skeleton:
+  blade: {at: [0, 76]}
+palettes:
+  default: {blade: "#b8c8e0", light: "#f4faff", deep: "#5c6c90", gold: "#f2b52a", grip: "#7a3c2a", gem: "#e83a6a"}
+  ember: {blade: "#ff8a3a", light: "#ffe488", deep: "#a82c1c", gold: "#5a5a74", grip: "#34202c", gem: "#4af0d0"}
+  jade: {blade: "#5ad0a0", light: "#e0fff0", deep: "#14705c", gold: "#e0c060", grip: "#3a3468", gem: "#c86aff"}
+views: {symmetric: true}
+parts:
+  - {id: aura, joint: blade, view2d: {type: glow, at: [0, 42], r: 50}, paint: gem, opacity: 0.55, tier: q1, in: [charged]}
+  - {id: blade_edge, joint: blade, form: {type: extrude, depth: 8, points: [[-17, 0], [-14, 68], [0, 92], [14, 68], [17, 0]]}, paint: blade, major: true, tex: [{id: half, view2d: {type: poly, points: [[0, 96], [24, 70], [24, -4], [0, -4]]}, paint: deep, opacity: 0.55, tier: q1}, {id: fuller, view2d: {type: line, points: [[0, 6], [0, 70]], width: 4}, paint: light, tier: q2}, {id: notch, view2d: {type: line, points: [[-16, 34], [-10, 30]], width: 2}, paint: deep, tier: q3}, {id: glint, view2d: {type: line, points: [[-10, 14], [-9, 56]], width: 2}, paint: "#ffffff", tier: q2}]}
+  - {id: grip, form: {type: box, at: [0, 46, 0], size: [17, 46, 14], round: 4}, paint: grip, major: true, tex: [{id: wrap, view2d: {type: line, points: [[-10, 30], [10, 38]], width: 3}, repeat: {count: 5, step: [0, 8]}, paint: gold, tone: -0.3, tier: q2}]}
+  - {id: guard, form: {type: extrude, depth: 18, smooth: true, tension: 0.4, points: [[-46, 86], [-34, 72], [-12, 66], [12, 66], [34, 72], [46, 86], [30, 82], [12, 80], [-12, 80], [-30, 82]]}, paint: gold, major: true}
+  - {id: guard_gem, view2d: {type: ngon, at: [0, 74], r: 8, n: 6, turn: 90}, paint: gem, flat: false, edge: true, tier: q1}
+  - {id: pommel, form: {type: ellipsoid, at: [0, 18, 4], size: [27, 25, 20]}, paint: gold}
+  - {id: pommel_gem, view2d: {type: oval, at: [0, 18], size: [10, 10]}, paint: gem, edge: true, tier: q2}
+  - {id: sparkle, joint: blade, view2d: {type: star, at: [-24, 66], r: [10, 2.4], n: 4}, paint: light, tier: q2, in: [charged]}
+  - {id: sparkle_b, joint: blade, view2d: {type: star, at: [26, 28], r: [7, 1.8], n: 4}, paint: light, tier: q2, in: [charged]}
+poses:
+  idle: {}
+  charged: {}

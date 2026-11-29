@@ -1,0 +1,59 @@
+asset: creature/cave/spider
+version: 1
+seed: 12087
+provenance: {method: code, ai_image_model: false, author: studio, licence: MIT}
+kind: creature
+name: Spider
+body_plan: arachnid
+profile: quadruped
+tags: [cave, monster]
+design: {width: 220, height: 170, origin: [110, 154]}
+ground: {rx: 82}
+particles: spark
+mark: [body, leg, mark]
+anchors: {head: [0, 56], mouth: [0, 40], top: [0, 128]}
+palettes:
+  default: {body: "#6a4fa0", leg: "#8a6cc0", mark: "#ff5a7a", fang: "#fff2dc", eye: "#c01840", deep: "#34235c"}
+  forest: {body: "#5c7a3a", leg: "#86a64c", mark: "#ffd23f", fang: "#fff6e0", eye: "#a05a00", deep: "#2c3c1c"}
+  frost: {body: "#4a7aa8", leg: "#78b0d8", mark: "#e8fbff", fang: "#ffffff", eye: "#1a2a80", deep: "#1f3862"}
+skeleton:
+  body: {at: [0, 52], role: core}
+  leg_br: {parent: body, at: [-16, 18], role: leg_br}
+  leg_bl: {parent: body, at: [16, 18], role: leg_bl}
+  leg_r: {parent: body, at: [-22, 8], role: leg_r}
+  leg_l: {parent: body, at: [22, 8], role: leg_l}
+  leg_r2: {parent: body, at: [-22, -6], role: leg_r}
+  leg_l2: {parent: body, at: [22, -6], role: leg_l}
+  leg_fr: {parent: body, at: [-14, -14], role: leg_fr}
+  leg_fl: {parent: body, at: [14, -14], role: leg_fl}
+parts:
+  - {id: thread, view2d: {type: line, points: [[0, 150], [0, 118]], width: 2}, paint: fang, opacity: 0.7, tier: q2, in: [hang]}
+  - {id: leg_a, joint: leg_br, mirror_joint: leg_bl, form: {type: taper, points: [[0, 0, -20], [-30, 34, -20], [-56, 16, -20]], radii: [8, 6, 2.5]}, paint: leg, tone: -0.2, mirror: true, tier: q1}
+  - {id: leg_b, joint: leg_r, mirror_joint: leg_l, form: {type: taper, points: [[0, 0, -10], [-44, 30, -10], [-70, -6, -10]], radii: [9, 6.5, 2.5]}, paint: leg, mirror: true}
+  - {id: leg_c, joint: leg_r2, mirror_joint: leg_l2, form: {type: taper, points: [[0, 0, 0], [-42, 14, 0], [-64, -36, 0]], radii: [9, 6.5, 2.5]}, paint: leg, mirror: true}
+  - {id: leg_d, joint: leg_fr, mirror_joint: leg_fl, form: {type: taper, points: [[0, 0, 8], [-26, -2, 8], [-38, -32, 8]], radii: [9, 6, 2.5]}, paint: leg, tone: 0.08, mirror: true}
+  - id: abdomen
+    joint: body
+    form: {type: ellipsoid, at: [0, 30, -4], size: [86, 74, 70], power: 2.2}
+    paint: body
+    major: true
+    tex:
+      - {id: hourglass, view2d: {type: poly, points: [[-13, 60], [13, 60], [3, 44], [13, 30], [-13, 30], [-3, 44]]}, paint: mark, flat: false, tier: q0}
+      - {id: stripes, view2d: {type: line, points: [[-38, 48], [-24, 42], [-20, 30]], width: 3.4}, mirror: true, paint: mark, opacity: 0.75, tier: q2}
+      - {id: hair, view2d: {type: tufts, points: [[-38, 50], [-14, 64], [14, 64], [38, 50]], count: 20, size: 8, turn: -90}, paint: leg, opacity: 0.9}
+  - id: head
+    joint: body
+    form: {type: ellipsoid, at: [0, -6, 20], size: [64, 52, 46], power: 2.3}
+    paint: body
+    major: true
+    tex:
+      - {id: chin_hair, view2d: {type: tufts, points: [[-28, -18], [0, -30], [28, -18]], count: 11, size: 7, turn: -90}, paint: leg}
+  - {id: eye, joint: body, view2d: {type: eye, at: [-13, -4], r: 10.5, iris: eye, look: [0.1, -0.1]}, mirror: true}
+  - {id: eye_small, joint: body, view2d: {type: eye, at: [-24, 10], r: 5, iris: eye}, mirror: true, tier: q1}
+  - {id: eye_tiny, joint: body, view2d: {type: eye, at: [-8, 13], r: 3.6, iris: eye}, mirror: true, tier: q2}
+  - {id: fang, joint: body, form: {type: taper, points: [[-9, -24, 30], [-12, -34, 30], [-6, -42, 30]], radii: [5, 3.6, 0.8]}, paint: fang, mirror: true, tier: q1}
+views: {symmetric: true}
+poses:
+  idle: {}
+  rear: {body: {move: [0, 6], scale: [1.04, 1.02]}}
+  hang: {body: {move: [0, 14], scale: 0.92}}
