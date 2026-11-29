@@ -25,14 +25,12 @@ function resolve_layout(node, parent, results)
   local children  = node.children or {}
 
   -- Step 1: Compute this node's own bounds from parent
+  -- The caller has already sized these bounds from the node's own width or
+  -- height, so they are used as given (same as resolver.py and ui_resolver.ts).
   local x = parent.x
   local y = parent.y
-  local w = node.width  and (node.width  * parent.w) or parent.w
-  local h = node.height and (node.height * parent.h) or parent.h
-
-  -- Root node: override with parent bounds
-  if not node.width  then w = parent.w end
-  if not node.height then h = parent.h end
+  local w = parent.w
+  local h = parent.h
 
   -- Record this node if it has an id
   if node.id then
