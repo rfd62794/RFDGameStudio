@@ -145,7 +145,46 @@ adding that line.
 
 - Sprites come from the project's own shape-drawing code. Import no outside art for now.
 - The controller does the visual check and records approvals.
-- Finish the missing themes. `wolf.png` is a test fixture only; `hero.png` sits unused in the archive.
+- Finish the missing themes. `wolf.png` (test fixture) and `hero.png` (unused, archive) come from a 3D creature model system noted for later exploration.
+
+## Part D: quality tiers and storage
+
+Owner, 2026-11-28: "your basics work, but I feel like we can do better, and need to plan on
+different quality level images and sizes for each item anyways, if we can convert them to
+code/data, they're cheaper to store and regenerate compared to Raw Images."
+
+### Quality tiers
+
+Quality and size are separate choices. Size picks a default tier; a game or device may override it.
+
+| Tier | Name | Default for | Adds to the tier before |
+|---|---|---|---|
+| q0 | mark | icon 32 | strong silhouette, 2 or 3 flat colours, heavy outline |
+| q1 | flat | small 64 | every main part, flat colour, one shadow shape |
+| q2 | shaded | medium 128, large 192 | hard-edged shadow and highlight clipped to each form, eyes and joints |
+| q3 | detailed | hero | maths textures (scales, fur tufts, feathers, panel lines, rivets), rim light, thick outer and thin inner lines |
+| q4 | showcase | web 512 and up | glow, particles, scene backing |
+
+Each shape carries `min_tier`, so one description gives every tier. A lower tier is drawn on
+purpose (simpler, thicker), not a shrunken copy of a higher one. Build proportions from joints and
+volumes before adding surface detail.
+
+### Storage layers
+
+| Layer | Contents | Kept in git |
+|---|---|---|
+| recipe | id, generator, parameters, palette, seed, poses | yes |
+| shape list | resolved shapes, for hosts without the generator and for hand tuning | only when hand tuned |
+| baked atlas | PNG per size and tier a game actually uses | no: build cache, with checksums |
+
+Measured on the first 12 samples (one pose, 2026-11-28, average per sprite): compressed shape data
+1.6 KB (all sizes); unoptimised PNG 1.6 KB at 32, 4.1 KB at 64, 10 KB at 128, 18 KB at 192, 29 KB
+at 256x320, 63 KB for all five. At icon size data gives no saving. A recipe averaged 76 bytes, but
+relies on shared drawing code. The Miyoo bakes on the PC at build time.
+
+The `art` tool gains `--tier`, reports bytes per item per layer, and `art convert` for the owner's
+own drawings and licensed non-AI art (pixel art into palette and runs without loss; flat art into
+polygons, recording source and licence). AI-generated images are never converted.
 
 ## What NOT to do
 
