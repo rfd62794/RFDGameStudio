@@ -1,4 +1,4 @@
-# Builds the host in Docker. -Test runs the PC-side headless tests;
+# Builds the host in Docker. -Test runs the PC-side headless tests and clippy;
 # -Package also assembles the device app folder in hosts/miyoo/out/App/. It
 # first refuses any sprite that sprites/approved.json does not list as it is.
 # -UpdateGolden rewrites tests/golden/step-*.png from the PC headless run;
@@ -39,6 +39,8 @@ if ($UpdateGolden) {
 }
 if ($Test) {
     Invoke-Checked { docker @run cargo test --locked }
+    Invoke-Checked { docker @run cargo clippy --locked --all-targets -- -D warnings }
+    Invoke-Checked { docker @run cargo clippy --locked --target armv7-unknown-linux-gnueabihf -- -D warnings }
 }
 Invoke-Checked { docker @run cargo build --locked --release --target armv7-unknown-linux-gnueabihf }
 Invoke-Checked { docker @run file target/armv7-unknown-linux-gnueabihf/release/miyoo-host }
