@@ -1,9 +1,9 @@
 {
-  "canvas": { "width": 168, "height": 330, "viewBox": "98.436 55.000 203.127 399.000" },
+  "canvas": { "width": 288, "height": 336, "viewBox": "29.000 55.000 342.000 399.000" },
   "poses": {
-    "idle": { "animation": "idle", "t": 0.0, "frame": null },
-    "beaten": { "animation": "down_salvage", "t": 0.0, "frame": "#2E7D32" },
-    "triumph": { "animation": "celebration", "t": 0.42, "frame": "#B93A32" }
+    "idle": { "animation": "idle", "t": 0.0 },
+    "beaten": { "animation": "down_salvage", "t": 0.0 },
+    "triumph": { "animation": "celebration", "t": 0.42 }
   },
   "parts": {
     "head_basic": { "slot": "head", "brand": "Mirefaith", "quality": "Refurbished", "cyberOrganic": 0, "match": "approximate", "note": "Cracked Skull: organic skull dome with a welded patch; no crack lines are drawn" },

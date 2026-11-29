@@ -75,6 +75,21 @@ fn crop(pixmap: &tiny_skia::Pixmap) -> Result<Layer> {
     })
 }
 
+/// A point just inside the layer's left or right edge, a quarter or half way
+/// down: where the line from the part's name ends.
+fn edge(layer: &Layer, left: bool, upper: bool) -> Result<(u32, u32)> {
+    let row = layer.height / if upper { 4 } else { 2 };
+    let solid = |x: &u32| layer.rgba[((row * layer.width + x) * 4 + 3) as usize] > 200;
+    let found = if left {
+        (0..layer.width).find(solid)
+    } else {
+        (0..layer.width).rev().find(solid)
+    };
+    let x = found.ok_or("a row of the layer is empty")?;
+    let x = if left { x + 4 } else { x.saturating_sub(4) };
+    Ok((layer.x + x, layer.y + row))
+}
+
 /// A magenta question mark on a black tile in the middle of a placeholder layer.
 fn stamp(layer: &mut Layer) {
     const GLYPH: [&str; 7] = [
@@ -154,8 +169,15 @@ fn run(source: &Path, target: &Path) -> Result<()> {
             stamp(&mut layer);
         }
         write_png(&target.join(format!("{name}.png")), &layer)?;
+        let naming = match job["side"].as_str() {
+            Some(side) => {
+                let (x, y) = edge(&layer, side == "left", job["upper"].as_bool() == Some(true))?;
+                format!(",\"anchor\":[{x},{y}],\"label_y\":{y}")
+            }
+            None => String::new(),
+        };
         let line = format!(
-            "{{\"file\":\"{name}.png\",\"x\":{},\"y\":{}}}",
+            "{{\"file\":\"{name}.png\",\"x\":{},\"y\":{}{naming}}}",
             layer.x, layer.y
         );
         match job["part"].as_str() {
@@ -176,14 +198,6 @@ fn run(source: &Path, target: &Path) -> Result<()> {
         let items: Vec<String> = lines.iter().map(|(p, l)| format!("\"{p}\":{l}")).collect();
         format!("{{{}}}", items.join(","))
     };
-    let frames: Vec<String> = jobs["frames"]
-        .as_hash()
-        .ok_or("no frames")?
-        .iter()
-        .filter_map(|(pose, colour)| {
-            Some(format!("\"{}\":\"{}\"", pose.as_str()?, colour.as_str()?))
-        })
-        .collect();
     let part_lines: Vec<String> = parts
         .iter()
         .map(|(id, (slot, lines))| {
@@ -194,10 +208,10 @@ fn run(source: &Path, target: &Path) -> Result<()> {
         })
         .collect();
     let layout = format!(
-        "{{\n \"canvas\":{{\"width\":{width},\"height\":{height}}},\n \"draw_order\":[{}],\n \"reveal_order\":[{}],\n \"frames\":{{{}}},\n \"shadow\":{},\n \"parts\":{{\n{}\n }}\n}}\n",
+        "{{\n \"canvas\":{{\"width\":{width},\"height\":{height}}},\n \"draw_order\":[{}],\n \"reveal_order\":[{}],\n \"left_column\":[{}],\n \"shadow\":{},\n \"parts\":{{\n{}\n }}\n}}\n",
         list(&jobs["draw_order"]).join(","),
         list(&jobs["reveal_order"]).join(","),
-        frames.join(","),
+        list(&jobs["left_column"]).join(","),
         poses(&shadows),
         part_lines.join(",\n"),
     );

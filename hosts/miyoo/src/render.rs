@@ -2,26 +2,17 @@
 
 use font8x8::{UnicodeFonts, BASIC_FONTS};
 
-use crate::contract::View;
+use crate::layout::{Plan, BAR, DIM, FOCUS, TEXT};
 use crate::sprites::{Art, Sprite};
 
-pub const WIDTH: usize = 640;
-pub const HEIGHT: usize = 480;
-
-/// The figure's space: right of the text, under the title bar. Its canvas is
-/// centred across it.
-const FIGURE_X: usize = 372;
-const FIGURE_Y: usize = 52;
-const FIGURE_SPACE: usize = 256;
-
-/// Rows of actions that fit above the footer.
-const MAX_ACTIONS: usize = 14;
+pub use crate::layout::{HEIGHT, WIDTH};
 
 const BG: u32 = 0xFF10_1418;
-const BAR: u32 = 0xFF1F_2A33;
-const TEXT: u32 = 0xFFE8_ECEF;
-const DIM: u32 = 0xFF8A_98A5;
-const FOCUS: u32 = 0xFFB9_3A32;
+/// The line from a name to its part, and the dot where it ends.
+const LEADER: u32 = 0xFFC9_D4DE;
+const LEADER_EDGE: u32 = 0xFF05_080B;
+/// The quit menu's box, in the middle of the screen: x, y, width, height.
+const MENU: (usize, usize, usize, usize) = (160, 160, 320, 140);
 
 pub struct Canvas {
     pub pixels: Vec<u32>,
@@ -77,58 +68,54 @@ impl Canvas {
         }
     }
 
-    fn figure(&mut self, art: &Art, size: (usize, usize)) {
-        let left = FIGURE_X + FIGURE_SPACE.saturating_sub(size.0) / 2;
-        if let Some(colour) = art.frame {
-            let (x, y, w, h) = (left - 4, FIGURE_Y, size.0 + 8, size.1 + 4);
-            self.rect(x, y, w, 3, colour);
-            self.rect(x, y + h - 3, w, 3, colour);
-            self.rect(x, y, 3, h, colour);
-            self.rect(x + w - 3, y, 3, h, colour);
-        }
-        for layer in &art.layers {
-            self.blend(left + layer.x, FIGURE_Y + layer.y, layer);
+    /// A straight line two pixels thick, from `from` to `to`.
+    fn line(&mut self, from: (usize, usize), to: (usize, usize), colour: u32) {
+        let (dx, dy) = (to.0 as isize - from.0 as isize, to.1 as isize - from.1 as isize);
+        let steps = dx.abs().max(dy.abs()).max(1);
+        for step in 0..=steps {
+            let x = from.0 as isize + dx * step / steps;
+            let y = from.1 as isize + dy * step / steps;
+            self.rect(x as usize, y as usize, 2, 2, colour);
         }
     }
 
-    pub fn draw(
-        &mut self,
-        view: &View,
-        art: Option<(&Art, (usize, usize))>,
-        menu_focus: Option<usize>,
-    ) {
+    /// Halves the brightness of everything drawn so far.
+    fn dim(&mut self) {
+        for pixel in &mut self.pixels {
+            *pixel = 0xFF00_0000 | ((*pixel >> 1) & 0x007F_7F7F);
+        }
+    }
+
+    pub fn draw(&mut self, plan: &Plan, art: Option<&Art>, menu_focus: Option<usize>) {
         self.rect(0, 0, WIDTH, HEIGHT, BG);
-        self.rect(0, 0, WIDTH, 48, BAR);
-        self.text(16, 12, 3, TEXT, &view.title);
-        for (i, line) in view.lines.iter().enumerate() {
-            self.text(16, 64 + i * 22, 2, TEXT, line);
+        for (area, colour) in &plan.fills {
+            self.rect(area.x, area.y, area.w, area.h, *colour);
         }
-        if let Some((art, size)) = art {
-            self.figure(art, size);
+        for layer in art.iter().flat_map(|art| &art.layers) {
+            self.blend(plan.figure.0 + layer.x, plan.figure.1 + layer.y, layer);
         }
-        // A longer list scrolls so that the focused action stays in view.
-        let first = view.focus.saturating_sub(MAX_ACTIONS);
-        let shown = view.actions.len().min(MAX_ACTIONS);
-        let top = HEIGHT - 28 - shown * 32;
-        for (i, label) in view.actions.iter().enumerate().skip(first).take(shown) {
-            let y = top + (i - first) * 32;
-            if view.focus == i + 1 {
-                self.rect(12, y, WIDTH - 24, 28, FOCUS);
-            }
-            self.text(24, y + 6, 2, TEXT, label);
+        for leader in &plan.leaders {
+            self.line(leader.from, leader.to, LEADER);
+            let (x, y) = (leader.to.0.saturating_sub(3), leader.to.1.saturating_sub(3));
+            self.rect(x, y, 8, 8, LEADER_EDGE);
+            self.rect(x + 2, y + 2, 4, 4, LEADER);
         }
-        self.rect(0, HEIGHT - 24, WIDTH, 24, BAR);
-        self.text(16, HEIGHT - 16, 1, DIM, &view.footer);
+        for text in &plan.texts {
+            self.text(text.x, text.y, text.scale, text.colour, &text.text);
+        }
 
         if let Some(focus) = menu_focus {
-            self.rect(160, 160, 320, 140, BAR);
-            self.text(184, 176, 2, DIM, "Menu");
+            let (x, y, w, h) = MENU;
+            self.dim();
+            self.rect(x - 2, y - 2, w + 4, h + 4, DIM);
+            self.rect(x, y, w, h, BAR);
+            self.text(x + 24, y + 16, 2, DIM, "Menu");
             for (i, label) in ["Resume", "Quit"].iter().enumerate() {
-                let y = 212 + i * 36;
+                let row = y + 52 + i * 36;
                 if focus == i {
-                    self.rect(176, y, 288, 30, FOCUS);
+                    self.rect(x + 16, row, w - 32, 30, FOCUS);
                 }
-                self.text(192, y + 7, 2, TEXT, label);
+                self.text(x + 32, row + 7, 2, TEXT, label);
             }
         }
     }
@@ -165,23 +152,21 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_long_action_list_scrolls_to_the_focus() {
-        let view = |focus| View {
-            title: String::new(),
-            footer: String::new(),
-            lines: Vec::new(),
-            actions: (1..=20).map(|n| n.to_string()).collect(),
-            focus,
-            figure: None,
-        };
-        for focus in [1, 14, 15, 20] {
-            let mut canvas = Canvas::new();
-            canvas.draw(&view(focus), None, None);
-            let highlighted = (0..HEIGHT)
-                .filter(|y| canvas.pixels[y * WIDTH + 12] == FOCUS)
-                .count();
-            assert_eq!(highlighted, 28, "focus {focus}");
-        }
+    fn the_quit_menu_dims_the_screen_and_marks_its_choice() {
+        let mut canvas = Canvas::new();
+        canvas.draw(&Plan::default(), None, Some(1));
+        let at = |x: usize, y: usize| canvas.pixels[y * WIDTH + x];
+        assert_eq!(at(0, 0), 0xFF08_0A0C);
+        assert_eq!(at(MENU.0 + 18, MENU.1 + 52 + 36), FOCUS);
+        assert_eq!(at(MENU.0 + 18, MENU.1 + 52), BAR);
+    }
+
+    #[test]
+    fn a_line_reaches_both_ends() {
+        let mut canvas = Canvas::new();
+        canvas.line((10, 20), (50, 4), LEADER);
+        assert_eq!(canvas.pixels[20 * WIDTH + 10], LEADER);
+        assert_eq!(canvas.pixels[4 * WIDTH + 50], LEADER);
     }
 
     #[test]

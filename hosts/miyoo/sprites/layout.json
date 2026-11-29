@@ -1,21 +1,21 @@
 {
- "canvas":{"width":168,"height":330},
+ "canvas":{"width":288,"height":336},
  "draw_order":["left_leg","right_leg","chest","head","left_arm","right_arm"],
  "reveal_order":["head","chest","left_arm","right_arm","left_leg","right_leg"],
- "frames":{"beaten":"#2E7D32","triumph":"#B93A32"},
- "shadow":{"beaten":{"file":"shadow-beaten.png","x":6,"y":295},"idle":{"file":"shadow-idle.png","x":6,"y":295},"triumph":{"file":"shadow-triumph.png","x":6,"y":295}},
+ "left_column":["head","left_arm","left_leg"],
+ "shadow":{"beaten":{"file":"shadow-beaten.png","x":64,"y":301},"idle":{"file":"shadow-idle.png","x":64,"y":301},"triumph":{"file":"shadow-triumph.png","x":64,"y":301}},
  "parts":{
-  "arm_basic":{"slot":"left_arm","poses":{"beaten":{"file":"arm_basic-beaten.png","x":13,"y":97},"idle":{"file":"arm_basic-idle.png","x":22,"y":73},"triumph":{"file":"arm_basic-triumph.png","x":22,"y":60}}},
-  "arm_grab":{"slot":"left_arm","poses":{"beaten":{"file":"arm_grab-beaten.png","x":6,"y":90},"idle":{"file":"arm_grab-idle.png","x":19,"y":65},"triumph":{"file":"arm_grab-triumph.png","x":17,"y":52}}},
-  "arm_pile":{"slot":"right_arm","poses":{"beaten":{"file":"arm_pile-beaten.png","x":99,"y":93},"idle":{"file":"arm_pile-idle.png","x":98,"y":69},"triumph":{"file":"arm_pile-triumph.png","x":90,"y":57}}},
-  "chest_basic":{"slot":"chest","poses":{"beaten":{"file":"chest_basic-beaten.png","x":37,"y":92},"idle":{"file":"chest_basic-idle.png","x":39,"y":67},"triumph":{"file":"chest_basic-triumph.png","x":39,"y":55}}},
-  "chest_heavy":{"slot":"chest","poses":{"beaten":{"file":"chest_heavy-beaten.png","x":32,"y":99},"idle":{"file":"chest_heavy-idle.png","x":36,"y":75},"triumph":{"file":"chest_heavy-triumph.png","x":36,"y":63}}},
-  "chest_light":{"slot":"chest","poses":{"beaten":{"file":"chest_light-beaten.png","x":38,"y":92},"idle":{"file":"chest_light-idle.png","x":40,"y":67},"triumph":{"file":"chest_light-triumph.png","x":40,"y":55}}},
-  "head_basic":{"slot":"head","poses":{"beaten":{"file":"head_basic-beaten.png","x":61,"y":51},"idle":{"file":"head_basic-idle.png","x":61,"y":23},"triumph":{"file":"head_basic-triumph.png","x":58,"y":9}}},
-  "head_iron":{"slot":"head","poses":{"beaten":{"file":"head_iron-beaten.png","x":61,"y":48},"idle":{"file":"head_iron-idle.png","x":60,"y":19},"triumph":{"file":"head_iron-triumph.png","x":57,"y":5}}},
-  "head_tactical":{"slot":"head","poses":{"beaten":{"file":"head_tactical-beaten.png","x":59,"y":50},"idle":{"file":"head_tactical-idle.png","x":59,"y":24},"triumph":{"file":"head_tactical-triumph.png","x":55,"y":8}}},
-  "leg_basic":{"slot":"left_leg","poses":{"beaten":{"file":"leg_basic-beaten.png","x":38,"y":175},"idle":{"file":"leg_basic-idle.png","x":42,"y":156},"triumph":{"file":"leg_basic-triumph.png","x":42,"y":148}}},
-  "leg_sprint":{"slot":"right_leg","poses":{"beaten":{"file":"leg_sprint-beaten.png","x":45,"y":177},"idle":{"file":"leg_sprint-idle.png","x":89,"y":154},"triumph":{"file":"leg_sprint-triumph.png","x":80,"y":148}}},
-  "leg_stomp":{"slot":"left_leg","poses":{"beaten":{"file":"leg_stomp-beaten.png","x":35,"y":167},"idle":{"file":"leg_stomp-idle.png","x":41,"y":149},"triumph":{"file":"leg_stomp-triumph.png","x":40,"y":141}}}
+  "arm_basic":{"slot":"left_arm","poses":{"beaten":{"file":"arm_basic-beaten.png","x":72,"y":99,"anchor":[95,163],"label_y":163},"idle":{"file":"arm_basic-idle.png","x":81,"y":74,"anchor":[107,143],"label_y":143},"triumph":{"file":"arm_basic-triumph.png","x":81,"y":61,"anchor":[118,132],"label_y":132}}},
+  "arm_grab":{"slot":"left_arm","poses":{"beaten":{"file":"arm_grab-beaten.png","x":65,"y":92,"anchor":[96,158],"label_y":158},"idle":{"file":"arm_grab-idle.png","x":78,"y":66,"anchor":[106,139],"label_y":139},"triumph":{"file":"arm_grab-triumph.png","x":76,"y":53,"anchor":[116,128],"label_y":128}}},
+  "arm_pile":{"slot":"right_arm","poses":{"beaten":{"file":"arm_pile-beaten.png","x":159,"y":95,"anchor":[187,156],"label_y":156},"idle":{"file":"arm_pile-idle.png","x":158,"y":70,"anchor":[183,135],"label_y":135},"triumph":{"file":"arm_pile-triumph.png","x":150,"y":58,"anchor":[174,125],"label_y":125}}},
+  "chest_basic":{"slot":"chest","poses":{"beaten":{"file":"chest_basic-beaten.png","x":96,"y":94,"anchor":[181,120],"label_y":120},"idle":{"file":"chest_basic-idle.png","x":99,"y":68,"anchor":[183,96],"label_y":96},"triumph":{"file":"chest_basic-triumph.png","x":98,"y":56,"anchor":[183,86],"label_y":86}}},
+  "chest_heavy":{"slot":"chest","poses":{"beaten":{"file":"chest_heavy-beaten.png","x":92,"y":101,"anchor":[185,125],"label_y":125},"idle":{"file":"chest_heavy-idle.png","x":95,"y":77,"anchor":[187,102],"label_y":102},"triumph":{"file":"chest_heavy-triumph.png","x":95,"y":65,"anchor":[187,92],"label_y":92}}},
+  "chest_light":{"slot":"chest","poses":{"beaten":{"file":"chest_light-beaten.png","x":97,"y":94,"anchor":[181,120],"label_y":120},"idle":{"file":"chest_light-idle.png","x":99,"y":68,"anchor":[183,96],"label_y":96},"triumph":{"file":"chest_light-triumph.png","x":99,"y":56,"anchor":[183,86],"label_y":86}}},
+  "head_basic":{"slot":"head","poses":{"beaten":{"file":"head_basic-beaten.png","x":121,"y":52,"anchor":[126,84],"label_y":84},"idle":{"file":"head_basic-idle.png","x":120,"y":24,"anchor":[125,57],"label_y":57},"triumph":{"file":"head_basic-triumph.png","x":118,"y":9,"anchor":[123,45],"label_y":45}}},
+  "head_iron":{"slot":"head","poses":{"beaten":{"file":"head_iron-beaten.png","x":121,"y":49,"anchor":[126,82],"label_y":82},"idle":{"file":"head_iron-idle.png","x":119,"y":20,"anchor":[124,55],"label_y":55},"triumph":{"file":"head_iron-triumph.png","x":116,"y":5,"anchor":[121,43],"label_y":43}}},
+  "head_tactical":{"slot":"head","poses":{"beaten":{"file":"head_tactical-beaten.png","x":118,"y":51,"anchor":[124,83],"label_y":83},"idle":{"file":"head_tactical-idle.png","x":119,"y":24,"anchor":[124,57],"label_y":57},"triumph":{"file":"head_tactical-triumph.png","x":114,"y":8,"anchor":[121,45],"label_y":45}}},
+  "leg_basic":{"slot":"left_leg","poses":{"beaten":{"file":"leg_basic-beaten.png","x":98,"y":178,"anchor":[125,248],"label_y":248},"idle":{"file":"leg_basic-idle.png","x":101,"y":159,"anchor":[118,233],"label_y":233},"triumph":{"file":"leg_basic-triumph.png","x":102,"y":150,"anchor":[123,230],"label_y":230}}},
+  "leg_sprint":{"slot":"right_leg","poses":{"beaten":{"file":"leg_sprint-beaten.png","x":104,"y":180,"anchor":[151,248],"label_y":248},"idle":{"file":"leg_sprint-idle.png","x":149,"y":157,"anchor":[170,233],"label_y":233},"triumph":{"file":"leg_sprint-triumph.png","x":140,"y":150,"anchor":[166,230],"label_y":230}}},
+  "leg_stomp":{"slot":"left_leg","poses":{"beaten":{"file":"leg_stomp-beaten.png","x":94,"y":170,"anchor":[121,244],"label_y":244},"idle":{"file":"leg_stomp-idle.png","x":100,"y":151,"anchor":[115,229],"label_y":229},"triumph":{"file":"leg_stomp-triumph.png","x":100,"y":144,"anchor":[120,227],"label_y":227}}}
  }
 }

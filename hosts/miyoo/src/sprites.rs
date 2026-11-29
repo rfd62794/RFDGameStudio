@@ -1,6 +1,7 @@
 //! Paper-doll layers: pre-rendered RGBA pictures, one per part and pose, and
-//! `layout.json` saying where each sits and in what order. Presentation only:
-//! which parts and which pose to show is the screen's choice.
+//! `layout.json` saying where each sits, in what order, and where the line from
+//! a part's name ends. Presentation only: which parts and which pose to show is
+//! the screen's choice.
 
 use std::collections::HashMap;
 use std::fs::{self, File};
@@ -19,16 +20,34 @@ pub struct Sprite {
     pub rgba: Vec<u8>,
 }
 
+/// One part's picture in one pose, with what the layout needs to name it.
+struct Pose {
+    sprite: Sprite,
+    /// Where the line from the name ends, inside the canvas.
+    anchor: (usize, usize),
+    /// The height inside the canvas the name would like to be at.
+    label_y: usize,
+}
+
 struct Part {
     slot: String,
-    poses: HashMap<String, Sprite>,
+    poses: HashMap<String, Pose>,
+}
+
+/// How to name a part that is on screen.
+pub struct Tag {
+    pub id: String,
+    /// Whether its name goes in the left column.
+    pub left: bool,
+    pub anchor: (usize, usize),
+    pub label_y: usize,
 }
 
 /// What to put on the screen for one frame, back to front.
 pub struct Art<'a> {
     pub layers: Vec<&'a Sprite>,
-    /// Border colour of the figure's panel, if the pose has one.
-    pub frame: Option<u32>,
+    /// One for each part among the layers, in the same order.
+    pub tags: Vec<Tag>,
 }
 
 pub struct Sprites {
@@ -36,7 +55,8 @@ pub struct Sprites {
     pub height: usize,
     draw_order: Vec<String>,
     reveal_order: Vec<String>,
-    frames: HashMap<String, u32>,
+    /// The slots whose names go in the left column.
+    left_slots: Vec<String>,
     shadows: HashMap<String, Sprite>,
     parts: HashMap<String, Part>,
 }
@@ -73,11 +93,26 @@ fn decode(dir: &Path, entry: &Yaml) -> Result<Sprite> {
     })
 }
 
-fn poses(dir: &Path, node: &Yaml) -> Result<HashMap<String, Sprite>> {
+fn pose(dir: &Path, entry: &Yaml) -> Result<Pose> {
+    let number = |node: &Yaml| -> Result<usize> {
+        let value = node
+            .as_i64()
+            .ok_or("layout.json: a part's pose lacks its anchor or label_y")?;
+        Ok(usize::try_from(value)?)
+    };
+    Ok(Pose {
+        sprite: decode(dir, entry)?,
+        anchor: (number(&entry["anchor"][0])?, number(&entry["anchor"][1])?),
+        label_y: number(&entry["label_y"])?,
+    })
+}
+
+/// The map from pose name to whatever `read` makes of its entry.
+fn poses<T>(node: &Yaml, read: impl Fn(&Yaml) -> Result<T>) -> Result<HashMap<String, T>> {
     let mut found = HashMap::new();
-    for (pose, entry) in node.as_hash().ok_or("layout.json: poses missing")? {
-        let pose = pose.as_str().ok_or("layout.json: bad pose name")?;
-        found.insert(pose.to_string(), decode(dir, entry)?);
+    for (name, entry) in node.as_hash().ok_or("layout.json: poses missing")? {
+        let name = name.as_str().ok_or("layout.json: bad pose name")?;
+        found.insert(name.to_string(), read(entry)?);
     }
     Ok(found)
 }
@@ -93,14 +128,6 @@ fn names(node: &Yaml, key: &str) -> Result<Vec<String>> {
                 .ok_or_else(|| format!("layout.json: bad {key}").into())
         })
         .collect()
-}
-
-/// `#RRGGBB` as an opaque canvas colour.
-fn colour(text: &str) -> Option<u32> {
-    let hex = text.strip_prefix('#').filter(|h| h.len() == 6)?;
-    u32::from_str_radix(hex, 16)
-        .ok()
-        .map(|rgb| 0xFF00_0000 | rgb)
 }
 
 impl Sprites {
@@ -129,25 +156,17 @@ impl Sprites {
                 id.to_string(),
                 Part {
                     slot: slot.to_string(),
-                    poses: poses(dir, &node["poses"])?,
+                    poses: poses(&node["poses"], |entry| pose(dir, entry))?,
                 },
             );
         }
-        let frames = layout["frames"]
-            .as_hash()
-            .into_iter()
-            .flatten()
-            .filter_map(|(pose, value)| {
-                Some((pose.as_str()?.to_string(), colour(value.as_str()?)?))
-            })
-            .collect();
         Ok(Sprites {
             width: size("width")?,
             height: size("height")?,
             draw_order: names(&layout, "draw_order")?,
             reveal_order: names(&layout, "reveal_order")?,
-            frames,
-            shadows: poses(dir, &layout["shadow"])?,
+            left_slots: names(&layout, "left_column")?,
+            shadows: poses(&layout["shadow"], |entry| decode(dir, entry))?,
             parts,
         })
     }
@@ -171,19 +190,27 @@ impl Sprites {
                 eprintln!("no sprite for {id} ({pose})");
             }
         }
+        let mut tags = Vec::new();
         for slot in &self.draw_order {
             if !visible.contains(slot) {
                 continue;
             }
-            let worn = ids
-                .iter()
-                .filter_map(|id| self.parts.get(id))
-                .filter(|part| &part.slot == slot);
-            layers.extend(worn.filter_map(|part| part.poses.get(pose)));
+            for id in ids {
+                let Some(part) = self.parts.get(id).filter(|part| &part.slot == slot) else {
+                    continue;
+                };
+                let Some(worn) = part.poses.get(pose) else {
+                    continue;
+                };
+                layers.push(&worn.sprite);
+                tags.push(Tag {
+                    id: id.clone(),
+                    left: self.left_slots.contains(slot),
+                    anchor: worn.anchor,
+                    label_y: worn.label_y,
+                });
+            }
         }
-        Art {
-            layers,
-            frame: self.frames.get(pose).copied(),
-        }
+        Art { layers, tags }
     }
 }

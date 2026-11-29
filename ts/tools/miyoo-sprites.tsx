@@ -27,7 +27,7 @@ interface PartMapping {
 
 interface Mapping {
   canvas: { width: number; height: number; viewBox: string };
-  poses: Record<string, { animation: AnimationType; t: number; frame: string | null }>;
+  poses: Record<string, { animation: AnimationType; t: number }>;
   parts: Record<string, PartMapping>;
 }
 
@@ -35,6 +35,8 @@ interface Mapping {
 const DRAW_ORDER: SlotType[] = ['leftLeg', 'rightLeg', 'chest', 'head', 'leftArm', 'rightArm'];
 /** Facing front, the renderer also draws a tail first. No part of this game is a tail. */
 const TAILS = 1;
+/** The names of these slots go left of the figure, the others right. */
+const LEFT_COLUMN = ['head', 'left_arm', 'left_leg'];
 const SLOT_NAMES: Record<SlotType, string> = {
   leftLeg: 'left_leg', leftArm: 'left_arm', chest: 'chest',
   head: 'head', rightLeg: 'right_leg', rightArm: 'right_arm',
@@ -113,27 +115,32 @@ function main(out: string): void {
   const source = resolve(__dirname, '..', '..', 'hosts', 'miyoo', 'sprites', 'mapping.json');
   const mapping = JSON.parse(readFileSync(source, 'utf-8')) as Mapping;
   mkdirSync(out, { recursive: true });
-  const jobs: { file: string; part: string | null; slot: string | null; pose: string; placeholder: boolean }[] = [];
+  const jobs: {
+    file: string; part: string | null; slot: string | null; pose: string; placeholder: boolean;
+    side?: 'left' | 'right'; upper?: boolean;
+  }[] = [];
   for (const pose of Object.keys(mapping.poses)) {
     for (const [id, part] of Object.entries(mapping.parts)) {
       const slot = DRAW_ORDER.find((candidate) => SLOT_NAMES[candidate] === part.slot);
       if (!slot) throw new Error(`${id}: unknown slot ${part.slot}`);
       const file = `${id}-${pose}`;
       writeFileSync(join(out, `${file}.svg`), layer(mapping, part, pose, slot));
-      jobs.push({ file, part: id, slot: part.slot, pose, placeholder: part.match === 'placeholder' });
+      jobs.push({
+        file, part: id, slot: part.slot, pose, placeholder: part.match === 'placeholder',
+        side: LEFT_COLUMN.includes(part.slot) ? 'left' : 'right', upper: part.slot === 'chest',
+      });
     }
     const file = `shadow-${pose}`;
     writeFileSync(join(out, `${file}.svg`), layer(mapping, Object.values(mapping.parts)[0], pose, 'shadow'));
     jobs.push({ file, part: null, slot: null, pose, placeholder: false });
   }
-  const frames = Object.fromEntries(Object.entries(mapping.poses).map(([name, pose]) => [name, pose.frame]));
   writeFileSync(
     join(out, 'jobs.json'),
     JSON.stringify({
       canvas: mapping.canvas,
       draw_order: DRAW_ORDER.map((slot) => SLOT_NAMES[slot]),
       reveal_order: ['head', 'chest', 'left_arm', 'right_arm', 'left_leg', 'right_leg'],
-      frames,
+      left_column: LEFT_COLUMN,
       jobs,
     }, null, 1),
   );

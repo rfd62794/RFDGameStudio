@@ -37,7 +37,7 @@ fn views(output: &str) -> Vec<&str> {
 #[test]
 fn confirm_plays_one_encounter() {
     let out = run("42", "confirm");
-    assert!(out.contains("Record 1W 0L") || out.contains("Record 0W 1L"), "{out}");
+    assert!(out.contains("  1W 0L") || out.contains("  0W 1L"), "{out}");
     assert!(out.contains("frames 2 "), "{out}");
 }
 
@@ -51,14 +51,23 @@ fn same_seed_and_intents_give_the_same_result() {
 #[test]
 fn second_action_clears_the_record() {
     let out = run("42", "confirm,focus_down,confirm");
-    assert!(out.contains("Record 0W 0L"), "{out}");
+    assert!(out.contains("  0W 0L"), "{out}");
+}
+
+#[test]
+fn left_and_right_move_between_the_side_by_side_actions() {
+    let out = run("42", "confirm,focus_right,confirm");
+    assert!(out.contains("  0W 0L"), "{out}");
+    let out = run("42", "confirm,focus_right,focus_left,confirm");
+    assert!(out.contains("view Roll "), "{out}");
+    assert!(!out.contains("  0W 0L"), "{out}");
 }
 
 #[test]
 fn menu_quits() {
     let out = run("42", "open_menu,focus_down,confirm,confirm");
     assert!(out.contains("quit"), "{out}");
-    assert!(out.contains("Record 0W 0L"), "{out}");
+    assert!(out.contains("  0W 0L"), "{out}");
 }
 
 /// A new file under `target/tmp` holding `text`.

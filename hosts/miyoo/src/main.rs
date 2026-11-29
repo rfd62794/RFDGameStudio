@@ -13,6 +13,7 @@ mod contract;
 mod device;
 mod harness;
 mod intent;
+mod layout;
 mod render;
 mod sprites;
 
@@ -122,7 +123,8 @@ fn draw(canvas: &mut Canvas, view: &View, sprites: &Sprites, menu: Option<usize>
         sprites.art(&figure.parts, pose, shown.unwrap_or(sprites.reveal_steps()))
     });
     let size = (sprites.width, sprites.height);
-    canvas.draw(view, art.as_ref().map(|art| (art, size)), menu);
+    let plan = layout::plan(view, art.as_ref(), size, shown.is_none());
+    canvas.draw(&plan, art.as_ref(), menu);
 }
 
 /// The reveal steps owed before `view` settles: all of them for a new figure,
@@ -137,6 +139,16 @@ fn reveal(view: &View, last: &mut Option<i64>, sprites: &Sprites) -> std::ops::R
         let none = 1..=0;
         none
     }
+}
+
+/// The words of a view, for the headless runner's log.
+fn said(view: &View) -> Vec<&str> {
+    let names = view.figure.iter().flat_map(|figure| &figure.names);
+    std::iter::once(view.status.as_str())
+        .chain(names.map(String::as_str))
+        .chain(view.notice.as_deref())
+        .chain(view.result.as_ref().map(|result| result.text.as_str()))
+        .collect()
 }
 
 #[derive(Default)]
@@ -209,8 +221,7 @@ fn run() -> Result<()> {
                 None => break,
             }
         }
-        let view = session.view()?;
-        for line in &view.lines {
+        for line in said(&session.view()?) {
             println!("view {line}");
         }
         if let Some(path) = args.dump {

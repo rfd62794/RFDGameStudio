@@ -22,7 +22,7 @@ function screen.new(data, ui)
   return {
     data = data,
     title = title,
-    footer = "A: confirm   START: menu",
+    footer = "D-pad: move  A: confirm  START: menu",
     focus = 1,
     actions = { "Face the Wilds", "Clear record" },
     wins = 0,
@@ -50,10 +50,10 @@ local function encounter(s)
 end
 
 function screen.handle(s, intent)
-  if intent == "focus_up" then
+  if intent == "focus_up" or intent == "focus_left" then
     s.focus = (s.focus - 2) % #s.actions + 1
     s.pose = "idle"
-  elseif intent == "focus_down" then
+  elseif intent == "focus_down" or intent == "focus_right" then
     s.focus = s.focus % #s.actions + 1
     s.pose = "idle"
   elseif intent == "confirm" then
@@ -67,37 +67,32 @@ end
 
 function screen.view(s)
   local player = s.data.baseline_player
-  -- Lines stay under 22 characters: the figure takes the right of the screen.
-  local lines = {
-    string.format("PWR %d  END %d", player.power, player.endurance),
-    string.format("Record %dW %dL", s.wins, s.losses),
-    "",
-  }
-  local figure
-  if s.chimera then
-    local ids = {}
-    for _, slot in ipairs(s.data.part_slots) do
-      local part = s.chimera.parts[slot]
-      lines[#lines + 1] = part.name
-      ids[#ids + 1] = part.id
-    end
-    figure = { parts = ids, pose = s.pose, key = s.figure }
-    lines[#lines + 1] = ""
-    lines[#lines + 1] = string.format("Roll %d", s.roll)
-    lines[#lines + 1] = string.format("You %d", s.result.score)
-    lines[#lines + 1] = string.format("Chimera %d", s.result.chimera_score)
-    lines[#lines + 1] = s.result.won and "WIN" or "LOSS"
-  else
-    lines[#lines + 1] = "No chimera yet."
-  end
-  return {
+  local view = {
     title = s.title,
+    status = string.format("PWR %d END %d  %dW %dL",
+      player.power, player.endurance, s.wins, s.losses),
     footer = s.footer,
-    lines = lines,
     actions = s.actions,
     focus = s.focus,
-    figure = figure,
   }
+  if s.chimera then
+    local ids, names = {}, {}
+    for _, slot in ipairs(s.data.part_slots) do
+      local part = s.chimera.parts[slot]
+      ids[#ids + 1] = part.id
+      names[#names + 1] = part.name
+    end
+    view.figure = { parts = ids, names = names, pose = s.pose, key = s.figure }
+    local won = s.result.won
+    view.result = {
+      text = string.format("Roll %d   You %d vs %d   %s",
+        s.roll, s.result.score, s.result.chimera_score, won and "WIN" or "LOSS"),
+      verdict = won and "win" or "loss",
+    }
+  else
+    view.notice = "No chimera yet."
+  end
+  return view
 end
 
 return screen

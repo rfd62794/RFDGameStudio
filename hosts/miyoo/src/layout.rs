@@ -1,0 +1,342 @@
+//! The spacing plan for the 640x480 screen, and where everything in a view goes.
+//!
+//! ```text
+//!   0 ┌ title bar: name ............................ power, endurance, record ┐
+//!  40 │ names      │              figure (288x336)               │     names │
+//!     │ head       │   a thin line runs from each name to its    │     chest │
+//!     │ left arm   │   part                                      │ right arm │
+//!     │ left leg   │                                             │ right leg │
+//! 382 │                       result: roll, scores, verdict                 │
+//! 416 │ [ first action                 ] [ second action                  ] │
+//! 456 └ footer hints ───────────────────────────────────────────────────────┘
+//! ```
+//!
+//! Nothing here knows a game rule: the view says what to write, and the figure's
+//! layout file says where each part's line ends and how high its name sits.
+
+use crate::contract::{Verdict, View};
+use crate::sprites::{Art, Tag};
+
+pub const WIDTH: usize = 640;
+pub const HEIGHT: usize = 480;
+
+/// A glyph of the 8x8 font is this wide and high at scale 1.
+const GLYPH: usize = 8;
+/// The size of all text that has room for it.
+const SCALE: usize = 2;
+/// Space between the screen's edge and anything on it.
+pub const MARGIN: usize = 8;
+/// Space inside the bars, left and right of their text.
+const BAR_PADDING: usize = 12;
+
+pub const TITLE_BAR: Rect = Rect::new(0, 0, WIDTH, 36);
+pub const FOOTER_BAR: Rect = Rect::new(0, HEIGHT - 24, WIDTH, 24);
+/// The figure's canvas, centred across the screen.
+pub const STAGE: Rect = Rect::new((WIDTH - 288) / 2, TITLE_BAR.h + 4, 288, 336);
+
+/// Width of a name column: ten characters.
+pub const COLUMN_WIDTH: usize = 10 * GLYPH * SCALE;
+pub const LEFT_COLUMN: Rect = Rect::new(MARGIN, STAGE.y, COLUMN_WIDTH, STAGE.h);
+pub const RIGHT_COLUMN: Rect = Rect::new(WIDTH - MARGIN - COLUMN_WIDTH, STAGE.y, COLUMN_WIDTH, STAGE.h);
+/// Distance from one line of a name to the next.
+const NAME_LINE: usize = GLYPH * SCALE + 2;
+/// Least space between two names in one column.
+pub const NAME_GAP: usize = 10;
+/// Space between a name and the start of its line.
+const LEADER_GAP: usize = 4;
+
+pub const RESULT_BAR: Rect = Rect::new(MARGIN, STAGE.y + STAGE.h + 6, WIDTH - 2 * MARGIN, 28);
+pub const ACTION_ROW: Rect = Rect::new(MARGIN, RESULT_BAR.y + RESULT_BAR.h + 6, WIDTH - 2 * MARGIN, 32);
+/// Actions side by side. A longer list shows the pair that holds the focus.
+const ACTIONS_SHOWN: usize = 2;
+
+pub const BAR: u32 = 0xFF1F_2A33;
+pub const TEXT: u32 = 0xFFE8_ECEF;
+pub const DIM: u32 = 0xFFA6_B4C0;
+pub const FOCUS: u32 = 0xFFB9_3A32;
+pub const BUTTON: u32 = 0xFF27_3541;
+pub const WIN: u32 = 0xFF2E_7D32;
+pub const LOSS: u32 = 0xFF9E_2B25;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Rect {
+    pub x: usize,
+    pub y: usize,
+    pub w: usize,
+    pub h: usize,
+}
+
+impl Rect {
+    pub const fn new(x: usize, y: usize, w: usize, h: usize) -> Rect {
+        Rect { x, y, w, h }
+    }
+}
+
+/// One line of text and the size it is written at.
+#[derive(Debug)]
+pub struct Text {
+    pub x: usize,
+    pub y: usize,
+    pub scale: usize,
+    pub colour: u32,
+    pub text: String,
+}
+
+impl Text {
+    #[cfg(test)]
+    pub fn rect(&self) -> Rect {
+        Rect::new(self.x, self.y, width_of(&self.text, self.scale), GLYPH * self.scale)
+    }
+}
+
+/// The line from a part's name to the part itself, in screen pixels.
+#[derive(Debug)]
+pub struct Leader {
+    pub from: (usize, usize),
+    pub to: (usize, usize),
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub part: String,
+}
+
+#[derive(Default)]
+pub struct Plan {
+    /// Flat areas, painted first.
+    pub fills: Vec<(Rect, u32)>,
+    pub texts: Vec<Text>,
+    pub leaders: Vec<Leader>,
+    /// Top left of the figure's canvas.
+    pub figure: (usize, usize),
+}
+
+fn width_of(text: &str, scale: usize) -> usize {
+    text.chars().count() * GLYPH * scale
+}
+
+/// The largest scale at which `text` fits `width`; if none does, as much of it
+/// as fits at the smallest.
+fn fit(text: &str, width: usize) -> (String, usize) {
+    for scale in (1..=SCALE).rev() {
+        if width_of(text, scale) <= width {
+            return (text.to_string(), scale);
+        }
+    }
+    (text.chars().take(width / GLYPH).collect(), 1)
+}
+
+/// Breaks a name between words into lines of at most `limit` characters. A word
+/// longer than that is cut.
+pub fn wrap(name: &str, limit: usize) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for word in name.split_whitespace() {
+        let mut rest: Vec<char> = word.chars().collect();
+        if let Some(line) = lines.last_mut() {
+            if line.chars().count() + 1 + rest.len() <= limit {
+                line.push(' ');
+                line.extend(rest);
+                continue;
+            }
+        }
+        while rest.len() > limit {
+            lines.push(rest.drain(..limit).collect());
+        }
+        lines.push(rest.into_iter().collect());
+    }
+    lines
+}
+
+/// Where each block of a column starts: as near its wanted middle as the column's
+/// ends and the blocks above and below allow. `blocks` are `(middle, height)`,
+/// ordered by middle.
+fn stack(column: Rect, blocks: &[(usize, usize)]) -> Vec<usize> {
+    let mut tops = Vec::with_capacity(blocks.len());
+    let mut free = column.y;
+    for &(middle, height) in blocks {
+        let top = middle.saturating_sub(height / 2).max(free);
+        tops.push(top);
+        free = top + height + NAME_GAP;
+    }
+    let mut limit = column.y + column.h;
+    for (top, &(_, height)) in tops.iter_mut().zip(blocks).rev() {
+        *top = (*top).min(limit.saturating_sub(height));
+        limit = top.saturating_sub(NAME_GAP);
+    }
+    tops
+}
+
+impl Plan {
+    fn text(&mut self, x: usize, y: usize, scale: usize, colour: u32, text: String) {
+        self.texts.push(Text { x, y, scale, colour, text });
+    }
+
+    /// Text in the middle of `area`.
+    fn centred(&mut self, area: Rect, colour: u32, text: &str) {
+        let (text, scale) = fit(text, area.w);
+        let x = area.x + (area.w - width_of(&text, scale)) / 2;
+        let y = area.y + area.h.saturating_sub(GLYPH * scale) / 2;
+        self.text(x, y, scale, colour, text);
+    }
+
+    fn title_bar(&mut self, title: &str, status: &str) {
+        self.fills.push((TITLE_BAR, BAR));
+        let usable = TITLE_BAR.w - 2 * BAR_PADDING;
+        let (status, status_scale) = fit(status, usable);
+        let status_width = width_of(&status, status_scale);
+        // The status keeps its place at the right; the title takes what is left.
+        let (title, title_scale) = fit(title, usable.saturating_sub(status_width + BAR_PADDING));
+        let middle = |scale: usize| (TITLE_BAR.h - GLYPH * scale) / 2;
+        self.text(BAR_PADDING, middle(title_scale), title_scale, TEXT, title);
+        let x = TITLE_BAR.w - BAR_PADDING - status_width;
+        self.text(x, middle(status_scale), status_scale, DIM, status);
+    }
+
+    /// The names of one side's parts, each with its line.
+    fn names(&mut self, column: Rect, left: bool, tags: &[(&Tag, &str)]) {
+        let mut side: Vec<(Vec<String>, &Tag)> = tags
+            .iter()
+            .filter(|(tag, _)| tag.left == left)
+            .map(|(tag, name)| (wrap(name, column.w / (GLYPH * SCALE)), *tag))
+            .collect();
+        side.sort_by_key(|(_, tag)| tag.label_y);
+        let blocks: Vec<(usize, usize)> = side
+            .iter()
+            .map(|(lines, tag)| {
+                let height = (lines.len() * NAME_LINE).saturating_sub(NAME_LINE - GLYPH * SCALE);
+                (self.figure.1 + tag.label_y, height)
+            })
+            .collect();
+        for ((lines, tag), (top, &(_, height))) in
+            side.into_iter().zip(stack(column, &blocks).into_iter().zip(&blocks))
+        {
+            let mut widest = 0;
+            for (i, line) in lines.into_iter().enumerate() {
+                let width = width_of(&line, SCALE);
+                widest = widest.max(width);
+                // Both columns are set against the figure.
+                let x = if left { column.x + column.w - width } else { column.x };
+                self.text(x, top + i * NAME_LINE, SCALE, TEXT, line);
+            }
+            if widest == 0 {
+                continue;
+            }
+            let from_x = if left {
+                column.x + column.w + LEADER_GAP
+            } else {
+                column.x - LEADER_GAP
+            };
+            self.leaders.push(Leader {
+                from: (from_x, top + height / 2),
+                to: (self.figure.0 + tag.anchor.0, self.figure.1 + tag.anchor.1),
+                part: tag.id.clone(),
+            });
+        }
+    }
+
+    fn actions(&mut self, actions: &[String], focus: usize) {
+        let first = focus.saturating_sub(1) / ACTIONS_SHOWN * ACTIONS_SHOWN;
+        let width = (ACTION_ROW.w - MARGIN * (ACTIONS_SHOWN - 1)) / ACTIONS_SHOWN;
+        let shown = actions.iter().enumerate().skip(first).take(ACTIONS_SHOWN);
+        for (i, label) in shown {
+            let x = ACTION_ROW.x + (i - first) * (width + MARGIN);
+            let button = Rect::new(x, ACTION_ROW.y, width, ACTION_ROW.h);
+            let colour = if focus == i + 1 { FOCUS } else { BUTTON };
+            self.fills.push((button, colour));
+            self.centred(button, TEXT, label);
+        }
+    }
+}
+
+/// Lays out `view`. `art` is the figure as it is to be shown, with a tag for each
+/// part on screen; `settled` is false while a new figure is still appearing, and
+/// the result waits until then.
+pub fn plan(view: &View, art: Option<&Art>, canvas: (usize, usize), settled: bool) -> Plan {
+    let mut plan = Plan {
+        figure: (STAGE.x + STAGE.w.saturating_sub(canvas.0) / 2, STAGE.y),
+        ..Plan::default()
+    };
+    plan.title_bar(&view.title, &view.status);
+
+    if let (Some(figure), Some(art)) = (&view.figure, art) {
+        let tags: Vec<(&Tag, &str)> = art
+            .tags
+            .iter()
+            .filter_map(|tag| {
+                let at = figure.parts.iter().position(|id| *id == tag.id)?;
+                Some((tag, figure.names.get(at)?.as_str()))
+            })
+            .collect();
+        plan.names(LEFT_COLUMN, true, &tags);
+        plan.names(RIGHT_COLUMN, false, &tags);
+    }
+    if let Some(notice) = &view.notice {
+        plan.centred(STAGE, DIM, notice);
+    }
+    if let Some(result) = view.result.as_ref().filter(|_| settled) {
+        let colour = match result.verdict {
+            Verdict::Win => WIN,
+            Verdict::Loss => LOSS,
+        };
+        plan.fills.push((RESULT_BAR, colour));
+        plan.centred(RESULT_BAR, TEXT, &result.text);
+    }
+
+    plan.actions(&view.actions, view.focus);
+    plan.fills.push((FOOTER_BAR, BAR));
+    plan.centred(FOOTER_BAR, DIM, &view.footer);
+    plan
+}
+
+#[cfg(test)]
+#[path = "layout_screen_tests.rs"]
+mod screen_tests;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn names_break_between_words() {
+        assert_eq!(wrap("Blast Shield Torso", 10), ["Blast", "Shield", "Torso"]);
+        assert_eq!(wrap("Tactical Visor", 10), ["Tactical", "Visor"]);
+        assert_eq!(wrap("Iron Dome", 10), ["Iron Dome"]);
+        assert_eq!(wrap("Extraordinarily", 10), ["Extraordin", "arily"]);
+        assert!(wrap("", 10).is_empty());
+    }
+
+    #[test]
+    fn stacked_blocks_keep_their_gap_and_stay_in_the_column() {
+        let column = Rect::new(0, 40, 160, 336);
+        for blocks in [
+            [(40, 52), (45, 52), (50, 52)],
+            [(370, 52), (372, 52), (376, 52)],
+            [(60, 52), (200, 16), (320, 34)],
+        ] {
+            let tops = stack(column, &blocks);
+            assert!(tops[0] >= column.y, "{tops:?}");
+            assert!(tops[2] + blocks[2].1 <= column.y + column.h, "{tops:?}");
+            for i in 1..3 {
+                assert!(tops[i] >= tops[i - 1] + blocks[i - 1].1 + NAME_GAP, "{tops:?}");
+            }
+        }
+        // With room, each block sits around the height it asks for.
+        assert_eq!(stack(column, &[(100, 16), (200, 34)]), [92, 183]);
+    }
+
+    #[test]
+    fn text_shrinks_before_it_is_cut() {
+        assert_eq!(fit("abcd", 64), ("abcd".to_string(), 2));
+        assert_eq!(fit("abcd", 63), ("abcd".to_string(), 1));
+        assert_eq!(fit("abcd", 24), ("abc".to_string(), 1));
+    }
+
+    #[test]
+    fn a_long_action_list_shows_the_pair_that_holds_the_focus() {
+        let actions: Vec<String> = (1..=5).map(|n| n.to_string()).collect();
+        for (focus, expected) in [(1, ["1", "2"].as_slice()), (4, &["3", "4"]), (5, &["5"])] {
+            let mut plan = Plan::default();
+            plan.actions(&actions, focus);
+            let shown: Vec<&str> = plan.texts.iter().map(|t| t.text.as_str()).collect();
+            assert_eq!(shown, expected, "focus {focus}");
+            assert_eq!(plan.fills.iter().filter(|(_, c)| *c == FOCUS).count(), 1);
+        }
+    }
+}

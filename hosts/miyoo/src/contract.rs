@@ -108,50 +108,78 @@ pub fn load(root: &Path, screens: &Path, game_id: &str, seed: i64) -> Result<Ses
 /// What the screen asks the host to draw. Plain text; no rendering knowledge.
 pub struct View {
     pub title: String,
+    /// Short standing facts, shown beside the title.
+    pub status: String,
     pub footer: String,
-    pub lines: Vec<String>,
+    /// Shown where the figure goes when there is none.
+    pub notice: Option<String>,
+    pub result: Option<Outcome>,
     pub actions: Vec<String>,
     pub focus: usize,
     pub figure: Option<Figure>,
 }
 
-/// A paper-doll figure: which part pictures, in which pose. `key` changes when
-/// it is a new figure, which the host reveals part by part.
+/// One line saying how the last turn went.
+pub struct Outcome {
+    pub text: String,
+    pub verdict: Verdict,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Verdict {
+    Win,
+    Loss,
+}
+
+/// A paper-doll figure: which part pictures, what each is called, in which pose.
+/// `key` changes when it is a new figure, which the host reveals part by part.
 pub struct Figure {
     pub parts: Vec<String>,
+    /// The name of each part, in the order of `parts`.
+    pub names: Vec<String>,
     pub pose: String,
     pub key: i64,
+}
+
+fn strings(table: &Table, key: &str) -> Result<Vec<String>> {
+    let items: Table = table.get(key)?;
+    Ok(items.sequence_values::<String>().collect::<mlua::Result<_>>()?)
+}
+
+fn outcome(table: &Table) -> Result<Outcome> {
+    let verdict: String = table.get("verdict")?;
+    Ok(Outcome {
+        text: table.get("text")?,
+        verdict: match verdict.as_str() {
+            "win" => Verdict::Win,
+            "loss" => Verdict::Loss,
+            other => return Err(format!("unknown verdict {other}").into()),
+        },
+    })
 }
 
 impl Session {
     pub fn view(&self) -> Result<View> {
         let f: mlua::Function = self.screen.get("view")?;
         let t: Table = f.call(self.state.clone())?;
-        let list = |key: &str| -> Result<Vec<String>> {
-            let items: Table = t.get(key)?;
-            let mut out = Vec::new();
-            for item in items.sequence_values::<String>() {
-                out.push(item?);
-            }
-            Ok(out)
-        };
         let figure = match t.get::<Option<Table>>("figure")? {
-            Some(f) => {
-                let parts: Table = f.get("parts")?;
-                Some(Figure {
-                    parts: parts.sequence_values::<String>().collect::<mlua::Result<_>>()?,
-                    pose: f.get("pose")?,
-                    key: f.get("key")?,
-                })
-            }
+            Some(f) => Some(Figure {
+                parts: strings(&f, "parts")?,
+                names: strings(&f, "names")?,
+                pose: f.get("pose")?,
+                key: f.get("key")?,
+            }),
             None => None,
         };
+        let result = t.get::<Option<Table>>("result")?;
         Ok(View {
             figure,
+            result: result.as_ref().map(outcome).transpose()?,
             title: t.get("title")?,
+            status: t.get("status")?,
             footer: t.get("footer")?,
-            lines: list("lines")?,
-            actions: list("actions")?,
+            notice: t.get("notice")?,
+            actions: strings(&t, "actions")?,
             focus: t.get("focus")?,
         })
     }
