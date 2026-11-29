@@ -107,7 +107,7 @@ first."
 - The budget limits fitted parts, including repairs and swaps during a run, and the saved part.
 - **Studio art is math and shapes only**, drawn by deterministic code. No AI-generated images.
 - **Visual check before use:** no sprite enters the game, a device package or a merge until the
-  owner has seen it on a labelled contact sheet; approvals are recorded with file checksums and a
+  controller has checked it by eye on a labelled contact sheet (owner, 2026-11-28: "It's YOUR Visual Check on the parts"); approvals are recorded with file checksums and a
   changed file needs a new check. Imported art follows the licence rule above and the same check,
   and must not be AI generated.
 
