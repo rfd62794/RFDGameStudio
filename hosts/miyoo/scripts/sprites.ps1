@@ -1,5 +1,5 @@
-# Rebuilds hosts/miyoo/sprites/*.png and layout.json from the studio's paper
-# doll and sprites/mapping.json. Needs Node (with ts/node_modules) and Docker.
+# Rebuilds hosts/miyoo/sprites/*.png and layout.json from the code-drawn art in
+# ts/tools/miyoo-art/. Needs Node (with ts/node_modules) and Docker.
 # -Check builds into a temporary folder and fails if anything differs from the
 # committed files.
 param([switch]$Check)
@@ -19,7 +19,7 @@ function Invoke-Checked([scriptblock]$Command) {
 if (Test-Path $Work) { Remove-Item -Recurse -Force $Work }
 New-Item -ItemType Directory -Force $Work, $Target | Out-Null
 Push-Location (Join-Path $Repo "ts")
-try { Invoke-Checked { npx --no-install vite-node tools/miyoo-sprites.tsx -- "$Work" } }
+try { Invoke-Checked { npx --no-install vite-node tools/miyoo-sprites.ts -- "$Work" } }
 finally { Pop-Location }
 
 Invoke-Checked { docker build -q -t $Image $HostDir }
@@ -32,7 +32,7 @@ Invoke-Checked {
 
 if ($Check) {
     $committed = Join-Path $HostDir "sprites"
-    $names = @(Get-ChildItem $committed -File | Where-Object { $_.Name -notin "mapping.json", "README.md" } |
+    $names = @(Get-ChildItem $committed -File | Where-Object { $_.Name -notin "approved.json", "README.md" } |
         ForEach-Object Name | Sort-Object)
     $built = @(Get-ChildItem $Target -File | ForEach-Object Name | Sort-Object)
     if (($names -join "|") -ne ($built -join "|")) { throw "the set of sprite files differs from the committed one" }

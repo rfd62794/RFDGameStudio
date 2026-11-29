@@ -1,6 +1,6 @@
 # Paper-doll sprites
 
-Pictures for the Chimera Wilds figure on the Miyoo host: one layer per part and pose, a floor shadow per pose, and `layout.json` (canvas size, layer positions, draw order, reveal order, panel colours). Everything here except `mapping.json` and this file is generated. Do not edit it by hand.
+Pictures for the Chimera Wilds figure on the Miyoo host: one layer per part and pose, a backdrop per pose, and `layout.json` (canvas size, layer positions, pivot and anchors per part, draw order, reveal order, ground line, safe margin). Everything here except `approved.json` and this file is generated. Do not edit it by hand.
 
 ## Rebuild
 
@@ -9,39 +9,59 @@ powershell -File hosts/miyoo/scripts/sprites.ps1
 powershell -File hosts/miyoo/scripts/sprites.ps1 -Check
 ```
 
-`ts/tools/miyoo-sprites.tsx` draws each layer with the studio's own paper doll (`ts/src/engine/paperDoll/`, unchanged): a humanoid seen from the front, so that all six parts show, posed by its animation engine. The renderer's tail is left out. `tools/rasterize` turns the SVG into cropped RGBA PNG files with `resvg`. `-Check` rebuilds and fails if any file differs.
+`ts/tools/miyoo-sprites.ts` draws each layer from the code in `ts/tools/miyoo-art/`; `tools/rasterize` renders the SVG with `resvg`, adds the heavy line round each part, and writes cropped RGBA PNG files. `-Check` rebuilds and fails if any file differs. The same sources give the same bytes.
 
-## Which picture each part gets
+## Visual check and approval
 
-The paper doll has no art made for these twelve parts. It has shapes per brand, so `mapping.json` picks the brand and finish whose shape fits each part's name.
+No sprite goes to a device until someone has looked at it.
 
-| Part | Name | Brand art used | Match |
+```
+uv run --no-project --with pillow==11.3.0 python hosts/miyoo/scripts/contact_sheet.py hosts/miyoo/out/review/sheets
+```
+
+This writes `parts.png` (every part in every pose), `bodies.png` (every chimera) and `checksums.json`. The checker, not the build, copies the checksums of what passed into `approved.json`, which starts empty. `scripts/build.ps1 -Package` runs `tests/approval.rs` first and stops for any file that is not listed or has changed since.
+
+For review only, the six plain brand bodies (none of them is in the game) can be written as layers in the same job format, then rasterised with `tools/rasterize` like the game's:
+
+```
+cd ts && npx vite-node tools/miyoo-brand-jobs.ts -- ../hosts/miyoo/out/brand-work
+```
+
+## How the art is drawn
+
+- Design units are the studio's "hero" size, 256 x 320, and the layers are rendered at that size: one unit is one pixel.
+- Shapes only: polygons, circles, paths, superellipses and tapered limb segments computed from numbers.
+- One light from the top left: a gradient, a hard-edged shadow and a rim of light clipped to each form, surface markings per brand (panel seams, rivets, vents, bands, scales, rings, facets), thin lines between forms and a heavy line round each part.
+- A limb is drawn from joint to joint, so a pose is a set of joint coordinates (`miyoo-art/poses.ts`). Every part keeps 8 pixels clear of the canvas edge, every foot rests on one ground line, and every limb and head overlaps any torso.
+
+## Which art each part gets
+
+| Part | Name | Brand shapes | What makes it that part |
 |---|---|---|---|
-| `head_basic` | Cracked Skull | Mirefaith, refurbished | Approximate: skull dome with a welded patch, no crack lines |
-| `head_tactical` | Tactical Visor | Icevault | Good: visor slit |
-| `head_iron` | Iron Dome | Tidalcapital, recoloured grey | Good: dome shape |
-| `chest_basic` | Ribcage Plating | Mirefaith | Approximate: faceted plate, no ribs in the front view |
-| `chest_heavy` | Blast Shield Torso | Icevault | Good: armour block |
-| `chest_light` | Carbon Mesh | Quicksilver | **Placeholder**: no mesh art exists |
-| `arm_basic` | Scrap Arm | Mirefaith, refurbished | Good: rivets and patch |
-| `arm_pile` | Pile Driver | Icevault | Approximate: block forearm and fist, no piston |
-| `arm_grab` | Grapple Claw | Trueflame | Good: three-pronged claw |
-| `leg_basic` | Salvage Leg | Mirefaith, refurbished | Good: rivets and patch |
-| `leg_sprint` | Sprint Coil | Quicksilver | **Placeholder**: no coil art exists |
-| `leg_stomp` | Stomp Boot | Icevault | Good: heavy boot |
-
-A placeholder is the same shape in grey with a dashed magenta outline and a magenta question mark. Replace it by drawing the missing art and changing its entry.
+| `head_basic` | Cracked Skull | Mirefaith | Bone colours, crack, welded patch |
+| `head_tactical` | Tactical Visor | Quicksilver | Wide visor, side pods, top sight |
+| `head_iron` | Iron Dome | Tidalcapital | Iron grey helmet with a brow band |
+| `chest_basic` | Ribcage Plating | Mirefaith | Rust colours, open ribs, patch and gouge |
+| `chest_heavy` | Blast Shield Torso | Icevault | Armour block with a hazard chevron |
+| `chest_light` | Carbon Mesh | Quicksilver | Dark weave in a narrow waist |
+| `arm_basic` | Scrap Arm | Trueflame | Scrap colours, patch, a snapped claw |
+| `arm_pile` | Pile Driver | Icevault | Yellow, piston behind the elbow, striped ram |
+| `arm_grab` | Grapple Claw | Tidalcapital | Red ringed arm with a pincer |
+| `leg_basic` | Salvage Leg | Prismworks | Dull crystal, patch and gouge |
+| `leg_sprint` | Sprint Coil | Trueflame | Backward joint with a coil on the shin |
+| `leg_stomp` | Stomp Boot | Icevault | Oversized boot with an orange sole |
 
 ## Poses
 
-| Pose | Meaning | Animation used |
+| Pose | Meaning | Body |
 |---|---|---|
-| `idle` | Standing | `idle` |
-| `beaten` | The player won | `down_salvage` |
-| `triumph` | The player lost | `celebration` |
+| `idle` | Standing | Arms held away from the body |
+| `beaten` | The player won | Knees buckled, torso slumped, head hanging, arms limp |
+| `triumph` | The player lost | Wide stance, right arm thrust up, left hand drawn to the hip |
 
-## Source and licence
+## Provenance and licence
 
-- **Art:** the studio's paper doll sources, ported in August 2026 from "Chimera Paper Doll Studio". On November 28, 2026 none of those files carries a licence header, so they fall under the repository's MIT licence as it stands. Where that original project came from is not recorded in the repository. If it turns out to carry the Apache-2.0 header found on other imported files, these pictures are ports of it and take that licence too.
-- **Rasteriser:** `resvg` (see `tools/rasterize/Cargo.lock`), used only on the laptop.
-- **PNG decoding on the device:** the `png` crate (MIT or Apache-2.0).
+- **Method:** every sprite is made by code. `layout.json` records `{"method":"code","ai_image_model":false}` for each one. No image model made any picture, and no picture was imported, traced or embedded.
+- **Authorship:** the shapes were written in this project as code, by its AI coding agents, and fall under the repository's MIT licence.
+- **The studio's paper doll** (`ts/src/engine/paperDoll/`) is no longer used by this host and is unchanged.
+- **Tools:** `resvg` (see `tools/rasterize/Cargo.lock`) runs only on the PC. The device reads PNG with the `png` crate (MIT or Apache-2.0).

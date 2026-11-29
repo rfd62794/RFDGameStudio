@@ -2,7 +2,7 @@
 //!
 //! ```text
 //!   0 ┌ title bar: name ............................ power, endurance, record ┐
-//!  40 │ names      │              figure (288x336)               │     names │
+//!  48 │ names      │              figure (256x320)               │     names │
 //!     │ head       │   a thin line runs from each name to its    │     chest │
 //!     │ left arm   │   part                                      │ right arm │
 //!     │ left leg   │                                             │ right leg │
@@ -31,8 +31,8 @@ const BAR_PADDING: usize = 12;
 
 pub const TITLE_BAR: Rect = Rect::new(0, 0, WIDTH, 36);
 pub const FOOTER_BAR: Rect = Rect::new(0, HEIGHT - 24, WIDTH, 24);
-/// The figure's canvas, centred across the screen.
-pub const STAGE: Rect = Rect::new((WIDTH - 288) / 2, TITLE_BAR.h + 4, 288, 336);
+/// The figure's canvas, centred across the screen: the studio's "hero" size.
+pub const STAGE: Rect = Rect::new((WIDTH - 256) / 2, 48, 256, 320);
 
 /// Width of a name column: ten characters.
 pub const COLUMN_WIDTH: usize = 10 * GLYPH * SCALE;
@@ -45,7 +45,7 @@ pub const NAME_GAP: usize = 10;
 /// Space between a name and the start of its line.
 const LEADER_GAP: usize = 4;
 
-pub const RESULT_BAR: Rect = Rect::new(MARGIN, STAGE.y + STAGE.h + 6, WIDTH - 2 * MARGIN, 28);
+pub const RESULT_BAR: Rect = Rect::new(MARGIN, 382, WIDTH - 2 * MARGIN, 28);
 pub const ACTION_ROW: Rect = Rect::new(MARGIN, RESULT_BAR.y + RESULT_BAR.h + 6, WIDTH - 2 * MARGIN, 32);
 /// Actions side by side. A longer list shows the pair that holds the focus.
 const ACTIONS_SHOWN: usize = 2;

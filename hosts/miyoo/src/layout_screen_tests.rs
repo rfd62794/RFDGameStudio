@@ -8,7 +8,7 @@ use yaml_rust2::YamlLoader;
 
 use super::*;
 use crate::contract::{self, Session};
-use crate::sprites::Sprites;
+use crate::sprites::{Art, Sprites};
 
 const POSES: [&str; 3] = ["idle", "beaten", "triumph"];
 
@@ -209,4 +209,60 @@ fn the_empty_screen_and_a_reveal_fit_too() {
         assert_eq!(plan.leaders.len(), shown);
         assert!(!plan.texts.iter().any(|t| t.text.starts_with("Roll ")));
     }
+}
+
+/// The part whose picture is on top at a screen pixel, if any part is there.
+fn seen<'a>(art: &'a Art, figure: (usize, usize), (x, y): (usize, usize)) -> Option<&'a str> {
+    // The first layer is the backdrop; the others go with the tags, back to front.
+    let parts = art.layers.iter().skip(1).zip(&art.tags);
+    parts.rev().find_map(|(layer, tag)| {
+        let col = x.checked_sub(figure.0 + layer.x)?;
+        let row = y.checked_sub(figure.1 + layer.y)?;
+        let at = (col < layer.width).then_some((row * layer.width + col) * 4 + 3)?;
+        (*layer.rgba.get(at)? > 128).then_some(tag.id.as_str())
+    })
+}
+
+#[test]
+fn every_line_ends_on_its_own_part_and_crosses_no_other() {
+    let (session, sprites) = (session(), sprites());
+    let canvas = (sprites.width, sprites.height);
+    let mut problems = Vec::new();
+    for ids in &combinations(&host().join("../../games/chimera_wilds/data.yaml")) {
+        for pose in POSES {
+            show(&session, ids, pose, 0, 1);
+            let view = session.view().expect("view");
+            let figure = view.figure.as_ref().expect("figure");
+            let art = sprites.art(&figure.parts, pose, sprites.reveal_steps());
+            let plan = plan(&view, Some(&art), canvas, true);
+            for leader in &plan.leaders {
+                let part = leader.part.as_str();
+                let end = seen(&art, plan.figure, leader.to);
+                if end != Some(part) {
+                    problems.push(format!("{pose} {part}: ends on {end:?} in {ids:?}"));
+                }
+                let (from, to) = (leader.from, leader.to);
+                let steps = from.0.abs_diff(to.0).max(from.1.abs_diff(to.1));
+                let between = |a: usize, b: usize, i: usize| {
+                    (a as isize + (b as isize - a as isize) * i as isize / steps as isize) as usize
+                };
+                for i in 0..=steps {
+                    let at = (between(from.0, to.0, i), between(from.1, to.1, i));
+                    let Some(other) = seen(&art, plan.figure, at).filter(|o| *o != part) else {
+                        continue;
+                    };
+                    // The chest lies behind a shoulder, which its line may pass over.
+                    if part.starts_with("chest") && other == figure.parts[3] {
+                        continue;
+                    }
+                    problems.push(format!("{pose} {part}: crosses {other}"));
+                    break;
+                }
+            }
+        }
+    }
+    problems.sort();
+    problems.dedup_by_key(|p| p.split(" in ").next().map(str::to_string));
+    assert!(problems.is_empty(), "{}", problems.join("
+"));
 }

@@ -1,5 +1,6 @@
-//! Turns the SVG layers from `ts/tools/miyoo-sprites.tsx` into cropped RGBA
-//! PNGs and writes `layout.json`: where each layer sits and the draw order.
+//! Turns the SVG layers from `ts/tools/miyoo-sprites.ts` into cropped RGBA
+//! PNGs and writes `layout.json`: where each layer sits, its pivot, anchors and
+//! provenance, and the draw order.
 //!
 //!   miyoo-rasterize <svg folder> <sprite folder>
 
@@ -35,6 +36,55 @@ fn render(svg: &[u8], width: u32, height: u32) -> Result<tiny_skia::Pixmap> {
         &mut pixmap.as_mut(),
     );
     Ok(pixmap)
+}
+
+/// How far the heavy line round a part reaches past it, in pixels.
+const LINE: f32 = 2.5;
+/// The line's colour.
+const INK: [u8; 3] = [5, 7, 12];
+
+/// Lays the line behind everything drawn: a pixel takes more of it the nearer it
+/// is to a solid pixel of the part.
+fn ring(pixmap: &mut tiny_skia::Pixmap) {
+    let (width, height) = (pixmap.width() as i32, pixmap.height() as i32);
+    let solid: Vec<bool> = pixmap.pixels().iter().map(|p| p.alpha() >= 128).collect();
+    let reach = LINE.ceil() as i32;
+    let pixels = pixmap.pixels_mut();
+    for y in 0..height {
+        for x in 0..width {
+            let at = (y * width + x) as usize;
+            let under = pixels[at];
+            if under.alpha() == 255 {
+                continue;
+            }
+            let mut nearest = f32::MAX;
+            for dy in -reach..=reach {
+                for dx in -reach..=reach {
+                    let (u, v) = (x + dx, y + dy);
+                    if u >= 0 && v >= 0 && u < width && v < height && solid[(v * width + u) as usize]
+                    {
+                        nearest = nearest.min(((dx * dx + dy * dy) as f32).sqrt());
+                    }
+                }
+            }
+            let cover = ((LINE + 0.5 - nearest).clamp(0.0, 1.0) * 255.0).round() as u32;
+            if cover == 0 {
+                continue;
+            }
+            // Premultiplied: the pixel over the line.
+            let rest = 255 - u32::from(under.alpha());
+            let behind = |c: u8| (u32::from(c) * cover / 255 * rest / 255) as u8;
+            let alpha = u32::from(under.alpha()) + cover * rest / 255;
+            if let Some(mixed) = tiny_skia::PremultipliedColorU8::from_rgba(
+                under.red() + behind(INK[0]),
+                under.green() + behind(INK[1]),
+                under.blue() + behind(INK[2]),
+                alpha as u8,
+            ) {
+                pixels[at] = mixed;
+            }
+        }
+    }
 }
 
 /// The smallest rectangle holding every pixel that is not fully transparent.
@@ -75,47 +125,6 @@ fn crop(pixmap: &tiny_skia::Pixmap) -> Result<Layer> {
     })
 }
 
-/// A point just inside the layer's left or right edge, a quarter or half way
-/// down: where the line from the part's name ends.
-fn edge(layer: &Layer, left: bool, upper: bool) -> Result<(u32, u32)> {
-    let row = layer.height / if upper { 4 } else { 2 };
-    let solid = |x: &u32| layer.rgba[((row * layer.width + x) * 4 + 3) as usize] > 200;
-    let found = if left {
-        (0..layer.width).find(solid)
-    } else {
-        (0..layer.width).rev().find(solid)
-    };
-    let x = found.ok_or("a row of the layer is empty")?;
-    let x = if left { x + 4 } else { x.saturating_sub(4) };
-    Ok((layer.x + x, layer.y + row))
-}
-
-/// A magenta question mark on a black tile in the middle of a placeholder layer.
-fn stamp(layer: &mut Layer) {
-    const GLYPH: [&str; 7] = [
-        ".###.", "#...#", "....#", "...#.", "..#..", ".....", "..#..",
-    ];
-    const SCALE: u32 = 3;
-    let (w, h) = (7 * SCALE, 9 * SCALE);
-    let left = layer.width.saturating_sub(w) / 2;
-    let top = layer.height.saturating_sub(h) / 2;
-    for y in 0..h.min(layer.height) {
-        for x in 0..w.min(layer.width) {
-            let (gx, gy) = ((x / SCALE) as usize, (y / SCALE) as usize);
-            let lit = (1..6).contains(&gx)
-                && (1..8).contains(&gy)
-                && GLYPH[gy - 1].as_bytes()[gx - 1] == b'#';
-            let colour = if lit {
-                [255, 0, 255, 255]
-            } else {
-                [0, 0, 0, 255]
-            };
-            let at = (((top + y) * layer.width + left + x) * 4) as usize;
-            layer.rgba[at..at + 4].copy_from_slice(&colour);
-        }
-    }
-}
-
 fn write_png(path: &Path, layer: &Layer) -> Result<()> {
     let file = fs::File::create(path)?;
     let mut encoder = png::Encoder::new(file, layer.width, layer.height);
@@ -131,6 +140,26 @@ fn text<'a>(node: &'a Yaml, key: &str) -> Result<&'a str> {
     node[key]
         .as_str()
         .ok_or_else(|| format!("jobs.json: no {key}").into())
+}
+
+/// How every sprite here was made.
+const PROVENANCE: &str = r#"{"method":"code","ai_image_model":false}"#;
+
+fn point(node: &Yaml) -> Result<String> {
+    match (node[0].as_i64(), node[1].as_i64()) {
+        (Some(x), Some(y)) => Ok(format!("[{x},{y}]")),
+        _ => Err("jobs.json: not a point".into()),
+    }
+}
+
+/// The named points, in the order the generator gave them.
+fn anchors(node: &Yaml) -> Result<String> {
+    let mut items = Vec::new();
+    for (name, value) in node.as_hash().ok_or("jobs.json: no anchors")? {
+        let name = name.as_str().ok_or("jobs.json: bad anchor name")?;
+        items.push(format!("\"{name}\":{}", point(value)?));
+    }
+    Ok(format!("{{{}}}", items.join(",")))
 }
 
 fn list(node: &Yaml) -> Vec<String> {
@@ -162,22 +191,29 @@ fn run(source: &Path, target: &Path) -> Result<()> {
         let name = text(job, "file")?;
         let pose = text(job, "pose")?.to_string();
         let svg = fs::read(source.join(format!("{name}.svg")))?;
-        let mut layer = render(&svg, width, height)
+        let part = job["part"].as_str().is_some();
+        let layer = render(&svg, width, height)
+            .map(|mut pixmap| {
+                if part {
+                    ring(&mut pixmap);
+                }
+                pixmap
+            })
             .and_then(|pixmap| crop(&pixmap))
             .map_err(|e| format!("{name}: {e}"))?;
-        if job["placeholder"].as_bool() == Some(true) {
-            stamp(&mut layer);
-        }
         write_png(&target.join(format!("{name}.png")), &layer)?;
-        let naming = match job["side"].as_str() {
-            Some(side) => {
-                let (x, y) = edge(&layer, side == "left", job["upper"].as_bool() == Some(true))?;
-                format!(",\"anchor\":[{x},{y}],\"label_y\":{y}")
-            }
+        // The backdrop has no joints and no name.
+        let named = match job["part"].as_str() {
+            Some(_) => format!(
+                ",\"pivot\":{},\"anchors\":{},\"label_y\":{}",
+                point(&job["pivot"])?,
+                anchors(&job["anchors"])?,
+                job["label_y"].as_i64().ok_or("jobs.json: no label_y")?
+            ),
             None => String::new(),
         };
         let line = format!(
-            "{{\"file\":\"{name}.png\",\"x\":{},\"y\":{}{naming}}}",
+            "{{\"file\":\"{name}.png\",\"x\":{},\"y\":{}{named},\"provenance\":{PROVENANCE}}}",
             layer.x, layer.y
         );
         match job["part"].as_str() {
@@ -208,10 +244,12 @@ fn run(source: &Path, target: &Path) -> Result<()> {
         })
         .collect();
     let layout = format!(
-        "{{\n \"canvas\":{{\"width\":{width},\"height\":{height}}},\n \"draw_order\":[{}],\n \"reveal_order\":[{}],\n \"left_column\":[{}],\n \"shadow\":{},\n \"parts\":{{\n{}\n }}\n}}\n",
+        "{{\n \"canvas\":{{\"width\":{width},\"height\":{height}}},\n \"draw_order\":[{}],\n \"reveal_order\":[{}],\n \"left_column\":[{}],\n \"ground\":{},\n \"margin\":{},\n \"shadow\":{},\n \"parts\":{{\n{}\n }}\n}}\n",
         list(&jobs["draw_order"]).join(","),
         list(&jobs["reveal_order"]).join(","),
         list(&jobs["left_column"]).join(","),
+        jobs["ground"].as_i64().ok_or("no ground")?,
+        jobs["margin"].as_i64().ok_or("no margin")?,
         poses(&shadows),
         part_lines.join(",\n"),
     );

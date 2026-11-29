@@ -102,7 +102,10 @@ fn pose(dir: &Path, entry: &Yaml) -> Result<Pose> {
     };
     Ok(Pose {
         sprite: decode(dir, entry)?,
-        anchor: (number(&entry["anchor"][0])?, number(&entry["anchor"][1])?),
+        anchor: (
+            number(&entry["anchors"]["label"][0])?,
+            number(&entry["anchors"]["label"][1])?,
+        ),
         label_y: number(&entry["label_y"])?,
     })
 }
