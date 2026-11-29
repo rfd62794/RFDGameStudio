@@ -1,8 +1,11 @@
 # Builds the host in Docker. -Test runs the PC-side headless tests;
 # -Package also assembles the device app folder in hosts/miyoo/out/App/.
+# -UpdateGolden rewrites tests/golden/step-*.png from the PC headless run;
+# look at every changed image before committing it.
 param(
     [switch]$Test,
     [switch]$Package,
+    [switch]$UpdateGolden,
     [string]$Game = "chimera_wilds"
 )
 $ErrorActionPreference = "Stop"
@@ -16,9 +19,14 @@ function Invoke-Checked([scriptblock]$Command) {
 }
 
 Invoke-Checked { docker build -t $Image $HostDir }
-$run = @("run", "--rm", "-v", "${Repo}:/repo",
-         "-v", "rfdstudio-miyoo-cargo:/usr/local/cargo/registry", $Image)
+$mounts = @("run", "--rm", "-v", "${Repo}:/repo",
+            "-v", "rfdstudio-miyoo-cargo:/usr/local/cargo/registry")
+$run = $mounts + $Image
 
+if ($UpdateGolden) {
+    $update = $mounts + @("-e", "UPDATE_GOLDEN=1", $Image)
+    Invoke-Checked { docker @update cargo test --locked --test golden }
+}
 if ($Test) {
     Invoke-Checked { docker @run cargo test --locked }
 }

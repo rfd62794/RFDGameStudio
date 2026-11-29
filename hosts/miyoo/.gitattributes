@@ -1,3 +1,5 @@
 *.sh text eol=lf
 Dockerfile text eol=lf
 package/** text eol=lf
+tests/golden/*.txt text eol=lf
+tests/golden/*.png binary

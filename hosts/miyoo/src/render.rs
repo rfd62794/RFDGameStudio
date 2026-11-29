@@ -76,12 +76,29 @@ impl Canvas {
         }
     }
 
+    fn rgb(&self) -> Vec<u8> {
+        self.pixels
+            .iter()
+            .flat_map(|p| [(p >> 16) as u8, (p >> 8) as u8, *p as u8])
+            .collect()
+    }
+
     /// Binary PPM, for the headless runner.
     pub fn to_ppm(&self) -> Vec<u8> {
         let mut out = format!("P6\n{WIDTH} {HEIGHT}\n255\n").into_bytes();
-        for p in &self.pixels {
-            out.extend_from_slice(&[(p >> 16) as u8, (p >> 8) as u8, *p as u8]);
-        }
+        out.extend(self.rgb());
         out
+    }
+
+    /// 8-bit RGB PNG, for the headless runner and the golden images.
+    pub fn to_png(&self) -> Result<Vec<u8>, png::EncodingError> {
+        let mut out = Vec::new();
+        let mut encoder = png::Encoder::new(&mut out, WIDTH as u32, HEIGHT as u32);
+        encoder.set_color(png::ColorType::Rgb);
+        encoder.set_depth(png::BitDepth::Eight);
+        let mut writer = encoder.write_header()?;
+        writer.write_image_data(&self.rgb())?;
+        writer.finish()?;
+        Ok(out)
     }
 }

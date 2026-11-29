@@ -1,11 +1,16 @@
 //! Miyoo Mini Plus host.
 //!
-//!   miyoo-host --root DIR --screens DIR [--game ID] [--seed N]
-//!   miyoo-host ... --headless --script confirm,focus_down [--dump frame.ppm]
+//!   miyoo-host --root DIR --screens DIR [--game ID] [--seed N] [--harness FILE]
+//!   miyoo-host ... --headless [--script confirm,focus_down] [--frames DIR] [--dump frame.ppm]
+//!
+//! `--harness` names an optional file holding a seed and a script (see
+//! `harness.rs`); flags override it, and a missing file means normal play. On
+//! the device only the seed applies: buttons still come from the device.
 
 mod contract;
 #[cfg(target_os = "linux")]
 mod device;
+mod harness;
 mod intent;
 mod render;
 
@@ -24,6 +29,9 @@ struct Args {
     headless: bool,
     script: Vec<Intent>,
     dump: Option<PathBuf>,
+    frames: Option<PathBuf>,
+    /// The harness file that was found and read.
+    harness: Option<PathBuf>,
 }
 
 fn parse_args() -> Result<Args> {
@@ -36,7 +44,12 @@ fn parse_args() -> Result<Args> {
         headless: false,
         script: Vec::new(),
         dump: None,
+        frames: None,
+        harness: None,
     };
+    let mut seed = None;
+    let mut script = None;
+    let mut harness_file: Option<PathBuf> = None;
     let mut it = std::env::args().skip(1);
     while let Some(flag) = it.next() {
         if flag == "--headless" {
@@ -48,17 +61,25 @@ fn parse_args() -> Result<Args> {
             "--root" => args.root = value.into(),
             "--screens" => args.screens = value.into(),
             "--game" => args.game = value,
-            "--seed" => args.seed = value.parse()?,
+            "--seed" => seed = Some(value.parse()?),
             "--dump" => args.dump = Some(value.into()),
-            "--script" => {
-                for name in value.split(',').filter(|s| !s.is_empty()) {
-                    args.script.push(
-                        Intent::from_name(name).ok_or_else(|| format!("unknown intent {name}"))?,
-                    );
-                }
-            }
+            "--frames" => args.frames = Some(value.into()),
+            "--harness" => harness_file = Some(value.into()),
+            "--script" => script = Some(harness::parse_script(&value)?),
             _ => return Err(format!("unknown flag {flag}").into()),
         }
+    }
+    if let Some(path) = harness_file {
+        if let Some(found) = harness::load(&path)? {
+            seed = seed.or(found.seed);
+            script = script.or(Some(found.script));
+            args.harness = Some(path);
+        }
+    }
+    args.seed = seed.unwrap_or(args.seed);
+    args.script = script.unwrap_or_default();
+    if args.frames.is_some() && !args.headless {
+        return Err("--frames needs --headless".into());
     }
     Ok(args)
 }
@@ -108,6 +129,9 @@ impl FrameTimes {
 
 fn run() -> Result<()> {
     let args = parse_args()?;
+    if let Some(path) = &args.harness {
+        println!("harness {}", path.display());
+    }
     println!("game {} seed {}", args.game, args.seed);
     let session = contract::load(&args.root, &args.screens, &args.game, args.seed)?;
     let mut app = App::default();
@@ -115,11 +139,19 @@ fn run() -> Result<()> {
     let mut times = FrameTimes::default();
 
     if args.headless {
+        if let Some(dir) = &args.frames {
+            std::fs::create_dir_all(dir)?;
+        }
+        let mut step = 0;
         let mut script = args.script.iter();
         loop {
             let started = Instant::now();
             canvas.draw(&session.view()?, app.menu);
             times.record(started.elapsed().as_micros(), 0);
+            if let Some(dir) = &args.frames {
+                std::fs::write(dir.join(format!("step-{step:02}.png")), canvas.to_png()?)?;
+            }
+            step += 1;
             match script.next() {
                 Some(&intent) => {
                     if !app.apply(&session, intent)? {
