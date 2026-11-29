@@ -49,4 +49,26 @@ mod tests {
         rec[12..16].copy_from_slice(&0i32.to_ne_bytes());
         assert_eq!(pressed_key(&rec), None);
     }
+
+    /// The PC window stands in for these buttons: its profile names the same keys
+    /// with the same intents.
+    #[test]
+    fn the_pc_profile_sends_what_these_buttons_send() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../pc/profiles/miyoo-mini-plus.yaml");
+        let text = std::fs::read_to_string(path).expect(path);
+        let profile = yaml_rust2::YamlLoader::load_from_str(&text).expect(path).remove(0);
+        let codes = [
+            ("Up", 103), ("Down", 108), ("Left", 105), ("Right", 106), ("Space", 57),
+            ("LeftCtrl", 29), ("LeftShift", 42), ("RightCtrl", 97), ("E", 18), ("T", 20),
+            ("Enter", 28), ("Escape", 1),
+        ];
+        let mapped = (0..=u16::MAX).filter(|&code| from_key(code).is_some()).count();
+        let listed = profile["keys"].as_hash().expect("keys").len();
+        assert_eq!((listed, codes.len()), (mapped, mapped));
+        for (name, code) in codes {
+            let intent = profile["keys"][name].as_str().and_then(Intent::from_name);
+            assert!(intent.is_some(), "{name}");
+            assert_eq!(intent, from_key(code), "{name}");
+        }
+    }
 }
