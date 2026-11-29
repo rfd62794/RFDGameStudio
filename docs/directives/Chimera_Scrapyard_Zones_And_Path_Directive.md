@@ -48,7 +48,14 @@ journey."
 - A run targets **30 minutes**.
 - **Unlocks persist between runs:** the parts you may choose when building your starting mech are
   those from opponents you have defeated or that you found on a journey. A small starter set is
-  always available. This is the only carry-over.
+  always available.
+- **One saved part carries over:** at the end of a run the player keeps one salvaged part, which
+  can be fitted at the start of the next run. Unlocks and this one saved part are the only
+  carry-over.
+- **Repairs cost a salvaged part** from the run inventory: a repair consumes one part and restores
+  health to a chosen fitted part. No repair is free, and a fitted part cannot pay for itself.
+- **Gathered components are reused:** every salvaged part can be fitted, spent on a repair, or
+  kept as the saved part. Nothing gathered is a separate throwaway currency.
 - **Reuse Dissonance Depths' Lua** (`games/dissonance/logic/`), moving what both games need into
   `engine/systems/` under ADR-014 with Dissonance's tests unchanged. Candidates, checked on
   origin/main: `run_state.lua` (generate_branching_map, evaluate_map_balance,
@@ -61,7 +68,7 @@ journey."
 - Retiring an old game is a separate step, taken only after this demo works and Robert has named
   the game. Source is preserved (repository retirement rule).
 
-Open: whether repairs cost salvaged parts.
+To settle in the stage 3 build and report: how much health one spent part restores (propose a value from the balance tests), and whether the saved part keeps its damage (default: it keeps it).
 
 ## What NOT to do
 
