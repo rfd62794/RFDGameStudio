@@ -1,0 +1,30 @@
+engine_version: "1.0"
+engine_systems:
+  - combat
+  - inventory
+
+systems:
+  - id: run
+    description: "Run setup, foe generation, skill loadout and part management (salvage and equip)"
+    functions:
+      - new_run
+      - generate_foe
+      - begin_fight
+      - set_skills
+      - salvage
+      - equip
+  - id: fight
+    description: "Turn-based move combat with part and core health: legal moves, targets, turns and fight end"
+    functions:
+      - list_moves
+      - list_skills
+      - list_targets
+      - take_turn
+      - status
+      - fight_status
+
+entities:
+  creature:
+    description: "Six-slot creature with part health and a core; the player's persists, a foe is disposed after one fight"
+    systems: [run, fight]
+    schema_ref: data.yaml#parts

@@ -192,7 +192,7 @@ Findings first: whether both tests were added, whether any assertion or guard ch
 | Branch | directive/rfdgamestudio-engine-kit-plots-directive |
 | Base branch | kit/step1-source |
 | Base commit | f3fa94a9b96f9e5502c5edf6b50793d6660eda9a |
-| Head commit | 32e2aaa7e75e12ce53d3e2d361904551db8de86b |
+| Head commit | 2dcb1f53bdd217f89975e4bf148415dd0060a7ab |
 | Head remote | rfd62794/rfdgamestudio |
 
 **Status log**
