@@ -49,6 +49,14 @@ The rolled chimera is drawn from the layers in `sprites/` (how they are made, wh
 
 `-Package` refuses to build until every sprite is recorded as approved in `sprites/approved.json`.
 
+## Chimera Scrapyard battle screen
+
+`screens/chimera_scrapyard.lua` is a two-creature battle screen: yours on the left, the rival on the right as the front art mirrored. A core health bar and six part pips a side, one message line that tells events one at a time, and a bottom menu: Fight (moves two by two, with uses and source part), Skill and Inspect. Choosing a target rings that part on its creature (a diamond marks the core) and shows hit chance, part damage and core damage. SELECT opens one creature with its parts named; L and R switch sides. The screen holds no rules.
+
+It is written against the interface in the battle moves directive. **The real rules do not exist yet.** The tests run it against a small STAND-IN in `tests/fixtures/scrapyard_standin/`, which is not the game and is never packaged. The fields the screen assumes beyond the directive are listed at the top of the screen script. Animation tables are not read yet: each creature carries the name of the clip it should play.
+
+Review frames of every state: `cargo test review_frames -- --ignored` writes them to `out/review/battle-states/`. Package another game with `build.ps1 -Package -Game <id>`.
+
 ## Install
 
 Copy that folder to `/mnt/SDCARD/App/RFDStudio/` on the device, with a card reader or a device tool of your choice. Device tooling is not part of this repository. If `RFD Studio` is not listed under Apps afterwards, restart the device.

@@ -1,6 +1,6 @@
 # Paper-doll sprites
 
-Pictures for the Chimera Wilds figure on the Miyoo host: one layer per part and pose, a backdrop per pose, and `layout.json` (canvas size, layer positions, pivot and anchors per part, draw order, reveal order, ground line, safe margin). Everything here except `approved.json` and this file is generated. Do not edit it by hand.
+Pictures for the creature figures on the Miyoo host: one layer per part, view and pose (the only view so far is `front`; a part without another view is shown from the front, mirrored when it faces left), a backdrop per pose, and `layout.json` (canvas size, layer positions, pivot and anchors per part, draw order, reveal order, ground line, safe margin). Everything here except `approved.json` and this file is generated. Do not edit it by hand.
 
 ## Rebuild
 
