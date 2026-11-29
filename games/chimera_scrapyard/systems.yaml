@@ -6,6 +6,7 @@ engine_systems:
 lua_files:
   - content.lua
   - logic.lua
+  - zones.lua
 
 systems:
   - id: run
@@ -28,6 +29,18 @@ systems:
       - take_turn
       - status
       - fight_status
+  - id: zones
+    description: "Ladders (zones of 4, 7 and 10 rungs), enemy variants, shown risk for the current mech, entering a rung and repair between fights"
+    functions:
+      - list_zones
+      - ladder_check
+      - rung_foe
+      - enter_zone
+      - repair
+      - assess_zone
+      - assess_begin
+      - assess_step
+      - assess_fight
 
 entities:
   creature:

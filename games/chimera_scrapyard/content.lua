@@ -1285,4 +1285,172 @@ SCRAPYARD_CONTENT = {
     Tidalcapital = "Tiamat",
     Trueflame = "Greek forge",
   },
+  variants = {
+    overclocked = {
+      accuracy_bonus = 5,
+      armor_bonus = 0,
+      core_pct = 90,
+      health_pct = 90,
+      name = "Overclocked",
+      power_pct = 125,
+    },
+    plated = {
+      accuracy_bonus = -3,
+      armor_bonus = 3,
+      core_pct = 110,
+      health_pct = 125,
+      name = "Plated",
+      power_pct = 100,
+    },
+    rusted = {
+      accuracy_bonus = -5,
+      armor_bonus = -1,
+      core_pct = 90,
+      health_pct = 80,
+      name = "Rusted",
+      power_pct = 90,
+    },
+    standard = {
+      accuracy_bonus = 0,
+      armor_bonus = 0,
+      core_pct = 100,
+      health_pct = 100,
+      name = "Standard",
+      power_pct = 100,
+    },
+  },
+  zone_rules = {
+    assess_fights = 200,
+    labels = {
+      {
+        label = "Low",
+        min_win = 75,
+      },
+      {
+        label = "Moderate",
+        min_win = 55,
+      },
+      {
+        label = "High",
+        min_win = 35,
+      },
+      {
+        label = "Deadly",
+        min_win = 0,
+      },
+    },
+    repair_pct = 50,
+  },
+  zone_types = {
+    brand_territory = {
+      description = "One maker's ground. Its parts mixed in with the scrap.",
+      name = "Brand Territory",
+    },
+    salvage_yard = {
+      description = "Loose scrap and the odd brand part. Short climbs.",
+      name = "Salvage Yard",
+    },
+    stronghold = {
+      description = "A maker's last stand. Long climbs, tough foes.",
+      name = "Stronghold",
+    },
+  },
+  zones = {
+    {
+      description = "A scrap heap guarded by couriers. Four rungs.",
+      final = {
+        brand = "Quicksilver",
+        variant = "standard",
+      },
+      id = "rust_yard",
+      name = "Rust Yard",
+      pools = {
+        {
+          pool = "scrap",
+          weight = 6,
+        },
+        {
+          pool = "Quicksilver",
+          weight = 2,
+        },
+      },
+      rungs = 4,
+      scale = {
+        start = 40,
+        top = 56,
+      },
+      theme = "Mercury",
+      type = "salvage_yard",
+      variants = {
+        overclocked = 1,
+        plated = 1,
+        rusted = 5,
+        standard = 4,
+      },
+    },
+    {
+      description = "A frozen warehouse of giants. Seven rungs.",
+      final = {
+        brand = "Icevault",
+        variant = "standard",
+      },
+      id = "cold_storage",
+      name = "Cold Storage",
+      pools = {
+        {
+          pool = "scrap",
+          weight = 4,
+        },
+        {
+          pool = "Icevault",
+          weight = 4,
+        },
+      },
+      rungs = 7,
+      scale = {
+        start = 50,
+        top = 68,
+      },
+      theme = "Norse frost giants",
+      type = "brand_territory",
+      variants = {
+        overclocked = 1,
+        plated = 3,
+        rusted = 2,
+        standard = 4,
+      },
+    },
+    {
+      description = "The forge row, up to the Cyclops. Ten rungs.",
+      final = {
+        brand = "Trueflame",
+        variant = "overclocked",
+      },
+      id = "slag_row",
+      name = "Slag Row",
+      pools = {
+        {
+          pool = "scrap",
+          weight = 2,
+        },
+        {
+          pool = "Trueflame",
+          weight = 6,
+        },
+      },
+      rungs = 10,
+      scale = {
+        start = 60,
+        top = 100,
+      },
+      theme = "Greek forge",
+      type = "stronghold",
+      variants = {
+        overclocked = 3,
+        plated = 3,
+        rusted = 1,
+        standard = 3,
+      },
+    },
+  },
 }

@@ -537,3 +537,96 @@ build_budget:
     endurance: 0.18
     power: 0.22
     speed: 0.13
+
+# ---- ladders: zones, zone types and enemy variants (demo 5) ---------------------
+# A zone is a ladder: `rungs` fights climbed from rung 1 to a final foe on the top rung.
+# Foe strength rises rung to rung: scale.start percent on rung 1 to scale.top percent on the
+# top rung (linear, whole percent), applied to part health and attack power. The top rung is
+# a full body of final.brand in final.variant; every lower rung draws each slot from `pools`
+# (weighted: the scrap pool or a brand's parts) and a variant from `variants` (weights).
+zone_types:
+  salvage_yard:
+    name: Salvage Yard
+    description: "Loose scrap and the odd brand part. Short climbs."
+  brand_territory:
+    name: Brand Territory
+    description: "One maker's ground. Its parts mixed in with the scrap."
+  stronghold:
+    name: Stronghold
+    description: "A maker's last stand. Long climbs, tough foes."
+
+# Variants change the foe: health_pct scales every part's health (a salvaged part keeps it);
+# accuracy_bonus and armor_bonus are points added to the whole foe; power_pct scales its attacks;
+# core_pct scales its core. Variants use no skills.
+variants:
+  rusted:
+    name: Rusted
+    health_pct: 80
+    accuracy_bonus: -5
+    armor_bonus: -1
+    power_pct: 90
+    core_pct: 90
+  standard:
+    name: Standard
+    health_pct: 100
+    accuracy_bonus: 0
+    armor_bonus: 0
+    power_pct: 100
+    core_pct: 100
+  plated:
+    name: Plated
+    health_pct: 125
+    accuracy_bonus: -3
+    armor_bonus: 3
+    power_pct: 100
+    core_pct: 110
+  overclocked:
+    name: Overclocked
+    health_pct: 90
+    accuracy_bonus: 5
+    armor_bonus: 0
+    power_pct: 125
+    core_pct: 90
+
+zone_rules:
+  assess_fights: 200
+  # labels by win percent, best first
+  labels:
+    - {label: Low, min_win: 75}
+    - {label: Moderate, min_win: 55}
+    - {label: High, min_win: 35}
+    - {label: Deadly, min_win: 0}
+  # repair between fights: one bagged part restores this percent of the repaired part's max health
+  repair_pct: 50
+
+zones:
+  - id: rust_yard
+    name: Rust Yard
+    type: salvage_yard
+    theme: Mercury
+    description: "A scrap heap guarded by couriers. Four rungs."
+    rungs: 4
+    scale: {start: 40, top: 56}
+    pools: [{pool: scrap, weight: 6}, {pool: Quicksilver, weight: 2}]
+    variants: {rusted: 5, standard: 4, plated: 1, overclocked: 1}
+    final: {brand: Quicksilver, variant: standard}
+  - id: cold_storage
+    name: Cold Storage
+    type: brand_territory
+    theme: Norse frost giants
+    description: "A frozen warehouse of giants. Seven rungs."
+    rungs: 7
+    scale: {start: 50, top: 68}
+    pools: [{pool: scrap, weight: 4}, {pool: Icevault, weight: 4}]
+    variants: {rusted: 2, standard: 4, plated: 3, overclocked: 1}
+    final: {brand: Icevault, variant: standard}
+  - id: slag_row
+    name: Slag Row
+    type: stronghold
+    theme: Greek forge
+    description: "The forge row, up to the Cyclops. Ten rungs."
+    rungs: 10
+    scale: {start: 60, top: 100}
+    pools: [{pool: scrap, weight: 2}, {pool: Trueflame, weight: 6}]
+    variants: {rusted: 1, standard: 3, plated: 3, overclocked: 3}
+    final: {brand: Trueflame, variant: overclocked}

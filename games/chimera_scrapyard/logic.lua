@@ -59,11 +59,17 @@ local function skill_def(skill_id)
   return nil
 end
 
+-- Moves grouped by the part that carries them (data order kept).
+local MOVES_BY_PART = {}
+for _, m in ipairs(MOVES) do
+  local list = MOVES_BY_PART[m.part]
+  if list == nil then list = {}; MOVES_BY_PART[m.part] = list end
+  list[#list + 1] = m
+end
+
 local function fresh_uses(part_id)
   local u = {}
-  for _, m in ipairs(MOVES) do
-    if m.part == part_id then u[m.id] = m.uses end
-  end
+  for _, m in ipairs(MOVES_BY_PART[part_id] or {}) do u[m.id] = m.uses end
   return u
 end
 
@@ -75,8 +81,9 @@ local function make_part(def)
   return p
 end
 
+-- Same test as is_part_destroyed (health at or below zero), inlined: it runs in every hit chance.
 local function alive(part)
-  return part ~= nil and not is_part_destroyed(part)
+  return part ~= nil and (part.health or 0) > 0
 end
 
 local function is_leg(slot)
@@ -355,6 +362,7 @@ function begin_fight(state)
   s.salvaged = false
   s.salvaged_slot = nil
   s.result_reason = nil
+  s.ladder = nil
   prepare(s.player)
   return { state = s, events = { { type = "fight_begin", fight_no = s.fight_no } } }
 end
@@ -366,16 +374,16 @@ local function creature_moves(c)
   local out = {}
   for _, slot in ipairs(SLOTS) do
     local p = c.parts[slot]
-    for _, m in ipairs(MOVES) do
-      if m.part == p.id then
-        local a = copy(m)
-        a.source_slot = slot
-        a.cls = "move"
-        a.uses_max = m.uses
-        a.uses_left = p.uses[m.id]
-        if a.uses_left == nil then a.uses_left = m.uses end
-        out[#out + 1] = a
-      end
+    for _, m in ipairs(MOVES_BY_PART[p.id] or {}) do
+      -- a shallow row copy: the effect table is shared and never written to
+      local a = {}
+      for k, v in pairs(m) do a[k] = v end
+      a.source_slot = slot
+      a.cls = "move"
+      a.uses_max = m.uses
+      a.uses_left = p.uses[m.id]
+      if a.uses_left == nil then a.uses_left = m.uses end
+      out[#out + 1] = a
     end
   end
   local r = copy(RAM)
@@ -468,22 +476,31 @@ local function usable_now(c, act, turn)
 end
 
 -- What an attack does to one target of `opp`. `power_pct` is 100 unless boosted.
-local function attack_numbers(att, opp, act, target, turn, power_pct)
-  local acc = (act.accuracy or 0) + head_accuracy(att) + (att.status.lock or 0)
-  local sp = leg_speed(opp)
-  local calc = resolve_hit({ accuracy = acc, speed = leg_speed(att) },
-    { agility = sp // 4 + (opp.status.evade or 0), speed = sp }, 0)
-  local chance = calc.chance
+-- `ctx` (optional) is shared by the rows of one action: the hit chance and the boosted power
+-- do not depend on the target, so they are worked out once.
+local function attack_numbers(att, opp, act, target, turn, power_pct, att_speed, opp_speed, ctx)
+  local chance, power
+  if ctx ~= nil then chance, power = ctx.chance, ctx.power end
+  if chance == nil then
+    local acc = (act.accuracy or 0) + head_accuracy(att) + (att.status.lock or 0) + (att.accuracy_bonus or 0)
+    local sp = opp_speed or leg_speed(opp)
+    -- the hit chance resolve_hit computes (it also rolls, which is not needed to show a chance):
+    -- accuracy - agility + (attacker speed - defender speed) // 4, clamped 5..95
+    chance = acc - (sp // 4 + (opp.status.evade or 0)) + ((att_speed or leg_speed(att)) - sp) // 4
+    chance = math.floor(math.max(5, math.min(95, chance)))
+    -- set bonus plus a foe's variant and rung bonus (zones.lua); both zero for the classic foe
+    local bp = (att.set_power_pct or 0) + (att.power_bonus_pct or 0)
+    power = (act.power * (power_pct or 100)) // 100
+    if bp ~= 0 then power = math.max(1, (power * (100 + bp)) // 100) end
+    if ctx ~= nil then ctx.chance, ctx.power = chance, power end
+  end
   local out = { hit_chance = chance, glance_chance = chance - (chance * 4) // 5,
                 part_damage = 0, core_damage = 0, destroys = false }
-  local bp = att.set_power_pct or 0
-  local power = (act.power * (power_pct or 100)) // 100
-  if bp > 0 then power = (power * (100 + bp)) // 100 end
   local dmg
   if target == "core" then
     dmg = power
   else
-    dmg = calculate_damage({ attack_power = power }, { armor = armor_of(opp.parts[target]) }).penetrated
+    dmg = calculate_damage({ attack_power = power }, { armor = armor_of(opp.parts[target]) + (opp.armor_bonus or 0) }).penetrated
   end
   if power > 0 and dmg < 1 then dmg = 1 end
   if (opp.status.brace or 0) > 0 then
@@ -520,10 +537,12 @@ local function target_rows(att, opp, act, turn)
       eff = best_attack_move(att, turn)
       power_pct = act.value
     end
+    local asp, osp = leg_speed(att), leg_speed(opp)
+    local ctx = {}
     for _, slot in ipairs(SLOTS) do
       local row = { target = slot, hit_chance = 0, glance_chance = 0, part_damage = 0, core_damage = 0, allowed = false }
       if alive(opp.parts[slot]) then
-        local n = attack_numbers(att, opp, eff, slot, turn, power_pct)
+        local n = attack_numbers(att, opp, eff, slot, turn, power_pct, asp, osp, ctx)
         row.hit_chance, row.glance_chance = n.hit_chance, n.glance_chance
         row.part_damage, row.core_damage = n.part_damage, n.core_damage
         row.allowed = true
@@ -534,7 +553,7 @@ local function target_rows(att, opp, act, turn)
     end
     local row = { target = "core", hit_chance = 0, glance_chance = 0, part_damage = 0, core_damage = 0, allowed = false }
     if opp.exposed then
-      local n = attack_numbers(att, opp, eff, "core", turn, power_pct)
+      local n = attack_numbers(att, opp, eff, "core", turn, power_pct, asp, osp, ctx)
       row.hit_chance, row.glance_chance, row.core_damage = n.hit_chance, n.glance_chance, n.core_damage
       row.allowed = true
     else
@@ -871,7 +890,8 @@ local function execute(s, side, choice, seed, seed2, turn, events)
   local n = attack_numbers(me, opp, act, target, turn, power_pct)
   local sp = leg_speed(opp)
   local res = resolve_hit(
-    { accuracy = (act.accuracy or 0) + head_accuracy(me) + (me.status.lock or 0), speed = leg_speed(me) },
+    { accuracy = (act.accuracy or 0) + head_accuracy(me) + (me.status.lock or 0) + (me.accuracy_bonus or 0),
+      speed = leg_speed(me) },
     { agility = sp // 4 + (opp.status.evade or 0), speed = sp }, seed)
   me.status.lock = 0
   opp.status.evade = 0
@@ -912,30 +932,19 @@ local function priority_of(c, act, turn)
   return pr
 end
 
--- Resolve the player's action and the foe's choice for one turn.
--- action_id is a move id or skill id; target is a slot, "core", or nil/"self".
--- Returns: { state, events } — a refusal returns the same state and one "invalid" event.
-function take_turn(state, action_id, target)
-  if state.phase ~= "fight" then return refuse(state, action_id, "no fight in progress") end
-  local turn = state.turn_no + 1
-  local act = find_action(state.player, action_id)
-  if act == nil then return refuse(state, action_id, "unknown action") end
-  local ok, reason = usable_now(state.player, act, turn)
-  if not ok then return refuse(state, action_id, reason) end
-  if target == nil then target = "self" end
-  local row = find_row(target_rows(state.player, state.foe, act, turn), target)
-  if row == nil then return refuse(state, action_id, "invalid target") end
-  if not row.allowed then return refuse(state, action_id, row.reason or "invalid target") end
-
-  local events = {}
-  local s = copy(state)
-  s.turn_no = turn
-  local base = lcg_mix(s.seed, s.fight_no * 1000 + s.turn_no)
+-- Resolves one already validated turn IN PLACE on `s` (a working copy the caller owns):
+-- the foe's choice, the order, both actions and the end of the fight. take_turn runs it on
+-- a copy; the zone assessment (zones.lua) runs it on its own scratch state, so both give
+-- the same results for the same seeds.
+local function resolve_turn(s, action_id, target, act, events)
+  local turn = s.turn_no + 1
+  local base = lcg_mix(s.seed, s.fight_no * 1000 + turn)
   add(events, { type = "turn_start", turn = turn })
 
-  local foe_pick = foe_choice(state, lcg_mix(base, 2))
+  local foe_pick = foe_choice(s, lcg_mix(base, 2))
+  s.turn_no = turn
   local pl = { side = "player", choice = { id = action_id, target = target }, act = act }
-  local fo = { side = "foe", choice = foe_pick, act = find_action(state.foe, foe_pick.id) }
+  local fo = { side = "foe", choice = foe_pick, act = find_action(s.foe, foe_pick.id) }
   pl.priority = priority_of(s.player, pl.act, turn)
   fo.priority = priority_of(s.foe, fo.act, turn)
   pl.speed, fo.speed = leg_speed(s.player), leg_speed(s.foe)
@@ -981,6 +990,26 @@ function take_turn(state, action_id, target)
     add(events, { type = "fight_over", result = s.phase, reason = s.result_reason, turn = s.turn_no,
                   unlocked = unlocked })
   end
+end
+
+-- Resolve the player's action and the foe's choice for one turn.
+-- action_id is a move id or skill id; target is a slot, "core", or nil/"self".
+-- Returns: { state, events } — a refusal returns the same state and one "invalid" event.
+function take_turn(state, action_id, target)
+  if state.phase ~= "fight" then return refuse(state, action_id, "no fight in progress") end
+  local turn = state.turn_no + 1
+  local act = find_action(state.player, action_id)
+  if act == nil then return refuse(state, action_id, "unknown action") end
+  local ok, reason = usable_now(state.player, act, turn)
+  if not ok then return refuse(state, action_id, reason) end
+  if target == nil then target = "self" end
+  local row = find_row(target_rows(state.player, state.foe, act, turn), target)
+  if row == nil then return refuse(state, action_id, "invalid target") end
+  if not row.allowed then return refuse(state, action_id, row.reason or "invalid target") end
+
+  local events = {}
+  local s = copy(state)
+  resolve_turn(s, action_id, target, act, events)
   return { state = s, events = events }
 end
 
