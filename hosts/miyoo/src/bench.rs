@@ -165,7 +165,7 @@ pub fn bench(
             }
         }
     }
-    screen.set_method(crate::present::CHOSEN);
+    screen.set_method(crate::present::chosen());
     Ok(lines)
 }
 
@@ -189,9 +189,9 @@ mod tests {
         let sprites = sprites();
         let mut screen = Memory::mini_plus();
         let lines = bench(&mut screen, &view, &sprites, 7).expect("bench");
-        assert_eq!(lines.len(), 16, "{lines:#?}");
+        assert_eq!(lines.len(), 20, "{lines:#?}");
         assert!(lines[0].starts_with("bench moving pixel fps "), "{lines:#?}");
-        assert!(lines[15].starts_with("bench still changed+thread fps "), "{lines:#?}");
+        assert!(lines[19].starts_with("bench still changed+thread fps "), "{lines:#?}");
         // The last frame of a still run is on the screen, whole.
         let mut canvas = Canvas::new();
         draw(&mut canvas, &view, &sprites, 0, false);

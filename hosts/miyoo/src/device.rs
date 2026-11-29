@@ -7,7 +7,7 @@ use std::os::fd::AsRawFd;
 use std::time::{Duration, Instant};
 
 use crate::intent::{pressed_key, Intent};
-use crate::present::{Copier, Geometry, Method, Screen, Times, CHOSEN};
+use crate::present::{chosen, Copier, Geometry, Method, Screen, Times};
 use crate::render::{Canvas, HEIGHT, WIDTH};
 
 const FBIOGET_VSCREENINFO: u32 = 0x4600;
@@ -103,6 +103,7 @@ impl Framebuffer {
         }
         check_stride(fix.line_length, var.xres)?;
         let len = fix.smem_len as usize;
+        eprintln!("present: {}", chosen().name());
         // SAFETY: maps the length the driver reports for this descriptor.
         let map = unsafe {
             libc::mmap(std::ptr::null_mut(), len, libc::PROT_READ | libc::PROT_WRITE,
@@ -114,7 +115,7 @@ impl Framebuffer {
         Ok(Framebuffer {
             file, var, first_yoffset: var.yoffset, map: map.cast(), len,
             stride: fix.line_length as usize,
-            copier: Copier::new(CHOSEN),
+            copier: Copier::new(chosen()),
         })
     }
 

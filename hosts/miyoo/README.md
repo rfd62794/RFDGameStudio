@@ -12,7 +12,7 @@ Needs Docker. From the repository root:
 powershell -File hosts/miyoo/scripts/build.ps1 -Test -Package
 ```
 
-The app folder is written to `hosts/miyoo/out/App/RFDStudio/`. `-Test` runs the headless tests, then clippy for the PC and the device targets with warnings as errors.
+The app folder is written to `hosts/miyoo/out/App/RFDStudio/`. `-Test` runs the headless tests, then the tests of the frame copy as built for the device's CPU (under an emulator), then clippy for the PC and the device targets with warnings as errors.
 
 ## Repeatable runs
 

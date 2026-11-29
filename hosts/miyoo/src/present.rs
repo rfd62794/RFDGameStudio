@@ -8,6 +8,7 @@ use std::io;
 use std::time::Instant;
 
 use crate::render::{Canvas, HEIGHT, WIDTH};
+use crate::turn::{self, Turn};
 
 /// A framebuffer's shape. `stride` is in pixels, not bytes.
 #[derive(Clone, Copy, Debug)]
@@ -38,29 +39,47 @@ pub enum Method {
     Rows,
     /// Each row is turned round straight into the framebuffer.
     Direct,
+    /// As `Direct`, sixteen pixels at a time with the CPU's vector unit. Where
+    /// there is none it is `Direct`.
+    Neon,
     /// As `Rows`, but only the rows that differ from what the page already holds.
     Changed,
 }
 
 impl Method {
-    pub const ALL: [Method; 4] = [Method::Pixel, Method::Rows, Method::Direct, Method::Changed];
+    pub const ALL: [Method; 5] = [
+        Method::Pixel,
+        Method::Rows,
+        Method::Direct,
+        Method::Neon,
+        Method::Changed,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
             Method::Pixel => "pixel",
             Method::Rows => "rows",
             Method::Direct => "direct",
+            Method::Neon => "neon",
             Method::Changed => "changed",
         }
     }
 }
 
-/// The way the app presents: the one that measured fastest.
-pub const CHOSEN: Method = Method::Rows;
+/// The way the app presents: the one that measured fastest on the device, or
+/// the next fastest where the CPU has no vector unit.
+pub fn chosen() -> Method {
+    match turn::vector() {
+        Some(_) => Method::Neon,
+        None => Method::Direct,
+    }
+}
 
 /// Copies canvases into pages by one method.
 pub struct Copier {
     method: Method,
+    /// How `Neon` turns a row on this machine.
+    fastest: Turn,
     /// What each page holds, for `Changed`; empty until the page is first written.
     held: Vec<Vec<u32>>,
 }
@@ -69,6 +88,7 @@ impl Copier {
     pub fn new(method: Method) -> Copier {
         Copier {
             method,
+            fastest: turn::vector().unwrap_or(turn::scalar),
             held: Vec::new(),
         }
     }
@@ -94,11 +114,8 @@ impl Copier {
                         unsafe { std::ptr::write_volatile(to, *from) };
                     }
                 }
-                Method::Direct => {
-                    for (to, from) in target.iter_mut().zip(row.iter().rev()) {
-                        *to = *from;
-                    }
-                }
+                Method::Direct => turn::scalar(target, row),
+                Method::Neon => (self.fastest)(target, row),
                 Method::Rows | Method::Changed => {
                     if self.method == Method::Changed
                         && known
@@ -106,9 +123,7 @@ impl Copier {
                     {
                         continue;
                     }
-                    for (to, from) in line.iter_mut().zip(row.iter().rev()) {
-                        *to = *from;
-                    }
+                    turn::scalar(&mut line, row);
                     target.copy_from_slice(&line);
                 }
             }
@@ -156,7 +171,7 @@ impl Memory {
             fb: vec![0; shape.stride * shape.yres * shape.pages],
             shape,
             page: 0,
-            copier: Copier::new(CHOSEN),
+            copier: Copier::new(chosen()),
         }
     }
 

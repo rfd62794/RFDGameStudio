@@ -4,7 +4,7 @@ Goal: a steady 60 frames a second (16.7 ms a frame) with room for effects.
 
 ## Measuring
 
-`run.log` gives each frame as `draw_us`, `present_us`, `copy_us` (writing the frame into the page) and `pan_us` (asking the driver to show it, which may wait for the display).
+`run.log` gives each frame as `draw_us`, `present_us`, `copy_us` (writing the frame into the page) and `pan_us` (asking the driver to show it, which may wait for the display). On the device it also names the way of presenting in use (`present: neon`).
 
 The bench applies a script, then draws the screen it leads to N times for each way of presenting, and quits. On the device, from the app folder:
 
@@ -17,12 +17,33 @@ With `--headless` it runs on a PC, writing into memory. Each line reads `bench <
 | Variant | What it does |
 |---|---|
 | `pixel` | one volatile write per pixel: the host's first way, kept as the baseline |
-| `rows` | each row turned round in a cached buffer, then copied whole: **what the app uses** |
-| `direct` | each row turned round straight into the framebuffer |
+| `rows` | each row turned round in a cached buffer, then copied whole |
+| `direct` | each row turned round straight into the framebuffer: **what the app uses on a CPU without NEON** |
+| `neon` | as `direct`, 16 pixels at a time with the CPU's vector unit: **what the app uses on the device** |
 | `changed` | as `rows`, copying only rows that differ from what the page holds |
 | `+thread` | drawing on one core while the other presents the frame before |
 
+## Device numbers, November 29, 2026
+
+Mini Plus on stock firmware 202306282128, `ondemand` governor, the stock menu still running, 600 pixels a row by 480 rows turned round into `/dev/fb0`. Bench of 300 frames a variant on the Chimera Wilds screen (`--seed 2 --script confirm`), two runs, average `copy_us` of the four serial results (moving and still, both runs):
+
+| Variant | copy, microseconds | range of the four |
+|---|---|---|
+| `neon` | 1899 | 1854 to 1981 |
+| `pixel` | 3343 | 3283 to 3400 |
+| `direct` | 3392 | 3359 to 3427 |
+| `rows` (the app's way until this change) | 4156 | 4114 to 4200 |
+| `changed` | 6883 | 6738 to 7027 |
+
+In the app, where one frame follows a button press and the CPU may be clocked down, the median `copy_us` went from about 5900 (`rows`, 15 frames) to about 2060 (`neon`, 28 frames).
+
+Frames a second in the bench did not change in a way the runs can show: 54 to 56 for every serial variant but `changed`, because drawing takes about 10 ms and the pan waits for the display. With a second core presenting (`neon+thread`) it was 58 to 59. The app does not use the thread.
+
+The copy is checked pixel for pixel: `build.ps1 -Test` runs its tests as built for the device's CPU under an emulator, the same test binary passed on the device, and a screen capture of the running app matched a headless render of the same seed and buttons in every pixel.
+
 ## PC numbers, November 28, 2026
+
+These were taken before `neon` was added.
 
 Release build in the build container on the laptop, median of three runs of 600 frames, moving figures, microseconds on average. The PC writes into ordinary cached memory and never waits for a display, so **these do not predict the device**; they show that the code works and what drawing costs relative to copying.
 
@@ -39,7 +60,7 @@ Release build in the build container on the laptop, median of three runs of 600 
 | | changed | 526 | 1614 | 286 |
 | | rows+thread | 614 | 1595 | 258 |
 
-On the PC, copying is a small part of a frame and the copy variants differ by about as much as run-to-run noise; `rows` is not faster there. A second core gained 7 to 30 per cent. The device's framebuffer is not ordinary cached memory, so the choice of copy, the thread and the changed-rows idea are to be settled by the device bench; what does not measure faster there should be removed. The app does not use the thread or `changed`.
+On the PC, copying is a small part of a frame and the copy variants differ by about as much as run-to-run noise; `rows` is not faster there. A second core gained 7 to 30 per cent. The device's framebuffer is not ordinary cached memory, so the device bench above settles the choice of copy. `rows` and `changed` did not measure faster there and are candidates for removal; the app uses neither.
 
 ## The 2D engine (`mi_gfx`), not used
 

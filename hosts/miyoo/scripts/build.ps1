@@ -1,4 +1,5 @@
-# Builds the host in Docker. -Test runs the PC-side headless tests and clippy;
+# Builds the host in Docker. -Test runs the PC-side headless tests, the tests of
+# the frame copy as built for the device's CPU (under an emulator) and clippy;
 # -Package also assembles the device app folder in hosts/miyoo/out/App/. It
 # first refuses any sprite that sprites/approved.json does not list as it is.
 # -UpdateGolden rewrites tests/golden/step-*.png from the PC headless run;
@@ -39,6 +40,10 @@ if ($UpdateGolden) {
 }
 if ($Test) {
     Invoke-Checked { docker @run cargo test --locked }
+    # The vector copy exists only for the device's CPU.
+    Invoke-Checked {
+        docker @run cargo test --locked --release --target armv7-unknown-linux-gnueabihf --bin miyoo-host '--' turn:: present::
+    }
     Invoke-Checked { docker @run cargo clippy --locked --all-targets -- -D warnings }
     Invoke-Checked { docker @run cargo clippy --locked --target armv7-unknown-linux-gnueabihf -- -D warnings }
 }
