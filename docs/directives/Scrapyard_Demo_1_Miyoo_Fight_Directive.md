@@ -9,7 +9,7 @@ STOP and write why in the Status row.
 
 **Read first:** `AGENTS.md`, `docs/superpowers/specs/2026-11-29-chimera-scrapyard-demo-design.md`
 (sections 4, 5.1 and 10), `games/chimera_scrapyard/logic.lua`, `data.yaml`, `systems.yaml`,
-`hosts/miyoo/README.md`, `hosts/miyoo/screens/chimera_scrapyard.lua`, `hosts/miyoo/src/battle_view.rs`,
+`hosts/miyoo/README.md`, `hosts/miyoo/screens/chimera_scrapyard.lua`, `hosts/core/src/battle_view.rs`,
 `battle.rs`, `battle_screen_tests.rs`, `hosts/miyoo/tests/`.
 
 ## 1. Why this exists
@@ -25,7 +25,7 @@ each item at your base, and report any already handled.
 
 1. `tests/test_miyoo_scrapyard_screen.py` <!-- new: tests/test_miyoo_scrapyard_screen.py -->
 2. `hosts/miyoo/screens/chimera_scrapyard.lua`
-3. `hosts/miyoo/src/battle_screen_tests.rs`, `hosts/miyoo/tests/scrapyard.rs`, `golden.rs`,
+3. `hosts/core/src/battle_screen_tests.rs`, `hosts/miyoo/tests/scrapyard.rs`, `golden.rs`,
    `golden_scrapyard/`
 4. Remove the stand-in: `hosts/miyoo/tests/fixtures/scrapyard_standin/`,
    `hosts/miyoo/tests/fixtures/standin_root.rs`
@@ -37,7 +37,7 @@ each item at your base, and report any already handled.
 ### 3.1 Python screen test first
 
 Load the game with `studio.loader.load_game_files("chimera_scrapyard")`, run engine source, logic and
-then the screen script in one lupa runtime, as `hosts/miyoo/src/contract.rs` does, and call
+then the screen script in one lupa runtime, as `hosts/core/src/contract.rs` does, and call
 `screen.new(data, ui)`, `screen.view`, `screen.handle`. Run it on `lupa.lua54` and the default
 runtime. Write one failing test per confirmed item, then a walk test: 50 fixed seeds of 400
 pseudo-random intents each (`focus_*`, `confirm`, `cancel`, `select`, `tab_prev`, `tab_next`),
@@ -78,7 +78,7 @@ Chimera Wilds still packages with `-Game chimera_wilds` and its goldens stay byt
 ## 4. What NOT to do
 
 No change under `games/`, `engine/`, `ts/`, or `hosts/miyoo/sprites/`. No change to
-`hosts/miyoo/src/` other than the test file named; if the host needs more, STOP and report. No
+`hosts/core/src/` other than the test file named; if the host needs more, STOP and report. No
 tutorial, title menu, zones, skill picker, sound or animation. No rule in the screen.
 
 ## 5. Verification

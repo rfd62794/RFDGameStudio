@@ -8,7 +8,7 @@ them. If `games/chimera_scrapyard/zones.lua` is missing, STOP and write why.
 
 **Read first:** `AGENTS.md`, `docs/superpowers/specs/2026-11-29-chimera-scrapyard-demo-design.md`
 (sections 4, 8, 10), `games/chimera_scrapyard/`, `hosts/miyoo/screens/chimera_scrapyard.lua`,
-`hosts/miyoo/src/`, and "Part B: handheld UI system" of
+`hosts/core/src/` (shared runtime; device-only code stays in `hosts/miyoo/src/`: device.rs, keys.rs, main.rs; PC window in `hosts/pc/`), and "Part B: handheld UI system" of
 `docs/directives/Shape_Art_Kit_And_Handheld_UI_Directive.md` if it is on the base (layouts and focus
 rules only; build no art kit).
 
@@ -20,7 +20,7 @@ device shows only one fight. The owner asked to select a zone with its risk for 
 ## 2. Scope
 
 1. `hosts/miyoo/screens/chimera_scrapyard.lua`
-2. `hosts/miyoo/src/` (new panel kinds, a `tick` intent)
+2. `hosts/core/src/` (shared runtime; device-only code stays in `hosts/miyoo/src/`: device.rs, keys.rs, main.rs; PC window in `hosts/pc/`) (new panel kinds, a `tick` intent)
 3. `tests/test_miyoo_scrapyard_screen.py`, host tests, Scrapyard scenarios and goldens,
    `hosts/miyoo/README.md`
 

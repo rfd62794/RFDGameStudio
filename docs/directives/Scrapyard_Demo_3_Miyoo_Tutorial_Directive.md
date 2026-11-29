@@ -8,7 +8,7 @@ If `engine/systems/tutorial.lua` is missing, STOP and write why in the Status ro
 
 **Read first:** `AGENTS.md`, `docs/superpowers/specs/2026-11-29-chimera-scrapyard-demo-design.md`
 (sections 8 and 11), `engine/systems/tutorial.lua`, `games/chimera_scrapyard/`,
-`hosts/miyoo/screens/chimera_scrapyard.lua`, `hosts/miyoo/src/contract.rs`, `battle_view.rs`,
+`hosts/miyoo/screens/chimera_scrapyard.lua`, `hosts/core/src/contract.rs`, `battle_view.rs`,
 `battle.rs`, `render.rs`, `main.rs`, `host.rs`.
 
 ## 1. Why this exists
@@ -26,7 +26,7 @@ and a win on turn 6.
 3. `tests/test_chimera_scrapyard_tutorial.py` <!-- new: tests/test_chimera_scrapyard_tutorial.py -->
    and `tests/test_miyoo_scrapyard_screen.py`
 4. `hosts/miyoo/screens/chimera_scrapyard.lua`
-5. `hosts/miyoo/src/`: view parsing, layout and drawing of the overlay and greyed buttons
+5. `hosts/core/src/` (shared runtime; device-only code stays in `hosts/miyoo/src/`: device.rs, keys.rs, main.rs; PC window in `hosts/pc/`): view parsing, layout and drawing of the overlay and greyed buttons
 6. Host tests, the Scrapyard scenario and goldens, `hosts/miyoo/README.md`
 
 ## 3. The work

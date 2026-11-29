@@ -8,7 +8,7 @@ in `games/chimera_scrapyard/data.yaml`, STOP and write why.
 
 **Read first:** `AGENTS.md`, `hosts/miyoo/sprites/README.md`, `ts/tools/miyoo-sprites.ts`,
 `ts/tools/miyoo-art/`, `ts/tools/miyoo-brand-jobs.ts`, `hosts/miyoo/scripts/sprites.ps1`,
-`contact_sheet.py`, `hosts/miyoo/tests/sprites.rs`, `approval.rs`, `hosts/miyoo/src/sprites.rs`,
+`contact_sheet.py`, `hosts/miyoo/tests/sprites.rs`, `approval.rs`, `hosts/core/src/sprites.rs`,
 and "Build budget and art gate" in
 `docs/directives/Chimera_Scrapyard_Zones_And_Path_Directive.md`.
 
