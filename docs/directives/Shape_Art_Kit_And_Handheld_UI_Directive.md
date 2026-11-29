@@ -186,6 +186,60 @@ The `art` tool gains `--tier`, reports bytes per item per layer, and `art conver
 own drawings and licensed non-AI art (pixel art into palette and runs without loss; flat art into
 polygons, recording source and licence). AI-generated images are never converted.
 
+## Part E: assets as data, for 2D and 3D
+
+Owner, 2026-11-28: "It's not a matter of Image Storage, it becomes a matter of repeatability for
+reusable Cheap 2D/3D Components of varying quality and graphical expense, assets as YAML, or some
+other method, is invaluable, and can be improved over time."
+
+This part governs Parts A to D where they differ: **an asset is a data file; code only implements
+forms and renderers.**
+
+### Format
+
+YAML is the authored source, checked against a schema and compiled to JSON that hosts read.
+
+```yaml
+asset: creature/fox
+version: 3
+skeleton:
+  root: {at: [0, 0, 0]}
+  neck: {parent: root, at: [0, 10, 4]}
+parts:
+  - {id: body, joint: root, form: {type: ellipsoid, size: [12, 9, 14]}, paint: fur, tier: q0}
+  - {id: tail, joint: root, form: {type: taper, from: [0, 2, -6], to: [0, 9, -15], radii: [3, 1]}, paint: fur, tier: q0}
+  - {id: whiskers, joint: neck, view2d: {type: lines, points: [[4, 0], [9, 1]]}, paint: ink, tier: q3}
+palettes: {default: {fur: "#e8702a", ink: "#05070c"}}
+poses: {idle: {}, alert: {neck: {rotate: [-12, 0, 0]}}}
+```
+
+- **Forms** have a 2D and a 3D meaning: box, ellipsoid, taper, extruded polygon, lathe. Existing
+  box models are the box case.
+- **2D-only layers** (`view2d`) hold outlines and detail a projection cannot give. A flat asset may
+  use only these and then has no 3D output.
+- Parts reuse other assets by id, so a head, wheel or door is made once.
+
+### Cost tiers (starting limits per asset; measure, then adjust; tests enforce)
+
+| Tier | 2D shapes | 3D triangles |
+|---|---|---|
+| q0 | 12 | 60 |
+| q1 | 30 | 200 |
+| q2 | 80 | 600 |
+| q3 | 250 | 2,000 |
+| q4 | 600 | 8,000 |
+
+Each build reports shapes, triangles, bytes and draw time per asset and tier. A device declares the
+highest tier it affords.
+
+### Repeatable and improvable
+
+- Same data, tool version and seed give identical output.
+- A game lists assets in `art.yaml`; `art.lock` pins version and checksum. Nothing changes in a
+  game until it takes the update.
+- `art diff` shows old and new side by side at every tier; the controller checks it by eye.
+- Improving a form or renderer upgrades every asset that uses it, through the same diff and check.
+
 ## What NOT to do
 
 No game rules in a host. No imported art without the licence rule and a visual check. No AI
