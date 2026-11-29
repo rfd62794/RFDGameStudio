@@ -13,7 +13,7 @@ param(
     [switch]$Dev,
     # Where -Package puts the app folder, relative to hosts/miyoo.
     [string]$PackageRoot = "out/App",
-    [string]$Game = "chimera_wilds"
+    [string]$Game = "chimera_scrapyard"
 )
 $ErrorActionPreference = "Stop"
 $HostDir = Split-Path $PSScriptRoot -Parent
