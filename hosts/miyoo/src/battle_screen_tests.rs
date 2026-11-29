@@ -1,9 +1,5 @@
 //! The battle and inspect screens as the Scrapyard screen script gives them,
-//! driven by its buttons against the STAND-IN rules, for every mix of parts on
-//! both sides.
-
-use std::path::PathBuf;
-use std::sync::atomic::{AtomicUsize, Ordering};
+//! driven by its buttons on the game's own rules, with every part on both sides.
 
 use super::*;
 use crate::battle_view::Panel;
@@ -11,14 +7,7 @@ use crate::contract::{self, Session};
 use crate::layout::Mark;
 use crate::sprites::Sprites;
 use crate::layout::{self, screen_tests as shared};
-
-#[allow(dead_code)]
-mod standin {
-    include!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/fixtures/standin_root.rs"
-    ));
-}
+use yaml_rust2::{Yaml, YamlLoader};
 
 /// Intents that walk the menu, both lists, every target, the events of two
 /// turns, and back.
@@ -32,21 +21,60 @@ const WALK: &[&str] = &[
 ];
 
 fn session() -> Session {
-    static NEXT: AtomicUsize = AtomicUsize::new(0);
-    let name = format!(
-        "miyoo-standin-{}-{}",
-        std::process::id(),
-        NEXT.fetch_add(1, Ordering::Relaxed)
-    );
-    let root: PathBuf = standin::standin_root(&std::env::temp_dir().join(name));
-    let session = contract::load(&root, &shared::host().join("screens"), "chimera_scrapyard", 1)
-        .expect("the game loads");
-    std::fs::remove_dir_all(&root).expect("root removed");
-    session
+    contract::load(
+        &shared::host().join("../.."),
+        &shared::host().join("screens"),
+        "chimera_scrapyard",
+        1,
+    )
+    .expect("the game loads")
 }
 
+fn yaml(path: &str) -> Yaml {
+    let text = std::fs::read_to_string(shared::host().join(path)).expect(path);
+    YamlLoader::load_from_str(&text).expect(path).remove(0)
+}
+
+/// A bounded sample of creatures from the parts that have both art and rules:
+/// enough that every part is worn, and one with the longest name in each slot.
+/// The first is the creature a run starts with.
 fn mixes() -> Vec<Vec<String>> {
-    shared::combinations(&shared::host().join("../../games/chimera_wilds/data.yaml"))
+    let data = yaml("../../games/chimera_scrapyard/data.yaml");
+    let drawn = yaml("sprites/layout.json");
+    let slots: Vec<Vec<(String, usize)>> = data["part_slots"]
+        .as_vec()
+        .expect("slots")
+        .iter()
+        .map(|slot| {
+            data["parts"]
+                .as_vec()
+                .expect("parts")
+                .iter()
+                .filter(|part| part["slot"] == *slot)
+                .filter_map(|part| {
+                    let id = part["id"].as_str().expect("id");
+                    let name = part["name"].as_str().expect("name");
+                    (!drawn["parts"][id].is_badvalue()).then(|| (id.to_string(), name.len()))
+                })
+                .collect()
+        })
+        .collect();
+    let most = slots.iter().map(Vec::len).max().expect("slots");
+    let mut all: Vec<Vec<String>> = (0..most)
+        .map(|n| slots.iter().map(|options| options[n % options.len()].0.clone()).collect())
+        .collect();
+    all.push(
+        slots
+            .iter()
+            .map(|options| options.iter().max_by_key(|o| o.1).expect("a part").0.clone())
+            .collect(),
+    );
+    for options in &slots {
+        for (id, _) in options {
+            assert!(all.iter().any(|mix| mix.contains(id)), "{id} is never worn");
+        }
+    }
+    all
 }
 
 /// Puts the screen at the menu of a fight between creatures of these parts, with
@@ -62,25 +90,27 @@ fn show(session: &Session, mine: &[String], theirs: &[String], phase: &str, heal
                      by_id[part.id] = part
                    end
                  end
-                 local function creature(ids)
-                   local parts = {}
+                 local function dress(creature, ids)
                    for i, id in ipairs(ids) do
                      local part = {}
                      for k, v in pairs(assert(by_id[id], id)) do part[k] = v end
-                     part.left = {}
-                     for k, v in pairs(by_id[id].left) do part.left[k] = v end
+                     part.uses = {}
+                     for k, v in pairs(by_id[id].uses) do part.uses[k] = v end
                      part.health = part.max_health * health // 100
-                     part.destroyed = part.health <= 0
-                     parts[s.slots[i]] = part
+                     part.is_destroyed = part.health <= 0
+                     creature.parts[s.slots[i]] = part
                    end
-                   local core = 60 + parts.chest.endurance
-                   return { parts = parts, core = math.max(1, core * health // 100), core_max = core }
+                   creature.core_max = 60 + creature.parts.chest.endurance
+                   creature.core = math.max(1, creature.core_max * health // 100)
                  end
-                 s.run.player, s.run.foe = creature(mine), creature(theirs)
-                 s.run.phase, s.run.salvaged, s.rivals = phase, false, 999
-                 s.run.skills = { patch = 2, overclock = 2 }
+                 s.run = begin_fight(new_run(1)).state
+                 dress(s.run.player, mine)
+                 dress(s.run.foe, theirs)
+                 s.run.phase, s.rivals = phase, 999
                  s.mode = ({ fight = "menu", won = "salvage", lost = "lost" })[phase]
+                 if phase == "won" and #fight_status(s.run).salvageable == 0 then s.mode = "won" end
                  s.cursor, s.pick, s.inspect, s.queue = 1, 1, nil, {}
+                 s.names, s.refusal, s.offer, s.action = {}, nil, nil, nil
                end"#,
         )
         .eval()
@@ -175,9 +205,9 @@ fn check(session: &Session, sprites: &Sprites, what: &str) {
 fn every_screen_of_a_fight_fits_for_every_mix_on_both_sides() {
     let (session, sprites) = (session(), shared::sprites());
     let mixes = mixes();
-    assert_eq!(mixes.len(), 36, "the game's parts changed");
     for (i, mine) in mixes.iter().enumerate() {
-        let theirs = &mixes[mixes.len() - 1 - i];
+        // The next mix round, so each is seen on both sides.
+        let theirs = &mixes[(i + 1) % mixes.len()];
         show(&session, mine, theirs, "fight", 100);
         for (step, intent) in WALK.iter().enumerate() {
             session.handle(intent).expect("intent");
@@ -287,7 +317,7 @@ fn the_chosen_target_is_marked_on_the_rival_and_the_core_once_it_is_chosen() {
     };
     assert!(shared::inside(Rect::new(*x - 16, *y - 16, 33, 33), HALVES[1]));
     let said: Vec<&str> = plan.texts.iter().map(|t| t.text.as_str()).collect();
-    assert!(said.contains(&"The core is not exposed."), "{said:?}");
+    assert!(said.contains(&"Core not exposed."), "{said:?}");
 }
 
 #[test]
@@ -413,6 +443,8 @@ fn a_win_offers_a_part_and_goes_on_to_the_next_rival() {
         assert_eq!(battle.mine.clip.as_deref(), Some("victory"));
         assert_eq!(battle.theirs.clip.as_deref(), Some("faint"));
         press(&session, &["confirm"]);
+        assert_eq!(message(&session), "Skill unlocked: Reboot.");
+        press(&session, &["confirm"]);
         assert_eq!(message(&session), "YOU WIN. Take a part?");
         press(&session, &["confirm"]);
         assert!(message(&session).starts_with("Fit the "), "{}", message(&session));
@@ -453,7 +485,7 @@ fn review_frames() {
         let png = canvas.to_png().expect("png");
         std::fs::write(dir.join(format!("{name}.png")), png).expect("frame written");
     };
-    let (mine, theirs) = (&mixes[9], &mixes[26]);
+    let (mine, theirs) = (&mixes[1], &mixes[mixes.len() - 1]);
     let fresh = || show(&session, mine, theirs, "fight", 100);
 
     fresh();
@@ -472,7 +504,7 @@ fn review_frames() {
     press(&session, &["focus_left", "focus_left", "focus_left"]);
     save("07-core-covered", None);
     fresh();
-    tweak(&session, "local c = s.run.foe.parts.chest; c.health = 0; c.destroyed = true");
+    tweak(&session, "local c = s.run.foe.parts.chest; c.health = 0; c.is_destroyed = true; s.run.foe.exposed = true");
     press(&session, &["confirm", "confirm", "focus_left"]);
     save("08-core-exposed", None);
     fresh();
@@ -496,7 +528,7 @@ fn review_frames() {
         &session,
         "for _, side in ipairs({ s.run.player, s.run.foe }) do
            for _, slot in ipairs({ 'left_arm', 'right_leg' }) do
-             side.parts[slot].health, side.parts[slot].destroyed = 0, true
+             side.parts[slot].health, side.parts[slot].is_destroyed = 0, true
            end
          end",
     );
@@ -509,7 +541,7 @@ fn review_frames() {
     tweak(&session, "s.run.player.core, s.run.player.core_max = 61, 100");
     read_until(&session, 1, "YOU WIN.");
     save("17-win", None);
-    press(&session, &["confirm"]);
+    press(&session, &["confirm", "confirm"]);
     save("18-salvage", None);
     press(&session, &["confirm"]);
     save("19-equip", None);
@@ -519,7 +551,7 @@ fn review_frames() {
     save("20-lose", None);
     fresh();
     save("21-quit-menu", Some(0));
-    for (n, (a, b)) in [(0, 35), (17, 4), (30, 13)].into_iter().enumerate() {
+    for (n, (a, b)) in [(0, 3), (2, 0), (3, 2)].into_iter().enumerate() {
         show(&session, &mixes[a], &mixes[b], "fight", 100);
         save(&format!("{}-mix", 22 + n), None);
     }

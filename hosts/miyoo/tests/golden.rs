@@ -1,20 +1,12 @@
 //! Pixel goldens: the PC headless run of each `scenario.txt` must give exactly
 //! the committed frames beside it. `UPDATE_GOLDEN=1` rewrites them.
-//! `tests/golden` is Chimera Wilds; `tests/golden_scrapyard` is the battle screen
-//! against the STAND-IN rules.
+//! `tests/golden` is Chimera Wilds; `tests/golden_scrapyard` is Chimera
+//! Scrapyard's battle screen.
 
 use std::collections::BTreeSet;
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-
-#[allow(dead_code)]
-mod standin {
-    include!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/fixtures/standin_root.rs"
-    ));
-}
 
 struct Image {
     width: u32,
@@ -41,12 +33,11 @@ fn wilds() -> Scenario {
     }
 }
 
-/// `name` keeps this caller's stand-in root apart from every other.
-fn scrapyard(name: &str) -> Scenario {
+fn scrapyard() -> Scenario {
     Scenario {
         dir: host().join("tests/golden_scrapyard"),
         game: "chimera_scrapyard",
-        root: standin::standin_root(&Path::new(env!("CARGO_TARGET_TMPDIR")).join(name)),
+        root: host().join("../.."),
     }
 }
 
@@ -222,7 +213,7 @@ fn frames_match_the_goldens() {
 
 #[test]
 fn battle_frames_match_the_goldens() {
-    check(&scrapyard("golden-root"), "golden-scrapyard");
+    check(&scrapyard(), "golden-scrapyard");
 }
 
 #[test]

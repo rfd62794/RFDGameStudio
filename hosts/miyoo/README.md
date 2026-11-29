@@ -12,7 +12,7 @@ Needs Docker. From the repository root:
 powershell -File hosts/miyoo/scripts/build.ps1 -Test -Package
 ```
 
-The app folder is written to `hosts/miyoo/out/App/RFDStudio/`. `-Test` runs the headless tests, then the tests of the frame copy as built for the device's CPU (under an emulator), then clippy for the PC and the device targets with warnings as errors.
+The app folder is written to `hosts/miyoo/out/App/RFDStudio/`. It holds one game: Chimera Scrapyard unless `-Game <id>` names another (`-Game chimera_wilds` for the supported one). `-Test` runs the headless tests, then the tests of the frame copy as built for the device's CPU (under an emulator), then clippy for the PC and the device targets with warnings as errors.
 
 ## Repeatable runs
 
@@ -64,9 +64,9 @@ The rolled chimera is drawn from the layers in `sprites/` (how they are made, wh
 
 `screens/chimera_scrapyard.lua` is a two-creature battle screen: yours on the left, the rival on the right as the front art mirrored. A core health bar and six part pips a side, one message line that tells events one at a time, and a bottom menu: Fight (moves two by two, with uses and source part), Skill and Inspect. Choosing a target rings that part on its creature (a diamond marks the core) and shows hit chance, part damage and core damage. SELECT opens one creature with its parts named; L and R switch sides. The screen holds no rules.
 
-It is written against the interface in the battle moves directive. **The real rules do not exist yet.** The tests run it against a small STAND-IN in `tests/fixtures/scrapyard_standin/`, which is not the game and is never packaged. The fields the screen assumes beyond the directive are listed at the top of the screen script. Animation tables are not read yet: each creature carries the name of the clip it should play.
+It runs on the rules in `games/chimera_scrapyard`; the calls and events it uses are listed at the top of the screen script. After a win a part can be salvaged and fitted, and the next rival follows. Nothing is saved: quitting ends the run. `tests/test_miyoo_scrapyard_screen.py` drives the screen on the rules from Python. Animation tables are not read yet: each creature carries the name of the clip it should play.
 
-Review frames of every state: `cargo test review_frames -- --ignored` writes them to `out/review/battle-states/`. Package another game with `build.ps1 -Package -Game <id>`.
+Review frames of every state: `cargo test review_frames -- --ignored` writes them to `out/review/battle-states/`.
 
 ## Install
 

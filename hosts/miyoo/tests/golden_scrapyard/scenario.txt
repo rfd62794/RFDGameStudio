@@ -1,6 +1,7 @@
-# The battle screen against the STAND-IN rules: the menu, the move list and its
-# second page, a target and the covered core, a turn told event by event, a
-# skill, both sides inspected, then quit. The step-NN.png files beside this one
-# are its frames. Rewrite them with: build.ps1 -UpdateGolden
-seed 7
-script confirm,focus_down,focus_down,focus_up,focus_up,confirm,focus_right,focus_left,focus_left,focus_right,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,focus_right,confirm,cancel,focus_right,confirm,tab_next,select,open_menu,focus_down,confirm
+# A whole fight on the game's rules: the menu, both move pages, a target and the
+# covered core, a skill, both sides inspected, a self move, turns told event by
+# event to a win, a part salvaged and fitted, the next rival, then quit. The
+# step-NN.png files beside this one are its frames. Rewrite them with:
+# build.ps1 -UpdateGolden
+seed 219
+script confirm,focus_down,focus_down,focus_up,focus_up,confirm,focus_left,confirm,cancel,cancel,focus_right,confirm,focus_right,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,select,tab_next,select,confirm,focus_down,focus_right,confirm,confirm,confirm,confirm,confirm,confirm,confirm,focus_down,focus_right,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,focus_right,confirm,confirm,confirm,confirm,confirm,confirm,confirm,focus_down,focus_right,confirm,confirm,confirm,confirm,confirm,confirm,confirm,focus_down,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,focus_down,confirm,confirm,confirm,confirm,confirm,confirm,confirm,focus_right,focus_left,confirm,confirm,open_menu,focus_down,confirm
