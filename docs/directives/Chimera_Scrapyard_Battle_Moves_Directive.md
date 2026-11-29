@@ -99,3 +99,28 @@ of the time by the best simple strategy.
 ## Report
 
 Pull request body: test tails, win rate, move usage, numbers changed from this document and why.
+
+## Fix first: findings from the stage 1 review (head 0b6e3ddc, pull request 297)
+
+Blockers:
+
+1. **The web plays different fights.** The browser runs fengari with 32-bit integers, so the
+   random-number multiplications in `games/chimera_scrapyard/logic.lua` and
+   `engine/systems/combat.lua` wrap. Split the multiplication as `games/shoal/state.lua` does, and
+   pin expected values in tests run on both the native runtime and fengari.
+2. **Unlimited healing mid-fight.** `equip` has no phase check, so swapping a bagged part restores
+   health for free. Refuse `equip`, `salvage` and `begin_fight` outside their phases; a swapped out
+   part keeps its damage.
+3. `docs/children.json` is stale: regenerate with `uv run python -m studio.demos index`.
+
+Also:
+
+- Purity tests must be able to fail: check for mutation inside Lua, not on copied Python tables.
+- The turn limit must not make a full-health side lose arbitrarily: decide by remaining core
+  health share, report the reason, and expose the limit.
+- The rules, not the screen, answer: legal moves, salvageable slots, phase, glance chance, turn
+  limit and fight-over reason. `salvage` and `equip` return an event or a refusal reason, and a
+  taken slot is recorded.
+- `begin_fight` is part of the interface.
+- One further full-suite test, `test_real_repo_problems_are_strings_and_flag_known_gaps`, failed on
+  an older base. Merge current `origin/main` first; if it still fails, fix it when small or report.
