@@ -61,7 +61,7 @@ Checked November 29, 2026 after `git fetch`.
 |---|---|---|
 | Battle rules: 12 parts, 13 moves, 4 skills, part and core health, salvage, equip | PR 303, head `9ed7599d` | Draft. Independent review: approve, conditional on a clean full suite |
 | Stage 1 rules | PR 297 | Draft, superseded by 303 |
-| Miyoo host, sprites for 12 parts in 3 poses, dev reload, Scrapyard battle screen | PR 301, head `d4893278` | Open. Newer host layout work is in progress on that branch |
+| Miyoo host, sprites for 12 parts in 3 poses, dev reload, Scrapyard battle screen | PR 301, head `a3a6ed4f` | Open. Moved from `d4893278` during this work: layout and speed changes in the host, screen script unchanged |
 | Framework core, `studio.dev`, contract suite | PR 302, head `7e27f097` | Draft. Independent review: approve |
 | Animation, effects engines | PR 298, PR 299 | Draft. Independent review: approve |
 | Zones, path, parts catalogue, budget, art gate | branch docs/directive-chimera-scrapyard-zones | Directive only, nothing built |
@@ -357,7 +357,7 @@ Where this document differs from Zones and Path, this governs once approved:
 |---|---|
 | Risk assessment too slow (5.2) | directive 5 optimises first; stops with figures if the budget cannot be met |
 | Fights too long for a 30 minute run | open question 1; run turn budget test in directive 8 |
-| Host layout changing under the overlay | directive 3 reads the current constants; never two builders in `hosts/miyoo` |
+| Host layout changing under the overlay (it changed on November 29: safe margin, four panel lines) | directive 3 reads the current constants; never two builders in `hosts/miyoo` |
 | Device speed with 30 parts of sprites | directive 6 reports load size; the controller measures on device |
 | Host builds need Docker | the controller confirms Docker and the build image before approving 1, 3, 6, 7, 9 |
 

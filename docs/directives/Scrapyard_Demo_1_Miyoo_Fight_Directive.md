@@ -41,7 +41,8 @@ then the screen script in one lupa runtime, as `hosts/miyoo/src/contract.rs` doe
 `screen.new(data, ui)`, `screen.view`, `screen.handle`. Run it on `lupa.lua54` and the default
 runtime. Write one failing test per confirmed item, then a walk test: 50 fixed seeds of 400
 pseudo-random intents each (`focus_*`, `confirm`, `cancel`, `select`, `tab_prev`, `tab_next`),
-asserting no error, every message at most 39 characters, every panel line at most 39, and that the
+asserting no error, every message at most 39 characters, at most 4 panel lines of at most 39 (the
+host's limit at `a3a6ed4f`; read `battle.rs` for the current one), and that the
 walk reaches a win, a loss, a salvage and a refit at least once across the seeds.
 
 ### 3.2 Screen
