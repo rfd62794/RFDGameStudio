@@ -1,0 +1,25 @@
+engine_version: "1.0"
+engine_systems:
+  - combat
+  - inventory
+
+systems:
+  - id: run
+    description: "Run setup, foe generation and part management (salvage and equip)"
+    functions:
+      - new_run
+      - generate_foe
+      - begin_fight
+      - salvage
+      - equip
+  - id: fight
+    description: "Turn-based part combat: previews, turns and fight end checks"
+    functions:
+      - preview_attack
+      - take_turn
+
+entities:
+  creature:
+    description: "Six-slot creature; the player's persists, a foe is disposed after one fight"
+    systems: [run, fight]
+    schema_ref: data.yaml#parts

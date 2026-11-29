@@ -17,8 +17,10 @@
 -- defender: { armor, defense_rating }
 -- Returns: { raw_damage, blocked, penetrated }
 function calculate_damage(attacker, defender)
-  -- Stub — implement when BattleBots is ported
-  error("calculate_damage: not implemented for this game")
+  local raw = math.max(0, attacker.attack_power or 0)
+  local armor = math.max(0, (defender.armor or 0) + (defender.defense_rating or 0))
+  local blocked = math.min(raw, armor)
+  return { raw_damage = raw, blocked = blocked, penetrated = raw - blocked }
 end
 
 -- Apply damage to a bot part.
@@ -26,8 +28,12 @@ end
 -- damage: number
 -- Returns: updated_part (pure — does not mutate input)
 function apply_damage(part, damage)
-  -- Stub — implement when BattleBots is ported
-  error("apply_damage: not implemented for this game")
+  local out = {}
+  for k, v in pairs(part) do out[k] = v end
+  local health = math.max(0, (part.health or 0) - math.max(0, damage or 0))
+  out.health = health
+  out.is_destroyed = health <= 0
+  return out
 end
 
 -- ============================================================
@@ -38,10 +44,22 @@ end
 -- attacker: { accuracy, speed }
 -- defender: { agility, speed }
 -- seed: RNG seed (from runtime)
--- Returns: { hit=bool, glancing=bool }
+-- Chance (percent, clamped 5..95) = accuracy - agility + (attacker speed - defender speed) // 4.
+-- The roll (1..100) comes only from the seed, so the same inputs give the same result.
+-- A hit within the top fifth of the chance band is glancing (hit=true, glancing=true).
+-- Returns: { hit=bool, glancing=bool, chance=int, roll=int }
 function resolve_hit(attacker, defender, seed)
-  -- Stub — implement when BattleBots is ported
-  error("resolve_hit: not implemented for this game")
+  local chance = (attacker.accuracy or 0) - (defender.agility or 0)
+    + ((attacker.speed or 0) - (defender.speed or 0)) // 4
+  chance = math.floor(math.max(5, math.min(95, chance)))
+  local x = math.floor(seed or 0) % 2147483648
+  for _ = 1, 3 do
+    x = (x * 1103515245 + 12345) % 2147483648
+  end
+  local roll = (x // 65536) % 100 + 1
+  local hit = roll <= chance
+  local glancing = hit and roll > (chance * 4) // 5
+  return { hit = hit, glancing = glancing, chance = chance, roll = roll }
 end
 
 -- ============================================================
