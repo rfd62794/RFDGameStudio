@@ -3,5 +3,7 @@ Dockerfile text eol=lf
 package/** text eol=lf
 tests/golden/*.txt text eol=lf
 tests/golden/*.png binary
+tests/golden_scrapyard/*.txt text eol=lf
+tests/golden_scrapyard/*.png binary
 sprites/*.png binary
 sprites/*.json text eol=lf

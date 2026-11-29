@@ -1,0 +1,6 @@
+# The battle screen against the STAND-IN rules: the menu, the move list and its
+# second page, a target and the covered core, a turn told event by event, a
+# skill, both sides inspected, then quit. The step-NN.png files beside this one
+# are its frames. Rewrite them with: build.ps1 -UpdateGolden
+seed 7
+script confirm,focus_down,focus_down,focus_up,focus_up,confirm,focus_right,focus_left,focus_left,focus_right,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,focus_right,confirm,cancel,focus_right,confirm,tab_next,select,open_menu,focus_down,confirm

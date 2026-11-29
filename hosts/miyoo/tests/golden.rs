@@ -1,10 +1,20 @@
-//! Pixel goldens: the PC headless run of `tests/golden/scenario.txt` must give
-//! exactly the committed frames. `UPDATE_GOLDEN=1` rewrites them.
+//! Pixel goldens: the PC headless run of each `scenario.txt` must give exactly
+//! the committed frames beside it. `UPDATE_GOLDEN=1` rewrites them.
+//! `tests/golden` is Chimera Wilds; `tests/golden_scrapyard` is the battle screen
+//! against the STAND-IN rules.
 
 use std::collections::BTreeSet;
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+
+#[allow(dead_code)]
+mod standin {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/standin_root.rs"
+    ));
+}
 
 struct Image {
     width: u32,
@@ -16,8 +26,28 @@ fn host() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
-fn golden_dir() -> PathBuf {
-    host().join("tests/golden")
+/// A scenario and its frames, and the game it runs.
+struct Scenario {
+    dir: PathBuf,
+    game: &'static str,
+    root: PathBuf,
+}
+
+fn wilds() -> Scenario {
+    Scenario {
+        dir: host().join("tests/golden"),
+        game: "chimera_wilds",
+        root: host().join("../.."),
+    }
+}
+
+/// `name` keeps this caller's stand-in root apart from every other.
+fn scrapyard(name: &str) -> Scenario {
+    Scenario {
+        dir: host().join("tests/golden_scrapyard"),
+        game: "chimera_scrapyard",
+        root: standin::standin_root(&Path::new(env!("CARGO_TARGET_TMPDIR")).join(name)),
+    }
 }
 
 /// A new, empty folder under `target/tmp`.
@@ -31,8 +61,8 @@ fn scratch(name: &str) -> PathBuf {
 }
 
 /// The seed `scenario.txt` fixes, so the test follows the file and cannot drift.
-fn scenario_seed() -> String {
-    let text = fs::read_to_string(golden_dir().join("scenario.txt")).expect("scenario file");
+fn scenario_seed(scenario: &Scenario) -> String {
+    let text = fs::read_to_string(scenario.dir.join("scenario.txt")).expect("scenario file");
     text.lines()
         .find_map(|line| line.trim().strip_prefix("seed "))
         .expect("the scenario names a seed")
@@ -40,17 +70,18 @@ fn scenario_seed() -> String {
         .to_string()
 }
 
-fn render(frames: &Path) -> String {
+fn render(scenario: &Scenario, frames: &Path) -> String {
     let out = Command::new(env!("CARGO_BIN_EXE_miyoo-host"))
         .arg("--headless")
         .arg("--root")
-        .arg(host().join("../.."))
+        .arg(&scenario.root)
+        .args(["--game", scenario.game])
         .arg("--screens")
         .arg(host().join("screens"))
         .arg("--sprites")
         .arg(host().join("sprites"))
         .arg("--harness")
-        .arg(golden_dir().join("scenario.txt"))
+        .arg(scenario.dir.join("scenario.txt"))
         .arg("--frames")
         .arg(frames)
         .output()
@@ -166,21 +197,32 @@ fn copy_steps(from: &Path, to: &Path) {
     }
 }
 
-#[test]
-fn frames_match_the_goldens() {
-    let (actual, diffs) = (scratch("golden-actual"), scratch("golden-diff"));
-    let log = render(&actual);
-    let seed = format!("seed {}", scenario_seed());
+/// Renders the scenario and compares it with its goldens, or rewrites them.
+fn check(scenario: &Scenario, name: &str) {
+    let actual = scratch(&format!("{name}-actual"));
+    let diffs = scratch(&format!("{name}-diff"));
+    let log = render(scenario, &actual);
+    let seed = format!("seed {}", scenario_seed(scenario));
     assert!(log.lines().any(|line| line.ends_with(&seed)), "{log}");
     assert!(log.contains("quit"), "the scenario ends by quitting: {log}");
     if std::env::var("UPDATE_GOLDEN").is_ok_and(|v| v == "1") {
-        for name in step_names(&golden_dir()) {
-            fs::remove_file(golden_dir().join(name)).expect("old golden removed");
+        for frame in step_names(&scenario.dir) {
+            fs::remove_file(scenario.dir.join(frame)).expect("old golden removed");
         }
-        copy_steps(&actual, &golden_dir());
+        copy_steps(&actual, &scenario.dir);
     }
-    let problems = compare(&golden_dir(), &actual, &diffs);
+    let problems = compare(&scenario.dir, &actual, &diffs);
     assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+#[test]
+fn frames_match_the_goldens() {
+    check(&wilds(), "golden");
+}
+
+#[test]
+fn battle_frames_match_the_goldens() {
+    check(&scrapyard("golden-root"), "golden-scrapyard");
 }
 
 #[test]
@@ -188,7 +230,7 @@ fn one_changed_pixel_fails_and_writes_a_diff_image() {
     // The frames are rendered here, so this test does not race an update of the goldens.
     let (expected, changed) = (scratch("changed-expected"), scratch("changed-actual"));
     let diffs = scratch("changed-diff");
-    render(&expected);
+    render(&wilds(), &expected);
     copy_steps(&expected, &changed);
     let target = changed.join("step-00.png");
     let mut image = decode(&target);
@@ -210,7 +252,7 @@ fn one_changed_pixel_fails_and_writes_a_diff_image() {
 fn a_missing_and_an_extra_frame_fail() {
     let (expected, changed) = (scratch("count-expected"), scratch("count-actual"));
     let diffs = scratch("count-diff");
-    render(&expected);
+    render(&wilds(), &expected);
     copy_steps(&expected, &changed);
     fs::rename(changed.join("step-00.png"), changed.join("step-99.png")).expect("renamed");
 
