@@ -4,28 +4,28 @@
 
 **Depends on:** `docs/directives/Miyoo_Render_Harness_Directive.md`, `docs/adr/ADR-025-shared-core-many-hosts.md` (base commit `677970f3`).
 
-**Read first:** `AGENTS.md`, `hosts/miyoo/README.md`, `ts/src/engine/paperDoll/chimeraSvgCreatureRenderer.tsx`.
+**Read first:** `AGENTS.md`, `hosts/miyoo/README.md`, `hosts/miyoo/sprites/README.md`, `ts/tools/miyoo-art/`.
 
 ## 0. State on 2026-11-28
 
 **Done**
 
-- Layers generated from the studio's paper doll and committed under `hosts/miyoo/sprites/`; a second build gives the same 40 files.
-- The host composites them: the rolled parts, a part-by-part reveal, and a pose and panel colour for a win and a loss.
+- The golden test takes its seed from `scenario.txt`.
+- A planned screen layout: the figure in the middle at 256 x 320, each part's name beside it with a line to the part, one result line, two actions side by side. `src/layout.rs` holds the spacing as constants.
+- New code-drawn art for all twelve parts in three poses, replacing the paper-doll layers. No placeholders remain.
+- An approval gate: packaging fails for any sprite that `sprites/approved.json` does not list as it is.
 - An earlier side-view build was shown on the device. The owner reports it works and needs better art and spacing.
 
 **Not done**
 
-- `tests/golden.rs` fails: it still expects seed 42, and the scenario now says seed 2. The golden frames are the old text-only ones.
-- The unit, headless and sprite tests have not run. Clippy reported one lint, which was fixed; it has not run since.
-- The committed front view has not run on a device, and no package was built from it.
-- Two parts show placeholders (`chest_light`, `leg_sprint`).
+- The visual check of the new sprites. `approved.json` is empty, so no package can be built.
+- This layout and art have not run on a device.
 - Not pushed, not merged.
 
 **Next, in order**
 
-1. Make the golden test read the seed from `scenario.txt`, rebuild the goldens, and run every test.
-2. Better art and a planned screen layout.
+1. The controller checks the contact sheets and records approvals.
+2. Build the package and run the render check on the device.
 
 ## 1. Why this exists
 
@@ -33,12 +33,12 @@ The owner asked for true image rendering on the Miyoo: a paper doll that shows t
 
 ## 2. Scope
 
-- `ts/tools/miyoo-sprites.tsx` and `hosts/miyoo/tools/rasterize/` generate the PNG layers on the laptop, the same bytes every time. The paper doll sources are used as they are.
-- `hosts/miyoo/sprites/mapping.json` maps each part id in `games/chimera_wilds/data.yaml` to art, and says how well it matches.
-- The screen script chooses parts and pose. The host only composites: no game rules.
+- `ts/tools/miyoo-sprites.ts`, `ts/tools/miyoo-art/` and `hosts/miyoo/tools/rasterize/` generate the PNG layers on the laptop, the same bytes every time. Sprites come from shapes computed in code: no image model, no imported pictures.
+- `ts/tools/miyoo-art/parts.ts` gives each part id in `games/chimera_wilds/data.yaml` its art. `ts/src/` is unchanged.
+- The screen script chooses parts, names and pose. The host only lays out and composites: no game rules.
 - A reveal is a short, finite animation. There is no endless animation, so the screen is still when it is captured.
 
-Out of scope: new art, sound, other games.
+Out of scope: sound, other games, the studio-wide art kit and its quality tiers.
 
 ## 3. Verification
 
@@ -50,17 +50,18 @@ powershell -File hosts/miyoo/scripts/sprites.ps1 -Check
 powershell -File hosts/miyoo/scripts/build.ps1 -Test -Package
 ```
 
-Expected: the diff is empty; the sprites match; `cargo test` passes with 0 failed, including `sprites.rs` and `golden.rs`; the binary is a 32-bit ARM, statically linked executable.
+Expected: the diff is empty; the sprites match; `cargo test` passes with 0 failed, including `sprites.rs` and `golden.rs`; the binary is a 32-bit ARM, statically linked executable. `-Package` stops at the approval gate until every sprite is approved.
 
 ## 4. Completion criteria
 
 Done condition:
 
-- [ ] Every part id resolves to a picture for every pose, checked by a test (written, not run).
-- [ ] The figure shows the parts rolled, with a reveal and win and loss poses (built, not verified by tests).
-- [ ] Golden frames include the pictures; one changed pixel fails.
-- [x] Parts without matching art are marked on screen and listed.
+- [x] Every part id resolves to a picture for every pose, checked by a test.
+- [x] The figure shows the parts rolled, with a reveal and three different poses, checked by tests.
+- [x] Names overlap neither each other nor the figure for any of the 36 chimeras, checked by a test.
+- [x] Golden frames include the pictures; one changed pixel fails.
 - [x] `games/` and `engine/` unchanged.
+- [ ] The sprites pass the visual check and are recorded in `approved.json`.
 - [ ] The render check passes on the Miyoo Mini Plus, and draw times are recorded.
 
 ## 5. What NOT to do
@@ -94,4 +95,5 @@ Findings first (what shows, what differs), then evidence (test tail, preview ima
 
 **Status log**
 - 2026-11-28 20:10 · claude · none → Blocked: committed locally; waiting for the device run by the controller
+- 2026-11-28 · claude · Blocked: new layout and art committed locally; waiting for the visual check
 <!-- queue:end -->

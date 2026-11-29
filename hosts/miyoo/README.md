@@ -37,11 +37,17 @@ powershell -File hosts/miyoo/scripts/build.ps1 -UpdateGolden
 
 then look at every changed PNG before committing it. A device tool can run the same scenario on the Miyoo and compare its captures with these files.
 
+## The screen
+
+The spacing plan is a set of constants in `src/layout.rs`: a title bar with power, endurance and record; the creature in the middle on a 256 x 320 canvas; each part's name in a column beside it, with a thin line to the part; one result line; two actions side by side; a footer of hints. A test lays out every chimera in every pose with the longest strings and fails if a text box overlaps another or the figure, if anything leaves the screen, or if a line ends anywhere but on its own part.
+
 ## The figure
 
-The rolled chimera is drawn as a paper doll from the pictures in `sprites/` (how they are made, which part gets which picture, and their licence: `sprites/README.md`). The screen script chooses the parts and the pose; the host only composites. A new chimera appears part by part, then settles into a pose: beaten when the player wins, triumphant when the player loses. Moving the focus returns it to standing. The animation always ends, so a settled screen is still.
+The rolled chimera is drawn from the layers in `sprites/` (how they are made, which part gets which art, the visual check and their licence: `sprites/README.md`). The screen script chooses the parts and the pose; the host only composites. A new chimera appears part by part, then settles into a pose: beaten when the player wins, triumphant when the player loses. Moving the focus returns it to standing. The animation always ends, so a settled screen is still.
 
 `run.log` has one `anim` line per reveal step and one `frame` line per settled screen, each with its draw and present time. `--frames` writes the reveal steps as `anim-NN-K.png` beside `step-NN.png`.
+
+`-Package` refuses to build until every sprite is recorded as approved in `sprites/approved.json`.
 
 ## Install
 
@@ -51,6 +57,6 @@ Security: the stock firmware's network access is not protected. If you transfer 
 
 ## In the app
 
-D-pad moves focus, A confirms, B cancels, START or MENU opens the quit menu.
+D-pad moves focus (left and right between the two actions), A confirms, B cancels, START or MENU opens the quit menu.
 
 `launch.sh` always returns 0 to the stock menu. The app's real exit code is the last line of `run.log`.
