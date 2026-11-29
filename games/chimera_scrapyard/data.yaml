@@ -139,3 +139,40 @@ parts:
     power: 12
     speed: 35
     price: 60
+
+battle:
+  turn_limit: 60
+  core_base: 60
+  pass_pct: 20
+  chest_pass_pct: 50
+  destroy_core_cost: 10
+  ram:
+    id: ram
+    name: Ram
+    kind: strike
+    power: 10
+    accuracy: 20
+    uses: -1
+    priority: 0
+    recoil: 3
+
+moves:
+  - {id: headbutt, part: head_basic, name: Headbutt, kind: strike, power: 20, accuracy: 20, uses: 10, priority: 0}
+  - {id: target_lock, part: head_tactical, name: Target Lock, kind: utility, power: 0, accuracy: 0, uses: 4, priority: 0, effect: {name: lock, value: 30}}
+  - {id: brace, part: head_iron, name: Brace, kind: guard, power: 0, accuracy: 0, uses: 3, priority: 2, effect: {name: brace, value: 50}}
+  - {id: rake, part: arm_basic, name: Rake, kind: strike, power: 34, accuracy: 20, uses: 12, priority: 0}
+  - {id: piston_slam, part: arm_pile, name: Piston Slam, kind: strike, power: 55, accuracy: 5, uses: 3, priority: 0, effect: {name: core_pass, value: 20}}
+  - {id: pinch, part: arm_grab, name: Pinch, kind: strike, power: 36, accuracy: 25, uses: 10, priority: 0}
+  - {id: hold, part: arm_grab, name: Hold, kind: strike, power: 10, accuracy: 25, uses: 4, priority: 0, effect: {name: hold, value: 1}}
+  - {id: kick, part: leg_basic, name: Kick, kind: strike, power: 22, accuracy: 20, uses: 12, priority: 0}
+  - {id: stomp, part: leg_stomp, name: Stomp, kind: strike, power: 28, accuracy: 20, uses: 8, priority: 0, effect: {name: stagger, value: 30}}
+  - {id: dash, part: leg_sprint, name: Dash, kind: strike, power: 18, accuracy: 25, uses: 8, priority: 1}
+  - {id: shore_up, part: chest_basic, name: Shore Up, kind: utility, power: 0, accuracy: 0, uses: 2, priority: 0, effect: {name: repair, value: 12}}
+  - {id: bulwark, part: chest_heavy, name: Bulwark, kind: guard, power: 0, accuracy: 0, uses: 3, priority: 2, effect: {name: brace, value: 65}}
+  - {id: evade, part: chest_light, name: Evade, kind: guard, power: 0, accuracy: 0, uses: 3, priority: 1, effect: {name: evade, value: 30}}
+
+skills:
+  - {id: patch, name: Patch, kind: repair, uses: 2, cost: 0, value: 15, unlock_wins: 0}
+  - {id: overclock, name: Overclock, kind: overclock, uses: 2, cost: 6, value: 160, unlock_wins: 0}
+  - {id: reboot, name: Reboot, kind: restore, uses: 1, cost: 0, value: 12, unlock_wins: 1}
+  - {id: focus, name: Focus, kind: buff, uses: 2, cost: 0, value: 40, unlock_wins: 3}

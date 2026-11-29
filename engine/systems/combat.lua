@@ -37,6 +37,35 @@ function apply_damage(part, damage)
 end
 
 -- ============================================================
+-- SEEDED ARITHMETIC (identical on 64-bit and 32-bit integer VMs)
+-- ============================================================
+
+-- The browser runs fengari, whose integers are 32-bit, so a plain
+-- x * 1103515245 wraps there but not on a native VM. These helpers do the
+-- multiplication in doubles, split in 16-bit halves so every intermediate
+-- stays below 2^53, and return plain integers below 2^31.
+
+-- (a * b) % 2^31 for a, b >= 0.
+function lcg_mulmod(a, b)
+  a = (math.floor(a) % 2147483648.0) + 0.0
+  b = (math.floor(b) % 2147483648.0) + 0.0
+  local b_hi = b // 65536.0
+  local b_lo = b % 65536.0
+  return math.floor(((a * b_hi) % 2147483648.0 * 65536.0 + a * b_lo) % 2147483648.0)
+end
+
+-- One step of the generator: (x * 1103515245 + 12345) % 2^31.
+function lcg_next(x)
+  return (lcg_mulmod(x, 1103515245) + 12345) % 2147483648
+end
+
+-- Combine two numbers into a well-spread seed below 2^31.
+function lcg_mix(a, b)
+  local x = (lcg_mulmod(a, 1103515245) + lcg_mulmod(b, 12345) + 54321) % 2147483648
+  return lcg_next(lcg_next(x))
+end
+
+-- ============================================================
 -- HIT RESOLUTION
 -- ============================================================
 
@@ -54,9 +83,9 @@ function resolve_hit(attacker, defender, seed)
   chance = math.floor(math.max(5, math.min(95, chance)))
   local x = math.floor(seed or 0) % 2147483648
   for _ = 1, 3 do
-    x = (x * 1103515245 + 12345) % 2147483648
+    x = lcg_next(x)
   end
-  local roll = (x // 65536) % 100 + 1
+  local roll = math.floor(x // 65536) % 100 + 1
   local hit = roll <= chance
   local glancing = hit and roll > (chance * 4) // 5
   return { hit = hit, glancing = glancing, chance = chance, roll = roll }
