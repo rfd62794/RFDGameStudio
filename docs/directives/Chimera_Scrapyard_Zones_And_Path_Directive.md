@@ -91,6 +91,26 @@ License Types already used."
   (MIT, Apache-2.0), or CC0 as an approved no-obligation addition, with each asset's source, author
   and licence recorded. Nothing with unclear terms.
 
+## Build budget and art gate (owner, 2026-11-28)
+
+Robert: "There needs to be a Chimera Mech Build Budget, per Difficulty, to prevent OP Builds. OUR
+Generated Art needs to be Math/Shapes ONLY. NO AI Generated Art. And they ALL need a Visual Check
+first."
+
+- **Build budget:** every part has a point cost in data. Each difficulty has a total cap. A build
+  over the cap cannot start or be equipped; set bonuses count toward the cost of the parts that
+  grant them. Starting values (to be tuned by the balance tests): Easy 120, Normal 100, Hard 85,
+  with part costs scaled so a full branded body fits Easy, and Normal and Hard force mixing.
+- Costs are derived from stats by one stated formula, with data overrides, so a new part cannot
+  be cheap and strong by accident. A test searches builds and fails if any affordable build beats
+  the difficulty's win-rate ceiling.
+- The budget limits fitted parts, including repairs and swaps during a run, and the saved part.
+- **Studio art is math and shapes only**, drawn by deterministic code. No AI-generated images.
+- **Visual check before use:** no sprite enters the game, a device package or a merge until the
+  owner has seen it on a labelled contact sheet; approvals are recorded with file checksums and a
+  changed file needs a new check. Imported art follows the licence rule above and the same check,
+  and must not be AI generated.
+
 ## What NOT to do
 
 No screen, host or TypeScript changes; no other game; no new dependency; no push to main, merge or
