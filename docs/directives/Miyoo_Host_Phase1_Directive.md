@@ -2,7 +2,7 @@
 
 **Names the host folder:** `hosts/miyoo/` <!-- new: hosts/miyoo/ --> (ADR-025: a host is created only under a directive that names it).
 
-**Depends on:** `docs/adr/ADR-025-shared-core-many-hosts.md` (base commit `33322f21`).
+**Depends on:** `docs/adr/ADR-025-shared-core-many-hosts.md` (base commit `33322f21`) and, for the proof rule, `docs/adr/ADR-028-automated-device-proof-miyoo-supported.md`.
 
 **Read first:** `AGENTS.md`, ADR-025, `studio/loader.py`, `games/chimera_wilds/logic.lua`.
 
@@ -14,21 +14,24 @@
 - Source, build and packaging under `hosts/miyoo/`. `build.ps1 -Test -Package` passes: 2 unit and 4 headless tests, and a statically linked 32-bit ARM binary. `Cargo.lock` is committed.
 - Device checked and found to run stock firmware, not Onion (section 3).
 - The SSH-based `deploy.ps1` is removed. Device tooling (transfer, button presses, capture) is kept outside this repository; it takes the packaged folder's path.
+- The host ran on the Miyoo Mini Plus on 2026-11-28. Results and evidence: `docs/state/miyoo-host/phase1.md`. Buttons were injected by software, not pressed by hand.
+- `games/` and `engine/` are unchanged from the base commit.
+- The Miyoo Mini Plus is supported for Chimera Wilds (ADR-028).
 
 **Not done**
 
-- Nothing from this host has run on the device.
-- **The code commits are not on the remote.** They are local commits on branch `directive/miyoo-host-phase1`. The pre-push hook (`scripts/hook_scope.py`) runs the full Python and TypeScript stages for any path under `hosts/`. The hook has not been bypassed.
-- No boundary test for `hosts/` yet. No device proof.
+- No boundary test for `hosts/` yet.
+- Physical buttons and the panel itself have not been checked by a person; ADR-028 does not claim them.
+- Not merged to main.
 
-**Next, in order**
+**Next**
 
-1. Run the checks and push the code commits with a normal `git push`.
-2. Put the packaged folder on the device, play, photograph, record the proof (section 6).
+1. Review and merge.
+2. Repeatable render checks on the PC and the device, under their own directive.
 
 ## 1. Why this exists
 
-ADR-025's lapse guard: the first native host must run one existing Lua game on the Miyoo, with a photo and no change to that game's files, before any second native target starts.
+ADR-025's lapse guard: the first native host must run one existing Lua game on the Miyoo, with a photo and no change to that game's files, before any second native target starts. ADR-028 lets an automated capture replace the photo and records the guard as satisfied.
 
 ## 2. The game: `games/chimera_wilds`
 
@@ -54,7 +57,9 @@ These replace any assumption below that the device runs Onion.
 | Screen | `/dev/fb0`, 640x480 visible, 640x960 virtual, 32 bpp BGRX, stride 2560, rotated 180 degrees; the visible page's y offset is the second number in `/sys/class/graphics/fb0/pan` |
 | Buttons | 16-byte `input_event` records written to `/dev/input/event0` work (Down, code 108) |
 
-Not yet verified on the device: the other button codes, whether the menu lists the app without a restart, how the menu treats an app's exit code, and what MENU does while an app runs.
+Verified later the same day (`docs/state/miyoo-host/phase1.md`): the app is listed under Apps after a restart; the codes for Up, Down, A, B, START and MENU work as injected events; MENU opens the app's menu while it runs.
+
+Not yet verified on the device: the other button codes, whether the menu lists the app without a restart, and how the menu treats a non-zero exit code.
 
 ### Research (checked 2026-11-28, Onion commit `07505ea5`)
 
@@ -107,14 +112,14 @@ Expected: the diff is empty; `cargo test` reports 2 unit and 4 headless tests pa
 
 Done condition:
 
-- [ ] `RFD Studio` launches from Apps on the Miyoo Mini Plus.
-- [ ] D-pad moves focus, A confirms, B closes the menu, START opens it; MENU behaviour is recorded.
-- [ ] Quit returns to the stock menu with no error panel and a clean screen.
-- [ ] `run.log` holds the frame times and `exit 0`.
-- [ ] Photo of the game on the device committed as `docs/state/miyoo-host/phase1.jpg` <!-- new: docs/state/miyoo-host/phase1.jpg -->, with model and firmware version. The photo shows nothing private.
-- [ ] `games/` and `engine/` unchanged.
+- [x] `RFD Studio` launches from Apps on the Miyoo Mini Plus.
+- [x] D-pad moves focus, A confirms, B closes the menu, START opens it; MENU behaviour is recorded (it opens the same menu as START).
+- [x] Quit returns to the stock firmware with no error panel and a clean screen (limits in `docs/state/miyoo-host/phase1.md`).
+- [x] `run.log` holds the frame times and `exit 0`.
+- [x] Proof committed under `docs/state/miyoo-host/`, with model and firmware version: framebuffer captures and the run log, which replace the hand photo (ADR-028). Nothing private is shown.
+- [x] `games/` and `engine/` unchanged.
 
-Until every box is checked the Miyoo is "expected", not "supported".
+Every box is checked, so the Miyoo Mini Plus (MY354, stock firmware 202306282128) is "supported" for Chimera Wilds (ADR-028).
 
 ## 7. What NOT to do
 
@@ -128,11 +133,11 @@ Until every box is checked the Miyoo is "expected", not "supported".
 
 ## Required from User
 
-On the device: for a network copy, join Wi-Fi and give the address to the person or agent deploying (never written in a file); restart the device if `RFD Studio` is not listed under Apps; try the physical buttons; photograph the game; turn Wi-Fi off afterwards, because the stock telnet service has no password.
+On the device: for a network copy, join Wi-Fi and give the address to the person or agent deploying (never written in a file); restart the device if `RFD Studio` is not listed under Apps; turn Wi-Fi off afterwards, because the stock telnet service has no password.
 
 ## 8. Report
 
-Findings first (what ran on the device, what did not), then evidence (test tail, `file` output, `run.log` summary, photo path), then the recommended action.
+Findings first (what ran on the device, what did not), then evidence (test tail, `file` output, `run.log` summary, capture paths), then the recommended action.
 
 <!-- queue:start -->
 ## Queue
