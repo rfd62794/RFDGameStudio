@@ -30,6 +30,16 @@ fn scratch(name: &str) -> PathBuf {
     dir
 }
 
+/// The seed `scenario.txt` fixes, so the test follows the file and cannot drift.
+fn scenario_seed() -> String {
+    let text = fs::read_to_string(golden_dir().join("scenario.txt")).expect("scenario file");
+    text.lines()
+        .find_map(|line| line.trim().strip_prefix("seed "))
+        .expect("the scenario names a seed")
+        .trim()
+        .to_string()
+}
+
 fn render(frames: &Path) -> String {
     let out = Command::new(env!("CARGO_BIN_EXE_miyoo-host"))
         .arg("--headless")
@@ -160,7 +170,8 @@ fn copy_steps(from: &Path, to: &Path) {
 fn frames_match_the_goldens() {
     let (actual, diffs) = (scratch("golden-actual"), scratch("golden-diff"));
     let log = render(&actual);
-    assert!(log.contains("seed 42"), "{log}");
+    let seed = format!("seed {}", scenario_seed());
+    assert!(log.lines().any(|line| line.ends_with(&seed)), "{log}");
     assert!(log.contains("quit"), "the scenario ends by quitting: {log}");
     if std::env::var("UPDATE_GOLDEN").is_ok_and(|v| v == "1") {
         for name in step_names(&golden_dir()) {
