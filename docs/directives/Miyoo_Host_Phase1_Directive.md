@@ -11,19 +11,20 @@
 **Done**
 
 - Game chosen and platform research (sections 2 and 3).
-- Source, build, packaging and deploy files written under `hosts/miyoo/`. They are in a **local commit on branch `directive/miyoo-host-phase1`**, in the laptop worktree for this branch.
+- Source, build and packaging under `hosts/miyoo/`. `build.ps1 -Test -Package` passes: 2 unit and 4 headless tests, and a statically linked 32-bit ARM binary. `Cargo.lock` is committed.
+- Device checked and found to run stock firmware, not Onion (section 3).
+- The SSH-based `deploy.ps1` is removed. Device tooling (transfer, button presses, capture) is kept outside this repository; it takes the packaged folder's path.
 
 **Not done**
 
-- Nothing has been compiled, tested, packaged or run. No Docker image pulled. `Cargo.lock` does not exist yet. The `mlua` and `yaml-rust2` calls were written without the crate sources at hand, so expect compile fixes.
-- **The code commit is not on the remote.** The pre-push hook (`scripts/hook_scope.py`) runs the full Python and TypeScript stages for any path under `hosts/`, and test runs were not allowed in this session. Only the commit holding this directive was pushed (the hook skips docs-only pushes). The hook was not bypassed.
+- Nothing from this host has run on the device.
+- **The code commits are not on the remote.** They are local commits on branch `directive/miyoo-host-phase1`. The pre-push hook (`scripts/hook_scope.py`) runs the full Python and TypeScript stages for any path under `hosts/`. The hook has not been bypassed.
 - No boundary test for `hosts/` yet. No device proof.
 
 **Next, in order**
 
-1. Run the checks and push the code commit with a normal `git push`.
-2. `build.ps1 -Test -Package`; fix compile errors; commit `hosts/miyoo/Cargo.lock`.
-3. Deploy, play, photograph, record the proof (section 6).
+1. Run the checks and push the code commits with a normal `git push`.
+2. Put the packaged folder on the device, play, photograph, record the proof (section 6).
 
 ## 1. Why this exists
 
@@ -37,7 +38,25 @@ ADR-025's lapse guard: the first native host must run one existing Lua game on t
 - The win rule is entirely in Lua. The caller owns only random part selection and the d20 roll, so the host needs no game rules.
 - Rejected: `wire_rust` and `scrapcrawl` keep run rules (win, loss, HP) in TypeScript (`ts/src/games/wire_rust/run.ts`, `ts/src/games/scrapcrawl/utils/runEnd.ts`), which a native host would have to copy.
 
-## 3. Platform research (checked 2026-11-28, Onion commit `07505ea5`)
+## 3. Platform facts
+
+### Verified on the device (2026-11-28, stock firmware)
+
+These replace any assumption below that the device runs Onion.
+
+| Item | Observed |
+|---|---|
+| Model and firmware | Miyoo Mini Plus, MY354, stock firmware 202306282128 |
+| System | Kernel 4.9.84 armv7l, BusyBox 1.20.2, about 54 MB RAM available, `/tmp` is a 50 MB tmpfs |
+| Remote access | No SSH, SFTP or Onion. A telnet service gives a root shell without a login |
+| Tools | `wget`, `nc` (with `nc -l -p PORT`), `md5sum`; `gzip` not verified |
+| Apps | `/mnt/SDCARD/App/<Name>/` with `config.json` (`label`, `icon`, `iconsel`, `launch`, `description`) and `launch.sh` |
+| Screen | `/dev/fb0`, 640x480 visible, 640x960 virtual, 32 bpp BGRX, stride 2560, rotated 180 degrees; the visible page's y offset is the second number in `/sys/class/graphics/fb0/pan` |
+| Buttons | 16-byte `input_event` records written to `/dev/input/event0` work (Down, code 108) |
+
+Not yet verified on the device: the other button codes, whether the menu lists the app without a restart, how the menu treats an app's exit code, and what MENU does while an app runs.
+
+### Research (checked 2026-11-28, Onion commit `07505ea5`)
 
 | Fact | Source |
 |---|---|
@@ -56,6 +75,8 @@ ADR-025's lapse guard: the first native host must run one existing Lua game on t
 **Verdict:** Rust with `mlua` is realistic; no evidence against it was found. It is not proven until the binary runs on the device.
 
 **Chosen build:** `rust:1.95.0` slim bookworm (pinned by digest) with Debian's armhf cross compiler, target `armv7-unknown-linux-gnueabihf`, **statically linked**. A dynamic build against Debian's newer glibc would fail on the 2.28 device; static linking avoids that. No SDL and no vendor `MI_*` libraries.
+
+The rows above about Onion's `dropbear`, `sftp-server`, app menu and SSH settings describe Onion, which this device does not run.
 
 **Fallbacks:** if the static binary fails on the device, link dynamically with the `aemiii91/miyoomini-toolchain` image (about 816 MB compressed). If direct framebuffer writes show nothing, use that toolchain's SDL 1.2. Both keep Rust and `mlua`.
 
@@ -76,11 +97,11 @@ From the repo root:
 ```text
 git diff --exit-code 33322f21 -- games engine
 powershell -File hosts/miyoo/scripts/build.ps1 -Test -Package
-powershell -File hosts/miyoo/scripts/deploy.ps1 -DeviceHost <ip> -User <user>
-powershell -File hosts/miyoo/scripts/deploy.ps1 -DeviceHost <ip> -User <user> -Log
 ```
 
-Expected: the diff is empty; `cargo test` reports 2 unit and 4 headless tests passed, 0 failed; `file` reports a 32-bit ARM, statically linked executable; the log has one `frame` line per screen update and ends with a `frames N avg_us ... max_us ...` line.
+Then copy `hosts/miyoo/out/App/RFDStudio/` to `/mnt/SDCARD/App/` on the device, run it from Apps, quit, and read `run.log` in that folder.
+
+Expected: the diff is empty; `cargo test` reports 2 unit and 4 headless tests passed, 0 failed; `file` reports a 32-bit ARM, statically linked executable; the copied files match the packaged ones; the log has one `frame` line per screen update, a `frames N avg_us ... max_us ...` line and a final `exit 0` line.
 
 ## 6. Completion criteria
 
@@ -88,9 +109,9 @@ Done condition:
 
 - [ ] `RFD Studio` launches from Apps on the Miyoo Mini Plus.
 - [ ] D-pad moves focus, A confirms, B closes the menu, START opens it; MENU behaviour is recorded.
-- [ ] Quit returns to the Onion menu with no error panel and a clean screen.
-- [ ] `run.log` holds the frame times.
-- [ ] Photo of the game on the device committed as `docs/state/miyoo-host/phase1.jpg` <!-- new: docs/state/miyoo-host/phase1.jpg -->, with model, firmware and Onion version. The photo shows nothing private.
+- [ ] Quit returns to the stock menu with no error panel and a clean screen.
+- [ ] `run.log` holds the frame times and `exit 0`.
+- [ ] Photo of the game on the device committed as `docs/state/miyoo-host/phase1.jpg` <!-- new: docs/state/miyoo-host/phase1.jpg -->, with model and firmware version. The photo shows nothing private.
 - [ ] `games/` and `engine/` unchanged.
 
 Until every box is checked the Miyoo is "expected", not "supported".
@@ -107,7 +128,7 @@ Until every box is checked the Miyoo is "expected", not "supported".
 
 ## Required from User
 
-On the device: confirm Onion is installed and note its version and the firmware version; join Wi-Fi; Apps, Tweaks, Network, SSH: enable, keep authentication on; note the IP; type the password at the copy prompt; open Apps, `RFD Studio` (restart the device if it is not listed); press the buttons; quit with START, Down, A; photograph the game; turn SSH off afterwards.
+On the device: for a network copy, join Wi-Fi and give the address to the person or agent deploying (never written in a file); restart the device if `RFD Studio` is not listed under Apps; try the physical buttons; photograph the game; turn Wi-Fi off afterwards, because the stock telnet service has no password.
 
 ## 8. Report
 
