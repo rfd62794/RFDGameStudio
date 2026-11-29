@@ -67,6 +67,80 @@ sizes minimum 14 px).
 Tests: every screen's rectangles stay inside the screen with no overlap, at the longest strings;
 golden frames per layout; focus order reaches every control.
 
+## Part C: sprite schema, sizing and porting
+
+Owner, 2026-11-28: "We also need to plan a Schema for Sprite Handling on the Miyoo including
+Sprite Resizing and the Tools necessary, as well as Safe Size Presets, to make this easier to port
+assets from game to game as well, within the studio."
+
+### Source of truth
+
+A sprite is described once, in design units, and rendered to each size. Games reference an id and
+a preset, never a file path or pixel size.
+
+```yaml
+id: mech/icevault/head          # namespace/theme/name, unique in the studio
+kind: part                      # part | creature | prop | ui | background
+source: {module: art/mech, function: head, args: {theme: Icevault}}
+design: {width: 256, height: 320}
+anchors: {pivot: [128, 62], neck: [128, 86]}   # design units; every part kind lists the anchors it needs
+layer: {slot: head, z: 60}
+poses: {idle: {}, beaten: {tilt: -12}, triumph: {lift: 6}}   # joint coordinates or transforms
+palette: icevault
+outline: 3                      # design units; never below 2 output pixels
+detail_min_px: 96               # shapes tagged detail are dropped below this output height
+presets: [icon, small, medium, hero]
+provenance: {method: code, author: studio, licence: MIT, ai_image_model: false}
+```
+
+### Safe size presets (output pixels, multiples of 8)
+
+| Preset | Size | Use on 640x480 |
+|---|---|---|
+| icon | 32 x 32 | list rows, badges |
+| small | 64 x 64 | grid bag, map nodes |
+| medium | 128 x 128 | preview panel, enemy |
+| large | 192 x 192 | split-screen art |
+| hero | 256 x 320 | centre-stage creature |
+| backdrop | 640 x 480 | full screen |
+| gb | 16 x 16, 4 colours | later GB export (experimental) |
+| gbc | 32 x 32 | later GBC export (experimental) |
+| gba | 64 x 64, 15 colours + clear | later GBA export (experimental) |
+
+Safe area: 8 px from every screen edge. A sprite keeps its aspect ratio, is centred on its pivot
+inside the preset box, and parts of one body always render at the same scale.
+
+### Resizing rules
+
+1. Code-drawn sprites are **re-rendered** at the target size. Bitmaps are never upscaled.
+2. Pivot and anchors scale with the art and snap to whole pixels; layers must still join.
+3. Outlines scale but stay at least 2 px; detail shapes drop below `detail_min_px`.
+4. Imported bitmaps (licence required) may only be reduced, with premultiplied alpha; pixel art
+   only by whole factors with nearest-neighbour.
+5. Console presets reduce to a fixed palette and are checked by eye like everything else.
+
+### Output (host-neutral)
+
+Per preset: `atlas.png` (largest 1024 x 1024) and `atlas.json` with, per sprite and pose: rect,
+trim offset, pivot, anchors, z and source checksum. Web and native hosts read the same files.
+
+Budgets on the Miyoo: decoded sprites for one screen at most 8 MB; draw time within the host's
+frame budget. Both are checked by tests.
+
+### Tools (one command, `art`)
+
+| Command | Does |
+|---|---|
+| `art build [--preset]` | renders sources into atlases, deterministic |
+| `art check` | fails on drift, missing anchors, size or budget breaches, unapproved sprites |
+| `art sheet` | labelled contact sheet at each preset and 3x, for the visual check |
+| `art approve <id>` | records the checksum after the check |
+| `art port <id> --to <game>` | adds the sprite to a game's manifest and reports missing anchors or presets |
+| `art import <file>` | brings in a licensed image; refuses without source, author and licence |
+
+A game lists what it uses in `art.yaml` (id, preset, poses). Porting a sprite to another game is
+adding that line.
+
 ## What NOT to do
 
 No game rules in a host. No imported art without the licence rule and a visual check. No AI
