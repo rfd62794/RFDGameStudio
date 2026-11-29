@@ -141,6 +141,12 @@ frame budget. Both are checked by tests.
 A game lists what it uses in `art.yaml` (id, preset, poses). Porting a sprite to another game is
 adding that line.
 
+## Settled 2026-11-28
+
+- Sprites come from the project's own shape-drawing code. Import no outside art for now.
+- The controller does the visual check and records approvals.
+- Finish the missing themes. `wolf.png` is a test fixture only; `hero.png` sits unused in the archive.
+
 ## What NOT to do
 
 No game rules in a host. No imported art without the licence rule and a visual check. No AI
