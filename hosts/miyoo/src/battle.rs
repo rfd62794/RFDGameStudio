@@ -2,13 +2,16 @@
 //! it.
 //!
 //! ```text
-//!   0 ┌ your side's name                 │ their side's name              ┐
-//!  20 │ [ core health ................ ] │ [ core health ................ ]
-//!  40 │      your figure (256x320)       │      their figure (256x320)    │
-//! 361 │ [part health pips: six]          │ [part health pips: six]        │
-//! 383 │                    one message, one event at a time               │
-//! 402 └ panel: three buttons, a 2x2 list of choices, or up to four lines  ┘
+//!   8 ┌ your side's name                 │ their side's name              ┐
+//!  25 │ [ core health ................ ] │ [ core health ................ ]
+//!  46 │          your figure             │          their figure          │
+//! 348 │ [part health pips: six]          │ [part health pips: six]        │
+//! 368 │                    one message, one event at a time               │
+//! 386 └ panel: three buttons, a 2x2 list of choices, or up to four lines  ┘
 //! ```
+//!
+//! The first and last 8 rows are a safe margin. A figure's canvas is 320 rows
+//! high but is drawn on in only some of them; the words use the rest.
 //!
 //! A mirrored figure's arm and leg pips swap places, so each stays on the side of
 //! the limb it names. Which part is picked out, every number and every word
@@ -20,24 +23,39 @@ use crate::layout::{
 };
 use crate::sprites::Sprites;
 
-pub const HEADER: Rect = Rect::new(0, 0, WIDTH, 40);
-/// Each side's half of the screen, between the core bar and the pips.
+/// The rows of a figure's canvas that any layer reaches, the backdrop included.
+/// A test holds every chimera in every pose to them.
+const FIGURE_ROWS: (usize, usize) = (10, 311);
+const NAME_Y: usize = MARGIN;
+const CORE_Y: usize = NAME_Y + 17;
+const CORE_HEIGHT: usize = 18;
+pub const HEADER: Rect = Rect::new(0, 0, WIDTH, CORE_Y + CORE_HEIGHT + 1);
+/// Each side's half of the screen, between the core bar and the pips: where its
+/// figure is drawn. The gap above is room for the ring round a picked head.
 pub const HALVES: [Rect; 2] = [
-    Rect::new(0, HEADER.h, WIDTH / 2, 320),
-    Rect::new(WIDTH / 2, HEADER.h, WIDTH / 2, 320),
+    Rect::new(0, HEADER.h + 2, WIDTH / 2, FIGURE_ROWS.1 - FIGURE_ROWS.0),
+    Rect::new(WIDTH / 2, HEADER.h + 2, WIDTH / 2, FIGURE_ROWS.1 - FIGURE_ROWS.0),
 ];
-const NAME_Y: usize = 2;
-const CORE_Y: usize = 20;
-const CORE_HEIGHT: usize = 19;
 pub const PIP_Y: usize = HALVES[0].y + HALVES[0].h + 1;
-const PIP: (usize, usize) = (48, 19);
+const PIP: (usize, usize) = (48, 18);
 const PIP_GAP: usize = 3;
-pub const MESSAGE: Rect = Rect::new(MARGIN, PIP_Y + PIP.1 + 3, WIDTH - 2 * MARGIN, 18);
-pub const PANEL: Rect = Rect::new(MARGIN, MESSAGE.y + MESSAGE.h + 1, WIDTH - 2 * MARGIN, HEIGHT - MESSAGE.y - MESSAGE.h - 3);
-/// Height of one line of text in the panel.
-const PANEL_LINE: usize = 19;
+pub const MESSAGE: Rect = Rect::new(MARGIN, PIP_Y + PIP.1 + 2, WIDTH - 2 * MARGIN, 16);
+pub const PANEL: Rect = Rect::new(
+    MARGIN,
+    MESSAGE.y + MESSAGE.h + 2,
+    WIDTH - 2 * MARGIN,
+    HEIGHT - MARGIN - (MESSAGE.y + MESSAGE.h + 2),
+);
+/// From one line of text in the panel to the next, and the space over the first.
+const PANEL_LINE: usize = 22;
+const PANEL_TOP: usize = 2;
+const PANEL_LINES: usize = 4;
 const BUTTON_HEIGHT: usize = 40;
-const CELL_HEIGHT: usize = 37;
+/// A choice: its title and the line under it, with room round both.
+const CELL_HEIGHT: usize = 41;
+const CELL_GAP: usize = 4;
+const CELL_TITLE_Y: usize = 3;
+const CELL_DETAIL_Y: usize = 22;
 
 /// The outline round a picked part, yours and theirs.
 pub const MARKS: [u32; 2] = [0xFFFF_D23F, 0xFFFF_5A4A];
@@ -76,7 +94,11 @@ fn side<'a>(plan: &mut Plan<'a>, sprites: &'a Sprites, combatant: &Combatant, at
     plan.centred(bar, TEXT, &core.text);
 
     let figure = &combatant.figure;
-    let origin = (half.x + half.w.saturating_sub(sprites.width) / 2, half.y);
+    // The canvas starts above its half by the rows nothing is drawn on.
+    let origin = (
+        half.x + half.w.saturating_sub(sprites.width) / 2,
+        half.y - FIGURE_ROWS.0,
+    );
     let art = sprites.art(figure, &figure.pose, sprites.reveal_steps());
     // The core sits in the middle of the chest.
     let core_at = || {
@@ -140,17 +162,19 @@ fn grid(plan: &mut Plan, cells: &[Cell], focus: usize) {
     let width = (PANEL.w - MARGIN) / 2;
     for (i, cell) in cells.iter().take(4).enumerate() {
         let x = PANEL.x + (i % 2) * (width + MARGIN);
-        let y = PANEL.y + (i / 2) * (CELL_HEIGHT + 2);
+        let y = PANEL.y + (i / 2) * (CELL_HEIGHT + CELL_GAP);
         let area = Rect::new(x, y, width, CELL_HEIGHT);
         plan.fills.push((area, if focus == i + 1 { FOCUS } else { BUTTON }));
         let colour = if cell.enabled { TEXT } else { DIM };
         let inside = width - 2 * MARGIN;
         let note_width = cell.note.chars().count() * 16;
         let title_width = inside.saturating_sub(note_width + MARGIN);
-        plan.left(Rect::new(x + MARGIN, y + 2, title_width, 16), colour, &cell.title);
-        plan.right(Rect::new(x + MARGIN + inside - note_width, y + 2, note_width, 16), colour, &cell.note);
+        let title = Rect::new(x + MARGIN, y + CELL_TITLE_Y, title_width, 16);
+        plan.left(title, colour, &cell.title);
+        let note = Rect::new(x + MARGIN + inside - note_width, title.y, note_width, 16);
+        plan.right(note, colour, &cell.note);
         let detail = if focus == i + 1 { TEXT } else { DIM };
-        plan.left(Rect::new(x + MARGIN, y + 20, inside, 16), detail, &cell.detail);
+        plan.left(Rect::new(x + MARGIN, y + CELL_DETAIL_Y, inside, 16), detail, &cell.detail);
     }
 }
 
@@ -164,8 +188,9 @@ pub fn plan<'a>(battle: &Battle, sprites: &'a Sprites) -> Plan<'a> {
         Panel::Buttons { items, focus } => buttons(&mut plan, items, *focus),
         Panel::Grid { cells, focus } => grid(&mut plan, cells, *focus),
         Panel::Lines(lines) => {
-            for (i, line) in lines.iter().take(PANEL.h / PANEL_LINE).enumerate() {
-                let area = Rect::new(PANEL.x, PANEL.y + i * PANEL_LINE, PANEL.w, 16);
+            for (i, line) in lines.iter().take(PANEL_LINES).enumerate() {
+                let y = PANEL.y + PANEL_TOP + i * PANEL_LINE;
+                let area = Rect::new(PANEL.x, y, PANEL.w, 16);
                 plan.centred(area, if i == 0 { TEXT } else { DIM }, line);
             }
         }

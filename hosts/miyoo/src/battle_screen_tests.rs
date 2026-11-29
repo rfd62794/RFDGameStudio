@@ -117,8 +117,15 @@ fn check(session: &Session, sprites: &Sprites, what: &str) {
             );
         }
     }
+    // Nothing but the header's own background comes nearer the top or the bottom
+    // than the safe margin.
+    let safe = Rect::new(0, layout::MARGIN, WIDTH, layout::HEIGHT - 2 * layout::MARGIN);
+    for text in &plan.texts {
+        assert!(shared::inside(text.rect(), safe), "{what}: {text:?} in the margin");
+    }
     for (fill, _) in &plan.fills {
         assert!(shared::inside(*fill, shared::SCREEN), "{what}: {fill:?}");
+        assert!(*fill == HEADER || shared::inside(*fill, safe), "{what}: {fill:?} in the margin");
     }
     for (half, staged) in HALVES.iter().zip(&plan.figures) {
         assert_eq!(staged.art.tags.len(), 6, "{what}");
@@ -130,6 +137,9 @@ fn check(session: &Session, sprites: &Sprites, what: &str) {
                 layer.height(),
             );
             assert!(shared::inside(drawn, *half), "{what}: {drawn:?} leaves {half:?}");
+            for (fill, _) in &plan.fills {
+                assert!(!shared::overlap(drawn, *fill), "{what}: {drawn:?} over {fill:?}");
+            }
             for (n, word) in words.iter().enumerate() {
                 assert!(
                     !shared::overlap(drawn, *word),
