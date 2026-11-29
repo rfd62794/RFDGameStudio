@@ -1,0 +1,6 @@
+schema: texture/1
+id: weave
+pattern: checker
+seed: 9
+scale: 2
+slots: [glow, accent]

@@ -1,0 +1,12 @@
+schema: rules/1
+vocab: "1.0"
+step_limit: 8
+rules:
+  - id: finish_plank
+    event: craft.finished
+    when:
+      - has: {slot: wood, min: 2}
+    do:
+      - take: {slot: wood, amount: 2}
+      - give: {slot: plank, amount: 1}
+    note: Soft text. Never parsed.

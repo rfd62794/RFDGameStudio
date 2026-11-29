@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rfd62794.github.io/RFDGameStudio/schemas/shape.schema.json",
+  "title": "Shape (model design) v1",
+  "description": "Parts attached to the joints of a rig. 2D views are derived by orthographic projection unless a part carries a hand-authored flat override. Own field names; see the design spec for the mapping rationale.",
+  "type": "object",
+  "required": ["schema", "id", "rig", "parts"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "shape/1" },
+    "id": { "$ref": "#/$defs/ident" },
+    "label": { "type": "string" },
+    "units": { "enum": ["cell"], "default": "cell", "description": "One cell is the shared grid unit; real pixels come from the renderer scale." },
+    "rig": {
+      "type": "object",
+      "required": ["profile", "joints"],
+      "additionalProperties": false,
+      "properties": {
+        "profile": { "enum": ["humanoid", "quadruped", "bird", "fish", "serpent", "blob", "prop"] },
+        "joints": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "role", "parent", "rest"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/ident" },
+              "role": { "$ref": "#/$defs/ident" },
+              "parent": { "oneOf": [{ "$ref": "#/$defs/ident" }, { "type": "null" }] },
+              "rest": { "$ref": "#/$defs/vec3", "description": "Position relative to the parent joint (absolute for the root)." }
+            }
+          }
+        }
+      }
+    },
+    "proportions": {
+      "type": "object",
+      "description": "Named ratios the loader can scale parts by (height, girth, reach). Soft names, numeric values.",
+      "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "parts": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "joint", "form", "span"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/ident" },
+          "joint": { "$ref": "#/$defs/ident", "description": "Joint id the part is attached to." },
+          "form": { "enum": ["box", "cylinder"] },
+          "span": { "$ref": "#/$defs/vec3", "description": "Extent along x, y, z. A cylinder uses x as diameter, y as height, z ignored." },
+          "offset": { "$ref": "#/$defs/vec3", "description": "Part centre relative to its joint. Default 0,0,0." },
+          "tone": { "$ref": "#/$defs/slotName", "description": "Theme slot used for the fill." },
+          "skin": { "$ref": "#/$defs/ident", "description": "Texture recipe id." },
+          "line": {
+            "type": "object", "additionalProperties": false,
+            "properties": { "width": { "type": "number", "minimum": 0 }, "tone": { "$ref": "#/$defs/slotName" } }
+          },
+          "flat": {
+            "type": "object",
+            "description": "Optional hand-authored 2D override per view; replaces the derived projection for that view only.",
+            "additionalProperties": false,
+            "properties": {
+              "front": { "$ref": "#/$defs/flatDraw" },
+              "side": { "$ref": "#/$defs/flatDraw" },
+              "top": { "$ref": "#/$defs/flatDraw" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ident": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "slotName": { "enum": ["base", "shade", "accent", "glow", "line"] },
+    "vec3": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "flatDraw": {
+      "type": "object", "required": ["path"], "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "description": "SVG-style path in part-local cell units." },
+        "tone": { "$ref": "#/$defs/slotName" }
+      }
+    }
+  }
+}

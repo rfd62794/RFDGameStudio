@@ -1,0 +1,19 @@
+schema: shape/1
+id: crate
+label: Plain crate
+rig:
+  profile: prop
+  joints:
+    - {id: body, role: core, parent: null, rest: [0, 0, 0]}
+    - {id: lid, role: cover, parent: body, rest: [0, 1.0, 0]}
+proportions: {height: 1.0, girth: 1.0}
+parts:
+  - {id: box, joint: body, form: box, span: [2, 2, 2], tone: base, skin: plank, line: {width: 0.05, tone: line}}
+  - id: lid_slab
+    joint: lid
+    form: box
+    span: [2.1, 0.2, 2.1]
+    offset: [0, 0.1, 0]
+    tone: shade
+    flat:
+      front: {path: "M-1.05 0 L1.05 0 L1.05 0.2 L-1.05 0.2 Z", tone: shade}

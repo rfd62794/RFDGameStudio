@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rfd62794.github.io/RFDGameStudio/schemas/theme.schema.json",
+  "title": "Theme (palette) v1",
+  "description": "A named palette with semantic slots. Swap a theme by name. The contrast block is checked by the loader (WCAG relative-luminance ratio), not by this schema.",
+  "type": "object",
+  "required": ["schema", "id", "slots"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "theme/1" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "label": { "type": "string" },
+    "slots": {
+      "type": "object",
+      "required": ["base", "shade", "accent", "glow"],
+      "additionalProperties": false,
+      "properties": {
+        "base": { "$ref": "#/$defs/hex" },
+        "shade": { "$ref": "#/$defs/hex" },
+        "accent": { "$ref": "#/$defs/hex" },
+        "glow": { "$ref": "#/$defs/hex" },
+        "line": { "$ref": "#/$defs/hex" }
+      }
+    },
+    "contrast": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "min": { "type": "number", "minimum": 1, "maximum": 21, "default": 3 },
+        "pairs": {
+          "type": "array",
+          "items": {
+            "type": "array", "minItems": 2, "maxItems": 2,
+            "items": { "enum": ["base", "shade", "accent", "glow", "line"] }
+          }
+        }
+      }
+    }
+  },
+  "$defs": { "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } }
+}

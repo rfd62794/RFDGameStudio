@@ -1,0 +1,8 @@
+schema: variant/1
+id: lamp_broken
+extends: lamp
+layer: damage
+parts:
+  shade_cap: {hide: true}
+roles:
+  light: {state: hidden}

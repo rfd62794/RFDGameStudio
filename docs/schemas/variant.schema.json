@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rfd62794.github.io/RFDGameStudio/schemas/variant.schema.json",
+  "title": "Variant v1",
+  "description": "A small file with extends and only the differences. Layers apply base, then brand/myth set, then variant, then damage state. A reference to a missing part, role, texture or theme fails loader validation.",
+  "type": "object",
+  "required": ["schema", "id", "extends", "layer"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "variant/1" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "extends": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Shape id or another variant id. Chains are checked for cycles by the loader." },
+    "layer": { "enum": ["brand", "myth", "variant", "damage"] },
+    "theme": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "parts": {
+      "type": "object",
+      "description": "Per part id changes.",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "hide": { "type": "boolean" },
+          "skin": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "tone": { "enum": ["base", "shade", "accent", "glow", "line"] },
+          "span": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+          "offset": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
+        }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "description": "Per joint role changes, e.g. a damage state that droops a role.",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "properties": { "state": { "enum": ["normal", "drooped", "hidden"] } }
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rfd62794.github.io/RFDGameStudio/schemas/texture.schema.json",
+  "title": "Texture recipe v1",
+  "description": "A recipe, never an image. Deterministic code renders the same pixels from the same seed in TypeScript and portable Lua.",
+  "type": "object",
+  "required": ["schema", "id", "pattern", "seed", "scale", "slots"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "texture/1" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "pattern": { "enum": ["solid", "checker", "stripe", "dots", "grain", "noise", "brick", "weave"] },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "scale": { "type": "integer", "minimum": 1, "maximum": 16, "description": "Pattern cell size in tile pixels." },
+    "tile": {
+      "type": "object", "additionalProperties": false,
+      "properties": { "w": { "type": "integer", "minimum": 1, "maximum": 64 }, "h": { "type": "integer", "minimum": 1, "maximum": 64 } }
+    },
+    "slots": {
+      "type": "array", "minItems": 1, "maxItems": 3,
+      "items": { "enum": ["base", "shade", "accent", "glow", "line"] },
+      "description": "Theme slots the pattern draws from, in order: ground, mark, optional third."
+    },
+    "params": {
+      "type": "object",
+      "description": "Pattern-specific integers only (angle in 45 degree steps, density 0-100, jitter 0-100). Integers keep Lua and TS identical.",
+      "additionalProperties": { "type": "integer" }
+    }
+  }
+}

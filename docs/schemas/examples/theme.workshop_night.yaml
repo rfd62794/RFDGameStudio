@@ -1,0 +1,5 @@
+schema: theme/1
+id: workshop_night
+label: Workshop, night
+slots: {base: "#3b4a63", shade: "#222c3d", accent: "#e0a030", glow: "#ffe9a0", line: "#0d1118"}
+contrast: {min: 3, pairs: [[base, line], [accent, shade]]}

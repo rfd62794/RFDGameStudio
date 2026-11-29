@@ -1,0 +1,5 @@
+schema: theme/1
+id: workshop_day
+label: Workshop, daylight
+slots: {base: "#b98b57", shade: "#7a5a37", accent: "#3a7ca5", glow: "#fff2b8", line: "#2b2118"}
+contrast: {min: 3, pairs: [[base, line], [shade, line], [accent, glow]]}

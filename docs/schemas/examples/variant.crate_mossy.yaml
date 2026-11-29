@@ -1,0 +1,7 @@
+schema: variant/1
+id: crate_mossy
+extends: crate
+layer: variant
+theme: workshop_night
+parts:
+  box: {skin: plank, tone: shade}

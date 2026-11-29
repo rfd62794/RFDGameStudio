@@ -1,0 +1,8 @@
+schema: texture/1
+id: plank
+pattern: grain
+seed: 4071
+scale: 2
+tile: {w: 16, h: 16}
+slots: [base, shade]
+params: {angle: 0, density: 35, jitter: 20}
