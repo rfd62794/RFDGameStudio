@@ -3,19 +3,26 @@
 //!   miyoo-host --root DIR --screens DIR [--game ID] [--seed N] [--harness FILE]
 //!   miyoo-host ... --headless [--script confirm,focus_down] [--frames DIR] [--dump frame.ppm]
 //!   miyoo-host ... [--sprites DIR]
+//!   miyoo-host ... [--headless] [--script ...] --bench N
 //!
 //! `--harness` names an optional file holding a seed and a script (see
 //! `harness.rs`); flags override it, and a missing file means normal play. On
 //! the device only the seed applies: buttons still come from the device.
+//!
+//! `--bench N` applies the script, then draws the screen it leads to N times for
+//! each way of presenting (see `bench.rs`) and quits: on the device through the
+//! framebuffer, with `--headless` through memory.
 
 mod battle;
 mod battle_view;
+mod bench;
 mod contract;
 #[cfg(target_os = "linux")]
 mod device;
 mod harness;
 mod intent;
 mod layout;
+mod present;
 mod render;
 mod sprites;
 
@@ -25,6 +32,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use battle_view::Panel;
 use contract::{Result, Session, View};
 use intent::Intent;
+use present::{Memory, Screen, Times};
 use render::Canvas;
 use sprites::Sprites;
 
@@ -43,6 +51,8 @@ struct Args {
     frames: Option<PathBuf>,
     /// The harness file that was found and read.
     harness: Option<PathBuf>,
+    /// Frames to draw for each variant, instead of playing.
+    bench: Option<u32>,
 }
 
 fn parse_args() -> Result<Args> {
@@ -58,6 +68,7 @@ fn parse_args() -> Result<Args> {
         dump: None,
         frames: None,
         harness: None,
+        bench: None,
     };
     let mut seed = None;
     let mut script = None;
@@ -79,6 +90,7 @@ fn parse_args() -> Result<Args> {
             "--frames" => args.frames = Some(value.into()),
             "--harness" => harness_file = Some(value.into()),
             "--script" => script = Some(harness::parse_script(&value)?),
+            "--bench" => args.bench = Some(value.parse()?),
             _ => return Err(format!("unknown flag {flag}").into()),
         }
     }
@@ -174,6 +186,36 @@ fn said(view: &View) -> Vec<String> {
     words
 }
 
+/// The stages of one frame, for the log.
+fn stages(draw_us: u128, shown: Times) -> String {
+    format!(
+        "draw_us {draw_us} present_us {} copy_us {} pan_us {}",
+        shown.total(),
+        shown.copy_us,
+        shown.pan_us
+    )
+}
+
+/// Applies the script, then measures the screen it leads to.
+fn run_bench(
+    session: &Session,
+    sprites: &Sprites,
+    script: &[Intent],
+    screen: &mut dyn Screen,
+    frames: u32,
+) -> Result<()> {
+    let mut app = App::default();
+    for &intent in script {
+        if !app.apply(session, intent)? {
+            break;
+        }
+    }
+    for line in bench::bench(screen, &session.view()?, sprites, frames)? {
+        println!("{line}");
+    }
+    Ok(())
+}
+
 #[derive(Default)]
 struct FrameTimes {
     count: u32,
@@ -182,12 +224,12 @@ struct FrameTimes {
 }
 
 impl FrameTimes {
-    fn record(&mut self, draw_us: u128, present_us: u128) {
-        let us = draw_us + present_us;
+    fn record(&mut self, draw_us: u128, shown: Times) {
+        let us = draw_us + shown.total();
         self.count += 1;
         self.total_us += us;
         self.max_us = self.max_us.max(us);
-        println!("frame {} draw_us {draw_us} present_us {present_us}", self.count);
+        println!("frame {} {}", self.count, stages(draw_us, shown));
     }
 
     fn summary(&self) {
@@ -208,6 +250,14 @@ fn run() -> Result<()> {
     let mut canvas = Canvas::new();
     let mut times = FrameTimes::default();
 
+    if let Some(frames) = args.bench {
+        if args.headless {
+            let mut screen = Memory::mini_plus();
+            return run_bench(&session, &sprites, &args.script, &mut screen, frames);
+        }
+        return bench_device(&session, &sprites, &args.script, frames);
+    }
+
     if args.headless {
         if let Some(dir) = &args.frames {
             std::fs::create_dir_all(dir)?;
@@ -221,7 +271,8 @@ fn run() -> Result<()> {
                 let started = Instant::now();
                 draw(&mut canvas, &view, &sprites, app.menu, Some(shown));
                 let drawn = started.elapsed().as_micros();
-                println!("anim {} {shown} draw_us {drawn} present_us 0", times.count + 1);
+                let idle = stages(drawn, Times::default());
+                println!("anim {} {shown} {idle}", times.count + 1);
                 if let Some(dir) = &args.frames {
                     let name = format!("anim-{step:02}-{shown}.png");
                     std::fs::write(dir.join(name), canvas.to_png()?)?;
@@ -229,7 +280,7 @@ fn run() -> Result<()> {
             }
             let started = Instant::now();
             draw(&mut canvas, &view, &sprites, app.menu, None);
-            times.record(started.elapsed().as_micros(), 0);
+            times.record(started.elapsed().as_micros(), Times::default());
             if let Some(dir) = &args.frames {
                 std::fs::write(dir.join(format!("step-{step:02}.png")), canvas.to_png()?)?;
             }
@@ -275,21 +326,30 @@ fn run_device(
             let started = Instant::now();
             draw(canvas, &view, sprites, app.menu, Some(shown));
             let drawn = started.elapsed().as_micros();
-            fb.present(canvas)?;
-            let presented = started.elapsed().as_micros() - drawn;
-            println!("anim {} {shown} draw_us {drawn} present_us {presented}", times.count + 1);
+            let presented = fb.present(canvas)?;
+            println!("anim {} {shown} {}", times.count + 1, stages(drawn, presented));
             std::thread::sleep(REVEAL_HOLD);
         }
         let started = Instant::now();
         draw(canvas, &view, sprites, app.menu, None);
         let drawn = started.elapsed().as_micros();
-        fb.present(canvas)?;
-        times.record(drawn, started.elapsed().as_micros() - drawn);
+        times.record(drawn, fb.present(canvas)?);
         if !app.apply(session, buttons.next_intent()?)? {
             println!("quit");
             return Ok(());
         }
     }
+}
+
+#[cfg(target_os = "linux")]
+fn bench_device(session: &Session, sprites: &Sprites, script: &[Intent], frames: u32) -> Result<()> {
+    let mut fb = device::Framebuffer::open()?;
+    run_bench(session, sprites, script, &mut fb, frames)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn bench_device(_: &Session, _: &Sprites, _: &[Intent], _: u32) -> Result<()> {
+    Err("device mode needs Linux; use --headless".into())
 }
 
 #[cfg(not(target_os = "linux"))]

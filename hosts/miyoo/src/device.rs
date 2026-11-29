@@ -4,8 +4,10 @@
 use std::fs::{File, OpenOptions};
 use std::io::{self, Read};
 use std::os::fd::AsRawFd;
+use std::time::Instant;
 
 use crate::intent::{pressed_key, Intent};
+use crate::present::{Copier, Geometry, Method, Screen, Times, CHOSEN};
 use crate::render::{Canvas, HEIGHT, WIDTH};
 
 const FBIOGET_VSCREENINFO: u32 = 0x4600;
@@ -72,7 +74,12 @@ pub struct Framebuffer {
     map: *mut u8,
     len: usize,
     stride: usize,
+    copier: Copier,
 }
+
+// SAFETY: the mapping belongs to this value alone, so it may move to the thread
+// that presents.
+unsafe impl Send for Framebuffer {}
 
 impl Framebuffer {
     pub fn open() -> io::Result<Framebuffer> {
@@ -107,33 +114,8 @@ impl Framebuffer {
         Ok(Framebuffer {
             file, var, first_yoffset: var.yoffset, map: map.cast(), len,
             stride: fix.line_length as usize,
+            copier: Copier::new(CHOSEN),
         })
-    }
-
-    /// Draws into the next page, then pans to it.
-    pub fn present(&mut self, canvas: &Canvas) -> io::Result<()> {
-        let yres = self.var.yres as usize;
-        let by_size = self.len / (self.stride * yres);
-        let pages = ((self.var.yres_virtual as usize) / yres).min(by_size).max(1);
-        let page = (self.var.yoffset as usize / yres + 1) % pages;
-        let left = (self.var.xres as usize - WIDTH) / 2;
-        let top = (yres - HEIGHT) / 2;
-        for y in 0..HEIGHT {
-            let row = page * yres + yres - 1 - (top + y);
-            for x in 0..WIDTH {
-                let col = self.var.xres as usize - 1 - (left + x);
-                let offset = row * self.stride + col * 4;
-                if offset + 4 <= self.len {
-                    // SAFETY: bounds checked above; offsets are 4-byte aligned.
-                    unsafe {
-                        self.map.add(offset).cast::<u32>()
-                            .write_volatile(canvas.pixels[y * WIDTH + x]);
-                    }
-                }
-            }
-        }
-        self.var.yoffset = (page * yres) as u32;
-        self.pan()
     }
 
     fn pan(&mut self) -> io::Result<()> {
@@ -142,6 +124,38 @@ impl Framebuffer {
             libc::ioctl(self.file.as_raw_fd(), FBIOPAN_DISPLAY as _, &mut self.var)
         };
         check(ret, "FBIOPAN_DISPLAY")
+    }
+}
+
+impl Screen for Framebuffer {
+    fn set_method(&mut self, method: Method) {
+        self.copier = Copier::new(method);
+    }
+
+    /// Writes into the next page, then pans to it.
+    fn present(&mut self, canvas: &Canvas) -> io::Result<Times> {
+        let yres = self.var.yres as usize;
+        let by_size = self.len / (self.stride * yres);
+        let shape = Geometry {
+            xres: self.var.xres as usize,
+            yres,
+            // `check_stride` made sure rows hold whole pixels.
+            stride: self.stride / 4,
+            pages: ((self.var.yres_virtual as usize) / yres).min(by_size).max(1),
+        };
+        let page = (self.var.yoffset as usize / yres + 1) % shape.pages;
+        let started = Instant::now();
+        // SAFETY: the mapping is `len` bytes long, starts on a page boundary and
+        // is only reached through `self`.
+        let pixels = unsafe { std::slice::from_raw_parts_mut(self.map.cast::<u32>(), self.len / 4) };
+        self.copier.copy(&canvas.pixels, pixels, &shape, page);
+        let copy_us = started.elapsed().as_micros();
+        self.var.yoffset = (page * yres) as u32;
+        self.pan()?;
+        Ok(Times {
+            copy_us,
+            pan_us: started.elapsed().as_micros() - copy_us,
+        })
     }
 }
 
