@@ -5,6 +5,9 @@ conditions are first drafts.
 
 ## 1. Lost Things
 
+Characters move between locations (see `Scrapyard_Runs_Rotation_and_Lore_Design.md`): a place below is
+where the thing is found, not where its owner always waits.
+
 Every character is looking for something. Finding it, and choosing to give it back, is how their story
 moves on.
 
