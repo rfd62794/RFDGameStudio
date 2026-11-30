@@ -1,0 +1,73 @@
+{
+  "_comment": "Layout + explicit rows for scripts/affected_tests.py. See docs/AFFECTED_TESTS.md. Anything not placeable runs the FULL suite, so when in doubt leave it out.",
+  "python_roots": [
+    "",
+    "packages/itch_publisher/src"
+  ],
+  "python_test_globs": [
+    "tests/**/test_*.py",
+    "studio_mcp/**/tests/**/test_*.py",
+    "packages/*/tests/**/test_*.py"
+  ],
+  "ts_roots": [
+    "ts"
+  ],
+  "ts_test_globs": [
+    "ts/tests/**/*.ts",
+    "ts/tests/**/*.tsx"
+  ],
+  "ts_test_exclude": [
+    "ts/tests/_shared/**",
+    "ts/tests/_setup/**"
+  ],
+  "scan_ignore": [
+    "archive/**",
+    "**/node_modules/**",
+    "**/.venv/**",
+    "**/dist/**",
+    "ts/dist*/**"
+  ],
+  "game_dirs": [
+    "games/*",
+    "ts/src/games/*"
+  ],
+  "full_triggers": [
+    "engine/**",
+    "ts/src/engine/**",
+    "ts/src/foundation/**",
+    "ts/tests/_setup/**",
+    "ts/tsconfig*.json",
+    "scripts/check.ps1",
+    ".githooks/**",
+    "scripts/install-hooks.ps1",
+    "conftest.py",
+    "bound_manifest.yaml",
+    "ts/vite.*.config.*"
+  ],
+  "rows": [
+    {
+      "match": "ts/tests/golden/creature/**",
+      "vitest": [
+        "ts/tests/test_creature_golden_snapshots.ts"
+      ]
+    },
+    {
+      "match": "scripts/hook_scope.py",
+      "pytest": [
+        "tests/test_hook_scope.py"
+      ]
+    },
+    {
+      "match": "scripts/test_scope.py",
+      "pytest": [
+        "tests/test_hook_scope.py",
+        "tests/test_affected_tests.py"
+      ]
+    }
+  ],
+  "game_always_tests": [
+    "tests/test_multi_return_detector*.py",
+    "tests/test_registry_files*.py",
+    "tests/test_engine_data_schemas*.py"
+  ]
+}
