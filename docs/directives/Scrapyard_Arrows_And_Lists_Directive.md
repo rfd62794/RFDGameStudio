@@ -2,7 +2,7 @@
 
 **Priority:** HIGH (overnight handheld chain, step 3)
 **Base branch:** `directive/scrapyard-pocket-play` @ `72bd00ff` (carries SAVE v1)
-**Scope:** `hosts/miyoo/screens/chimera_scrapyard.lua`, `tests/test_miyoo_scrapyard_screen.py`, regenerated golden frames. **Do NOT touch** `hosts/core`, `engine/`, `games/` rules or data, or any other screen.
+**Scope:** `hosts/miyoo/screens/chimera_scrapyard.lua`, `hosts/core` view plumbing and pocket-skin drawing (`contract.rs` `View`/`Menu`, `battle_view.rs` `Panel`, `battle.rs`/`layout.rs`/`render.rs` as needed), `tests/test_miyoo_scrapyard_screen.py`, `hosts/core` tests, regenerated golden frames. **Do NOT touch** `engine/`, `games/` rules or data, or any other screen. (Scope corrected 2026-11-30 after review: the first pass proved the view-model fields are dropped at the Lua→Rust boundary — `Session::view`/`Panel` read a fixed field set — so the renderer half lives in `hosts/core` and must change for arrows to appear.)
 
 ## Spec
 
@@ -35,6 +35,51 @@ From `docs/design/Scrapyard_Characters_and_Dialogue_Design.md` §5 ("Menus that 
 ## Report
 
 Head sha, test result lines, files changed, golden frames that differ (with reasons), and anything not done.
+
+## Review findings — CHANGES-NEEDED (2026-11-30, head `15e8b131`)
+
+The view-model half is correct and well-tested, but **nothing reaches the screen**: every hint the
+screen sets is dropped at the Lua→Rust boundary, so on the handheld no arrow or page count can ever
+draw. Verified by reading the parse path, not by trusting the zero golden diff:
+
+- `chimera_scrapyard.lua` sets `panel.can_up/can_down/can_left/can_right`, `panel.page/pages` on
+  `battle.panel`, and top-level `view.can_*/page/pages` on the gallery view.
+- `hosts/core/src/battle_view.rs` `panel()` parses `kind` into a closed enum —
+  `Buttons{items,focus}`, `Grid{cells,focus}`, `Lines(items)` — and reads only those keys; every new
+  field is ignored.
+- `hosts/core/src/contract.rs` `Session::view()` builds a fixed `View` struct (`figure`, `battle`,
+  `skin`, `result`, `title`, `status`, `footer`, `notice`, `actions`, `focus`, `tick`, `hold`,
+  `backdrop`, `menu`, `prompt`, `crowd`, `start`, `home`, `save`, `bad`); top-level `can_*`/`page`/
+  `pages` are never read. `Menu` is `{items, focus, dim}` only.
+- `git grep can_up|can_down|can_left|can_right` outside the screen file finds only unrelated code;
+  no renderer consumes any hint. Goldens show zero diffs for exactly this reason — the frames
+  cannot change.
+
+**What the fix run must do** (the scope line above is corrected to match):
+
+1. Carry the hints across the boundary: extend `Panel` (per-kind optional `page`/`pages`/
+   `can_left`/`can_right`/`can_up`/`can_down`), `Menu`, and/or `View` in `contract.rs` +
+   `battle_view.rs` so the fields the screen already sets arrive in Rust. Absent fields must keep
+   today's behaviour (no arrows, no count) — the plain skin and single-page views stay identical.
+2. Draw them in the pocket skin (`battle.rs`/`layout.rs`/`render.rs` as the existing pocket cursor
+   and menu box do): red arrows on the edges that have somewhere to go, a `1/2`-style page count,
+   the small down arrow where `Press A` sits while a next page exists. Arrows lit only when the
+   hint says a direction reaches more; no blink.
+3. The gallery view's top-level hints need a home in `View` (or move them onto a panel the parser
+   already reads — your call, but they must reach pixels).
+4. Goldens WILL now legitimately differ — that is the point of the change. Run the golden tests,
+   list every frame that differs and why it is correct per spec; the controller regenerates,
+   eyeballs and commits them (same division as before — do not run `build.ps1`).
+5. Verify intent→page-turn end to end where the spec says "moving the cursor past an edge scrolls":
+   the arrows are hints; the paging itself must already work via existing intents — prove it in a
+   test (e.g. `focus_right` on page 1 of the moves grid turns to page 2 and the view reports
+   `page = 2`).
+6. All previous verification still applies: `uv run pytest -q
+   tests/test_miyoo_scrapyard_screen.py`, `cargo test` in `hosts/miyoo` (golden diffs reported, not
+   fixed), `cargo test --offline --manifest-path hosts/pc/Cargo.toml` — pc goldens may differ too
+   now; report them the same way. Add Rust-side tests for the new Panel/View fields and the drawn
+   arrows where the existing `battle_screen_tests.rs`/`layout_screen_tests.rs`/`skin_tests.rs`
+   patterns allow.
 
 <!-- queue:start -->
 ## Queue
