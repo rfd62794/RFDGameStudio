@@ -17,6 +17,7 @@ local SKILLS = CONTENT.skills
 local BATTLE = CONTENT.battle
 local BUDGET = CONTENT.build_budget
 local SET_BONUSES = CONTENT.set_bonuses
+local BASICS = CONTENT.basics
 
 local TURN_LIMIT = BATTLE.turn_limit
 local CORE_BASE = BATTLE.core_base
@@ -65,6 +66,30 @@ for _, m in ipairs(MOVES) do
   local list = MOVES_BY_PART[m.part]
   if list == nil then list = {}; MOVES_BY_PART[m.part] = list end
   list[#list + 1] = m
+end
+
+-- Basics (rules queue rq-2): one unlimited weak attack beside each part's
+-- signature moves, derived from data. Power is power_pct percent of the part's
+-- first move at the same accuracy; a part whose first move does no damage
+-- (heads and chests today) takes the weak numbers — its first damaging move
+-- while the signature stays defensive. uses -1 is unlimited, the same
+-- convention as Ram. The row sits first so the menu reads Basic then Special.
+for _, def in ipairs(PARTS) do
+  local list = MOVES_BY_PART[def.id]
+  if list == nil then list = {}; MOVES_BY_PART[def.id] = list end
+  local m0 = list[1]
+  local power, acc = BASICS.weak.power, BASICS.weak.accuracy
+  if m0 ~= nil and (m0.kind == "strike" or m0.kind == "shot") then
+    power = math.max(1, (m0.power * BASICS.power_pct) // 100)
+    acc = m0.accuracy
+  end
+  local cls = def.slot
+  if cls ~= "head" and cls ~= "chest" then cls = cls:sub(-3) end
+  table.insert(list, 1, {
+    id = def.id .. "_basic", part = def.id, name = BASICS.names[cls],
+    kind = "strike", power = power, accuracy = acc, uses = -1,
+    priority = 0, basic = true,
+  })
 end
 
 local function fresh_uses(part_id)
@@ -378,7 +403,7 @@ function generate_foe(state)
     local r = lcg_mix(lcg_mix(state.seed, state.fight_no + 1), i)
     parts[slot] = make_part(options[(r // 256) % #options + 1])
   end
-  return prepare({ parts = parts })
+  return prepare({ parts = parts, no_basics = not BASICS.foes })
 end
 
 local function refuse(state, action, reason)
@@ -409,20 +434,26 @@ end
 -- ---- actions (moves and skills) ---------------------------------------------
 
 -- The move rows of a creature as plain action tables, in slot order, Ram last.
+-- A creature flagged no_basics never lists a Basic: the rival AI keeps its
+-- signature moves and Ram as last resort, so its seeded choices stay as they
+-- were. The Basic is the player's menu affordance (pick a part, then Basic or
+-- Special).
 local function creature_moves(c)
   local out = {}
   for _, slot in ipairs(SLOTS) do
     local p = c.parts[slot]
     for _, m in ipairs(MOVES_BY_PART[p.id] or {}) do
-      -- a shallow row copy: the effect table is shared and never written to
-      local a = {}
-      for k, v in pairs(m) do a[k] = v end
-      a.source_slot = slot
-      a.cls = "move"
-      a.uses_max = m.uses
-      a.uses_left = p.uses[m.id]
-      if a.uses_left == nil then a.uses_left = m.uses end
-      out[#out + 1] = a
+      if m.basic ~= true or c.no_basics ~= true then
+        -- a shallow row copy: the effect table is shared and never written to
+        local a = {}
+        for k, v in pairs(m) do a[k] = v end
+        a.source_slot = slot
+        a.cls = "move"
+        a.uses_max = m.uses
+        a.uses_left = p.uses[m.id]
+        if a.uses_left == nil then a.uses_left = m.uses end
+        out[#out + 1] = a
+      end
     end
   end
   local r = copy(RAM)
@@ -479,7 +510,7 @@ local function best_attack_move(c, turn)
     if is_attack(a) and a.id ~= "ram" then
       local ok = true
       local p = c.parts[a.source_slot]
-      if not alive(p) or a.uses_left <= 0 then ok = false end
+      if not alive(p) or a.uses_left == 0 then ok = false end
       if c.status.held[a.source_slot] == turn then ok = false end
       if ok and (best == nil or a.power > best.power) then best = a end
     end
@@ -494,7 +525,8 @@ local function usable_now(c, act, turn)
     if act.source_slot ~= "core" then
       local p = c.parts[act.source_slot]
       if not alive(p) then return false, "part destroyed" end
-      if act.uses_left <= 0 then return false, "no uses left" end
+      -- a negative use count is unlimited (the Ram convention); zero is spent
+      if act.uses_left == 0 then return false, "no uses left" end
       if c.status.held[act.source_slot] == turn then return false, "limb held" end
     end
     if act.kind == "utility" and act.effect and act.effect.name == "repair"
@@ -664,7 +696,8 @@ function list_moves(state, side)
     end
     out[#out + 1] = { id = a.id, name = a.name, source_slot = a.source_slot, kind = a.kind,
                       uses_left = a.uses_left, uses_max = a.uses_max, power = a.power,
-                      accuracy = a.accuracy, priority = a.priority, effect = copy(a.effect), usable = ok, reason = reason }
+                      accuracy = a.accuracy, priority = a.priority, basic = a.basic == true,
+                      effect = copy(a.effect), usable = ok, reason = reason }
   end
   return out
 end
@@ -924,7 +957,7 @@ local function execute(s, side, choice, seed, seed2, turn, events)
   else
     add(events, { type = "move", side = side, id = act.id, source_slot = act.source_slot,
                   target = target, kind = act.kind, clip = clip_of(act) })
-    if act.cls == "move" and act.source_slot ~= "core" then
+    if act.cls == "move" and act.source_slot ~= "core" and act.uses_left > 0 then
       me.parts[act.source_slot].uses[act.id] = act.uses_left - 1
     end
     if act.id == "ram" then

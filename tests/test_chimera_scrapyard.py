@@ -40,10 +40,12 @@ def c(session):
 
 
 def _greedy(c, state):
-    """Highest hit chance x (part + core damage) over usable attack moves; first wins ties."""
+    """Highest hit chance x (part + core damage) over usable attack moves; first wins ties.
+    The signature-era strategy the pinned fights were recorded with: it never picks a
+    rq-2 Basic, so the immutable fixture replays exactly. Slice tests exercise basics."""
     best = None
     for m in c("list_moves", state, "player"):
-        if not m["usable"] or m["power"] <= 0:
+        if not m["usable"] or m["power"] <= 0 or m.get("basic"):
             continue
         for t in c("list_targets", state, m["id"]):
             if t["allowed"]:
@@ -391,7 +393,10 @@ def _won_state(c, seed=11):
 def test_list_moves_shape_and_usability(c) -> None:
     st = c("begin_fight", c("new_run", 3))["state"]
     rows = c("list_moves", st, "player")
-    assert [r["id"] for r in rows] == ["headbutt", "shore_up", "rake", "piston_slam", "kick", "dash", "ram"]
+    assert [r["id"] for r in rows] == [
+        "head_basic_basic", "headbutt", "chest_basic_basic", "shore_up",
+        "arm_basic_basic", "rake", "arm_pile_basic", "piston_slam",
+        "leg_basic_basic", "kick", "leg_sprint_basic", "dash", "ram"]
     for r in rows:
         assert set(r) >= {"id", "name", "source_slot", "kind", "uses_left", "uses_max", "power", "accuracy", "usable"}
         assert ("reason" in r) == (not r["usable"])

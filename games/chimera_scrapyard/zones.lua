@@ -191,7 +191,7 @@ function rung_foe(state, zone_id, rung)
     p.health, p.max_health = h, h
     parts[slot] = p
   end
-  local foe = prepare({ parts = parts })
+  local foe = prepare({ parts = parts, no_basics = not BASICS.foes })
   foe.core_max = (foe.core_max * v.core_pct) // 100
   foe.core = foe.core_max
   foe.set_power_pct = foe_set_power_pct(brand_counts(foe.parts))

@@ -524,6 +524,23 @@ moves:
   - {id: winged_heel, part: Quicksilver_left_leg, name: Winged Heel, kind: strike, power: 26, accuracy: 24, uses: 10, priority: 1}
   - {id: quicksilver_lash, part: Quicksilver_right_leg, name: Quicksilver Lash, kind: strike, power: 22, accuracy: 26, uses: 8, priority: 1}
 
+# ---- basic attacks (rules queue slice rq-2) --------------------------------------
+# Beside each part's signature moves sits one Basic: an unlimited weak attack for
+# when the Specials are spent. logic.lua derives one per part: power is power_pct
+# percent of the part's first move at the same accuracy; a part whose first move
+# does no damage (heads and chests today) takes the weak numbers instead — its
+# first damaging move, while the signature stays defensive. uses -1 means
+# unlimited, the same convention as Ram, so a destroyed part still loses it and
+# Ram stays the last resort. foes: false keeps generated foes on their signature
+# play — the rival AI never lists a Basic, so its seeded choices stay as they
+# were. names are per slot class; the menu stays small for a six-year-old: pick a
+# body part, then Basic or Special.
+basics:
+  power_pct: 40
+  weak: {power: 10, accuracy: 20}
+  foes: false
+  names: {head: Bonk, chest: Bump, arm: Swat, leg: Boot}
+
 skills:
   - {id: patch, name: Patch, kind: repair, uses: 2, cost: 0, value: 15, unlock_wins: 0}
   - {id: overclock, name: Overclock, kind: overclock, uses: 2, cost: 6, value: 160, unlock_wins: 0}

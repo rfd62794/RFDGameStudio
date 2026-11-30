@@ -604,12 +604,13 @@ def test_ladders_and_starter_risk_are_unchanged_from_the_shipped_baseline(c) -> 
     """Every rung foe (parts, stats, core, variant bonuses) for three seeds, the rung strengths
     and the starter's win percent per zone, recorded from the demo 5 build (9a9758da). A balance
     pass on the player's brand parts or sets must not move them: foe_parts keeps the foes' own
-    numbers."""
+    numbers. rq-2 basics deliberately lifted the starter's win7 (fights no longer stall into
+    Ram flailing); the foe numbers above it are all unchanged."""
     import json
 
     base = json.loads((ROOT / "tests" / "fixtures" / "chimera_scrapyard_ladder_baseline.json")
                       .read_text(encoding="utf-8"))
-    assert base["win7"] == {"rust_yard": 87, "cold_storage": 65, "slag_row": 47}
+    assert base["win7"] == {"rust_yard": 90, "cold_storage": 70, "slag_row": 50}
     for zid in ZONE_IDS:
         assert c("ladder_check", zid)["strengths"] == base["strengths"][zid]
     for key, want in base.items():
