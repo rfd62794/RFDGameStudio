@@ -1,6 +1,7 @@
-# From the title: how to play, the ladders, a whole first fight pressing A, a
-# part salvaged, a fix between fights, the second fight's moves and skills, both
-# robots looked at, then quit. The step-NN.png files beside this one are its
-# frames. Rewrite them with: build.ps1 -UpdateGolden
+# From the title: the menu, how to play, home and back, the ladders, a whole
+# first fight pressing A, a part salvaged, a fix between fights, the second
+# fight's moves and skills, both robots looked at, then quit through the pause
+# menu. The step-NN.png files beside this one are its frames. Rewrite them with:
+# build.ps1 -UpdateGolden
 seed 151
-script focus_right,confirm,confirm,confirm,confirm,focus_left,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,cancel,focus_right,confirm,cancel,select,tab_next,select,open_menu,focus_down,confirm
+script confirm,confirm,confirm,confirm,home,focus_right,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,cancel,focus_right,confirm,cancel,select,tab_next,open_menu,focus_down,focus_down,confirm

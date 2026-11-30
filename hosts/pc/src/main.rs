@@ -37,7 +37,12 @@ const MARKER: &str = "hosts/pc/out/reload";
 /// device's buttons, which a keyboard does not have. The first key by name where
 /// a button has several.
 fn key_hints(keys: &HashMap<Key, Intent>) -> String {
-    [("A", Intent::Confirm), ("B", Intent::Cancel), ("menu", Intent::OpenMenu)]
+    [
+        ("A", Intent::Confirm),
+        ("B", Intent::Cancel),
+        ("menu", Intent::OpenMenu),
+        ("start", Intent::Start),
+    ]
         .into_iter()
         .filter_map(|(button, intent)| {
             let first = keys

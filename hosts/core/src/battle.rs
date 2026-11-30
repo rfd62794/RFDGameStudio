@@ -127,6 +127,7 @@ fn side<'a>(plan: &mut Plan<'a>, sprites: &'a Sprites, combatant: &Combatant, at
         at: origin,
         art,
         mark: mark.map(|mark| (mark, MARKS[at])),
+        half: false,
     });
 
     for pip in &combatant.pips {

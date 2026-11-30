@@ -157,7 +157,7 @@ mod tests {
             (Key::RightCtrl, Select),
             (Key::E, TabPrev),
             (Key::T, TabNext),
-            (Key::Enter, OpenMenu),
+            (Key::Enter, Start),
             (Key::Escape, OpenMenu),
         ]);
         assert_eq!(profile.keys, expected);

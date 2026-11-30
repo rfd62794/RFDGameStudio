@@ -111,15 +111,14 @@ pub struct Sprites {
     left_slots: Vec<String>,
     shadows: HashMap<String, Sprite>,
     parts: HashMap<String, Part>,
+    /// The `backdrop.png` each picture folder holds, by folder name.
+    backdrops: HashMap<String, Sprite>,
 }
 
-fn decode(dir: &Path, entry: &Yaml) -> Result<Sprite> {
-    let name = entry["file"]
-        .as_str()
-        .ok_or("layout.json: a layer has no file")?;
-    let path = dir.join(name);
+/// One PNG, decoded whole. `x`/`y` stay 0 unless the layout gives them.
+fn picture(path: &Path) -> Result<Sprite> {
     let named = |e: String| format!("{}: {e}", path.display());
-    let file = File::open(&path).map_err(|e| named(e.to_string()))?;
+    let file = File::open(path).map_err(|e| named(e.to_string()))?;
     let mut reader = png::Decoder::new(file)
         .read_info()
         .map_err(|e| named(e.to_string()))?;
@@ -131,18 +130,30 @@ fn decode(dir: &Path, entry: &Yaml) -> Result<Sprite> {
         return Err(named("not 8-bit RGBA".into()).into());
     }
     rgba.truncate(info.buffer_size());
+    Ok(Sprite {
+        x: 0,
+        y: 0,
+        width: info.width as usize,
+        rgba,
+    })
+}
+
+fn decode(dir: &Path, entry: &Yaml) -> Result<Sprite> {
+    let name = entry["file"]
+        .as_str()
+        .ok_or("layout.json: a layer has no file")?;
+    let path = dir.join(name);
+    let named = |e: String| format!("{}: {e}", path.display());
     let place = |key: &str| -> Result<usize> {
         let value = entry[key]
             .as_i64()
             .ok_or_else(|| named(format!("no {key}")))?;
         Ok(usize::try_from(value)?)
     };
-    Ok(Sprite {
-        x: place("x")?,
-        y: place("y")?,
-        width: info.width as usize,
-        rgba,
-    })
+    let mut sprite = picture(&path)?;
+    sprite.x = place("x")?;
+    sprite.y = place("y")?;
+    Ok(sprite)
 }
 
 fn pose(dir: &Path, entry: &Yaml) -> Result<Pose> {
@@ -215,6 +226,19 @@ impl Sprites {
                 },
             );
         }
+        // Each folder beside the sprites may hold a backdrop.png, a picture a
+        // screen names to cover the whole screen.
+        let mut backdrops = HashMap::new();
+        for entry in fs::read_dir(dir)? {
+            let path = entry?.path();
+            let file = path.join("backdrop.png");
+            if path.is_dir() && file.is_file() {
+                let name = path.file_name().and_then(|name| name.to_str());
+                if let Some(name) = name {
+                    backdrops.insert(name.to_string(), picture(&file)?);
+                }
+            }
+        }
         Ok(Sprites {
             width: size("width")?,
             height: size("height")?,
@@ -223,7 +247,13 @@ impl Sprites {
             left_slots: names(&layout, "left_column")?,
             shadows: poses(&layout["shadow"], |entry| decode(dir, entry))?,
             parts,
+            backdrops,
         })
+    }
+
+    /// The picture folder `name` holds, to cover the screen.
+    pub fn backdrop(&self, name: &str) -> Option<&Sprite> {
+        self.backdrops.get(name)
     }
 
     /// How many steps a reveal of the whole figure takes.

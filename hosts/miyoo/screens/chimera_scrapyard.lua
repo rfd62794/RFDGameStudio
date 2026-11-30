@@ -250,7 +250,23 @@ local STORY = {
 }
 -- Keeps the line picks of the three kinds apart.
 local KINDS = { hello = 1, beaten = 2, wins = 3 }
-local TITLE_MENU = { "Play", "How to play", "Parts" }
+local TITLE_MENU = { "New game", "Continue", "Gallery", "Credits" }
+-- The title menu's dim rows, which cannot be picked: there is no saving yet.
+local TITLE_DIM = { 2 }
+local TITLE_PROMPT = "PRESS START"
+-- Where the crowd's bots stand in the yard.
+local CROWD_X = { 270, 390, 505 }
+local CROWD_Y = 270
+-- The credits page's lines.
+local CREDITS = {
+  "Chimera Mech Scrap Crawl",
+  "RFD Game Studio",
+  "Built with Claude and Devin",
+  "Pixel font: font8x8",
+  "Thanks for playing!",
+}
+-- A part's picture id; defined further down, the crowd's bots need it first.
+local picture
 local MENU = { "Fight", "Skill", "Look" }
 local LOST_MENU = { "Try again", "Ladders", "New robot" }
 local PAGE = 4
@@ -415,8 +431,49 @@ local function new_seed()
   return math.random(1, 1000000000)
 end
 
-local function to_title(s)
-  s.mode, s.cursor, s.refusal, s.inspect = "title", 1, nil, nil
+-- The crowd's own numbers: a small generator the title alone advances, seeded
+-- once from the game's seed. The run's numbers are never touched.
+local function luck_pick(s, rows)
+  s.luck = (s.luck * 1103515245 + 12345) % 2147483648
+  return rows[s.luck // 256 % #rows + 1]
+end
+
+-- One bot of the crowd: a part of each slot, picked at random from the whole
+-- parts list.
+local function crowd_bot(s)
+  local bot = { parts = {}, names = {}, pose = "idle", view = "front", broken = {} }
+  for _, slot in ipairs(s.slots) do
+    local rows = s.by_slot[slot]
+    if rows then
+      local part = luck_pick(s, rows)
+      bot.parts[#bot.parts + 1] = picture(part.id)
+      bot.names[#bot.names + 1] = part.name
+    end
+  end
+  return bot
+end
+
+-- Three bots in the yard, rolled each time the title's first page is entered.
+local function crowd(s)
+  s.crowd = {}
+  for _, x in ipairs(CROWD_X) do
+    s.crowd[#s.crowd + 1] = { figure = crowd_bot(s), x = x, y = CROWD_Y }
+  end
+end
+
+-- Whether row `at` of the title menu is dim and cannot be picked.
+local function dimmed(at)
+  for _, row in ipairs(TITLE_DIM) do
+    if row == at then return true end
+  end
+  return false
+end
+
+local function to_title(s, page)
+  s.mode, s.refusal, s.inspect = "title", nil, nil
+  s.cursor = 1
+  s.page = page or 1
+  if s.page == 1 then crowd(s) end
 end
 
 -- The ladder list, on the first ladder still to climb, with the chances worked
@@ -794,20 +851,54 @@ local function turned(at, intent, count)
   return (at - 1 + STEP[intent]) % count + 1
 end
 
+-- A fresh run for New game: the clears, told lines and robot all start over.
+local function start_game(s)
+  s.cleared, s.said, s.last = {}, {}, {}
+  new_robot(s)
+end
+
+-- Off the help pages: back where they were opened, or into the first run.
+local function leave_howto(s)
+  if s.back == "new_run" then
+    start_game(s)
+  else
+    s.mode = s.back
+  end
+end
+
 local handlers = {}
 
+-- The title's pages: PRESS START over the yard and its bots, then the menu.
+-- START and A go on, B from the menu returns to the first page.
 function handlers.title(s, intent)
-  if STEP[intent] then
-    s.cursor = turned(s.cursor, intent, #TITLE_MENU)
-  elseif intent == "confirm" then
-    if s.cursor == 1 then
-      s.cleared, s.said, s.last = {}, {}, {}
-      new_robot(s)
-    elseif s.cursor == 2 then
-      s.mode, s.page, s.back = "howto", 1, "title"
-    else
-      s.mode, s.page = "gallery", 1
+  if s.page == 1 then
+    if intent == "confirm" or intent == "start" then
+      s.page, s.cursor = 2, 1
     end
+    return
+  end
+  if intent == "focus_up" or intent == "focus_down" then
+    local at = s.cursor
+    repeat
+      at = turned(at, intent, #TITLE_MENU)
+    until not dimmed(at) or at == s.cursor
+    s.cursor = at
+  elseif intent == "confirm" or intent == "start" then
+    if s.cursor == 1 then
+      if s.guided then
+        start_game(s)
+      else
+        -- The first run of a game is preceded by the help.
+        s.guided = true
+        s.mode, s.page, s.back = "howto", 1, "new_run"
+      end
+    elseif s.cursor == 3 then
+      s.mode, s.page = "gallery", 1
+    elseif s.cursor == 4 then
+      s.mode = "credits"
+    end
+  elseif intent == "cancel" then
+    to_title(s)
   end
 end
 
@@ -824,12 +915,12 @@ function handlers.howto(s, intent)
     if s.page < #HOWTO then
       s.page = s.page + 1
     elseif intent == "confirm" then
-      s.mode = s.back
+      leave_howto(s)
     end
   elseif intent == "focus_left" then
     s.page = math.max(1, s.page - 1)
   elseif intent == "cancel" then
-    s.mode = s.back
+    leave_howto(s)
   end
 end
 
@@ -852,7 +943,17 @@ function handlers.gallery(s, intent)
   elseif intent == "confirm" then
     s.page = s.page % #s.gallery + 1
   elseif intent == "cancel" then
-    s.mode, s.cursor = "title", #TITLE_MENU
+    -- B returns to the menu page, on the Gallery row.
+    to_title(s, 2)
+    s.cursor = 3
+  end
+end
+
+-- The credits page: A or B returns to the menu page, on the Credits row.
+function handlers.credits(s, intent)
+  if intent == "confirm" or intent == "cancel" then
+    to_title(s, 2)
+    s.cursor = 4
   end
 end
 
@@ -1079,12 +1180,12 @@ end
 
 -- A reload in dev mode carries these over when `version` is unchanged; change it
 -- when their meaning, or the shape of the rules' run, changes.
-screen.version = 5
+screen.version = 6
 
 local KEPT = {
   "run", "entry", "cleared", "jobs", "mode", "cursor", "queue", "at", "list", "chosen", "action",
   "aim", "refusal", "offer", "pick", "choice", "hurt", "spend", "spare", "page", "back",
-  "inspect", "names", "shown", "talk", "after", "said", "last",
+  "inspect", "names", "shown", "talk", "after", "said", "last", "crowd", "luck", "guided",
 }
 
 function screen.restore(s, old)
@@ -1135,6 +1236,13 @@ function screen.new(data, ui)
   -- A robot to draw before a game is started.
   local demo = new_run(1)
   local gallery, groups = gallery_of(data)
+  -- The whole parts list grouped by slot, for the crowd's bots.
+  local by_slot = {}
+  for _, part in ipairs(SCRAPYARD_CONTENT.parts) do
+    local rows = by_slot[part.slot] or {}
+    rows[#rows + 1] = part
+    by_slot[part.slot] = rows
+  end
   local s = {
     title = title,
     slots = data.part_slots,
@@ -1149,6 +1257,11 @@ function screen.new(data, ui)
     jobs = {},
     queue = {},
     names = {},
+    guided = false,
+    by_slot = by_slot,
+    -- The crowd's own generator, seeded once from the game's seed: it never
+    -- draws math.random, so the run's numbers stay where they were.
+    luck = SEED % 2147483647,
   }
   to_title(s)
   return s
@@ -1164,6 +1277,10 @@ local LOOKABLE = {
 function screen.handle(s, intent)
   if intent == "tick" then
     if s.mode == "ladders" then assess(s) end
+  elseif intent == "home" then
+    -- The way out of a run: the menu page, the run forgotten.
+    s.run = nil
+    to_title(s, 2)
   elseif s.inspect then
     if intent == "tab_prev" or intent == "tab_next" or STEP[intent] then
       s.inspect = s.inspect == "player" and "foe" or "player"
@@ -1212,7 +1329,7 @@ local function pose(s, side)
   return won and "triumph" or "beaten"
 end
 
-local function picture(id)
+function picture(id)
   return id
 end
 
@@ -1289,6 +1406,10 @@ local function sides(s)
     mine.state = status(s.demo, "player")
     theirs.state, theirs.owner = status_of(rung_foe(s.demo, zone.id, 1)), "FOE"
     theirs.marked = HOWTO[s.page].marked
+  elseif s.mode == "credits" then
+    local zone = s.zones[1]
+    mine.state = status(s.demo, "player")
+    theirs.state, theirs.owner = status_of(rung_foe(s.demo, zone.id, 1)), "FOE"
   elseif s.mode == "ladders" then
     local zone = s.zones[s.pick] or s.zones[1]
     mine.state = status(s.run, "player")
@@ -1556,6 +1677,10 @@ function MESSAGES.champion(s)
     "Press A")
 end
 
+function MESSAGES.credits(s)
+  return CREDITS[1], lines(CREDITS[2], CREDITS[3], CREDITS[4], CREDITS[5])
+end
+
 -- The slot each side shows as chosen, or "core": yours, then theirs.
 local function marks(s)
   if s.mode == "targets" then
@@ -1608,15 +1733,25 @@ local function inspect_view(s)
   }
 end
 
+-- The title's pages over the yard's picture and crowd: PRESS START on the
+-- first, the menu box on the second. No title bar, figure or footer is drawn.
 local function title_view(s)
-  return {
+  local view = {
     title = s.title,
     status = "",
-    footer = "Press A",
-    actions = TITLE_MENU,
-    focus = s.cursor,
-    figure = figure(s, "player", status(s.demo, "player"), "triumph"),
+    footer = "",
+    actions = {},
+    focus = 0,
+    backdrop = "title",
+    crowd = s.crowd,
+    start = true,
   }
+  if s.page == 1 then
+    view.prompt = TITLE_PROMPT
+  else
+    view.menu = { items = TITLE_MENU, focus = s.cursor, dim = TITLE_DIM }
+  end
+  return view
 end
 
 -- One page of the parts book: the part alone with its name, its family and
@@ -1671,6 +1806,8 @@ end
 function screen.view(s)
   local view = plain_view(s)
   view.skin = "pocket"
+  -- The two title pages are the only place with no way home to offer.
+  if s.mode ~= "title" then view.home = true end
   return view
 end
 

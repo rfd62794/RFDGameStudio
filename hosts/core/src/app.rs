@@ -188,6 +188,22 @@ fn said(view: &View) -> Vec<String> {
     words.extend(view.figure.iter().flat_map(|figure| figure.names.iter().cloned()));
     words.extend(view.notice.iter().cloned());
     words.extend(view.result.iter().map(|result| result.text.clone()));
+    if let Some(menu) = &view.menu {
+        words.extend(menu.items.iter().enumerate().map(|(i, item)| {
+            let mark = if i + 1 == menu.focus {
+                "*"
+            } else if menu.dim.contains(&(i + 1)) {
+                "-"
+            } else {
+                " "
+            };
+            format!("{mark}{item}")
+        }));
+    }
+    words.extend(view.prompt.iter().cloned());
+    for member in &view.crowd {
+        words.extend(member.figure.names.iter().cloned());
+    }
     words
 }
 

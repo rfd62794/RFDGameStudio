@@ -21,7 +21,7 @@ SLOTS = ("head", "chest", "left_arm", "right_arm", "left_leg", "right_leg")
 INTENTS = (
     ["confirm"] * 10
     + ["focus_left", "focus_right", "focus_up", "focus_down"] * 2
-    + ["cancel", "select", "tab_prev", "tab_next"]
+    + ["cancel", "select", "tab_prev", "tab_next", "start", "home"]
 )
 
 
@@ -45,14 +45,15 @@ class Screen:
     def __init__(self, runtime_name="lua54", seed=7, at="fight"):
         files = load_game_files("chimera_scrapyard")
         self.lua = _runtime(runtime_name)
-        self.lua.execute(f"math.randomseed({seed})")
+        self.lua.execute(f"math.randomseed({seed}); SEED = {seed}")
         self.lua.execute(files.engine_source + "\n\n" + files.logic)
         self.screen = self.lua.execute(SCREEN.read_text(encoding="utf-8"))
         table = self.lua.table_from
         self.state = self.screen.new(table(files.data, recursive=True), table(files.ui, recursive=True))
         if at == "fight":
-            # Play, then the first ladder, then past what is said as it opens.
-            self.press("confirm", "confirm")
+            # PRESS START, New game, the help the first time, the first ladder,
+            # then past what is said as the fight opens.
+            self.press("confirm", "confirm", "confirm", "confirm", "confirm", "confirm")
             self.hear()
 
     @property
@@ -410,7 +411,7 @@ def test_a_refusal_is_said_once_and_keeps_the_run(s):
 
 
 def test_the_screen_version_moved_with_its_state(s):
-    assert s.screen.version == 5
+    assert s.screen.version == 6
 
 
 # ---- playback: the picture follows the words --------------------------------------
@@ -491,6 +492,16 @@ def test_a_told_turn_ends_on_the_state_the_rules_returned():
 def _check(screen, what):
     view = screen.view()
     if view.battle is None:
+        if view.backdrop is not None:
+            assert view.skin == "pocket", what
+            if view.menu is not None:
+                items = list(view.menu["items"].values())
+                assert all(len(i) <= 18 for i in items), f"{what}: {items}"
+            if view.prompt is not None:
+                assert len(view.prompt) <= WIDEST, f"{what}: {view.prompt}"
+            for bot in (view.crowd or {}).values():
+                assert len(list(bot.figure.parts.values())) == len(SLOTS), what
+            return
         assert len(view.footer) <= 40, f"{what}: {view.footer}"
         assert len(view.status) <= WIDEST, f"{what}: {view.status}"
         assert all(len(a) <= 18 for a in view.actions.values()), what
@@ -562,12 +573,14 @@ def test_a_whole_fight_is_won_salvaged_refitted_and_followed_by_the_next():
 
 def test_pseudo_random_play_never_fails_and_reaches_every_screen():
     reached = set()
-    for seed in range(1, 61):
+    # `home` drops the run wherever it lands, like a real player it stays rare.
+    moves = [intent for intent in INTENTS if intent != "home"] * 4 + ["home", "tick"]
+    for seed in range(1, 81):
         screen = Screen("lua54", seed, at="title")
         pick = random.Random(seed)
         mode = screen.lua.eval("function(s) return s.mode end")
         for step in range(600):
-            intent = pick.choice(INTENTS + ["tick"])
+            intent = pick.choice(moves)
             screen.press(intent)
             reached.add(mode(screen.state))
             _check(screen, f"seed {seed} step {step} {intent}")
@@ -580,39 +593,124 @@ def test_pseudo_random_play_never_fails_and_reaches_every_screen():
 # ---- the start of the game ---------------------------------------------------------
 
 
-def test_the_game_starts_on_a_title_with_play_highlighted(runtime_name):
+def _to_ladders(screen):
+    """Presses A from wherever the screen is until the ladder list is up."""
+    for _ in range(10):
+        if screen.mode == "ladders":
+            return
+        screen.press("confirm")
+    raise AssertionError(screen.mode)
+
+
+def test_the_title_shows_the_yard_then_the_menu(runtime_name):
     s = Screen(runtime_name, at="title")
     view = s.view()
     assert view.battle is None
-    assert view.title == "Chimera Scrapyard"
-    assert (list(view.actions.values()), view.focus) == (["Play", "How to play", "Parts"], 1)
-    # The same screen runs on the handheld: it names no keyboard key.
-    assert view.footer == "Press A"
-    s.press("select", "cancel")
-    assert s.mode == "title"
+    assert view.backdrop == "title"
+    assert view.prompt == "PRESS START"
+    assert view.start and not view.home
+    bots = list(view.crowd.values())
+    assert len(bots) == 3
+    assert [bot.x for bot in bots] == [270, 390, 505]
+    assert all(bot.y == 270 for bot in bots)
+    assert all(len(list(bot.figure.parts.values())) == len(SLOTS) for bot in bots)
+    # Nothing but START or A moves off the first page.
+    s.press("select", "cancel", "focus_down")
+    assert s.run("return s.page") == 1
+    s.press("start")
+    view = s.view()
+    assert list(view.menu["items"].values()) == ["New game", "Continue", "Gallery", "Credits"]
+    assert view.menu.focus == 1
+    assert list(view.menu["dim"].values()) == [2]
+    assert view.prompt is None
+
+
+def test_the_menu_wraps_and_skips_the_dim_row():
+    s = Screen(at="title")
+    s.press("confirm")
+    assert s.run("return s.cursor") == 1
+    s.press("focus_down")
+    assert s.run("return s.cursor") == 3  # Continue is dim: the cursor skips it
+    s.press("focus_up")
+    assert s.run("return s.cursor") == 1
+    s.press("focus_up")
+    assert s.run("return s.cursor") == 4
+    s.press("focus_down")
+    assert s.run("return s.cursor") == 1
+    # B on the menu page returns to the yard page.
+    s.press("cancel")
+    assert s.run("return s.page") == 1
+
+
+def test_new_game_shows_the_help_once_then_starts_straight_in():
+    s = Screen(at="title")
+    s.press("confirm", "confirm")
+    assert s.mode == "howto" and s.run("return s.page") == 1
+    s.press("cancel")
+    assert s.mode == "ladders"
+    # The next New game of this visit skips the help.
+    s.press("home")
+    assert s.mode == "title" and s.run("return s.page") == 2
     s.press("confirm")
     assert s.mode == "ladders"
 
 
+def test_home_drops_the_run_and_returns_to_the_menu():
+    s = Screen()
+    assert s.view().home
+    s.press("home")
+    assert s.mode == "title" and s.run("return s.page") == 2
+    assert s.run("return s.run") is None
+    # The title itself offers no way home.
+    assert not s.view().home
+
+
+def test_the_credits_page_lists_and_returns():
+    s = Screen(at="title")
+    s.press("confirm", "focus_up", "confirm")
+    assert s.mode == "credits"
+    assert s.message == "Chimera Mech Scrap Crawl"
+    assert list(s.lines) == ["RFD Game Studio", "Built with Claude and Devin",
+                           "Pixel font: font8x8", "Thanks for playing!"]
+    s.press("cancel")
+    assert s.mode == "title" and s.view().menu.focus == 4
+    s.press("confirm")
+    assert s.mode == "credits"
+    s.press("confirm")
+    assert s.mode == "title"
+
+
+def test_the_crowd_is_rolled_again_each_time_the_yard_opens():
+    s = Screen(at="title")
+    first = [list(b.figure.parts.values()) for b in s.view().crowd.values()]
+    s.press("confirm", "cancel")
+    second = [list(b.figure.parts.values()) for b in s.view().crowd.values()]
+    assert first != second
+    # The same seed deals the same bots.
+    other = Screen("lua54", 7, at="title")
+    assert first == [list(b.figure.parts.values()) for b in other.view().crowd.values()]
+
+
 def test_how_to_play_says_how_to_win_and_returns():
     s = Screen(at="title")
-    s.press("focus_right", "confirm")
+    _to_ladders(s)
+    s.press("focus_right", "focus_right", "focus_right", "confirm")
+    assert s.mode == "howto"
     said = []
     while s.mode == "howto":
         said.append([s.message, *s.lines])
         _check(s, "howto")
         s.press("confirm")
-    assert s.mode == "title"
+    assert s.mode == "ladders"
     assert said[0] == ["How to win", "1. Break the foe's CHEST.", "2. That opens its CORE.",
                        "3. Hit the CORE. You win!", "A: next   B: back"]
+    assert said[-1][-1] == "A: done   B: back"
     assert len(said) == 3
-    s.press("confirm", "cancel")
-    assert s.mode == "title"
 
 
 def test_the_ladder_list_shows_three_ladders_and_the_rules_risk():
     s = Screen(at="title")
-    s.press("confirm")
+    _to_ladders(s)
     cells = list(s.view().battle.panel.cells.values())
     assert [c.title for c in cells] == ["Rust Yard", "Cold Storage", "Slag Row", "How to play"]
     assert [c.detail for c in cells[:3]] == ["4 fights, ...", "7 fights, ...", "10 fights, ..."]
@@ -636,7 +734,8 @@ def test_the_ladder_list_shows_three_ladders_and_the_rules_risk():
 def test_only_the_ladder_list_asks_for_time():
     s = Screen(at="title")
     assert not s.view().tick
-    s.press("confirm", "select")
+    _to_ladders(s)
+    s.press("select")
     assert not s.view().tick, "looking at a robot"
     s.press("cancel")
     assert s.view().tick
@@ -650,14 +749,15 @@ def test_only_the_ladder_list_asks_for_time():
 
 def test_a_ladder_can_be_climbed_before_its_risk_is_known():
     s = Screen(at="title")
-    s.press("confirm", "focus_down", "confirm")
+    _to_ladders(s)
+    s.press("focus_down", "confirm")
     assert s.run("return s.run.ladder.zone_id") == "slag_row"
     assert s.view().battle.theirs.owner == "Kettle 1/10"
 
 
 def test_brand_parts_are_drawn_as_themselves_and_keep_their_name():
     s = Screen(at="title")
-    s.press("confirm")
+    _to_ladders(s)
     boss = s.view().battle.theirs
     assert any(part.startswith("Quicksilver") for part in boss.figure.parts.values())
     assert "Herald Crest" in boss.figure.names.values()
@@ -682,24 +782,22 @@ def _gallery_order():
             for part in sorted(parts, key=lambda p: slots[p["slot"]])]
 
 
-def test_parts_is_the_last_title_entry_and_opens_the_gallery(runtime_name):
+def test_gallery_opens_from_the_menu_and_b_returns_to_it(runtime_name):
     s = Screen(runtime_name, at="title")
-    assert list(s.view().actions.values()) == ["Play", "How to play", "Parts"]
-    # Up wraps to the last entry; Play and How to play keep their presses.
-    s.press("focus_up", "confirm")
+    s.press("confirm", "focus_down", "confirm")
     assert s.mode == "gallery"
     view = s.view()
     assert view.battle is None and view.focus == 0
     assert list(view.figure.parts.values()) == ["head_basic"]
     s.press("cancel")
-    assert s.mode == "title" and s.view().focus == 3
-    s.press("focus_left", "focus_left", "confirm")
-    assert s.mode == "ladders"
+    assert s.mode == "title" and s.view().menu.focus == 3
+    s.press("focus_up", "confirm")
+    assert s.mode == "howto"
 
 
 def test_the_gallery_shows_every_part_once_in_family_and_slot_order():
     s = Screen(at="title")
-    s.press("focus_up", "confirm")
+    s.press("confirm", "focus_down", "confirm")
     assert s.mode == "gallery"
     wanted = _gallery_order()
     assert s.run("return #s.gallery") == len(wanted) == 30
@@ -721,7 +819,7 @@ def test_the_gallery_shows_every_part_once_in_family_and_slot_order():
 
 def test_left_and_right_wrap_and_up_and_down_jump_families():
     s = Screen(at="title")
-    s.press("focus_up", "confirm")
+    s.press("confirm", "focus_down", "confirm")
     wanted = _gallery_order()
     firsts = [i for i, part in enumerate(wanted, 1)
               if i == 1 or part["pool"] != wanted[i - 2]["pool"]]
@@ -739,14 +837,14 @@ def test_left_and_right_wrap_and_up_and_down_jump_families():
         assert s.run("return s.page") == first
 
 
-def test_a_turns_a_page_and_b_returns_to_the_title_on_parts():
+def test_a_turns_a_page_and_b_returns_to_the_menu_on_gallery():
     s = Screen(at="title")
-    s.press("focus_up", "confirm")
+    s.press("confirm", "focus_down", "confirm")
     s.press("confirm")
     assert s.run("return s.page") == 2
     s.press("cancel")
     assert s.mode == "title"
-    assert s.view().focus == 3
+    assert s.view().menu.focus == 3
     s.press("confirm")
     assert s.mode == "gallery"
 
@@ -756,11 +854,12 @@ def test_looking_at_the_gallery_leaves_a_run_alone():
     for browsed in (False, True):
         s = Screen("lua54", 13, at="title")
         if browsed:
-            s.press("focus_up", "confirm")
+            s.press("confirm", "focus_down", "confirm")  # the Gallery
             s.press(*(["focus_right"] * 7), "focus_down", "focus_left", "cancel")
-            s.press("focus_left", "focus_left")  # back to Play
-        s.press("confirm")
-        assert s.mode == "ladders"
+            s.press("focus_up")  # back to New game, past the dim row
+        else:
+            s.press("confirm")
+        _to_ladders(s)
         runs.append(s.run("return s.run.seed"))
     assert runs[0] == runs[1]
 
@@ -985,7 +1084,7 @@ def test_all_three_ladders_cleared_ends_with_the_champion():
     assert s.lines[:2] == ["All 3 ladders are done!", "You are the champion!"]
     s.press("confirm")
     assert s.mode == "title"
-    s.press("confirm")
+    s.press("confirm", "confirm")
     cells = list(s.view().battle.panel.cells.values())
     assert [c.detail for c in cells[:3]] == ["4 fights, ...", "7 fights, ...", "10 fights, ..."]
 
@@ -1179,7 +1278,7 @@ def test_story_characters_keep_their_rungs_and_others_vary_by_run():
 @pytest.mark.parametrize("seed", [3, 11])
 def test_each_ladder_tells_its_story_once_and_its_opponents_speak(pick, zone, seed):
     s = Screen("lua54", seed, at="title")
-    s.press("confirm")
+    _to_ladders(s)
     s.run(f"s.pick = {pick}")
     s.press("confirm")
     story, rows = STORIES[zone], FOES[zone]

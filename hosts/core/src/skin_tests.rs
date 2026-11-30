@@ -8,7 +8,7 @@ use crate::battle_view::Panel;
 use crate::contract::{self, Session};
 use crate::layout::screen_tests as shared;
 use crate::layout::{
-    self, Rect, BOX_FILL, BOX_INNER, BOX_OUTER, CELL_FOCUS, CURSOR, CURSOR_SIZE, WIDTH,
+    self, Pause, Rect, BOX_FILL, BOX_INNER, BOX_OUTER, CELL_FOCUS, CURSOR, CURSOR_SIZE, WIDTH,
 };
 use crate::render::Canvas;
 use crate::sprites::Sprites;
@@ -43,10 +43,10 @@ fn skin_on(session: &Session, skin: &str) {
         .expect("wrap runs");
 }
 
-fn frame(session: &Session, sprites: &Sprites, menu: Option<usize>) -> Canvas {
+fn frame(session: &Session, sprites: &Sprites, pause: Option<Pause>) -> Canvas {
     let view = session.view().expect("view");
     let mut canvas = Canvas::new();
-    canvas.draw(&layout::plan(&view, sprites, None), menu);
+    canvas.draw(&layout::plan(&view, sprites, None), pause);
     canvas
 }
 
@@ -79,7 +79,9 @@ fn without_a_skin_the_plain_view_is_pixel_for_pixel_what_it_was() {
 #[test]
 fn the_scrapyard_reference_frame_is_what_the_screen_draws() {
     let (session, sprites) = (session("chimera_scrapyard", 219), shared::sprites());
-    let golden = std::fs::read(shared::host().join("tests/golden_scrapyard/step-00.png"))
+    // The menu, then the first run's help: the same in every game.
+    press(&session, &["confirm", "confirm"]);
+    let golden = std::fs::read(shared::host().join("tests/golden_scrapyard/step-02.png"))
         .expect("golden frame");
     assert_eq!(frame(&session, &sprites, None).to_png().expect("png"), golden);
 }
@@ -249,8 +251,8 @@ fn review_skin_frames() {
         std::fs::remove_dir_all(&dir).expect("old frames removed");
     }
     std::fs::create_dir_all(&dir).expect("folder");
-    let save = |name: &str, session: &Session, menu: Option<usize>| {
-        let png = frame(session, &sprites, menu).to_png().expect("png");
+    let save = |name: &str, session: &Session, pause: Option<Pause>| {
+        let png = frame(session, &sprites, pause).to_png().expect("png");
         std::fs::write(dir.join(format!("{name}.png")), png).expect("frame written");
     };
 
@@ -271,5 +273,5 @@ fn review_skin_frames() {
     press(&scrap, &["confirm", "confirm"]);
     save("05-battle-dialogue", &scrap, None);
     press(&scrap, &["focus_right", "focus_left"]);
-    save("06-quit-menu", &scrap, Some(0));
+    save("06-quit-menu", &scrap, Some(Pause { focus: 0, asking: false }));
 }

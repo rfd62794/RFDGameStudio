@@ -56,6 +56,12 @@ The spacing plan is a set of constants in `../core/src/layout.rs`: a title bar w
 
 A view can set `skin` to `pocket` to be drawn like a pocket console's: the message and menu panels become edged boxes, the focused action is highlighted with a pixel cursor beside it, and the quit menu and the plain screen's notice and actions are drawn the same way. Absent or nil keeps the plain look; any other name is refused as a contract error.
 
+A view can set `backdrop` to a name under `sprites/` to draw that folder's `backdrop.png` over the whole screen instead of the title bar, figure and footer; a name with no picture is a contract error naming it. With it, `menu = { items = {...}, focus = n, dim = {...} }` draws a pocket box on the open left, one row per item, the red cursor on the focused row and the dim rows unselectable; `prompt` writes one outlined line near the bottom; and `crowd = { { figure = <figure table>, x = n, y = n }, ... }` draws up to four figures at half size under both.
+
+A view that sets `start` is sent the intent `start` when START is pressed instead of opening the pause menu; without it START opens the menu exactly as MENU does. A view that sets `home` gives the pause menu a `Main menu` row, which asks `Lose this game?` and sends the screen the intent `home` on `Yes`.
+
+The screen script also sees the game's seed as the global `SEED` (set beside `math.randomseed`), so a generator of its own — like the title crowd's — can be seeded from it without drawing `math.random` and moving the run's numbers.
+
 ## The figure
 
 The rolled chimera is drawn from the layers in `sprites/` (how they are made, which part gets which art, the visual check and their licence: `sprites/README.md`). The screen script chooses the parts and the pose; the host only composites. A new chimera appears part by part, then settles into a pose: beaten when the player wins, triumphant when the player loses. Moving the focus returns it to standing. The animation always ends, so a settled screen is still.
@@ -68,7 +74,7 @@ The rolled chimera is drawn from the layers in `sprites/` (how they are made, wh
 
 `screens/chimera_scrapyard.lua` is a two-creature battle screen: yours on the left, the rival on the right as the front art mirrored. A core health bar and six part pips a side, one message line that tells events one at a time, and a bottom menu: Fight (moves two by two, with uses and source part), Skill and Look. Choosing a target rings that part on its creature (a diamond marks the core) and shows hit chance, part damage and core damage. SELECT opens one creature with its parts named; L and R switch sides. The screen holds no rules.
 
-It runs on the rules in `games/chimera_scrapyard`; the calls and events it uses are listed at the top of the screen script. The game starts on a title (Play, How to play), then a list of the three ladders with the rules' chance against each boss, worked out a few fights at a time through `tick` (a view that sets `tick = true` is sent `tick` while no button is waiting). Each rung's opponent has a name and says a line as the fight opens and ends, drawn with the run's seed from its own lines and its theme's; each ladder tells a short story at set rungs, each moment once a game (words in the screen script only). Fights follow in order; after a win a part can be salvaged and fitted, and a part fixed or swapped. A loss offers Try again, which restores the robot that began the ladder. Parts without a picture borrow one of the same slot. Nothing is saved: quitting ends the run. `tests/test_miyoo_scrapyard_screen.py` drives the screen on the rules from Python. Animation tables are not read yet: each creature carries the name of the clip it should play.
+It runs on the rules in `games/chimera_scrapyard`; the calls and events it uses are listed at the top of the screen script. The game starts on a title over the scrapyard's picture: PRESS START and three bots rolled from the whole parts list, then New game, Continue (dim, there is no saving), Gallery and Credits; the first New game shows How to play first. Then a list of the three ladders with the rules' chance against each boss, worked out a few fights at a time through `tick` (a view that sets `tick = true` is sent `tick` while no button is waiting). Each rung's opponent has a name and says a line as the fight opens and ends, drawn with the run's seed from its own lines and its theme's; each ladder tells a short story at set rungs, each moment once a game (words in the screen script only). Fights follow in order; after a win a part can be salvaged and fitted, and a part fixed or swapped. A loss offers Try again, which restores the robot that began the ladder. Parts without a picture borrow one of the same slot. Nothing is saved: quitting ends the run. `tests/test_miyoo_scrapyard_screen.py` drives the screen on the rules from Python. Animation tables are not read yet: each creature carries the name of the clip it should play.
 
 Review frames of every state: `cargo test review_frames -- --ignored`, run in `hosts/core`, writes them to `hosts/miyoo/out/review/battle-states/`.
 
@@ -80,6 +86,6 @@ Security: the stock firmware's network access is not protected. If you transfer 
 
 ## In the app
 
-D-pad moves focus (left and right between the two actions), A confirms, B cancels, START or MENU opens the quit menu.
+D-pad moves focus (left and right between the two actions), A confirms, B cancels, MENU opens the pause menu (with `Main menu` where a view offers the way home), and START answers a screen that asks for it — like PRESS START — or opens the pause menu where none does.
 
 `launch.sh` always returns 0 to the stock menu. The app's real exit code is the last line of `run.log`.
