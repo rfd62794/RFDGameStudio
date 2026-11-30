@@ -90,7 +90,7 @@ rework** — do not merge to `integration/scrapyard-demo`.
 
 | Field | Value |
 |---|---|
-| Status | In progress |
+| Status | Blocked |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 |
 | Base branch | directive/scrapyard-pocket-play |
@@ -102,4 +102,5 @@ rework** — do not merge to `integration/scrapyard-demo`.
 - 2026-11-30 13:06 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base directive/scrapyard-pocket-play carries hosts/miyoo+build.ps1+the packaged screen (same class as prior base-branched approvals); dialogue.yaml/lore.yaml/test live on integration/scrapyard-demo @d5724ca8 and data/scrapyard-dialogue - agent carries them on-branch as test data per directive stop rule. URGENT per #828805: tonight's Miyoo build depends on it.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 - 2026-11-30 13:06 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8PT66K283JV42AD6VS34RBT
 - 2026-11-30 13:16 · dispatcher · launched pid=22268; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
+- 2026-11-30 15:59 · agentflow-tick · In progress → Blocked — process gone while the directive still reads In progress; the worktree holds uncommitted files; resume cap reached (2/2); wip/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622@ebf4991 pushed
 <!-- queue:end -->
