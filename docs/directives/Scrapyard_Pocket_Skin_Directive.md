@@ -78,6 +78,12 @@ git status --short hosts/miyoo/tests
 Expected: `hosts/core` first line `51 passed; 0 failed; 1 ignored` before the change, more passed
 after; `hosts/miyoo` 0 failed; the PC host builds; the last command prints nothing.
 
+## Sandbox needs
+
+- Exec(cargo test)
+- Exec(cargo build)
+- Exec(git status)
+
 ## Rules for this run
 
 - NON-INTERACTIVE: any command that needs confirmation ends the run. Never install, download or
@@ -103,11 +109,12 @@ Head sha, the test result lines, files changed, the review frame paths, and anyt
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | - |
-| Base branch | - |
+| Base branch | docs/scrapyard-gba-g1 |
 
 **Status log**
 - 2026-11-29 20:58 · robert-claude-laptop · none → Queued
+- 2026-11-29 20:59 · robert-claude-laptop · Queued → Approved
 <!-- queue:end -->
