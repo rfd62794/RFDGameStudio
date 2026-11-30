@@ -18,16 +18,23 @@ From `docs/design/Scrapyard_Characters_and_Dialogue_Design.md` §5 ("Menus that 
 
 - Screen-only change. The view model may need new fields (e.g. `saves`-style hints like page counts, can-left/can-right, window bounds) computed in `screen.view`; intents already exist (`focus_left/right/up/down`, `tab_next`, etc.) — reuse them, add screen-local handling only if a direction currently does nothing on a paged view.
 - Pocket skin only where it already applies; plain view must stay pixel-identical where the spec adds nothing (no arrows on single-page views, no `1/1` counts).
-- Goldens: run `hosts/miyoo/scripts/build.ps1 -UpdateGolden` and report every changed frame — menu frames WILL change where pages/lists exist; that's expected, eyeball them.
+- Goldens: `cargo test --test golden` in `hosts/miyoo` WILL fail where menu frames legitimately change (page indicators/arrows appear). Do NOT regenerate goldens yourself — docker/build.ps1 is outside your sandbox. Instead run it, list exactly which golden frames differ and why each change is correct per the spec, and report them; the controller regenerates + eyeballs + commits the goldens.
 - Verification (all must pass):
   - `uv run pytest -q tests/test_miyoo_scrapyard_screen.py` (add tests: arrow shown only when actionable, page turns, window scroll, speech arrow)
-  - `hosts/miyoo/scripts/build.ps1 -UpdateGolden` then `-Test -Package -PackageRoot out/arrows`
+  - `cargo test` in `hosts/miyoo` — everything except the golden frame-compare tests must pass; golden diffs are reported, not fixed
   - `cargo test --offline --manifest-path hosts/pc/Cargo.toml`
-- Report: head sha, test lines, files changed, list of regenerated frames, anything not done.
+- Report: head sha, test lines, files changed, list of golden frames that differ + why each is correct, anything not done.
+
+## Sandbox needs
+
+- Exec(uv run pytest)
+- Exec(cargo test)
+- Exec(cargo build)
+- Exec(git status)
 
 ## Report
 
-Head sha, test result lines, files changed, regenerated frames, and anything not done.
+Head sha, test result lines, files changed, golden frames that differ (with reasons), and anything not done.
 
 <!-- queue:start -->
 ## Queue
