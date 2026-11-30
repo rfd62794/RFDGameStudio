@@ -606,7 +606,7 @@ fn a_paged_grid_reports_its_pages_turns_them_and_draws_its_arrows() {
     show(&session, ids, ids, "fight", 100);
     press(&session, &["confirm"]);
     let offered = move_count(&session);
-    let pages = (offered + 3) / 4;
+    let pages = offered.div_ceil(4);
     assert!(pages > 1, "the moves list needs a second page");
     tweak(&session, "s.chosen = 1");
     // Page one: the way on to the rest is lit on the right only.
