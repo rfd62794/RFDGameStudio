@@ -504,25 +504,25 @@ moves:
   - {id: evade, part: chest_light, name: Evade, kind: guard, power: 0, accuracy: 0, uses: 3, priority: 1, effect: {name: evade, value: 30}}
   - {id: cyclops_glare, part: Trueflame_head, name: Cyclops Glare, kind: utility, power: 0, accuracy: 0, uses: 3, priority: 0, effect: {name: lock, value: 40}}
   - {id: anvil_brace, part: Trueflame_chest, name: Anvil Brace, kind: guard, power: 0, accuracy: 0, uses: 3, priority: 2, effect: {name: brace, value: 60}}
-  - {id: forge_slam, part: Trueflame_left_arm, name: Forge Slam, kind: strike, power: 46, accuracy: 14, uses: 8, priority: 0, effect: {name: stagger, value: 35}}
-  - {id: cyclops_crush, part: Trueflame_right_arm, name: Cyclops Crush, kind: strike, power: 62, accuracy: 5, uses: 3, priority: 0, effect: {name: core_pass, value: 15}}
-  - {id: cinder_jab, part: Trueflame_right_arm, name: Cinder Jab, kind: strike, power: 34, accuracy: 22, uses: 8, priority: 0}
-  - {id: bellows_dash, part: Trueflame_left_leg, name: Bellows Dash, kind: strike, power: 22, accuracy: 25, uses: 8, priority: 1}
-  - {id: anvil_kick, part: Trueflame_right_leg, name: Anvil Kick, kind: strike, power: 32, accuracy: 20, uses: 8, priority: 0, effect: {name: stagger, value: 25}}
+  - {id: forge_slam, part: Trueflame_left_arm, name: Forge Slam, kind: strike, power: 56, accuracy: 14, uses: 8, priority: 0, effect: {name: stagger, value: 35}}
+  - {id: cyclops_crush, part: Trueflame_right_arm, name: Cyclops Crush, kind: strike, power: 72, accuracy: 5, uses: 3, priority: 0, effect: {name: core_pass, value: 15}}
+  - {id: cinder_jab, part: Trueflame_right_arm, name: Cinder Jab, kind: strike, power: 44, accuracy: 22, uses: 8, priority: 0}
+  - {id: bellows_dash, part: Trueflame_left_leg, name: Bellows Dash, kind: strike, power: 32, accuracy: 25, uses: 8, priority: 1}
+  - {id: anvil_kick, part: Trueflame_right_leg, name: Anvil Kick, kind: strike, power: 42, accuracy: 20, uses: 8, priority: 0, effect: {name: stagger, value: 25}}
   - {id: hoarfrost_glare, part: Icevault_head, name: Hoarfrost Glare, kind: utility, power: 0, accuracy: 0, uses: 3, priority: 0, effect: {name: lock, value: 35}}
   - {id: glacier_shell, part: Icevault_chest, name: Glacier Shell, kind: guard, power: 0, accuracy: 0, uses: 3, priority: 2, effect: {name: brace, value: 70}}
-  - {id: glacier_smash, part: Icevault_left_arm, name: Glacier Smash, kind: strike, power: 52, accuracy: 20, uses: 8, priority: 0, effect: {name: core_pass, value: 10}}
-  - {id: jotun_slam, part: Icevault_right_arm, name: Jotun Slam, kind: strike, power: 60, accuracy: 14, uses: 5, priority: 0, effect: {name: stagger, value: 30}}
-  - {id: ice_grip, part: Icevault_right_arm, name: Ice Grip, kind: strike, power: 14, accuracy: 30, uses: 5, priority: 0, effect: {name: hold, value: 1}}
-  - {id: frost_slide, part: Icevault_left_leg, name: Frost Slide, kind: strike, power: 20, accuracy: 25, uses: 10, priority: 1}
-  - {id: rime_stamp, part: Icevault_right_leg, name: Rime Stamp, kind: strike, power: 28, accuracy: 25, uses: 8, priority: 0, effect: {name: stagger, value: 30}}
+  - {id: glacier_smash, part: Icevault_left_arm, name: Glacier Smash, kind: strike, power: 62, accuracy: 20, uses: 8, priority: 0, effect: {name: core_pass, value: 10}}
+  - {id: jotun_slam, part: Icevault_right_arm, name: Jotun Slam, kind: strike, power: 70, accuracy: 14, uses: 5, priority: 0, effect: {name: stagger, value: 30}}
+  - {id: ice_grip, part: Icevault_right_arm, name: Ice Grip, kind: strike, power: 24, accuracy: 30, uses: 5, priority: 0, effect: {name: hold, value: 1}}
+  - {id: frost_slide, part: Icevault_left_leg, name: Frost Slide, kind: strike, power: 30, accuracy: 25, uses: 10, priority: 1}
+  - {id: rime_stamp, part: Icevault_right_leg, name: Rime Stamp, kind: strike, power: 38, accuracy: 25, uses: 8, priority: 0, effect: {name: stagger, value: 30}}
   - {id: herald_glint, part: Quicksilver_head, name: Herald Glint, kind: utility, power: 0, accuracy: 0, uses: 3, priority: 0, effect: {name: lock, value: 35}}
   - {id: slipstream, part: Quicksilver_chest, name: Slipstream, kind: guard, power: 0, accuracy: 0, uses: 3, priority: 1, effect: {name: evade, value: 35}}
-  - {id: talon_flick, part: Quicksilver_left_arm, name: Talon Flick, kind: strike, power: 42, accuracy: 28, uses: 10, priority: 0}
-  - {id: swift_jab, part: Quicksilver_right_arm, name: Swift Jab, kind: strike, power: 28, accuracy: 20, uses: 8, priority: 0}
-  - {id: silver_hook, part: Quicksilver_right_arm, name: Silver Hook, kind: strike, power: 34, accuracy: 15, uses: 4, priority: 0, effect: {name: stagger, value: 20}}
-  - {id: winged_heel, part: Quicksilver_left_leg, name: Winged Heel, kind: strike, power: 26, accuracy: 24, uses: 10, priority: 1}
-  - {id: quicksilver_lash, part: Quicksilver_right_leg, name: Quicksilver Lash, kind: strike, power: 22, accuracy: 26, uses: 8, priority: 1}
+  - {id: talon_flick, part: Quicksilver_left_arm, name: Talon Flick, kind: strike, power: 52, accuracy: 28, uses: 10, priority: 0}
+  - {id: swift_jab, part: Quicksilver_right_arm, name: Swift Jab, kind: strike, power: 38, accuracy: 20, uses: 8, priority: 0}
+  - {id: silver_hook, part: Quicksilver_right_arm, name: Silver Hook, kind: strike, power: 44, accuracy: 15, uses: 4, priority: 0, effect: {name: stagger, value: 20}}
+  - {id: winged_heel, part: Quicksilver_left_leg, name: Winged Heel, kind: strike, power: 36, accuracy: 24, uses: 10, priority: 1}
+  - {id: quicksilver_lash, part: Quicksilver_right_leg, name: Quicksilver Lash, kind: strike, power: 32, accuracy: 26, uses: 8, priority: 1}
 
 # ---- basic attacks (rules queue slice rq-2) --------------------------------------
 # Beside each part's signature moves sits one Basic: an unlimited weak attack for
@@ -584,7 +584,7 @@ set_bonuses:
     Quicksilver:
       - {parts: 2, accuracy: 1, text: "Two Quicksilver parts: the message lands, your attacks land 1 point more often."}
       - {parts: 4, accuracy: 2, text: "Four Quicksilver parts: the courier strikes, your attacks land 2 points more often."}
-      - {parts: 6, accuracy: 9, power_pct: 15, text: "A full Quicksilver body: nothing arrives late, your attacks land 9 points more often and hit 15% harder."}
+      - {parts: 6, accuracy: 9, power_pct: 7, text: "A full Quicksilver body: nothing arrives late, your attacks land 9 points more often and hit 7% harder."}
 
 build_budget:
   formula: "cost = base + round(half-up)(health*weights.health + accuracy*weights.accuracy + endurance*weights.endurance + power*weights.power + speed*weights.speed); a part's own cost field overrides the formula"

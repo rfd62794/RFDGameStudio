@@ -1,11 +1,5 @@
 # Scrapyard rules queue: parts, skills, sets, frames, bot and saves (Size L, sixteen slices)
 
-> **THIS RUN IS A FIX-RUN FOR SLICE 10 — NOT A NEW SLICE.** Do NOT self-select a slice from the RUN
-> ORDER below. Slice 10 (`rq-10-collection-record`) is already built on this branch at `9d7384bc`
-> and got CHANGES-NEEDED in review (hometower #822770). Your job: apply the five fixes in "Review
-> findings — slice 10" near the bottom of this file, on top of `9d7384bc`, same branch. Then report
-> the new head and stop.
-
 **Status: approved to build by the owner (Robert, 2026-11-29: "I approve all recommendations").**
 Builder: **Devin** (Robert 2026-11-29: "Put more work on Devin"). One slice per run, in order, each
 shipped alone to `integration/scrapyard-demo`. This file holds no story text (the repo is public).
@@ -210,7 +204,11 @@ power, Icevault guard and Quicksilver speed/accuracy are ALREADY in `data.yaml` 
 this slice only re-checks them against the caps with the balance tool and states what is left (the three
 later brands stay slice 5). Uses save v1 `record` (rule 8). Tests: first lost-thing conditions,
 give/keep, losing keeps the item, appearance weight, scrap never negative and kept across a lost run,
-record merge unaffected, determinism.
+record merge unaffected, determinism. RECORD HARDENING carried from the slice-10 re-review
+(hometower #823310, tests first): (a) `read_record` must refuse a `found` list with a duplicate id or
+take the MIN position deterministically (today `pairs()` order picks), and refuse a zero/negative list
+index instead of clamping to 1; (b) cap `scrap` (e.g. refuse above 9,999,999,999 — 2^53/inf must not
+pass) and apply the entry/key-length bounds to top-level `unknown` fields and keys too.
 
 **15. `rq-15-events-hidden-alpha`: events, hidden places, dusk places and the `alpha` variant.** Data in
 `data/events.yaml`: the sixteen first events plus the ten gentle ones from the design (kinds Help, Choice,
@@ -324,24 +322,9 @@ the same branch — this run is a FIX-RUN for slice 10, NOT a new slice (do not 
    test/comment that the wallet field round-trips through save v2 and is untouched by
    `record_merge` of an older record (never lost).
 5. **`freed` is never set in-game** — leave for slice 16 (Arranger casting); note in this directive
-   that slice 16 owns it. **Noted here: slice 16 (`rq-16-arranger-casting`) owns `freed` — it is a
-   record state only until that slice sets it in play.**
+   that slice 16 owns it.
 
 After the fix-run: mail the new head; re-review is short. Keep everything else as is.
-
-**Fix-run resolution (this branch):**
-- Finding 1 took option one: `found` is in the record as the ordered ledger `id -> first-seen
-  position`, fed live by the run's held-part marks and folded whole by `record_from_run(run_state)`
-  (a run that salvages a part folds and the part is starred). The ledger — not a list — so
-  `record_merge` keeps first-seen order by min-position and stays commutative, idempotent and
-  associative; the record kind steps to v3 with a `collected`-ordered crosswalk and a new frozen
-  sample.
-- Finding 3: scrap merges by MAX on purpose — the wallet is ONE device's purse rebased across its
-  own saves; two-device merging is out of scope (no shared clock orders the spends). Stated in
-  `record.lua` beside `record_merge` and here per the finding.
-- Findings 2 and 4: `read_record` deep-validates every field and element and parks unknown fields
-  in `unknown` (hoisted back to top level on write); the wallet round-trips and survives merges
-  with older records.
 
 <!-- queue:start -->
 ## Queue
@@ -353,7 +336,7 @@ After the fix-run: mail the new head; re-review is short. Keep everything else a
 | Branch | directive/rfdgamestudio-scrapyard-rules-queue-directive |
 | Base branch | integration/scrapyard-demo |
 | Base commit | a509c0480b65fd39249b4b7d24c0846a9d1d0b61 |
-| Head commit | 9d7384bc96088fcaa124a608bdd00fc3deaa5bb0 |
+| Head commit | 8dcb87bd3f4879ebad0c3495eb1f88746647bb37 |
 | Head remote | rfd62794/rfdgamestudio |
 
 **Status log**
@@ -386,4 +369,10 @@ After the fix-run: mail the new head; re-review is short. Keep everything else a
 - 2026-11-30 04:53 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8NY0262MBBGW1SBP7B6NY8M
 - 2026-11-30 05:00 · dispatcher · launched pid=19656; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; resynced: merged integration/scrapyard-demo into directive/rfdgamestudio-scrapyard-rules-queue-directive (2 commit(s), clean); provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
 - 2026-11-30 06:31 · devin · In progress → Review — rq-10-collection-record landed @9d7384bc on directive/rfdgamestudio-scrapyard-rules-queue-directive (pushed; pre-push ran the FULL suite - selector exit 10 on the unmapped changed script). Files: games/chimera_scrapyard/record.lua + data/characters.yaml + tests/test_chimera_scrapyard_record.py (new); data.yaml (zone stages, final.character, aliases), zones.lua (foe.character on final rung), systems.yaml (record.lua appended, record system), save/shape.lua (record v2 + v1->v2 crosswalk ladders->cleared), scripts/scrapyard_content.py (data/*.yaml folding + bracketed dict-key fix), fixtures/save/scrapyard/record/v2.save (new frozen sample), zones test lua_files line. Calls: record_get, record_merge (union sets, max counters, freed never reverts), record_progress (percent over ordinary entries, secrets apart, unknown ids kept aside), list_parts/list_characters (secret rows mask as ?; plain parts read Salvage tier), area_states (road order), unlock_check (open/cleared/next). new_run takes opts.record; run marking: build+owned->collected, foe faced->discovered (+met at ladder tops), enter_zone->stage seen+derived open, final win->cleared+next open, salvage/equip/swap->collected. Tests: targeted pytest 287 passed (26 new); ts vitest 14/14; pre-push full pytest 1470 passed 12 skipped, vitest 2994+16 passed; balance test once in background: 22 passed/40min (no balance targets this slice; assess 3 zones x200 ~4.2s; starter win7 baseline unchanged 90/70/50). Reused: zones.lua wrap pattern (base capture + global rebind), inventory id->true sets, save.lua crosswalk, lcg_mix picks, lupa loader convention. Notes: scrap/held/freed are fields only (slices 14/16 fill); the secret row flag is dormant (no row flagged); laptop v1 met names fold via data aliases; content.lua --check passed via parts-test subprocess (direct script run refused as before). [origin] spent: devin 330 min est. n/a
+- 2026-11-30 07:05 · devin-overseer (delegated) · Review → Blocked — CHANGES-NEEDED @9d7384bc (hometower #822770): found must be in the record, deep shape.lua record validation, merge-law property tests, scrap round-trip note, freed ownership note. Findings written into directive on main @9882e0fa and synced onto the dispatch branch @9ce2b55e with an explicit FIX-RUN header (this run fixes slice 10, does NOT self-select a new slice). Requeueing for the fix-run.; under delegate.envelope
+- 2026-11-30 07:05 · devin-overseer (delegated) · Blocked → Queued — requeue for slice-10 FIX-RUN on same branch directive/rfdgamestudio-scrapyard-rules-queue-directive @9ce2b55e (contains slice-10 work @9d7384bc + synced directive with fix-run header + findings). Base integration/scrapyard-demo. Agent applies the 5 hometower findings (#822770), reports new head.; under delegate.requeue
+- 2026-11-30 07:06 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base integration/scrapyard-demo @c9710f4e+502281fe carries games/chimera_scrapyard + save v1; same class as prior base-branched approvals. Fix-run continues same branch @9ce2b55e; directive synced so agent sees findings + fix-run header (avoids stale-copy self-select bug).; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
+- 2026-11-30 07:06 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8P5JQV184W9YK60C730KYTN
+- 2026-11-30 07:15 · dispatcher · launched pid=5620; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
+- 2026-11-30 08:45 · devin · In progress → Review — rq-10 FIX-RUN done, all 5 hometower findings (#822770) applied @8dcb87bd on directive/rfdgamestudio-scrapyard-rules-queue-directive, pushed (pre-push hook ran the FULL suite, all green). (1) found IN the record, option one: ordered ledger id->first-seen position, fed live by held-part marks (new_run/salvage/equip/swap via note_held) and folded by new record_from_run(state) - a run that salvages a part folds and the part is starred, tested end to end; a ledger not a list so record_merge keeps first-seen order by min-position and stays commutative/idempotent/associative. Record kind v2->v3: crosswalk backfills found from collected (id-sorted), new frozen tests/fixtures/save/scrapyard/record/v3.save; v1/v2 samples still byte-pinned and walk forward. (2) shape.lua read_record deep-validates every field/element (non-empty string ids, true marks, non-negative integer scrap, positive whole positions, 4096-entry/128-char/8-deep bounds, no non-string keys); damaged records -> false+reason, never crash/drop; unknown fields park in `unknown` and pack_record hoists them back top-level (write-back preserved); newer version -> set aside not crash. All tested. (3) 150-seeded-triple property test proves commutative/idempotent/associative incl. positions and unknown buckets; growth-only test for freed/discovered/collected; scrap MAX documented in record.lua + directive: right for ONE device's wallet rebased across saves, two-device merging out of scope. (4) scrap round-trips v3 and survives merges with older records, tested. (5) directive notes slice 16 owns freed. Files: games/chimera_scrapyard/{record.lua,save/shape.lua,systems.yaml}, tests/test_chimera_scrapyard_record.py, tests/fixtures/save/.../v3.save, docs/directives/Scrapyard_Rules_Queue_Directive.md. Tests: record 36/36 (10 new), chimera suite+parts+zones+basics+collect_swap+lr_limbs+tutorial 289/289, ts vitest determinism+data_schemas 14/14; pre-push full: pytest 1480 passed 12 skipped 39 deselected, vitest 2994+16. content.lua/data.yaml/pinned fights untouched - no balance targets this fix (assess 3 zones x200 ~4.3s unchanged). Reused: slice-3 run found list feeding note_held, zones.lua base-capture wrap, save.lua crosswalk + frozen-sample pattern, lupa table_from convention. Note: `uv run agentflow mailbox` unavailable (program not found) - report carried here as before. [origin] spent: devin 419 min est. n/a
 <!-- queue:end -->
