@@ -131,12 +131,14 @@ Head sha, test result lines, files changed, regenerated frames, and anything not
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
-| Branch | - |
+| Branch | directive/rfdgamestudio-scrapyard-save-and-continue-directive |
 | Base branch | docs/scrapyard-save |
+| Base commit | d549f3447770a89b50832bb892b1ac05ce0d03b4 |
 
 **Status log**
 - 2026-11-30 00:13 · robert-claude-laptop · none → Queued
 - 2026-11-30 00:14 · robert-claude-laptop · Queued → Approved — lint override: All cited and verification paths exist on the base branch docs/scrapyard-save (checked with git cat-file); the handheld work is not on main yet
+- 2026-11-30 00:14 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-save-and-continue-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8NE0FD62VQN2BKBRKDY8R3Y
 <!-- queue:end -->
