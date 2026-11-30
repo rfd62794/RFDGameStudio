@@ -78,6 +78,12 @@ git status --short hosts/miyoo/tests
 Expected: `hosts/core` first line `51 passed; 0 failed; 1 ignored` before the change, more passed
 after; `hosts/miyoo` 0 failed; the PC host builds; the last command prints nothing.
 
+## Sandbox needs
+
+- Exec(cargo test)
+- Exec(cargo build)
+- Exec(git status)
+
 ## Rules for this run
 
 - NON-INTERACTIVE: any command that needs confirmation ends the run. Never install, download or
