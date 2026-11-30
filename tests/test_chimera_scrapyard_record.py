@@ -1,17 +1,22 @@
 """test_chimera_scrapyard_record.py — Scrapyard rules queue, slice rq-10:
 the lasting collection record.
 
-The record is save v1 kind `record` (shape.lua at version 2): sets
-discovered/collected/met/freed/open/cleared/stages/held (id -> true) and the
-scrap wallet. It only grows; record_merge unions it across runs and saves.
-record_get is what a host packs; list_parts / list_characters / area_states /
-unlock_check / record_progress feed the collection screens. The frozen
-samples record/v1.save (the laptop's shape) and record/v2.save are pinned
-byte for byte and v1 walks forward through the crosswalk.
+The record is save v1 kind `record` (shape.lua at version 3): sets
+discovered/collected/met/freed/open/cleared/stages/held (id -> true), the
+`found` ledger (id -> first-seen position — every part the player ever held,
+in order; held is collected) and the scrap wallet. It only grows;
+record_merge unions it across runs and saves. record_get is what a host
+packs and record_from_run folds a finished or fallen run into it;
+list_parts / list_characters / area_states / unlock_check / record_progress
+feed the collection screens. The frozen samples record/v1.save (the
+laptop's shape), record/v2.save and record/v3.save are pinned byte for
+byte and the older ones walk forward through the crosswalks. `freed` is a
+record state only — slice rq-16 owns setting it in play.
 """
 
 import copy
 import json
+import random
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -41,6 +46,7 @@ SLOTS = ["head", "chest", "left_arm", "right_arm", "left_leg", "right_leg"]
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "save" / "scrapyard"
 V1_RECORD_TEXT = (FIXTURE_DIR / "record" / "v1.save").read_text(encoding="utf-8")
 V2_RECORD_TEXT = (FIXTURE_DIR / "record" / "v2.save").read_text(encoding="utf-8")
+V3_RECORD_TEXT = (FIXTURE_DIR / "record" / "v3.save").read_text(encoding="utf-8")
 
 STARTER_IDS = {
     "arm_basic", "arm_pile", "chest_basic", "head_basic", "leg_basic", "leg_sprint",
@@ -77,6 +83,11 @@ def _to_py(t):
     if isinstance(t, (list, tuple)):
         return [_to_py(v) for v in t]
     return t
+
+
+def _ordered(found):
+    """The found ledger read as its ordered list: ids by (position, id)."""
+    return sorted(found, key=lambda i: (found[i], i))
 
 
 def _greedy(c, state):
@@ -155,11 +166,18 @@ def test_new_run_seeds_a_fresh_record_and_marks_the_build(c) -> None:
     assert rec["met"] == {} and rec["freed"] == {}
     assert rec["open"] == {} and rec["cleared"] == {} and rec["stages"] == {}
     assert rec["held"] == {} and rec["scrap"] == 0
+    # the found ledger is the build in slot order, positions 1..6
+    assert _ordered(rec["found"]) == [
+        "head_basic", "chest_basic", "arm_basic",
+        "arm_pile", "leg_basic", "leg_sprint",
+    ]
+    assert rec["found"] == st["record"]["found"]
 
 
 def test_record_get_returns_a_copy_and_a_fresh_record_for_a_bare_state(c) -> None:
     rec = c("record_get", {})
-    assert rec["scrap"] == 0 and all(rec[f] == {} for f in SET_FIELDS)
+    assert rec["scrap"] == 0 and rec["found"] == {}
+    assert all(rec[f] == {} for f in SET_FIELDS)
     st = c("new_run", 5)
     got = c("record_get", st)
     got["discovered"]["tampered"] = True
@@ -171,6 +189,38 @@ def test_owned_parts_count_as_collected(c) -> None:
     rec = c("record_get", st)
     assert set(rec["collected"]) == STARTER_IDS | {"arm_grab"}
     assert set(rec["discovered"]) == STARTER_IDS | {"arm_grab"}
+    # owned ids join the ledger first, in owned order; the build adds nothing new
+    assert _ordered(rec["found"]) == sorted(STARTER_IDS | {"arm_grab"})
+
+
+def test_the_found_ledger_grows_as_the_run_holds_parts(c) -> None:
+    st = c("new_run", 7)
+    st = c("begin_fight", st)["state"]
+    st["foe"]["core"] = 0
+    st["phase"] = "won"
+    st["wins"] = 1
+    slot = c("fight_status", st)["salvageable"][0]
+    pid = st["foe"]["parts"][slot]["id"]
+    st = c("salvage", st, slot)["state"]
+    rec = c("record_get", st)
+    assert pid not in STARTER_IDS
+    assert rec["found"][pid] == 7  # next position after the six starters
+    assert rec["collected"][pid] is True
+    # record_from_run folds the same run end to end: the salvaged part is starred
+    rec2 = c("record_from_run", st)
+    assert rec2 == rec
+
+
+def test_record_from_run_folds_a_fallen_run_and_unknowns(c) -> None:
+    st = c("new_run", 7)
+    st["found"] = ["leg_stomp", "a_part_from_another_era"]  # a hand-held run
+    rec = c("record_from_run", st)
+    assert rec["collected"]["leg_stomp"] is True
+    assert rec["found"]["leg_stomp"] == 7
+    assert rec["found"]["a_part_from_another_era"] == 8  # unknown ids keep a slot
+    assert rec["collected"]["a_part_from_another_era"] is True
+    # a bare or empty state folds into a fresh record without failing
+    assert c("record_from_run", {}) == c("record_get", {})
 
 
 def test_facing_a_foe_marks_its_parts_discovered(c) -> None:
@@ -307,6 +357,65 @@ def test_record_merge_does_not_touch_its_inputs(c) -> None:
     assert m["scrap"] == 2  # never below 0: a negative read clamps first
 
 
+def test_record_merge_found_keeps_the_earliest_position(c) -> None:
+    a = {"found": {"arm_basic": 1, "chest_basic": 2, "arm_grab": 3}}
+    b = {"found": {"leg_sprint": 1, "arm_basic": 2, "leg_stomp": 3}}
+    m_ab, m_ba = c("record_merge", a, b), c("record_merge", b, a)
+    assert m_ab == m_ba  # commutative, positions and all
+    # the first sighting anywhere wins the slot
+    assert m_ab["found"] == {"arm_basic": 1, "leg_sprint": 1,
+                             "chest_basic": 2, "arm_grab": 3, "leg_stomp": 3}
+    # found implies collected, merged too
+    assert set(m_ab["collected"]) == set(m_ab["found"])
+
+
+# ---- merge laws, as a property: seeded random small records -----------------------------------
+
+
+def _rand_record(rng, ids):
+    """A random small record: some sets, maybe scrap, a found ledger, a
+    carried counter and sometimes a parked `unknown` bucket."""
+    rec = {}
+    for f in SET_FIELDS:
+        s = {i: True for i in ids if rng.random() < 0.25}
+        if s or rng.random() < 0.4:
+            rec[f] = s
+    if rng.random() < 0.7:
+        rec["scrap"] = rng.randrange(0, 20)
+    if rng.random() < 0.6:
+        rec["found"] = {i: n + 1 for n, i in
+                        enumerate(rng.sample(ids, rng.randrange(0, 5)))}
+    if rng.random() < 0.3:
+        rec["visits"] = rng.randrange(0, 9)  # a carried counter
+    if rng.random() < 0.3:
+        rec["unknown"] = {"future_flag": rng.random() < 0.5,
+                          "future_count": rng.randrange(0, 5)}
+    return rec
+
+
+def test_record_merge_laws_hold_over_seeded_random_records(c) -> None:
+    rng = random.Random(20261130)
+    ids = ["arm_grab", "leg_stomp", "Junk Queen", "gone_away",
+           "a_part_from_another_era", "Old Rival"]
+    empty = c("record_get", {})
+    for _ in range(150):
+        a, b, d = (_rand_record(rng, ids) for _ in range(3))
+        m_ab, m_ba = c("record_merge", a, b), c("record_merge", b, a)
+        assert m_ab == m_ba  # commutative
+        m_aa = c("record_merge", a, a)
+        assert m_aa == c("record_merge", a, empty)  # idempotent
+        assert c("record_merge", m_ab, m_ab) == m_ab
+        assert (c("record_merge", c("record_merge", a, b), d)
+                == c("record_merge", a, c("record_merge", b, d)))  # associative
+        # freed, discovered and collected only grow: the merge keeps every mark
+        can_a, can_b = c("record_merge", a, empty), c("record_merge", b, empty)
+        for f in ("freed", "discovered", "collected"):
+            for i in can_a[f]:
+                assert m_ab[f][i] is True
+            for i in can_b[f]:
+                assert m_ab[f][i] is True
+
+
 # ---- the gallery calls -----------------------------------------------------------------------
 
 
@@ -441,8 +550,37 @@ def test_frozen_samples_are_pinned_byte_for_byte() -> None:
         '\\"leg_stomp\\":true},\\"ladders\\":{\\"rust_yard\\":true},\\"met\\":{\\"Clank\\":true,'
         '\\"Junk Queen\\":true,\\"Wobble\\":true,\\"Zip\\":true},\\"scrap\\":0}","version":1}'
     )
+    assert V2_RECORD_TEXT == (
+        '{"check":704771425,"magic":"rfdsave","payload":"{\\"cleared\\":{\\"rust_yard\\":true},'
+        '\\"collected\\":{\\"arm_basic\\":true,\\"arm_pile\\":true,\\"chest_basic\\":true,'
+        '\\"head_basic\\":true,\\"leg_basic\\":true,\\"leg_sprint\\":true},\\"discovered\\":'
+        '{\\"Quicksilver_chest\\":true,\\"Quicksilver_head\\":true,\\"Quicksilver_left_arm\\":true,'
+        '\\"Quicksilver_left_leg\\":true,\\"Quicksilver_right_arm\\":true,'
+        '\\"Quicksilver_right_leg\\":true,\\"arm_basic\\":true,\\"arm_grab\\":true,\\"arm_pile\\":true,'
+        '\\"chest_basic\\":true,\\"chest_light\\":true,\\"head_basic\\":true,\\"head_tactical\\":true,'
+        '\\"leg_basic\\":true,\\"leg_sprint\\":true,\\"leg_stomp\\":true},\\"freed\\":[],\\"held\\":[],'
+        '\\"met\\":{\\"Clank\\":true,\\"Wobble\\":true,\\"Zip\\":true,\\"junk_queen\\":true},'
+        '\\"open\\":{\\"cold_storage\\":true},\\"scrap\\":0,'
+        '\\"stages\\":{\\"crane_dock\\":true,\\"scrap_market\\":true}}","version":2}'
+    )
+    assert V3_RECORD_TEXT == (
+        '{"check":1149184505,"magic":"rfdsave","payload":"{\\"cleared\\":{\\"rust_yard\\":true},'
+        '\\"collected\\":{\\"arm_basic\\":true,\\"arm_grab\\":true,\\"arm_pile\\":true,'
+        '\\"chest_basic\\":true,\\"head_basic\\":true,\\"leg_basic\\":true,\\"leg_sprint\\":true,'
+        '\\"leg_stomp\\":true},\\"discovered\\":{\\"Quicksilver_chest\\":true,'
+        '\\"Quicksilver_head\\":true,\\"Quicksilver_left_arm\\":true,\\"Quicksilver_left_leg\\":true,'
+        '\\"Quicksilver_right_arm\\":true,\\"Quicksilver_right_leg\\":true,\\"arm_basic\\":true,'
+        '\\"arm_grab\\":true,\\"arm_pile\\":true,\\"chest_basic\\":true,\\"chest_light\\":true,'
+        '\\"head_basic\\":true,\\"head_tactical\\":true,\\"leg_basic\\":true,\\"leg_sprint\\":true,'
+        '\\"leg_stomp\\":true},\\"found\\":{\\"arm_basic\\":3,\\"arm_grab\\":7,\\"arm_pile\\":4,'
+        '\\"chest_basic\\":2,\\"head_basic\\":1,\\"leg_basic\\":5,\\"leg_sprint\\":6,'
+        '\\"leg_stomp\\":8},\\"freed\\":[],\\"held\\":[],\\"met\\":{\\"Clank\\":true,'
+        '\\"Wobble\\":true,\\"Zip\\":true,\\"junk_queen\\":true},\\"open\\":{\\"cold_storage\\":true},'
+        '\\"scrap\\":0,\\"stages\\":{\\"crane_dock\\":true,\\"scrap_market\\":true}}","version":3}'
+    )
     assert json.loads(V1_RECORD_TEXT)["version"] == 1
     assert json.loads(V2_RECORD_TEXT)["version"] == 2
+    assert json.loads(V3_RECORD_TEXT)["version"] == 3
 
 
 def test_v1_record_walks_forward_through_the_crosswalk(save) -> None:
@@ -457,9 +595,115 @@ def test_v1_record_walks_forward_through_the_crosswalk(save) -> None:
                           "Wobble": True, "Zip": True}
     assert len(rec["discovered"]) == 16 and len(rec["collected"]) == 6
     assert rec["scrap"] == 0
+    # v3 walks the ledger in from `collected`, ordered by id (a set kept no order)
+    assert rec["found"] == {"arm_basic": 1, "arm_pile": 2, "chest_basic": 3,
+                            "head_basic": 4, "leg_basic": 5, "leg_sprint": 6}
     # the walked record seeds a run: aliases fold, unknown names keep aside
     ok2, rec2 = save.api.unpack_record(V2_RECORD_TEXT)
     assert ok2 is True
+    rec2 = _to_py(rec2)
+    assert rec2["found"] == rec["found"]  # the same six collected, same order
+
+
+def test_v3_record_unpacks_and_round_trips(save) -> None:
+    ok, rec_lua = save.api.unpack_record(V3_RECORD_TEXT)
+    assert ok is True
+    rec = _to_py(rec_lua)
+    assert rec["found"]["arm_grab"] == 7
+    assert _ordered(rec["found"])[:6] == [
+        "head_basic", "chest_basic", "arm_basic",
+        "arm_pile", "leg_basic", "leg_sprint"]
+    # a read-then-written v3 record keeps every field, ledger included
+    ok2, back = save.api.unpack_record(save.api.pack_record(rec_lua))
+    assert ok2 is True
+    assert _to_py(back) == rec
+
+
+# ---- deep validation: a crafted or damaged record is set aside, never a crash ------------------
+
+
+def _pack_record_payload(save, table):
+    """A checksum-valid record save whose payload is `table` — the writer does
+    not validate, so this builds the damage a reader must catch."""
+    return save.lua.globals().Framework.save.pack(
+        3, save.lua.table_from(table, recursive=True))
+
+
+def test_read_record_rejects_wrong_types(save) -> None:
+    for bad in (
+        {"discovered": {"arm_grab": "yes"}},          # a mark that is not true
+        {"discovered": {"arm_grab": False}},
+        {"met": ["junk_queen"]},                       # non-string keys in a set
+        {"cleared": {"": True}},                       # an empty id
+        {"collected": "lots"},
+        {"scrap": -3},                                 # the wallet never goes below 0
+        {"scrap": "lots"},
+        {"scrap": 2.5},                                # not a whole count
+        {"found": {"arm_basic": 0}},                   # positions start at 1
+        {"found": {"arm_basic": "first"}},
+        {"found": [1.5, "arm_basic"]},                 # a position, not an id
+        {"found": "ledger"},
+        {"unknown": "oops"},
+    ):
+        res = save.api.unpack_record(_pack_record_payload(save, bad))
+        assert res[0] is False and isinstance(res[1], str), bad
+        assert len(res) < 3 or res[2] is not True, bad  # damage, never "newer"
+
+
+def test_read_record_rejects_oversize_and_too_deep(save) -> None:
+    big = {"met": {"id%05d" % i: True for i in range(5000)}}
+    ok, reason = save.api.unpack_record(_pack_record_payload(save, big))
+    assert ok is False and "too many" in reason
+    deep = {"futures": {"a": {"b": {"c": {"d": {"e": {"f": {"g": {"h": {
+        "i": {"j": True}}}}}}}}}}}
+    ok, reason = save.api.unpack_record(_pack_record_payload(save, deep))
+    assert ok is False and "too deep" in reason
+    wide = {"futures": ["x"] * 5000}
+    ok, reason = save.api.unpack_record(_pack_record_payload(save, wide))
+    assert ok is False and "too many" in reason
+
+
+def test_a_newer_record_version_is_set_aside_not_crashed(save) -> None:
+    text = save.lua.globals().Framework.save.pack(
+        99, save.lua.table_from({"scrap": 4}, recursive=True))
+    ok, reason, newer = save.api.unpack_record(text)
+    assert ok is False and isinstance(reason, str)
+    assert newer is True  # left alone for the newer build
+
+
+def test_unknown_fields_park_and_write_back(save) -> None:
+    text = _pack_record_payload(save, {
+        "collected": {"arm_grab": True, "a_part_from_another_era": True},
+        "visits": 5,
+        "future_table": {"x": True, "y": "tag"},
+        "unknown": {"stashed": True},
+    })
+    ok, rec_lua = save.api.unpack_record(text)
+    assert ok is True
+    rec = _to_py(rec_lua)
+    # unknown ids stay in their sets; unknown fields park in `unknown`
+    assert rec["collected"]["a_part_from_another_era"] is True
+    assert rec["unknown"] == {"visits": 5,
+                            "future_table": {"x": True, "y": "tag"},
+                            "stashed": True}
+    # write-back hoists them to top level — a round trip drops nothing
+    ok2, back = save.api.unpack_record(save.api.pack_record(rec_lua))
+    assert ok2 is True
+    assert _to_py(back) == rec
+
+
+def test_scrap_wallet_round_trips_and_never_lost_against_older(c, save) -> None:
+    # slice 14 earns and spends; today the wallet only has to survive: it
+    # round-trips through the v3 shape and a merge with an older record
+    # (one without the field) can never take it away.
+    rec = save.api.new_record()
+    rec["scrap"] = 12
+    ok, back = save.api.unpack_record(save.api.pack_record(rec))
+    assert ok is True and _to_py(back)["scrap"] == 12
+    m = c("record_merge", {"scrap": 12}, {"met": {"junk_queen": True}})
+    assert m["scrap"] == 12
+    m = c("record_merge", {"met": {"junk_queen": True}}, {"scrap": 12})
+    assert m["scrap"] == 12
 
 
 def test_a_frozen_v1_record_seeds_a_run_and_resolves_aliases(c, save) -> None:
@@ -525,13 +769,19 @@ def test_record_calls_agree_on_lua53_lua54_and_default(c) -> None:
     callers = [_runtime_caller(lupa.lua53), _runtime_caller(lupa.lua54),
                _runtime_caller(lupa), c]
     rec = {"discovered": {"arm_grab": True, "gone_away": True},
+           "collected": {"arm_grab": True},
+           "found": {"arm_grab": 1, "gone_away": 2},
            "met": {"Junk Queen": True, "Wobble": True},
            "open": {"cold_storage": True},
            "stages": {"crane_dock": True},
            "scrap": 4}
-    a, b = {"met": {"junk_queen": True}, "scrap": 2, "visits": 3}, {"freed": {"junk_queen": True}, "scrap": 9, "visits": 1}
-    st = {"record": rec}
-    for fn, args in [("record_get", (st,)), ("record_merge", (a, b)),
+    a, b = {"met": {"junk_queen": True}, "scrap": 2, "visits": 3,
+            "found": {"arm_grab": 2}}, {"freed": {"junk_queen": True},
+                                       "scrap": 9, "visits": 1,
+                                       "found": {"arm_grab": 4, "leg_stomp": 1}}
+    st = {"record": rec, "found": ["leg_stomp", "arm_grab"]}
+    for fn, args in [("record_get", (st,)), ("record_from_run", (st,)),
+                     ("record_merge", (a, b)),
                      ("record_progress", (st,)), ("list_parts", (st,)),
                      ("list_characters", (st,)), ("area_states", (st,)),
                      ("unlock_check", (st,))]:

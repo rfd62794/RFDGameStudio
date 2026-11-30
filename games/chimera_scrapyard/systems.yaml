@@ -50,6 +50,7 @@ systems:
     description: "The lasting record (save v1 record kind): discovery and collection, characters met and freed, areas open and cleared, stages seen, scrap and held lost things; merge laws and the gallery calls"
     functions:
       - record_get
+      - record_from_run
       - record_merge
       - record_progress
       - list_parts

@@ -12,10 +12,12 @@
 -- state.record, seeded from the device's record at new_run (opts.record);
 -- hosts write it back with SCRAPYARD_SAVE.pack_record(record_get(state)).
 --
--- Fields (save v1 record kind, version 2): sets discovered/collected/met/
--- freed/open/cleared/stages/held (id -> true) and scrap (integer, never
--- below 0). Unknown ids and fields are kept, never dropped; ids in data
--- `aliases` fold to the current id when a record is read or merged.
+-- Fields (save v1 record kind, version 3): sets discovered/collected/met/
+-- freed/open/cleared/stages/held (id -> true), found (id -> first-seen
+-- position, the ordered ledger of every part the player ever held) and scrap
+-- (integer, never below 0). Unknown ids and fields are kept, never dropped;
+-- ids in data `aliases` fold to the current id when a record is read or
+-- merged.
 
 local ALIASES = CONTENT.aliases or {}
 local CHARACTERS = CONTENT.characters or {}
@@ -54,20 +56,25 @@ local function canon_id(id)
 end
 
 local function record_fresh()
-  local r = { scrap = 0 }
+  local r = { scrap = 0, found = {} }
   for _, f in ipairs(RECORD_SET_FIELDS) do r[f] = {} end
   return r
 end
 
 -- Canonicalize any held or saved record: aliases fold to current ids, sets
--- keep only true marks, scrap is a whole number never below 0. Fields beyond
--- the known set are carried over (a newer save's additions are kept, never
--- dropped); a carried table is read as a set, a carried number made whole.
--- A non-table reads as an empty record.
+-- keep only true marks, scrap is a whole number never below 0. `found` is the
+-- ordered ledger (id -> first-seen position, a positive whole number; a list
+-- form reads as positions in order), and held parts are always collected:
+-- every found id marks collected and discovered, every collected id marks
+-- discovered and takes the next first-seen position it does not already hold
+-- (sorted, so the fold is deterministic). `unknown`, the bucket the save
+-- shape parks newer-version fields in, carries over whole; other fields
+-- beyond the known set are kept, never dropped — a carried table is read as
+-- a set, a carried number made whole. A non-table reads as an empty record.
 local function record_from(saved)
   local r = record_fresh()
   if type(saved) ~= "table" then return r end
-  local known = { scrap = true }
+  local known = { scrap = true, found = true, unknown = true }
   for _, f in ipairs(RECORD_SET_FIELDS) do
     known[f] = true
     if type(saved[f]) == "table" then
@@ -76,8 +83,42 @@ local function record_from(saved)
       end
     end
   end
+  if type(saved.found) == "table" then
+    for k, v in pairs(saved.found) do
+      if type(k) == "number" and type(v) == "string" then
+        r.found[canon_id(v)] = math.max(1, math.floor(k))
+      elseif type(k) == "string" and type(v) == "number" then
+        r.found[canon_id(k)] = math.max(1, math.floor(v))
+      end
+    end
+  end
+  for id in pairs(r.found) do
+    r.collected[id] = true
+    r.discovered[id] = true
+  end
+  -- collected is starred and implies discovered; every collected id is held,
+  -- so it holds a ledger slot too (sorted, so the fold is deterministic)
+  for id in pairs(r.collected) do
+    r.discovered[id] = true
+  end
+  do
+    local next_pos = 1
+    for _, p in pairs(r.found) do if p >= next_pos then next_pos = p + 1 end end
+    local rest = {}
+    for id in pairs(r.collected) do
+      if r.found[id] == nil then rest[#rest + 1] = id end
+    end
+    table.sort(rest)
+    for _, id in ipairs(rest) do
+      r.found[id] = next_pos
+      next_pos = next_pos + 1
+    end
+  end
   if type(saved.scrap) == "number" then
     r.scrap = math.max(0, math.floor(saved.scrap + 0.5))
+  end
+  if type(saved.unknown) == "table" then
+    r.unknown = copy(saved.unknown)
   end
   for k, v in pairs(saved) do
     if not known[k] then
@@ -101,6 +142,19 @@ local function mark(rec, field, id)
   rec[field][canon_id(id)] = true
 end
 
+-- A part the player holds joins the found ledger at the next first-seen
+-- position (kept once), and is collected (starred) and so discovered.
+local function note_held(rec, id)
+  local cid = canon_id(id)
+  if rec.found[cid] == nil then
+    local pos = 1
+    for _, p in pairs(rec.found) do if p >= pos then pos = p + 1 end end
+    rec.found[cid] = pos
+  end
+  mark(rec, "collected", cid)
+  mark(rec, "discovered", cid)
+end
+
 local function ensure_record(s)
   if s.record == nil then s.record = record_fresh() end
   return s.record
@@ -117,21 +171,71 @@ function record_get(state)
   return record_from(state.record)
 end
 
--- Merge two records into a new one (pure): sets by union, scrap and other
--- counters by max, any other carried field by a deterministic fold.
--- Commutative, idempotent and associative on canonical records; `freed` is a
--- union like every set, so freed never reverts. Both inputs are canonicalized
--- first, so aliases resolve and the result stays canonical.
+-- Fold a finished or fallen run into the record the device keeps: the run's
+-- found list (every part id it ever held, in first-found order) joins the
+-- found ledger — a part seen for the first time takes the next position —
+-- and counts as collected (starred) and so discovered. The record the run
+-- already grew comes along with it. Hosts call this at run end and pack the
+-- result with SCRAPYARD_SAVE.pack_record. Returns a copy; writing it changes
+-- nothing.
+function record_from_run(state)
+  local rec = record_get(state)
+  if type(state) ~= "table" then return rec end
+  if type(state.found) == "table" then
+    for _, id in ipairs(state.found) do
+      note_held(rec, id)
+    end
+  end
+  return rec
+end
+
+-- A deterministic, commutative fold for opaque newer-version data: tables
+-- union key by key, equal values keep either, anything else picks the
+-- lexicographically smaller rendering (never argument order).
+local function fold_opaque(a, b)
+  if type(a) == "table" and type(b) == "table" then
+    local out = copy(a)
+    for k, v in pairs(b) do out[k] = fold_opaque(out[k], v) end
+    return out
+  end
+  if a == nil then return copy(b) end
+  if b == nil then return copy(a) end
+  if a == b then return a end
+  if tostring(a) <= tostring(b) then return a end
+  return b
+end
+
+-- Merge two records into a new one (pure): sets by union, `found` by earliest
+-- first-seen position (min — the first sighting anywhere wins the slot, so
+-- the merged ledger keeps each record's order and merges commute, repeat and
+-- re-associate), scrap and other counters by max, any other carried field by
+-- a deterministic fold, `unknown` buckets by the opaque fold. Commutative,
+-- idempotent and associative on canonical records; `freed` is a union like
+-- every set, so freed never reverts. Both inputs are canonicalized first, so
+-- aliases resolve and the result stays canonical.
+--
+-- scrap merges by MAX on purpose: the wallet is ONE device's purse rebased
+-- across its own saves (a run's save, a record save), so the highest seen
+-- balance is the right carried value and merging with an older record never
+-- spends it. Merging wallets between two DIFFERENT devices is out of scope —
+-- there is no shared clock to order their spends by.
 function record_merge(a, b)
   local ra, rb = record_from(a), record_from(b)
   local out = record_fresh()
-  local known = { scrap = true }
+  local known = { scrap = true, found = true, unknown = true }
   for _, f in ipairs(RECORD_SET_FIELDS) do
     known[f] = true
     for id in pairs(ra[f]) do out[f][id] = true end
     for id in pairs(rb[f]) do out[f][id] = true end
   end
+  for id, p in pairs(ra.found) do out.found[id] = p end
+  for id, p in pairs(rb.found) do
+    if out.found[id] == nil or p < out.found[id] then out.found[id] = p end
+  end
   out.scrap = math.max(ra.scrap, rb.scrap)
+  if ra.unknown ~= nil or rb.unknown ~= nil then
+    out.unknown = fold_opaque(ra.unknown, rb.unknown)
+  end
   for _, src in ipairs({ ra, rb }) do
     for k, v in pairs(src) do
       if not known[k] then
@@ -216,7 +320,7 @@ function record_progress(state)
     secrets = secrets,
     pages = pages,
     aside = {
-      parts = aside_of(rec, { "discovered", "collected" }, PART_IDS),
+      parts = aside_of(rec, { "discovered", "collected", "found" }, PART_IDS),
       characters = aside_of(rec, { "met", "freed" }, CHARACTER_IDS),
       areas = aside_of(rec, { "open", "cleared" }, AREA_INDEX),
       stages = aside_of(rec, { "stages" }, STAGE_IDS),
@@ -344,22 +448,15 @@ local function stage_for(state, e, rung)
 end
 
 -- new_run gains opts.record: the device's lasting record, seeded into the
--- run's state.record. The build and every owned part count as collected
--- (collected implies discovered). Everything else about new_run is unchanged.
+-- run's state.record. The build and every owned part are held, so they join
+-- the found ledger in the run's own order and count as collected (collected
+-- implies discovered). Everything else about new_run is unchanged.
 local base_new_run = new_run
 function new_run(seed, opts)
   local st = base_new_run(seed, opts)
   st.record = record_from(opts ~= nil and opts.record or nil)
-  for _, slot in ipairs(SLOTS) do
-    local id = st.player.parts[slot].id
-    mark(st.record, "collected", id)
-    mark(st.record, "discovered", id)
-  end
-  if opts ~= nil and type(opts.owned) == "table" then
-    for _, id in ipairs(opts.owned) do
-      mark(st.record, "collected", id)
-      mark(st.record, "discovered", id)
-    end
+  for _, id in ipairs(st.found or {}) do
+    note_held(st.record, id)
   end
   return st
 end
@@ -421,31 +518,28 @@ function take_turn(state, action_id, target)
   return res
 end
 
--- A salvaged part counts as collected (collected implies discovered).
+-- A salvaged part is held: it joins the found ledger and counts as collected
+-- (collected implies discovered).
 local base_salvage = salvage
 function salvage(state, slot)
   local res = base_salvage(state, slot)
   if res.state ~= state then
     local rec = ensure_record(res.state)
     local ev = res.events[1]
-    if ev ~= nil and ev.id ~= nil then
-      mark(rec, "collected", ev.id)
-      mark(rec, "discovered", ev.id)
-    end
+    if ev ~= nil and ev.id ~= nil then note_held(rec, ev.id) end
   end
   return res
 end
 
--- A bagged part worn counts as collected (collected implies discovered);
--- equip and the swap screens' swap share swap_parts, so both mark the
--- incoming id.
+-- A bagged part worn is held: it joins the found ledger and counts as
+-- collected (collected implies discovered); equip and the swap screens' swap
+-- share swap_parts, so both mark the incoming id.
 local function wrap_wear(fn)
   return function(state, part_id, slot)
     local res = fn(state, part_id, slot)
     if res.state ~= state then
       local rec = ensure_record(res.state)
-      mark(rec, "collected", part_id)
-      mark(rec, "discovered", part_id)
+      note_held(rec, part_id)
     end
     return res
   end

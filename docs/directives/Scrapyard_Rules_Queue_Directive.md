@@ -324,9 +324,24 @@ the same branch — this run is a FIX-RUN for slice 10, NOT a new slice (do not 
    test/comment that the wallet field round-trips through save v2 and is untouched by
    `record_merge` of an older record (never lost).
 5. **`freed` is never set in-game** — leave for slice 16 (Arranger casting); note in this directive
-   that slice 16 owns it.
+   that slice 16 owns it. **Noted here: slice 16 (`rq-16-arranger-casting`) owns `freed` — it is a
+   record state only until that slice sets it in play.**
 
 After the fix-run: mail the new head; re-review is short. Keep everything else as is.
+
+**Fix-run resolution (this branch):**
+- Finding 1 took option one: `found` is in the record as the ordered ledger `id -> first-seen
+  position`, fed live by the run's held-part marks and folded whole by `record_from_run(run_state)`
+  (a run that salvages a part folds and the part is starred). The ledger — not a list — so
+  `record_merge` keeps first-seen order by min-position and stays commutative, idempotent and
+  associative; the record kind steps to v3 with a `collected`-ordered crosswalk and a new frozen
+  sample.
+- Finding 3: scrap merges by MAX on purpose — the wallet is ONE device's purse rebased across its
+  own saves; two-device merging is out of scope (no shared clock orders the spends). Stated in
+  `record.lua` beside `record_merge` and here per the finding.
+- Findings 2 and 4: `read_record` deep-validates every field and element and parks unknown fields
+  in `unknown` (hoisted back to top level on write); the wallet round-trips and survives merges
+  with older records.
 
 <!-- queue:start -->
 ## Queue
