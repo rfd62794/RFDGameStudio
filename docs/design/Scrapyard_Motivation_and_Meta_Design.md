@@ -88,6 +88,25 @@ You break the Arranger's stage, then **ask the Arranger** too. (Approved.) The s
 last: **do you ask?** The Arranger has never been asked anything either. The earlier endings (Stay, Walk, Answer) then follow for
 you. The optional boss in the sky, The Last Shift, remains apart.
 
+## It is a musical
+
+A stage play told with music. The Arranger wrote the script and the score; roles are parts to speak and
+to sing. The game uses the theatre's words:
+
+| In play | In the show |
+|---|---|
+| Title | Overture |
+| Act | Act |
+| Area | Scene |
+| Between fights, events | Intermission |
+| A run | A performance |
+| Falling | The curtain falls |
+| Rotating cast | Understudies step in |
+| Boss | The big number |
+| Dusk places, Alpha bots | The cut scenes: drafts he removed |
+| The Yard | Backstage, where the freed gather |
+| The ending | A curtain call where everyone chooses a part |
+
 ## The score
 
 The Arranger arranges music too. The world is a pre-written piece and every role is a **part** in it;
@@ -113,7 +132,7 @@ as one player in an orchestra that no longer has a single conductor.
 | One-Eye Smith | Hammered rhythm |
 
 Music is data (notes and voices), synthesised, so parts can be layered by who is free and no samples
-are needed. Start from the Studio's shared sound module (`ts/src/engine/shared/sfx/`) for names and
+are needed. The shared tool is `studio/music/` (branch `feat/studio-music`). Start from the Studio's shared sound module (`ts/src/engine/shared/sfx/`) for names and
 events; the handheld needs playback. First sketch: `hosts/miyoo/scripts/music_sketch.py`.
 
 ## 8. Still open on purpose
