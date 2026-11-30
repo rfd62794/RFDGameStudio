@@ -78,11 +78,12 @@ on pushes to `main`, `-MergeCheck`, `-Full`, `CHECK_FULL=1`, and whenever the se
 
 | Field | Value |
 |---|---|
-| Status | Draft |
+| Status | Queued |
 | Assigned to | devin |
 | Branch | - |
 | Base branch | - |
 
 **Status log**
 - 2026-11-30 12:38 · devin-overseer (delegated) · none → Draft — Narrow-testing slice 1 per Robert #826903: own-base affected selection + save-fixture map rows. Base main.; under delegate.envelope
+- 2026-11-30 12:38 · devin-overseer (delegated) · Draft → Queued — Queued per Robert #826903 narrow-testing slice 1 (start when memory allows). Base main.; under delegate.envelope
 <!-- queue:end -->
