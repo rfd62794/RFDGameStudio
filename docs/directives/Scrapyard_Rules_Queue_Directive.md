@@ -283,7 +283,7 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-rules-queue-directive |
 | Base branch | integration/scrapyard-demo |
@@ -303,4 +303,5 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 - 2026-11-30 00:20 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing findings are false positives for a base-branched directive: declared base integration/scrapyard-demo carries every cited path (design docs landed @3e6343f0 per hometower #822737); docs/AFFECTED_TESTS.md cited conditionally. Slice 2 rq-2-basic-attacks per run order; slice 1 integrated @8b042079.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 - 2026-11-30 00:21 · dispatcher · Approved → Blocked — stale check failed: rev-list origin/directive/rfdgamestudio-scrapyard-rules-queue-directive..integration/scrapyard-demo: fatal: ambiguous argument 'origin/directive/rfdgamestudio-scrapyard-rules-queue-directive..integration/scrapyard-demo': unknown revision or path not in the working tree. Use '--'
 - 2026-11-30 01:20 · devin-overseer (delegated) · Blocked → Queued — requeue attempt 3 for slice 2 rq-2-basic-attacks: local integration/scrapyard-demo branch now exists @3e6343f0 (stale-check root cause fixed); directive re-spec'd 16 slices, run order 1,2,3,10,11,12,14,15,16,13,4-9; base integration/scrapyard-demo; under delegate.requeue
+- 2026-11-30 01:21 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing findings are false positives for a base-branched directive: declared base integration/scrapyard-demo @3e6343f0 carries every cited path incl. design docs; docs/AFFECTED_TESTS.md cited conditionally. Slice 2 rq-2-basic-attacks per 16-slice run order; slice 1 integrated @8b042079.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 <!-- queue:end -->
