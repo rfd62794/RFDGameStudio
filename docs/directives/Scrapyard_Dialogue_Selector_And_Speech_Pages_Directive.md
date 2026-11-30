@@ -90,13 +90,15 @@ rework** — do not merge to `integration/scrapyard-demo`.
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
-| Branch | - |
+| Branch | directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 |
 | Base branch | directive/scrapyard-pocket-play |
+| Base commit | 3be90e5652cb90f99dc5a3f1ebd536c654d5863e |
 
 **Status log**
 - 2026-11-30 13:05 · devin-overseer (delegated) · none → Draft — under delegate.envelope
 - 2026-11-30 13:05 · devin-overseer (delegated) · Draft → Queued — Queued for immediate dispatch per robert-claude-laptop #828805: item 2 of #828388, tonight's Miyoo Chapter-1 build depends on it. Base directive/scrapyard-pocket-play (hosts/miyoo + build.ps1 + the packaged screen live there; integration has no hosts/). dialogue.yaml now merged into integration/scrapyard-demo @d5724ca8 (pending push) - agent carries the 3 yaml/test files on its branch as test data per the directive's own stop rule. Selector merge stays HELD for Robert.; under delegate.envelope
 - 2026-11-30 13:06 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base directive/scrapyard-pocket-play carries hosts/miyoo+build.ps1+the packaged screen (same class as prior base-branched approvals); dialogue.yaml/lore.yaml/test live on integration/scrapyard-demo @d5724ca8 and data/scrapyard-dialogue - agent carries them on-branch as test data per directive stop rule. URGENT per #828805: tonight's Miyoo build depends on it.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
+- 2026-11-30 13:06 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8PT66K283JV42AD6VS34RBT
 <!-- queue:end -->
