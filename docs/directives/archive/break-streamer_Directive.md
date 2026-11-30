@@ -25,4 +25,5 @@
 - 2026-11-30 08:29 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-archive-break-streamer-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8PAA1ACYG61YMR7RJZ70WVS
 - 2026-11-30 08:29 · dispatcher · In progress → Approved — dispatch rolled back: flow hard-stopped (stage provision)
 - 2026-11-30 08:34 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-archive-break-streamer-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8PAKT2AMDXQ5GEW3QS7FTR6
+- 2026-11-30 08:50 · dispatcher · launched pid=24048; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-archive-break-streamer-directive; resynced: merged main into directive/rfdgamestudio-archive-break-streamer-directive (1 commit(s), clean); provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
 <!-- queue:end -->
