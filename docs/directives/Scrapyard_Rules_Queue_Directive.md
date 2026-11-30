@@ -43,7 +43,7 @@ rework (`directive/scrapyard-4b-set-balance`). If 4b is not on the base, STOP an
 ## 1. The slices (in this order)
 
 **Slice selection (the SAME directive is re-dispatched for each next slice):** the slice for this run
-is the FIRST slice in this RUN ORDER: 1, 2, 3, 10, 11, 4, 5, 6, 7, 8, 9 (slices 10 and 11 were added later
+is the FIRST slice in this RUN ORDER: 1, 2, 3, 10, 11, 12, 13, 4, 5, 6, 7, 8, 9 (slices 10 to 13 were added later
 and run right after slice 3), whose branch `directive/scrapyard-rq-<n>-*` does not yet exist on
 the remote AND whose result is not yet on the base (`integration/scrapyard-demo`). Run exactly that
 one, then stop. If every slice is done, write "all slices done" and stop. If a slice branch exists but
@@ -123,6 +123,30 @@ collected, a ladder cleared wearing a full set, all ladders cleared, a percentag
 secret characters and alternate skin packs (looks only, no rule effect). Secret entries are hidden as "?"
 until earned. Within the caps; no new battle rule. Tests: each trigger, hidden until earned, never counted
 in the visible percentage.
+
+**12. `rq-12-nine-areas`: nine areas replace the 4/7/10 ladders (owner approved).** Three acts of three
+areas with 3,4,5 / 4,4,5 / 4,5,5 fights; areas open in order; the bosses of areas 3, 6 and 9 are the
+three big characters (names from the laptop's design,
+`docs/design/Scrapyard_Saves_Areas_and_Frames_Design.md` on branch `docs/scrapyard-title`; STOP and say so
+if it is not on your base). Targets: 8 to 12 turns per fight; boss win rate at least 85 of 100 at area 1
+easing to about 60 at area 9 (starter-quality builds, measured with the balance tool: report the
+numbers). This DELIBERATELY changes the shipped ladders, so regenerate
+`tests/fixtures/chimera_scrapyard_ladder_baseline.json` from the new data in the SAME commit and say so in
+the commit body; keep the strictness (exact equality) and the strengths-never-fall check; the old three
+ladders' ids stay as aliases so older saves resolve (see rule below). Keep rungs of area 1 gentle for a
+six-year-old. Within the caps; no new battle rule.
+
+**13. `rq-13-frames-workshop`: frames, workshop and spare frame (owner approved).** The FIRST frame is given;
+the SECOND is BUILT from stored parts and unlocks after the first area is cleared or after the first
+defeat. The workshop stores 12 parts, plus 2 per area cleared. A spare frame can be swapped in once per
+area, between fights only. Any part on any frame (no frame-locked parts). Data first; frames differ by
+core, bag size and one rule-light perk (see slice 7's design doc when it exists; if it does not, keep the
+frame data minimal and say so). Additive calls: `frames_get`, `workshop_get`, `workshop_store`,
+`frame_swap` with refusals as `invalid` events. Tests: unlock paths, capacity growth, swap once per area,
+refusals, determinism.
+
+**Save rule for slices 9 to 13:** saves hold part and area IDS, not stats; a renamed part gets an alias
+entry so old saves resolve; unknown ids are kept aside (never dropped) and never crash a load.
 
 ## 2. What NOT to do
 
