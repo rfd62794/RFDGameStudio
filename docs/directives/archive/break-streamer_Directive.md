@@ -10,7 +10,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-archive-break-streamer-directive |
 | Base branch | - |
@@ -24,4 +24,5 @@
 - 2026-11-30 08:23 · dispatcher · In progress → Approved — dispatch rolled back: flow hard-stopped (stage worktree)
 - 2026-11-30 08:29 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-archive-break-streamer-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8PAA1ACYG61YMR7RJZ70WVS
 - 2026-11-30 08:29 · dispatcher · In progress → Approved — dispatch rolled back: flow hard-stopped (stage provision)
+- 2026-11-30 08:34 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-archive-break-streamer-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8PAKT2AMDXQ5GEW3QS7FTR6
 <!-- queue:end -->
