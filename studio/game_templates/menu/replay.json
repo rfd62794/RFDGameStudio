@@ -1,0 +1,10 @@
+{
+  "seed": 7,
+  "intents": [
+    {"type": "down"}, {"type": "up"}, {"type": "confirm"},
+    {"type": "confirm"}, {"type": "down"}, {"type": "tap", "index": 1}, {"type": "back"},
+    {"type": "down"}, {"type": "confirm"}, {"type": "confirm"}, {"type": "back"},
+    {"type": "down"}, {"type": "down"}, {"type": "confirm"}, {"type": "back"},
+    {"type": "down"}, {"type": "down"}, {"type": "down"}, {"type": "confirm"}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "seed": 11,
+  "intents": [
+    {"type": "confirm"},
+    {"type": "confirm"}, {"type": "confirm"}, {"type": "down"}, {"type": "confirm"}, {"type": "down"}, {"type": "confirm"},
+    {"type": "up"}, {"type": "up"}, {"type": "confirm"}, {"type": "confirm"}, {"type": "confirm"}, {"type": "confirm"},
+    {"type": "confirm"}, {"type": "confirm"}, {"type": "confirm"}, {"type": "confirm"}, {"type": "confirm"},
+    {"type": "confirm"}, {"type": "confirm"}, {"type": "confirm"}, {"type": "confirm"}, {"type": "confirm"},
+    {"type": "down"}, {"type": "confirm"}, {"type": "confirm"}
+  ]
+}
