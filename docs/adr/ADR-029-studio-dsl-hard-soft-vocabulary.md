@@ -13,6 +13,9 @@ informed: Agents working in RFDGameStudio and ElderIchor
 **Owner decision:** 2026-11-30, in his words: "I approve all recommendations, and the DSL needs to be
 Studio-wide, including Elder Ichor, and slowly convert all older demos over."
 
+**Owner goal, same day:** "My goal by the end is something close to Game Maker Language (GML) where
+possible." See Direction, below.
+
 **Related:** ADR-006, ADR-010, ADR-013, ADR-014, ADR-025, ADR-027.
 
 ## Context and Problem Statement
@@ -32,7 +35,7 @@ The studio has no copy of it and no shared way to write a rule.
 ## Considered Options
 
 1. A small domain-specific language in YAML: bounded rules over a closed vocabulary.
-2. A richer language with loops and expressions.
+2. A richer language with loops and expressions, built now.
 3. No language: each game keeps its own data shapes.
 
 ## Decision Outcome
@@ -48,11 +51,30 @@ Chosen option: **1**.
 3. **Soft values** are text, names, voices, art picks, colours, notes and numbers inside declared
    ranges. Code may use them as values, checked for type and range, but **never matches on them to
    decide what happens**.
-4. **When the words cannot say something, a new hard word is added in code.** The language is not made
-   more powerful instead.
+4. **When the words cannot say something, a new hard word is added in code.** Rules are not made more
+   powerful instead.
 5. Every rule and data file under this decision declares `schema: <name>@<major.minor>` and which fields are hard
    and soft. A minor version only adds. Removing or renaming a hard word needs a migration, and saves
    keep their step-by-step crosswalk.
+
+### Direction: toward a script language like GML
+
+This ADR decides level 0. It is built so that level 1 can stand on it.
+
+| Level | What an author writes | State |
+|---|---|---|
+| 0 Rules | Objects and `when` / `then` rules in YAML | Decided here |
+| 1 Scripts | Objects with events such as create, step and interact; variables, conditions, loops, functions; acting on other objects | The goal; needs its own ADR before it is built |
+| 2 Engine scripting | A sandboxed embedded runtime for trusted engine tweaks | Optional; decided on measurements |
+
+- A script's library is **exactly the level 0 hard words**. Level 1 combines them; new abilities are still
+  added in code, once, for both levels.
+- Scripts are deterministic, have no file, network or clock access, use seeded randomness, and run under
+  a step and memory budget, so a runaway script is stopped and logged.
+- Own interpreter or an existing runtime (Lua already runs the handheld games) is chosen by measuring
+  speed, size and sandbox safety on the slowest supported device.
+- No code or names are copied from GameMaker or any game.
+- ElderIchor's design note of 2026-11-23 describes the same three levels and is an input to that ADR.
 
 ### Data and asset files
 
