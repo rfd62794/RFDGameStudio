@@ -86,7 +86,7 @@ draw. Verified by reading the parse path, not by trusting the zero golden diff:
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-arrows-and-lists-directive |
 | Base branch | directive/scrapyard-pocket-play |
@@ -103,4 +103,5 @@ draw. Verified by reading the parse path, not by trusting the zero golden diff:
 - 2026-11-30 05:19 · devin-overseer (delegated) · Review → Blocked — CHANGES-NEEDED @15e8b131: view-model half correct, but every arrow/page hint is dropped at the Lua->Rust boundary (Panel enum + Session::view read fixed fields only) - nothing can draw; goldens zero-diff confirms. Directive amended @a6d57a1a: scope now includes hosts/core view plumbing + pocket-skin drawing; fix-run carries hints across + draws arrows/count. Findings section in the directive.; under delegate.envelope
 - 2026-11-30 05:19 · devin-overseer (delegated) · Blocked → Queued — requeue for renderer fix-run on same branch directive/rfdgamestudio-scrapyard-arrows-and-lists-directive @15e8b131, base directive/scrapyard-pocket-play @72bd00ff. Directive updated @a6d57a1a with review findings + corrected scope (hosts/core Panel/View/Menu plumbing + pocket-skin arrow/page-count drawing). Goldens will legitimately differ - agent reports diffs, controller regenerates.; under delegate.requeue
 - 2026-11-30 05:20 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base directive/scrapyard-pocket-play @72bd00ff carries hosts/miyoo + SAVE v1; handheld chain work not on main (same class as prior base-branched approvals). Fix-run continues same branch @15e8b131; scope now correctly includes hosts/core renderer half per amended directive @a6d57a1a.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
+- 2026-11-30 05:20 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-arrows-and-lists-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8NZH2RPGQMXNBWDT1CE1KA0
 <!-- queue:end -->
