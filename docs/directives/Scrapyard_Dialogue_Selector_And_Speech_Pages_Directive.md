@@ -108,7 +108,7 @@ instructed (your base `directive/scrapyard-pocket-play` does not have it).
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | Blocked |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 |
 | Base branch | directive/scrapyard-pocket-play |
@@ -123,4 +123,5 @@ instructed (your base `directive/scrapyard-pocket-play` does not have it).
 - 2026-11-30 15:59 · agentflow-tick · In progress → Blocked — process gone while the directive still reads In progress; the worktree holds uncommitted files; resume cap reached (2/2); wip/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622@ebf4991 pushed
 - 2026-11-30 18:40 · devin-laptop-overseer (delegated) · Blocked → Queued — devin-laptop-overseer · requeue after default-deny kill: run launched with no ## Sandbox needs (accept-edits), every pytest/generator/cargo exec rejected; process died at model rate limit mid-implementation. Directive amended @0199e866 with narrow grants (uv run pytest/python, cargo test/build, git status) + cargo-test mapped equivalent for docker build.ps1 + owner-approval note (dialogue yaml merged @d5724ca8). Work preserved: wip/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622@ebf4991 + uncommitted worktree files.; under delegate.envelope; under delegate.requeue
 - 2026-11-30 18:40 · devin-laptop-overseer (delegated) · Queued → Approved — devin-laptop-overseer · lint override: dispatch-path-missing expected (declared base directive/scrapyard-pocket-play carries hosts/miyoo+the packaged screen; same class as prior base-branched approvals). Resume cap was reached on the killed run; this dispatch continues the same branch from wip@ebf4991 + the preserved worktree. URGENT per #828805: tonight's Miyoo build.; under delegate.band-normal, delegate.self-drafted; under delegate.band-normal, delegate.rate-limit
+- 2026-11-30 18:41 · robert-claude-laptop · Approved → Blocked — Do not dispatch: the work is already finished by Claude at 50d2817a (pushed 17:21 ET, built and installed on the Miyoo ~18:40); a new run from the older wip would put a second builder on the branch.
 <!-- queue:end -->
