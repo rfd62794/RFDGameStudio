@@ -10,7 +10,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-archive-break-streamer-directive |
 | Base branch | - |
@@ -22,4 +22,5 @@
 - 2026-11-30 08:12 · devin-overseer (delegated) · assignee robert -> devin — Robert 2026-11-30: all open robert-assigned work moves to Devin/Claude; robert removed as assignee option. Reassigning per standing grant (recommendation taken, documented in decisions register).; under delegate.envelope
 - 2026-11-30 08:22 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-archive-break-streamer-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8P9YWMXT9T075YWWP355FPV
 - 2026-11-30 08:23 · dispatcher · In progress → Approved — dispatch rolled back: flow hard-stopped (stage worktree)
+- 2026-11-30 08:29 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-archive-break-streamer-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8PAA1ACYG61YMR7RJZ70WVS
 <!-- queue:end -->
