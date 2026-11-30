@@ -204,7 +204,11 @@ power, Icevault guard and Quicksilver speed/accuracy are ALREADY in `data.yaml` 
 this slice only re-checks them against the caps with the balance tool and states what is left (the three
 later brands stay slice 5). Uses save v1 `record` (rule 8). Tests: first lost-thing conditions,
 give/keep, losing keeps the item, appearance weight, scrap never negative and kept across a lost run,
-record merge unaffected, determinism.
+record merge unaffected, determinism. RECORD HARDENING carried from the slice-10 re-review
+(hometower #823310, tests first): (a) `read_record` must refuse a `found` list with a duplicate id or
+take the MIN position deterministically (today `pairs()` order picks), and refuse a zero/negative list
+index instead of clamping to 1; (b) cap `scrap` (e.g. refuse above 9,999,999,999 — 2^53/inf must not
+pass) and apply the entry/key-length bounds to top-level `unknown` fields and keys too.
 
 **15. `rq-15-events-hidden-alpha`: events, hidden places, dusk places and the `alpha` variant.** Data in
 `data/events.yaml`: the sixteen first events plus the ten gentle ones from the design (kinds Help, Choice,
