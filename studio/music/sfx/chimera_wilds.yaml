@@ -1,0 +1,17 @@
+# Chimera Wilds' custom sound events — registered on top of the shared built-ins.
+# After editing, regenerate the TS table: uv run python -m studio.music.sfx_ts
+docs:
+  cw_roll: D20 rattle — three descending square ticks.
+  cw_win: Encounter won — ascending three-note chime.
+  cw_loss: Encounter lost — descending sawtooth sting.
+events:
+  cw_roll:
+    - {type: square, from: 900, dur: 0.06, vol: 0.08}
+    - {type: square, from: 650, at: 0.07, dur: 0.06, vol: 0.08}
+    - {type: square, from: 400, at: 0.13, dur: 0.06, vol: 0.08}
+  cw_win:
+    - {type: sine, from: 523, dur: 0.22, vol: 0.12}
+    - {type: sine, from: 659, at: 0.09, dur: 0.22, vol: 0.12}
+    - {type: sine, from: 784, at: 0.18, dur: 0.22, vol: 0.12}
+  cw_loss:
+    - {type: sawtooth, from: 220, to: 90, dur: 0.4, vol: 0.12}

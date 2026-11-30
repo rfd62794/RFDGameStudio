@@ -1,0 +1,28 @@
+# Chimera Scrapyard starter sounds — data only, not wired into the game yet.
+# Cartoon-silly: short, bright, forgiving, in the spirit of click/hit/win/lose.
+docs:
+  select: Picking a part — quick perky tick, a smidge brighter than click.
+  back: Stepping back — soft down-blip, nothing scary.
+  hit: A bonk on the scrap pile — round triangle thud.
+  break: Junk pops apart — crunchy noise burst with a low wobble.
+  win: Treasure found — four-note silly-happy climb.
+  lose: Pile falls over — three-note cartoon womp downhill.
+events:
+  select:
+    - {type: triangle, from: 700, to: 1050, dur: 0.07, vol: 0.1}
+  back:
+    - {type: triangle, from: 520, to: 330, dur: 0.09, vol: 0.1}
+  hit:
+    - {type: triangle, from: 220, to: 55, dur: 0.16, vol: 0.16}
+  break:
+    - {kind: noise, dur: 0.14, vol: 0.1, filterType: lowpass, filterFreq: 1400}
+    - {type: square, from: 300, to: 90, dur: 0.2, vol: 0.1}
+  win:
+    - {type: sine, from: 523.25, dur: 0.18, vol: 0.12}
+    - {type: sine, from: 659.25, at: 0.07, dur: 0.18, vol: 0.12}
+    - {type: sine, from: 783.99, at: 0.14, dur: 0.18, vol: 0.12}
+    - {type: sine, from: 1046.5, at: 0.21, dur: 0.24, vol: 0.12}
+  lose:
+    - {type: triangle, from: 349.23, dur: 0.28, vol: 0.12}
+    - {type: triangle, from: 293.66, at: 0.15, dur: 0.28, vol: 0.12}
+    - {type: triangle, from: 220.0, at: 0.3, dur: 0.32, vol: 0.12}

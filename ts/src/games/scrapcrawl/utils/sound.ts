@@ -10,7 +10,7 @@
  * honours after a user gesture, so the game stays silent until the
  * player first interacts.
  */
-import { SfxEngine } from '../../../engine/shared/sfx';
+import { SfxEngine, SCRAPCRAWL_SFX_EVENTS } from '../../../engine/shared/sfx';
 
 class ScrapCrawlSound extends SfxEngine {
   constructor() {
@@ -18,27 +18,10 @@ class ScrapCrawlSound extends SfxEngine {
     // This game defaults sound ON; the context is still created lazily
     // inside the first play call (a user gesture by construction).
     this.setMuted(false);
-    this.register('sc_move', [
-      { type: 'triangle', from: 320, to: 420, dur: 0.07, vol: 0.08 },
-    ]);
-    this.register('sc_scavenge', [
-      { type: 'triangle', from: 440, to: 660, dur: 0.12, vol: 0.12 },
-      { type: 'sine', from: 880, to: 1174, at: 0.09, dur: 0.16, vol: 0.1 },
-    ]);
-    this.register('sc_hazard', [
-      { type: 'sawtooth', from: 220, to: 70, dur: 0.25, vol: 0.14 },
-    ]);
-    this.register('sc_break', [
-      { type: 'square', from: 140, to: 360, dur: 0.08, vol: 0.1 },
-      { type: 'square', from: 110, to: 60, at: 0.09, dur: 0.18, vol: 0.12 },
-    ]);
-    this.register('sc_craft', [
-      { type: 'square', from: 520, to: 260, dur: 0.08, vol: 0.1 },
-      { type: 'sine', from: 1040, to: 780, at: 0.06, dur: 0.12, vol: 0.08 },
-    ]);
-    this.register('sc_ui_confirm', [
-      { type: 'triangle', from: 660, to: 990, dur: 0.08, vol: 0.1 },
-    ]);
+    // Event data: studio/music/sfx/scrapcrawl.yaml -> events.generated.ts
+    for (const [name, def] of Object.entries(SCRAPCRAWL_SFX_EVENTS)) {
+      this.register(name, def);
+    }
   }
 
   /** Call from a user-gesture handler so the context can start running. */

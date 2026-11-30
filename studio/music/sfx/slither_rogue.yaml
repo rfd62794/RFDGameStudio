@@ -1,0 +1,38 @@
+# Slither Rogue's custom sound events — registered on top of the shared built-ins.
+# After editing, regenerate the TS table: uv run python -m studio.music.sfx_ts
+docs:
+  sr_eat: Fruit eaten — quick rising blip.
+  sr_eat_golden: Golden fruit — rising blip plus a sparkle note.
+  sr_steal: Player bit an NPC joint and stole its tail — rising confirmation.
+  sr_stolen: An NPC head hit the player's joints — descending hurt sting.
+  sr_shield_break: Shield charge absorbed a joint hit — hard square ping plus sparkle.
+  sr_evolve_offer: Evolution modal opened — soft two-note chime.
+  sr_evolve: Evolution card picked — ascending three-note arpeggio.
+  sr_game_over: Run concluded — descending three-note sting.
+  sr_ui_confirm: Launch-run confirmation — short bright tick.
+events:
+  sr_eat:
+    - {type: sine, from: 480, to: 720, dur: 0.09, vol: 0.12}
+  sr_eat_golden:
+    - {type: sine, from: 480, to: 720, dur: 0.09, vol: 0.12}
+    - {type: sine, from: 960, to: 1440, at: 0.07, dur: 0.14, vol: 0.1}
+  sr_steal:
+    - {type: triangle, from: 260, to: 520, dur: 0.15, vol: 0.12}
+  sr_stolen:
+    - {type: sawtooth, from: 200, to: 70, dur: 0.22, vol: 0.16}
+  sr_shield_break:
+    - {type: square, from: 900, to: 300, dur: 0.12, vol: 0.1}
+    - {type: sine, from: 1200, to: 1600, at: 0.05, dur: 0.1, vol: 0.08}
+  sr_evolve_offer:
+    - {type: sine, from: 392, dur: 0.18, vol: 0.1}
+    - {type: sine, from: 588, at: 0.1, dur: 0.22, vol: 0.1}
+  sr_evolve:
+    - {type: sine, from: 523.25, dur: 0.2, vol: 0.12}
+    - {type: sine, from: 659.25, at: 0.08, dur: 0.2, vol: 0.12}
+    - {type: sine, from: 783.99, at: 0.16, dur: 0.2, vol: 0.12}
+  sr_game_over:
+    - {type: triangle, from: 392.0, dur: 0.3, vol: 0.12}
+    - {type: triangle, from: 311.13, at: 0.16, dur: 0.3, vol: 0.12}
+    - {type: triangle, from: 261.63, at: 0.32, dur: 0.3, vol: 0.12}
+  sr_ui_confirm:
+    - {type: triangle, from: 660, to: 990, dur: 0.08, vol: 0.1}

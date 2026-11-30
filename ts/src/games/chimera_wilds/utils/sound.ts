@@ -9,7 +9,7 @@
  * is now a thin facade over the shared SfxEngine — same public API and
  * note parameters, no duplicated engine internals.
  */
-import { SfxEngine } from '../../../engine/shared/sfx';
+import { SfxEngine, CHIMERA_WILDS_SFX_EVENTS } from '../../../engine/shared/sfx';
 
 class ChimeraWildsSound extends SfxEngine {
   constructor() {
@@ -17,19 +17,10 @@ class ChimeraWildsSound extends SfxEngine {
     // This game defaults sound ON; the context is still created lazily
     // inside the first play call (a user gesture by construction).
     this.setMuted(false);
-    this.register('cw_roll', [
-      { type: 'square', from: 900, dur: 0.06, vol: 0.08 },
-      { type: 'square', from: 650, at: 0.07, dur: 0.06, vol: 0.08 },
-      { type: 'square', from: 400, at: 0.13, dur: 0.06, vol: 0.08 },
-    ]);
-    this.register('cw_win', [
-      { type: 'sine', from: 523, dur: 0.22, vol: 0.12 },
-      { type: 'sine', from: 659, at: 0.09, dur: 0.22, vol: 0.12 },
-      { type: 'sine', from: 784, at: 0.18, dur: 0.22, vol: 0.12 },
-    ]);
-    this.register('cw_loss', [
-      { type: 'sawtooth', from: 220, to: 90, dur: 0.4, vol: 0.12 },
-    ]);
+    // Event data: studio/music/sfx/chimera_wilds.yaml -> events.generated.ts
+    for (const [name, def] of Object.entries(CHIMERA_WILDS_SFX_EVENTS)) {
+      this.register(name, def);
+    }
   }
 
   public setEnabled(enabled: boolean) {

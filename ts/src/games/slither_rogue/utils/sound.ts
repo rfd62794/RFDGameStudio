@@ -10,7 +10,7 @@
  * honours after a user gesture, so the game stays silent until the
  * player first interacts.
  */
-import { SfxEngine } from '../../../engine/shared/sfx';
+import { SfxEngine, SLITHER_ROGUE_SFX_EVENTS } from '../../../engine/shared/sfx';
 
 class SlitherRogueSound extends SfxEngine {
   constructor() {
@@ -18,40 +18,10 @@ class SlitherRogueSound extends SfxEngine {
     // This game defaults sound ON; the context is still created lazily
     // inside the first play call (a user gesture by construction).
     this.setMuted(false);
-    this.register('sr_eat', [
-      { type: 'sine', from: 480, to: 720, dur: 0.09, vol: 0.12 },
-    ]);
-    this.register('sr_eat_golden', [
-      { type: 'sine', from: 480, to: 720, dur: 0.09, vol: 0.12 },
-      { type: 'sine', from: 960, to: 1440, at: 0.07, dur: 0.14, vol: 0.1 },
-    ]);
-    this.register('sr_steal', [
-      { type: 'triangle', from: 260, to: 520, dur: 0.15, vol: 0.12 },
-    ]);
-    this.register('sr_stolen', [
-      { type: 'sawtooth', from: 200, to: 70, dur: 0.22, vol: 0.16 },
-    ]);
-    this.register('sr_shield_break', [
-      { type: 'square', from: 900, to: 300, dur: 0.12, vol: 0.1 },
-      { type: 'sine', from: 1200, to: 1600, at: 0.05, dur: 0.1, vol: 0.08 },
-    ]);
-    this.register('sr_evolve_offer', [
-      { type: 'sine', from: 392, dur: 0.18, vol: 0.1 },
-      { type: 'sine', from: 588, at: 0.1, dur: 0.22, vol: 0.1 },
-    ]);
-    this.register('sr_evolve', [
-      { type: 'sine', from: 523.25, dur: 0.2, vol: 0.12 },
-      { type: 'sine', from: 659.25, at: 0.08, dur: 0.2, vol: 0.12 },
-      { type: 'sine', from: 783.99, at: 0.16, dur: 0.2, vol: 0.12 },
-    ]);
-    this.register('sr_game_over', [
-      { type: 'triangle', from: 392.0, dur: 0.3, vol: 0.12 },
-      { type: 'triangle', from: 311.13, at: 0.16, dur: 0.3, vol: 0.12 },
-      { type: 'triangle', from: 261.63, at: 0.32, dur: 0.3, vol: 0.12 },
-    ]);
-    this.register('sr_ui_confirm', [
-      { type: 'triangle', from: 660, to: 990, dur: 0.08, vol: 0.1 },
-    ]);
+    // Event data: studio/music/sfx/slither_rogue.yaml -> events.generated.ts
+    for (const [name, def] of Object.entries(SLITHER_ROGUE_SFX_EVENTS)) {
+      this.register(name, def);
+    }
   }
 
   /** Call from a user-gesture handler so the context can start running. */

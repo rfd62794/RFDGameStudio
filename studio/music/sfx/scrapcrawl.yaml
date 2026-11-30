@@ -1,0 +1,25 @@
+# ScrapCrawl's custom sound events — registered on top of the shared built-ins.
+# After editing, regenerate the TS table: uv run python -m studio.music.sfx_ts
+docs:
+  sc_move: Node traversal — short soft tick.
+  sc_scavenge: Combat won — scavenge payout, rising two-note pickup.
+  sc_hazard: Combat lost — hazard sting, descending buzz.
+  sc_break: Equipment life hit zero — harsh malfunction buzz.
+  sc_craft: Workbench craft — metallic two-tone clank.
+  sc_ui_confirm: Menu confirmation — short bright tick.
+events:
+  sc_move:
+    - {type: triangle, from: 320, to: 420, dur: 0.07, vol: 0.08}
+  sc_scavenge:
+    - {type: triangle, from: 440, to: 660, dur: 0.12, vol: 0.12}
+    - {type: sine, from: 880, to: 1174, at: 0.09, dur: 0.16, vol: 0.1}
+  sc_hazard:
+    - {type: sawtooth, from: 220, to: 70, dur: 0.25, vol: 0.14}
+  sc_break:
+    - {type: square, from: 140, to: 360, dur: 0.08, vol: 0.1}
+    - {type: square, from: 110, to: 60, at: 0.09, dur: 0.18, vol: 0.12}
+  sc_craft:
+    - {type: square, from: 520, to: 260, dur: 0.08, vol: 0.1}
+    - {type: sine, from: 1040, to: 780, at: 0.06, dur: 0.12, vol: 0.08}
+  sc_ui_confirm:
+    - {type: triangle, from: 660, to: 990, dur: 0.08, vol: 0.1}
