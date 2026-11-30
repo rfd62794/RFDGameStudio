@@ -165,6 +165,24 @@ x, y = PLACES["wreck"]
 d.polygon([(x - 16, y + 4), (x - 8, y - 8), (x + 12, y - 4), (x + 16, y + 5)], fill="#5a5266", outline=INK)
 d.rectangle([x - 4, y - 3, x + 1, y], fill="#7ff2e0")
 
+# More hidden places: pale question marks are secrets, red eyes are dusk places where Alpha bots wait.
+SECRETS = (((14, 172), (30, 118)), ((54, 84), (32, 130)), ((58, 178), (38, 184)), ((142, 112), (154, 134)),
+           ((258, 90), (232, 112)), ((262, 148), (222, 150)), ((72, 224), (160, 214)), ((306, 206), (292, 168)))
+DUSK = (((14, 96), (32, 130)), ((126, 98), (98, 76)), ((180, 118), (160, 92)), ((256, 68), (218, 76)),
+        ((128, 222), (160, 214)), ((310, 88), (294, 116)))
+for kind, places in (("secret", SECRETS), ("dusk", DUSK)):
+    for (x, y), (tx, ty) in places:
+        steps = max(1, max(abs(tx - x), abs(ty - y)) // 7)
+        for i in range(1, steps):
+            d.point((x + (tx - x) * i // steps, y + (ty - y) * i // steps), fill="#e8d8f0" if kind == "secret" else "#ff7aa8")
+        if kind == "secret":
+            d.ellipse([x - 6, y - 5, x + 6, y + 5], fill="#3a2a44", outline=INK)
+            text(x, y - 3, "?")
+        else:
+            d.ellipse([x - 7, y - 5, x + 7, y + 5], fill="#1a0a24", outline="#ff7aa8")
+            d.rectangle([x - 3, y - 1, x - 2, y], fill="#ff4a6a")
+            d.rectangle([x + 2, y - 1, x + 3, y], fill="#ff4a6a")
+
 for name, label, dx, dy in (
     ("yard", "THE YARD", 0, 11), ("market", "SCRAP MARKET", 0, 9), ("crane", "CRANE DOCK", 4, 10),
     ("throne", "JUNK THRONE", 4, 10), ("dock", "FREEZER DOCK", -2, 10), ("vault", "ICICLE VAULT", 0, 9),
