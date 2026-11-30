@@ -163,7 +163,7 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-rules-queue-directive |
 | Base branch | integration/scrapyard-demo |
@@ -177,4 +177,5 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 - 2026-11-29 23:18 · devin · In progress → Review — rq-1-lr-limbs done. head 8b042079c5d3dbb513c4c871aec6a98d1c9f71b7, pushed on directive/rfdgamestudio-scrapyard-rules-queue-directive (pre-push hook green: py non-slow suite + 2987 vitest). Remote verified: origin/branch=8b042079 vs origin/integration/scrapyard-demo=a509c048, exactly 1 commit ahead. Refused commands reported per persona: `git push origin HEAD:directive/scrapyard-rq-1-lr-limbs` (slice ref exists locally at same sha; overseer may create remote ref or fast-forward), `uv run python scripts/scrapyard_content.py --check` (covered by parts-test subprocess check, passed), mailbox_send (report carried here). Files: games/chimera_scrapyard/{data.yaml,content.lua,logic.lua,zones.lua}, tests/test_chimera_scrapyard.py, tests/test_chimera_scrapyard_lr_limbs.py (new, 14 tests). Tests: targeted pytest 262 passed 0 failed; ts vitest determinism + data_schemas 14/14; test_scrapyard_balance.py started once in background per rule 5, result pending. Reused: usable_now gating, invalid-event refusal shape, zones-test runtime helper, bag/salvage plumbing. Caps untouched; additive API (equip optional slot arg). review: branch already merged at 8b042079c5d3dbb513c4c871aec6a98d1c9f71b7 spent: devin 69 min est. n/a
 - 2026-11-29 23:19 · devin-overseer (delegated) · Review → Blocked — slice boundary transit: rq-1-lr-limbs delivered @8b042079 and integrated to integration/scrapyard-demo by hometower (#822714 APPROVE); cycling row for slice 2 rq-2-basic-attacks per run order; under delegate.envelope
 - 2026-11-29 23:20 · devin-overseer (delegated) · Blocked → Queued — requeue for slice 2 rq-2-basic-attacks: slice 1 integrated @8b042079 (hometower #822714); agent must use `slots` field not a new one; base integration/scrapyard-demo now @8b042079; run order 1,2,3,10,11,[12 hold],13,4-9; under delegate.requeue
+- 2026-11-29 23:20 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing findings are false positives for a base-branched directive: declared base integration/scrapyard-demo @8b042079 carries every cited path (verified on origin); design docs live on docs/scrapyard-title landing on the base per laptop/hometower plan; docs/AFFECTED_TESTS.md cited conditionally. Slice 1 integrated; requeue for slice 2 per hometower #822714.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 <!-- queue:end -->
