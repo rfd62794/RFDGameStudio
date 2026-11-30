@@ -255,7 +255,7 @@ do), Slay the Spire (branching path).
 | Shared reducer | `engine/systems/tutorial.lua` (new) | step order, what is allowed, hints; knows nothing about Scrapyard or a screen |
 | Script (data) | `games/chimera_scrapyard/tutorial.lua` (new) | seed, steps, hints, wording; edited without touching code |
 | Screen | `hosts/miyoo/screens/chimera_scrapyard.lua` | reports signals, greys what is locked, says what to point at |
-| Host | `hosts/miyoo/src/` | draws the box and arrow, resolves a named target to pixels |
+| Host | `hosts/core/src/` | draws the box and arrow, resolves a named target to pixels |
 
 The script is a Lua table because every host already loads Lua files listed in `systems.yaml` and
 Lua cannot read YAML. A browser host loads the same two files through its existing loader.
@@ -326,7 +326,7 @@ lost, try again.
 A box across the width, over the creatures, at the top or bottom of the figure area, whichever does
 not cover its target; an arrow (line and filled head) from the box to the target; a small "A: next"
 on `say` and hint boxes. The box never covers the message line or the panel. Pixel positions come
-from the constants in `hosts/miyoo/src/battle.rs` at build time, not from this document.
+from the constants in `hosts/core/src/battle.rs` at build time, not from this document.
 
 ## 9. Drawing on Dissonance Depths
 

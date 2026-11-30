@@ -140,28 +140,32 @@ def _call_watching_mutation(session, fn, *args):
 
 
 def test_game_loads_and_files_exist(session) -> None:
-    for name in ("data.yaml", "ui.yaml", "logic.lua", "systems.yaml", "VERSION"):
+    for name in ("data.yaml", "ui.yaml", "logic.lua", "content.lua", "systems.yaml", "VERSION"):
         assert (GAME_DIR / name).exists()
     assert session.files.data["game"]["id"] == "chimera_scrapyard"
 
 
-def test_parts_match_chimera_wilds_plus_health() -> None:
+def test_scrap_pool_parts_match_chimera_wilds_plus_health() -> None:
     mine = yaml.safe_load((GAME_DIR / "data.yaml").read_text(encoding="utf-8"))
     wilds = yaml.safe_load((WILDS_DIR / "data.yaml").read_text(encoding="utf-8"))
     assert mine["part_slots"] == wilds["part_slots"]
-    assert len(mine["parts"]) == len(wilds["parts"])
-    for a, b in zip(mine["parts"], wilds["parts"]):
+    scrap = [p for p in mine["parts"] if p.get("pool") == "scrap"]
+    assert len(scrap) == len(wilds["parts"])
+    for a, b in zip(scrap, wilds["parts"]):
         assert a["health"] > 0
-        assert {k: v for k, v in a.items() if k != "health"} == b
+        for k, v in b.items():
+            assert a[k] == v
 
 
 def test_logic_part_table_matches_data(session) -> None:
+    scrap_ids = {p["id"] for p in session.files.data["parts"] if p.get("pool") == "scrap"}
     data = {p["id"]: p for p in session.files.data["parts"]}
     state = session.executor.call("new_run", 1)
     seen = set()
     for seed in range(40):
         foe = session.executor.call("generate_foe", {**state, "seed": seed})
         for slot, part in foe["parts"].items():
+            assert part["id"] in scrap_ids
             seen.add(part["id"])
             d = data[part["id"]]
             assert part["slot"] == slot == d["slot"]
@@ -170,7 +174,7 @@ def test_logic_part_table_matches_data(session) -> None:
             assert part["max_health"] == d["health"]
     for part in state["player"]["parts"].values():
         seen.add(part["id"])
-    assert seen == set(data)
+    assert seen == scrap_ids
 
 
 def test_every_part_has_one_or_two_moves_and_ids_are_unique() -> None:
@@ -876,6 +880,12 @@ def test_every_refusal_reason_is_reachable_and_leaves_state_alone(c) -> None:
     refused(c("set_skills", won, ["nope"]), won, "unknown skill")
     refused(c("set_skills", won, ["focus"]), won, "skill locked")
     refused(c("set_skills", won, ["patch", "patch"]), won, "duplicate skill")
+    hard = c("new_run", 5, {"difficulty": "hard"})
+    hard["bag"] = {"items": [_part("chest_heavy")]}
+    refused(c("equip", hard, "chest_heavy"), hard, "over budget")
+    starter_ids = ["head_basic", "chest_basic", "arm_basic", "arm_pile", "leg_basic", "leg_sprint"]
+    assert c("check_build", starter_ids, "nightmare")["reason"] == "unknown difficulty"
+    seen.add("unknown difficulty")
     assert _first_reason(c("list_targets", fight, "nope")) == "unknown action"
     seen.add("unknown action")
     assert c("list_moves", idle, "player")[0]["reason"] == "no fight in progress"

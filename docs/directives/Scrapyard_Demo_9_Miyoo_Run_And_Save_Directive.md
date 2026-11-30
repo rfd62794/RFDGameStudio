@@ -8,7 +8,7 @@
 
 **Read first:** `AGENTS.md`, `docs/superpowers/specs/2026-11-29-chimera-scrapyard-demo-design.md`
 (sections 8, 10, 11, 14), `games/chimera_scrapyard/run.lua`, `engine/framework/json.lua`,
-`save.lua`, `hosts/miyoo/screens/chimera_scrapyard.lua`, `hosts/miyoo/src/`,
+`save.lua`, `hosts/miyoo/screens/chimera_scrapyard.lua`, `hosts/core/src/` (shared runtime; device-only code stays in `hosts/miyoo/src/`: device.rs, keys.rs, main.rs; PC window in `hosts/pc/`),
 `hosts/miyoo/scripts/build.ps1`.
 
 ## 1. Why this exists
@@ -20,7 +20,7 @@ between runs.
 ## 2. Scope
 
 1. `hosts/miyoo/screens/chimera_scrapyard.lua`
-2. `hosts/miyoo/src/` (map drawing, save file, loading the two framework libraries)
+2. `hosts/core/src/` (shared runtime; device-only code stays in `hosts/miyoo/src/`: device.rs, keys.rs, main.rs; PC window in `hosts/pc/`) (map drawing, save file, loading the two framework libraries)
 3. `hosts/miyoo/scripts/build.ps1` (copy `engine/framework/*.lua`)
 4. `tests/test_miyoo_scrapyard_screen.py`, host tests, scenarios and goldens,
    `hosts/miyoo/README.md`
