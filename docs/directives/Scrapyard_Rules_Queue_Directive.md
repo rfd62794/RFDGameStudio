@@ -288,6 +288,40 @@ TypeScript or art change. No second save path. No cap change. No whole-suite run
 After each slice: the targeted tests in rule 5, then mail the head. Final line of every report: head
 sha, files, test counts, balance key lines, reused list, anything not met.
 
+## Review findings — slice 10 `rq-10-collection-record` CHANGES-NEEDED (2026-11-30, head `9d7384bc`)
+
+Hometower review (#822770): merges cleanly onto `c9710f4e`, no crash/safety blocker; `content
+--check` ok, record+collect_swap tests pass, baseline passes, v1/v2 samples byte-pinned, v1
+walk-forward works, secrets masked `?` and never in the total, pure (no clock/random),
+`engine/`/`hosts/`/`save.lua` untouched, `lua_files` append-only. Five fixes for the fix-run, all on
+the same branch — this run is a FIX-RUN for slice 10, NOT a new slice (do not self-select):
+
+1. **`found` must be IN the record per the spec.** Either keep an ordered `found` list in the
+   record (`record_merge`: union, first-seen order kept) fed from the run's found list, or make
+   `collected` the ordered form of `found` and add `record_from_run(run_state)` that folds a
+   finished/fallen run's found + discovered + collected into the record. State which in the commit
+   and test it end to end (a run that salvages a part → `record_from_run` → part is starred).
+2. **DEEP validation in `shape.lua` `read_record`** (the `:60-80` checks only verify fields are
+   tables): validate the TYPE of every field and element — ids are non-empty strings, counts are
+   non-negative integers, `scrap` is a non-negative integer, arrays have a sane bound, no
+   non-string keys. Reject a crafted or damaged record safely (`load` returns false+reason, never
+   crashes, never silently drops) and KEEP UNKNOWN IDS ASIDE (an `unknown` bucket preserved on
+   write-back), per the earlier data-loss review. Tests: a crafted checksum-valid record with wrong
+   types, an oversize array, a NEWER-than-known version record (set aside, not crash), unknown ids
+   kept.
+3. **Merge-law property tests**: a seeded loop of random small records (incl. empty and unknown
+   ids) proving commutative, idempotent, associative. For `scrap` keep MAX per the idempotence
+   argument but document in `record.lua` and here that max is right for ONE device's wallet rebased
+   across saves and that two-device merging is out of scope — state it. `freed`/`discovered`/
+   `collected` only grow (test).
+4. **Scrap is never fed in-run** — that is slice 14 (Scrap currency): leave it, but add a one-line
+   test/comment that the wallet field round-trips through save v2 and is untouched by
+   `record_merge` of an older record (never lost).
+5. **`freed` is never set in-game** — leave for slice 16 (Arranger casting); note in this directive
+   that slice 16 owns it.
+
+After the fix-run: mail the new head; re-review is short. Keep everything else as is.
+
 <!-- queue:start -->
 ## Queue
 
