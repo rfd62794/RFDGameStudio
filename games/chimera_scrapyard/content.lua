@@ -977,7 +977,7 @@ SCRAPYARD_CONTENT = {
     {
       accuracy = 3,
       brand = "Trueflame",
-      cost = 18,
+      cost = 20,
       description = "Drops like a dropped hammer, on purpose.",
       endurance = 6,
       health = 42,
@@ -1187,57 +1187,77 @@ SCRAPYARD_CONTENT = {
     brands = {
       Icevault = {
         {
+          armor = 1,
           parts = 2,
-          power_pct = 5,
-          text = "Two Icevault parts: the cold sets in, attacks hit 5% harder.",
+          text = "Two Icevault parts: the cold sets in, every hit you take is 1 point lighter.",
         },
         {
+          armor = 2,
           parts = 4,
-          power_pct = 10,
-          text = "Four Icevault parts: the glacier stirs, attacks hit 10% harder.",
+          text = "Four Icevault parts: the glacier stirs, every hit you take is 2 points lighter.",
         },
         {
+          armor = 5,
           parts = 6,
-          power_pct = 15,
-          text = "A full Icevault body: the vault endures, attacks hit 15% harder.",
+          power_pct = 16,
+          text = "A full Icevault body: the vault endures, every hit you take is 5 points lighter and attacks hit 16% harder.",
         },
       },
       Quicksilver = {
         {
+          accuracy = 2,
           parts = 2,
-          power_pct = 5,
-          text = "Two Quicksilver parts: the message lands, attacks hit 5% harder.",
+          text = "Two Quicksilver parts: the message lands, your attacks land 2 points more often.",
         },
         {
+          accuracy = 4,
           parts = 4,
-          power_pct = 10,
-          text = "Four Quicksilver parts: the courier strikes, attacks hit 10% harder.",
+          text = "Four Quicksilver parts: the courier strikes, your attacks land 4 points more often.",
         },
         {
+          accuracy = 14,
           parts = 6,
-          power_pct = 15,
-          text = "A full Quicksilver body: nothing arrives late, attacks hit 15% harder.",
+          power_pct = 42,
+          text = "A full Quicksilver body: nothing arrives late, your attacks land 14 points more often and hit 42% harder.",
         },
       },
       Trueflame = {
         {
           parts = 2,
+          power_pct = 3,
+          text = "Two Trueflame parts: the forge sings, attacks hit 3% harder.",
+        },
+        {
+          parts = 4,
+          power_pct = 6,
+          text = "Four Trueflame parts: the forge roars, attacks hit 6% harder.",
+        },
+        {
+          accuracy = 10,
+          parts = 6,
+          power_pct = 33,
+          text = "A full Trueflame body: the forge becomes the fight, attacks hit 33% harder and land 10 points more often.",
+        },
+      },
+    },
+    cap = 50,
+    foe = {
+      cap = 15,
+      tiers = {
+        {
+          parts = 2,
           power_pct = 5,
-          text = "Two Trueflame parts: the forge sings, attacks hit 5% harder.",
         },
         {
           parts = 4,
           power_pct = 10,
-          text = "Four Trueflame parts: the forge roars, attacks hit 10% harder.",
         },
         {
           parts = 6,
           power_pct = 15,
-          text = "A full Trueflame body: the forge becomes the fight, attacks hit 15% harder.",
         },
       },
     },
-    cap = 15,
   },
   skills = {
     {

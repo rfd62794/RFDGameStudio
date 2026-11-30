@@ -135,6 +135,22 @@ end
 -- the zone's final brand in the zone's final variant.
 -- Returns: creature { parts, core, core_max, exposed, status, zone_id, rung, final, variant,
 --          scale_pct }  or { error = reason }
+-- A ladder foe's own set power: its brand parts count as they did before sets were themed per
+-- brand (data set_bonuses.foe), so a foe's strength does not move when a player's sets are tuned.
+local function foe_set_power_pct(counts)
+  local f = SET_BONUSES.foe
+  local total = 0
+  for _, count in pairs(counts) do
+    local best = 0
+    for _, t in ipairs(f.tiers) do
+      if count >= t.parts and t.power_pct > best then best = t.power_pct end
+    end
+    total = total + best
+  end
+  if total > f.cap then total = f.cap end
+  return total
+end
+
 function rung_foe(state, zone_id, rung)
   local e = zone_entry(zone_id)
   if e == nil then return { error = "unknown zone" } end
@@ -171,6 +187,7 @@ function rung_foe(state, zone_id, rung)
   local foe = prepare({ parts = parts })
   foe.core_max = (foe.core_max * v.core_pct) // 100
   foe.core = foe.core_max
+  foe.set_power_pct = foe_set_power_pct(brand_counts(foe.parts))
   foe.accuracy_bonus = v.accuracy_bonus
   foe.armor_bonus = v.armor_bonus
   foe.power_bonus_pct = (v.power_pct - 100) + (scale - 100)
@@ -236,7 +253,7 @@ local function ready_player(player)
   for _, slot in ipairs(SLOTS) do
     c.parts[slot].uses = fresh_uses(c.parts[slot].id)
   end
-  c.set_power_pct = set_power_pct_of_counts(brand_counts(c.parts))
+  apply_set_bonuses(c)
   c.core_max = CORE_BASE + (c.parts.chest.endurance or 0)
   c.core = c.core_max
   c.exposed = not alive(c.parts.chest)

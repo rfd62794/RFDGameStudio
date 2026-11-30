@@ -1,6 +1,7 @@
 """test_chimera_scrapyard_parts.py — Scrapyard demo 4: generated content,
 part pools, scrap ranges, themed sets and the per-difficulty build budget."""
 
+import itertools
 import random
 import subprocess
 import sys
@@ -278,7 +279,8 @@ def test_equip_refuses_over_budget_and_state_is_unchanged(c) -> None:
 def test_check_build_reports_set_bonuses_at_2_4_6(c) -> None:
     scrap = dict(STARTER_IDS)
     tf = _brand_build("Trueflame")
-    for n, pct in ((0, None), (2, 5), (4, 10), (6, 15)):
+    tiers = {t["parts"]: t for t in DATA["set_bonuses"]["brands"]["Trueflame"]}
+    for n, pct in ((0, None), (2, tiers[2]["power_pct"]), (4, tiers[4]["power_pct"]), (6, tiers[6]["power_pct"])):
         build = dict(scrap)
         slots = SLOTS[:n] if n else []
         for s in slots:
@@ -290,21 +292,48 @@ def test_check_build_reports_set_bonuses_at_2_4_6(c) -> None:
             assert len(chk["bonuses"]) == 1
             b = chk["bonuses"][0]
             assert b["brand"] == "Trueflame" and b["power_pct"] == pct and b["parts"] == n
-            assert b["text"]
+            assert b["accuracy"] == tiers[n].get("accuracy", 0) and b["armor"] == tiers[n].get("armor", 0)
+            assert b["text"] == tiers[n]["text"]
 
 
 def test_set_bonus_changes_attack_damage(c) -> None:
-    # Same seed -> identical foe; two Trueflame parts -> +5% attack power.
+    # Same seed -> identical foe; two Trueflame legs -> the 2-part power bonus.
+    pct = DATA["set_bonuses"]["brands"]["Trueflame"][0]["power_pct"]
+    assert pct > 0
     plain = dict(STARTER_IDS)
-    mixed = dict(STARTER_IDS, left_arm="Trueflame_left_arm", right_arm="Trueflame_right_arm")
+    mixed = dict(STARTER_IDS, left_leg="Trueflame_left_leg", right_leg="Trueflame_right_leg")
     st_plain = c("begin_fight", c("new_run", 5, {"build": plain}))["state"]
     st_mixed = c("begin_fight", c("new_run", 5, {"build": mixed}))["state"]
     assert st_plain["foe"]["parts"].keys() == st_mixed["foe"]["parts"].keys()
-    # kick (leg_basic, power 22) exists in both builds; +5% -> 23 before armor
-    ra = next(r for r in c("list_targets", st_plain, "kick") if r["target"] == "left_arm")
-    rb = next(r for r in c("list_targets", st_mixed, "kick") if r["target"] == "left_arm")
-    assert rb["part_damage"] == ra["part_damage"] + 1
-    assert rb["hit_chance"] == ra["hit_chance"]
+    # rake (arm_basic, power 34) exists in both builds
+    ra = next(r for r in c("list_targets", st_plain, "rake") if r["target"] == "left_arm")
+    rb = next(r for r in c("list_targets", st_mixed, "rake") if r["target"] == "left_arm")
+    assert rb["part_damage"] > ra["part_damage"]
+    assert rb["hit_chance"] == ra["hit_chance"]  # the 2-part Trueflame tier grants no accuracy
+
+
+def test_set_bonus_themes_use_existing_creature_numbers(c) -> None:
+    # Icevault: armor lightens every hit taken; Quicksilver: accuracy raises every hit chance.
+    ice = c("begin_fight", c("new_run", 5, {"build": _brand_build("Icevault")}))["state"]
+    tier = DATA["set_bonuses"]["brands"]["Icevault"][-1]
+    assert ice["player"]["armor_bonus"] == tier["armor"] > 0
+    assert ice["player"]["set_power_pct"] == tier["power_pct"]
+    plain = c("begin_fight", c("new_run", 5, {"build": dict(STARTER_IDS)}))["state"]
+    assert plain["player"]["armor_bonus"] == 0 and plain["player"]["accuracy_bonus"] == 0
+    qs = c("begin_fight", c("new_run", 5, {"build": _brand_build("Quicksilver")}))["state"]
+    assert qs["player"]["accuracy_bonus"] == DATA["set_bonuses"]["brands"]["Quicksilver"][-1]["accuracy"] > 0
+
+
+def test_each_brand_has_its_own_themed_set_bonuses() -> None:
+    brands = DATA["set_bonuses"]["brands"]
+    assert set(BRANDS) <= set(brands)
+    kinds = {b: {k for t in brands[b] for k in ("power_pct", "accuracy", "armor") if t.get(k)} for b in BRANDS}
+    assert "power_pct" in kinds["Trueflame"] and "armor" in kinds["Icevault"] and "accuracy" in kinds["Quicksilver"]
+    assert len({tuple(sorted((k, v) for t in brands[b] for k, v in t.items() if k not in ("text", "parts")))
+                for b in BRANDS}) == 3
+    for b in BRANDS:
+        assert [t["parts"] for t in brands[b]] == [2, 4, 6]
+        assert all(t["text"] for t in brands[b])
 
 
 # ---- foe generation stays on the scrap pool -------------------------------------------
@@ -327,6 +356,29 @@ def test_brand_parts_never_appear_in_foes_over_many_seeds(c) -> None:
 
 
 # ---- seeded affordable-build search (slow) ----------------------------------------------
+
+
+def _set_candidates(c, difficulty):
+    """One set build per wave-1 brand within the difficulty's budget: the most brand
+    parts that fit, the rest the cheapest scrap part of the slot; of the equal-sized
+    ones, the dearest (first in slot order on a tie). Random sampling almost never
+    draws a full brand set, so the ceilings screen these explicitly."""
+    cheapest = {s: min((p for p in PARTS if p["slot"] == s and p.get("pool") == "scrap"),
+                       key=lambda p: (_expected_cost(p), p["id"]))["id"]
+                for s in SLOTS}
+    out = {}
+    for brand in BRANDS:
+        for k in range(6, 0, -1):
+            fits = []
+            for slots in itertools.combinations(SLOTS, k):
+                build = {s: (f"{brand}_{s}" if s in slots else cheapest[s]) for s in SLOTS}
+                chk = c("check_build", build, difficulty)
+                if chk["ok"]:
+                    fits.append((chk["cost"], build))
+            if fits:
+                out[brand] = (k, max(fits, key=lambda f: f[0])[1])
+                break
+    return out
 
 
 @pytest.mark.slow
@@ -357,11 +409,25 @@ def test_affordable_builds_stay_under_win_rate_ceilings(c) -> None:
                 builds.append(build)
         assert len(builds) == 24
         ranked = sorted(builds, key=lambda b: -wins(b, screen, difficulty))
+        sets = _set_candidates(c, difficulty)
+        assert set(sets) == set(BRANDS), (difficulty, sets)
+        if difficulty == "easy":
+            assert all(k == 6 for k, _ in sets.values()), sets  # a full body fits the easy budget
+        elif difficulty == "normal":
+            assert all(k >= 4 for k, _ in sets.values()), sets  # a 4-part tier at least
+        else:
+            # the hard budget (85) is only a few points above the cheapest body: a single
+            # brand part is all that fits, so hard has no set tier to reach
+            assert all(k >= 1 for k, _ in sets.values()), sets
+        # the six best random builds plus every brand-set candidate replay the longer set
+        finalists = ranked[:6] + [b for _, b in (sets[x] for x in BRANDS)]
         worst = (0.0, None)
-        for build in ranked[:6]:
+        for build in finalists:
             rate = 100.0 * wins(build, confirm, difficulty) / len(confirm)
+            if build in [b for _, b in sets.values()]:
+                print(f"  {difficulty} set build {_ids(build)}: {rate:.1f}%")
             if rate > worst[0]:
                 worst = (rate, build)
-        print(f"{difficulty}: sampled {len(builds)} affordable builds, "
-              f"worst greedy win rate {worst[0]:.1f}% (ceiling {ceiling}%)")
+        print(f"{difficulty}: sampled {len(builds)} affordable builds + {len(sets)} set builds, "
+              f"worst greedy win rate {worst[0]:.1f}% (ceiling {ceiling}%) {worst[1]}")
         assert worst[0] <= ceiling, (difficulty, worst)

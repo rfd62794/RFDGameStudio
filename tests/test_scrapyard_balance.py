@@ -219,7 +219,9 @@ def test_myth_theme_check_lists_missing_brand() -> None:
     for p in data["parts"]:
         p["theme"] = {"Trueflame": "Greek forge", "Icevault": "Norse frost giants"}.get(p["brand"], "x")
     entries = {e["brand"]: e for e in bc.myth_theme_entries(data)}
-    assert entries[names[5]]["status"] == "missing"
+    assert entries[names[5]]["status"] == "wave 2"   # later-wave brand: expected, not a failure
+    wave1_gone = {e["brand"]: e for e in bc.myth_theme_entries(_brand_data(brands=("Trueflame", "Icevault")))}
+    assert wave1_gone["Quicksilver"]["status"] == "missing"   # a wave-1 brand must exist
     assert entries["Trueflame"]["status"] == "ok"
     assert entries["Trueflame"]["theme"] == "Greek forge"
     assert entries["Trueflame"]["theme_source"] == "data"
@@ -227,6 +229,45 @@ def test_myth_theme_check_lists_missing_brand() -> None:
     short["parts"] = [p for p in short["parts"]
                       if not (p.get("brand") == "Icevault" and p["slot"] == "right_leg")]
     assert {e["brand"]: e for e in bc.myth_theme_entries(short)}["Icevault"]["status"] == "short"
+
+
+def test_report_says_wave_2_not_a_failing_zero() -> None:
+    entries = bc.myth_theme_entries(_brand_data())
+    payload = {"seed": 1, "sample": 0, "ladders": [], "turns": {"fights": 0, "mean": None, "median": None,
+               "band": (8, 12), "band_share": None, "target": 10.0},
+               "too_strong": {"cutoff": 1.0, "top_k": 1, "builds": []}, "never_chosen": [], "sets": [],
+               "myth_themes": entries,
+               "formula_vs_fights": {"builds": 0, "fights": 0, "spearman": None, "largest_gaps": []}}
+    text = bc.render_report(payload)
+    for brand in ("Prismworks", "Mirefaith", "Tidalcapital"):
+        assert f"{brand}: wave 2 (not yet built)" in text
+    assert "0/6" not in text and "missing" not in text
+    assert "Trueflame: 6/6 parts" in text
+
+
+def test_ladders_read_the_shipped_zone_ladders() -> None:
+    session = bc.open_session(GAME_DIR)
+    entries = {e["name"]: e for e in bc.ladder_entries(session.executor.call)}
+    assert [(n, e["rungs"]) for n, e in entries.items()] == [("Low", 4), ("Mid", 7), ("High", 10)]
+    for name, zone_id in bc.LADDER_ZONES.items():
+        chk = session.executor.call("ladder_check", zone_id)
+        assert entries[name]["strengths"] == [float(x) for x in chk["strengths"]]
+        assert "warnings" not in entries[name], entries[name]   # no tie WARN on shipped data
+        assert entries[name]["strengths"] == sorted(set(entries[name]["strengths"]))
+
+
+def test_ladder_entries_warn_on_a_flat_or_missing_ladder() -> None:
+    class Fake:
+        def __call__(self, fn, *args):
+            if fn == "new_run":
+                return {}
+            if fn == "list_zones":
+                return [{"id": "rust_yard", "strengths": [40, 40, 50, 60]}]
+            return {"ok": True, "strict": False}
+
+    entries = {e["name"]: e for e in bc.ladder_entries(Fake())}
+    assert any("does not rise" in w for w in entries["Low"]["warnings"])
+    assert any("0 rungs" in w for w in entries["Mid"]["warnings"])
 
 
 # ---- CLI and real-data report -----------------------------------------------------

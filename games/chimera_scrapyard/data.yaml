@@ -259,7 +259,7 @@ parts:
     power: 10
     speed: 46
     price: 190
-    cost: 18
+    cost: 20
     description: "Drops like a dropped hammer, on purpose."
 
   - id: Icevault_head
@@ -508,21 +508,36 @@ themes:
   Mirefaith: Hydra
   Tidalcapital: Tiamat
 
+# Set bonuses: 2, 4 or 6 parts of one brand give that brand's best reached tier. Each tier may
+# grant power_pct (attacks hit that much harder; all brands' power added, then capped at `cap`),
+# accuracy (points added to every hit chance) and armor (points taken off every hit received).
+# They are the creature's existing power, accuracy_bonus and armor_bonus numbers; no new rule.
+# The small 2/4 tiers keep a mixed build from out-scoring a full body; the 6-part tier is the
+# brand's identity and is tuned so a full set rivals the best mixed build and does not beat it
+# (0.95-1.00 of it in `python -m studio.balance_check`).
+# `foe` is what a LADDER foe's brand parts give it, the same for every brand and kept as it was
+# before the player's sets were themed, so a foe's strength does not move when a set is tuned.
 set_bonuses:
-  cap: 15
+  cap: 50
+  foe:
+    cap: 15
+    tiers:
+      - {parts: 2, power_pct: 5}
+      - {parts: 4, power_pct: 10}
+      - {parts: 6, power_pct: 15}
   brands:
     Trueflame:
-      - {parts: 2, power_pct: 5, text: "Two Trueflame parts: the forge sings, attacks hit 5% harder."}
-      - {parts: 4, power_pct: 10, text: "Four Trueflame parts: the forge roars, attacks hit 10% harder."}
-      - {parts: 6, power_pct: 15, text: "A full Trueflame body: the forge becomes the fight, attacks hit 15% harder."}
+      - {parts: 2, power_pct: 3, text: "Two Trueflame parts: the forge sings, attacks hit 3% harder."}
+      - {parts: 4, power_pct: 6, text: "Four Trueflame parts: the forge roars, attacks hit 6% harder."}
+      - {parts: 6, power_pct: 33, accuracy: 10, text: "A full Trueflame body: the forge becomes the fight, attacks hit 33% harder and land 10 points more often."}
     Icevault:
-      - {parts: 2, power_pct: 5, text: "Two Icevault parts: the cold sets in, attacks hit 5% harder."}
-      - {parts: 4, power_pct: 10, text: "Four Icevault parts: the glacier stirs, attacks hit 10% harder."}
-      - {parts: 6, power_pct: 15, text: "A full Icevault body: the vault endures, attacks hit 15% harder."}
+      - {parts: 2, armor: 1, text: "Two Icevault parts: the cold sets in, every hit you take is 1 point lighter."}
+      - {parts: 4, armor: 2, text: "Four Icevault parts: the glacier stirs, every hit you take is 2 points lighter."}
+      - {parts: 6, armor: 5, power_pct: 16, text: "A full Icevault body: the vault endures, every hit you take is 5 points lighter and attacks hit 16% harder."}
     Quicksilver:
-      - {parts: 2, power_pct: 5, text: "Two Quicksilver parts: the message lands, attacks hit 5% harder."}
-      - {parts: 4, power_pct: 10, text: "Four Quicksilver parts: the courier strikes, attacks hit 10% harder."}
-      - {parts: 6, power_pct: 15, text: "A full Quicksilver body: nothing arrives late, attacks hit 15% harder."}
+      - {parts: 2, accuracy: 2, text: "Two Quicksilver parts: the message lands, your attacks land 2 points more often."}
+      - {parts: 4, accuracy: 4, text: "Four Quicksilver parts: the courier strikes, your attacks land 4 points more often."}
+      - {parts: 6, accuracy: 14, power_pct: 42, text: "A full Quicksilver body: nothing arrives late, your attacks land 14 points more often and hit 42% harder."}
 
 build_budget:
   formula: "cost = base + round(half-up)(health*weights.health + accuracy*weights.accuracy + endurance*weights.endurance + power*weights.power + speed*weights.speed); a part's own cost field overrides the formula"

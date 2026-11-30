@@ -30,10 +30,12 @@ GAME_ID = "chimera_scrapyard"
 DEFAULT_GAME_DIR = Path(__file__).parent.parent / "games" / GAME_ID
 
 PROBE_SEED = 1          # fixed reference foe for every strength probe
-FOE_SAMPLES = 48        # generate_foe draws used for the ladder strengths
+ARMOR_REF_HIT = 25      # a typical foe hit: each armor point trims 1/25 of it (toughness model)
 FIGHTS_PER_BUILD = 5    # seeded fights per sampled build
 TOP_BUILDS = 50         # "parts never chosen" looks at the top this many
 LADDER_SIZES = {"Low": 4, "Mid": 7, "High": 10}
+LADDER_ZONES = {"Low": "rust_yard", "Mid": "cold_storage", "High": "slag_row"}
+WAVE_1 = ("Trueflame", "Icevault", "Quicksilver")   # brands built so far; the rest are wave 2
 BRAND_THEMES = {
     "Trueflame": "Greek forge",
     "Icevault": "Norse frost giants",
@@ -95,7 +97,7 @@ def enumerate_builds(data: dict):
 
 def _runtime_part(part: dict, moves: list) -> dict:
     p = {k: v for k, v in part.items()
-         if k not in ("price", "description", "health", "brand", "material", "theme")}
+         if k not in ("price", "description", "health", "material", "theme")}
     p["health"] = part["health"]
     p["max_health"] = part["health"]
     p["is_destroyed"] = False
@@ -137,7 +139,15 @@ def probe_stats(call, data: dict, ids) -> tuple[float, float]:
     toughness = status["core_max"] + sum(
         p["max_health"] for p in st["player"]["parts"].values()
     )
+    # set-bonus armor (the game's own armor_bonus) cuts every hit taken
+    toughness *= 1.0 + (st["player"].get("armor_bonus") or 0) / ARMOR_REF_HIT
     return best, toughness
+
+
+def _link_only(parts: list[dict]) -> list[dict]:
+    """The set bonus is measured from the game itself (probe_stats runs the real
+    set bonuses: power, accuracy, armor), so the formula adds only the link bonus."""
+    return [{k: v for k, v in p.items() if k != "brand"} for p in parts]
 
 
 def score_builds(call, data: dict) -> list[dict]:
@@ -150,7 +160,7 @@ def score_builds(call, data: dict) -> list[dict]:
             **b,
             "avg_damage": avg,
             "toughness": tough,
-            "score": bf.score_build(avg, tough, parts),
+            "score": bf.score_build(avg, tough, _link_only(parts)),
         })
     scored.sort(key=lambda e: (-e["score"], e["ids"]))
     return scored
@@ -159,31 +169,28 @@ def score_builds(call, data: dict) -> list[dict]:
 # ---- ladders -------------------------------------------------------------------
 
 
-def foe_strengths(call, data: dict, seed: int, n: int = FOE_SAMPLES) -> list[float]:
-    by_id = parts_by_id(data)
-    slots = slots_of(data)
-    scores = []
-    for i in range(n):
-        fseed = (seed * 1000003 + i * 7919 + 17) % _MOD
-        foe = call("generate_foe", call("new_run", fseed))
-        ids = tuple(foe["parts"][s]["id"] for s in slots)
-        avg, tough = probe_stats(call, data, ids)
-        scores.append(bf.score_build(avg, tough, [by_id[i] for i in ids]))
-    return sorted(scores)
-
-
-def ladder_entries(foe_scores: list[float]) -> list[dict]:
+def ladder_entries(call) -> list[dict]:
+    """Rung strengths read from the shipped zones: list_zones (zones.lua), whose
+    strengths come from ladder_check, the game's own ladder rule. Low/Mid/High are
+    the three wave-1 zones; strength is a rung's foe scale in percent."""
+    zones = {z["id"]: z for z in call("list_zones", call("new_run", PROBE_SEED))}
     ladders = {}
     entries = []
-    for name in LADDER_SIZES:
-        strengths = bf.rung_strengths(foe_scores, LADDER_SIZES[name])
+    for name, zone_id in LADDER_ZONES.items():
+        z = zones.get(zone_id)
+        strengths = [float(x) for x in (z["strengths"] if z else [])]
+        chk = call("ladder_check", zone_id) if z else {"ok": False, "reason": "no such zone"}
         ladders[name] = strengths
-        entries.append({
+        e = {
             "name": name,
+            "zone": zone_id,
             "rungs": len(strengths),
             "expected": LADDER_SIZES[name],
             "strengths": strengths,
-        })
+        }
+        if not chk.get("ok"):
+            e.setdefault("warnings", []).append(f"{name}: {chk.get('reason', 'ladder invalid')}")
+        entries.append(e)
     for w in bf.ladder_warnings(LADDER_SIZES, ladders):
         for e in entries:
             if w.startswith(e["name"] + ":"):
@@ -342,7 +349,9 @@ def myth_theme_entries(data: dict) -> list[dict]:
     for brand, expected_theme in BRAND_THEMES.items():
         parts = [p for p in data.get("parts", []) if p.get("brand") == brand]
         count = len(parts)
-        if count == 0:
+        if count == 0 and brand not in WAVE_1:
+            status = "wave 2"
+        elif count == 0:
             status = "missing"
         elif count < len(slots_of(data)):
             status = "short"
@@ -412,11 +421,11 @@ def render_report(p: dict) -> str:
 
     lines.append("== Ladders ==")
     for e in p["ladders"]:
-        strengths = " -> ".join(_fmt(s, 3) for s in e["strengths"])
+        strengths = " -> ".join(f"{s:g}%" for s in e["strengths"])
         warn = ("  WARN " + "; ".join(e["warnings"])) if e.get("warnings") else ""
         lines.append(
             f"{e['name']}: {e['rungs']} rungs (expected {e['expected']}), "
-            f"foe strength {strengths}{warn}"
+            f"foe scale {strengths}{warn}"
         )
     lines.append("")
 
@@ -455,6 +464,11 @@ def render_report(p: dict) -> str:
 
     lines.append("== Myth themes ==")
     for e in p["myth_themes"]:
+        if e["status"] == "wave 2":
+            lines.append(
+                f"{e['brand']}: wave 2 (not yet built), theme=\"{e['theme']}\" ({e['theme_source']})"
+            )
+            continue
         mark = "" if e["status"] == "ok" else f"  <-- {e['status']}"
         lines.append(
             f"{e['brand']}: {e['parts']}/{e['expected']} parts, theme=\"{e['theme']}\" "
@@ -484,8 +498,7 @@ def run_report(seed: int = 1, sample: int = 200, game_dir=None) -> tuple[str, di
     call = session.executor.call
 
     scored = score_builds(call, data)
-    foe_scores = foe_strengths(call, data, seed)
-    ladders = ladder_entries(foe_scores)
+    ladders = ladder_entries(call)
     results, all_turns = run_fights(call, data, scored, seed, sample)
 
     payload = {
