@@ -77,11 +77,12 @@ Head sha, test result lines, files changed, failing golden steps if known, and a
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | - |
-| Base branch | - |
+| Base branch | docs/scrapyard-gallery |
 
 **Status log**
 - 2026-11-29 21:28 · robert-claude-laptop · none → Queued
+- 2026-11-29 21:28 · robert-claude-laptop · Queued → Approved — lint override: tests/test_miyoo_scrapyard_screen.py exists on the base branch docs/scrapyard-gallery (checked with git cat-file); it is not on main yet
 <!-- queue:end -->
