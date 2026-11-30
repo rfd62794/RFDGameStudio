@@ -26,7 +26,7 @@ Close the window to quit, or open the menu and choose Quit. Alt+F4 does not clos
 
 ## Keys
 
-From `profiles/miyoo-mini-plus.yaml`:
+From `profiles/miyoo-mini-plus.yaml`; the window's title names the keys for A, B and the menu:
 
 | PC key | Miyoo button | Intent |
 |---|---|---|

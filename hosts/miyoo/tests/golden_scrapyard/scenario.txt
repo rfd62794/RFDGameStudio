@@ -1,7 +1,6 @@
-# A whole fight on the game's rules: the menu, both move pages, a target and the
-# covered core, a skill, both sides inspected, a self move, turns told event by
-# event to a win, a part salvaged and fitted, the next rival, then quit. The
-# step-NN.png files beside this one are its frames. Rewrite them with:
-# build.ps1 -UpdateGolden
-seed 219
-script confirm,focus_down,focus_down,focus_up,focus_up,confirm,focus_left,confirm,cancel,cancel,focus_right,confirm,focus_right,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,select,tab_next,select,confirm,focus_down,focus_right,confirm,confirm,confirm,confirm,confirm,confirm,confirm,focus_down,focus_right,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,focus_right,confirm,confirm,confirm,confirm,confirm,confirm,confirm,focus_down,focus_right,confirm,confirm,confirm,confirm,confirm,confirm,confirm,focus_down,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,focus_down,confirm,confirm,confirm,confirm,confirm,confirm,confirm,focus_right,focus_left,confirm,confirm,open_menu,focus_down,confirm
+# From the title: how to play, the ladders, a whole first fight pressing A, a
+# part salvaged, a fix between fights, the second fight's moves and skills, both
+# robots looked at, then quit. The step-NN.png files beside this one are its
+# frames. Rewrite them with: build.ps1 -UpdateGolden
+seed 151
+script focus_right,confirm,confirm,confirm,confirm,focus_left,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,cancel,focus_right,confirm,cancel,select,tab_next,select,open_menu,focus_down,confirm

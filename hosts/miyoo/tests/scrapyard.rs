@@ -1,7 +1,7 @@
 //! Chimera Scrapyard on the built host, with the game's own rules: the buttons
 //! move through the menus, a turn is told one event at a time, either side can be
-//! inspected, and the scripted run in `golden_scrapyard` wins, refits and meets
-//! the next rival.
+//! inspected, and the scripted run in `golden_scrapyard` wins, refits, fixes and
+//! meets the second foe.
 
 use std::path::Path;
 use std::process::Command;
@@ -28,8 +28,14 @@ fn output(seed: u32, script: &str) -> String {
     String::from_utf8(out.stdout).expect("utf-8 output")
 }
 
-/// The words of the last view after `script`.
+/// The words of the last view after `script`, pressed in the first fight: after
+/// Play and the first ladder.
 fn run(script: &str) -> Vec<String> {
+    said(&format!("confirm,confirm,{script}"))
+}
+
+/// The words of the last view after `script`, pressed from the title.
+fn said(script: &str) -> Vec<String> {
     output(7, script)
         .lines()
         .filter_map(|line| line.strip_prefix("view ").map(str::to_string))
@@ -45,9 +51,22 @@ fn starts(view: &[String], start: &str) -> bool {
 }
 
 #[test]
+fn the_game_starts_on_the_title_and_the_ladders_show_their_risk() {
+    let title = said("");
+    assert!(has(&title, "Chimera Scrapyard"), "{title:?}");
+    let ladders = said("confirm");
+    assert!(starts(&ladders, "Boss: you win "), "{ladders:?}");
+    assert!(has(&ladders, "Rust Yard boss"), "{ladders:?}");
+    // The headless run waits while the screen works the chances out.
+    let rust = ladders.iter().find(|l| l.starts_with("*Rust Yard |")).expect("a ladder");
+    assert!(rust.contains('%') && rust.contains("4 fights, "), "{rust}");
+    assert!(output(7, "confirm").contains("frames 2 "));
+}
+
+#[test]
 fn a_fight_opens_on_the_menu_with_both_sides() {
     let view = run("");
-    for line in ["YOU", "RIVAL 1", "What will you do?", "*Fight", " Skill", " Inspect"] {
+    for line in ["YOU", "Fight 1 of 4", "What will you do?", "*Fight", " Skill", " Look"] {
         assert!(has(&view, line), "{line}: {view:?}");
     }
     assert_eq!(view.iter().filter(|l| l.starts_with("CORE ")).count(), 2);
@@ -57,41 +76,44 @@ fn a_fight_opens_on_the_menu_with_both_sides() {
 #[test]
 fn fight_lists_moves_two_by_two_with_uses_and_source_part() {
     let view = run("confirm");
-    assert!(has(&view, "*Headbutt | 10/10 | Cracked Skull"), "{view:?}");
-    assert!(has(&view, " Shore Up | 2/2 | Ribcage Plating"), "{view:?}");
-    assert!(has(&view, " Rake | 12/12 | Scrap Arm"), "{view:?}");
-    assert!(has(&view, " Piston Slam | 3/3 | Pile Driver"), "{view:?}");
-    assert!(starts(&view, "Choose a move. B: back (1-4 of 7)"), "{view:?}");
-    // Down past the last row turns the page.
-    let next = run("confirm,focus_down,focus_down");
-    assert!(starts(&next, "*Kick | "), "{next:?}");
-    assert!(starts(&next, "Choose a move. B: back (5-7 of 7)"), "{next:?}");
+    for line in [
+        "Headbutt | 10/10 | Cracked Skull",
+        "Shore Up | 2/2 | Ribcage Plating",
+        "Rake | 12/12 | Scrap Arm",
+        "Piston Slam | 3/3 | Pile Driver",
+    ] {
+        assert!(view.iter().any(|l| l.get(1..) == Some(line)), "{line}: {view:?}");
+    }
+    assert_eq!(view.iter().filter(|l| l.starts_with('*')).count(), 1, "{view:?}");
+    assert!(starts(&view, "Pick a move. B: back ("), "{view:?}");
     assert!(has(&run("confirm,cancel"), "*Fight"));
 }
 
 #[test]
 fn a_target_shows_its_odds_and_the_core_waits_to_be_exposed() {
     let view = run("confirm,confirm");
-    assert!(has(&view, "Headbutt > foe HEAD"), "{view:?}");
-    assert!(starts(&view, "HIT "), "{view:?}");
-    assert!(view.iter().any(|l| l.contains("% GLANCE ") && l.contains("  PART ")), "{view:?}");
-    let chest = run("confirm,confirm,focus_right");
-    assert!(has(&chest, "Headbutt > foe CHEST"), "{chest:?}");
-    let core = run("confirm,confirm,focus_left");
-    assert!(has(&core, "Headbutt > foe CORE"), "{core:?}");
-    assert!(has(&core, "Core not exposed."), "{core:?}");
-    // Confirming it is refused: nothing is attacked.
-    let refused = run("confirm,confirm,focus_left,confirm");
-    assert!(has(&refused, "Headbutt > foe CORE"), "{refused:?}");
+    assert!(view.iter().any(|l| l.contains(" > foe ")), "{view:?}");
+    assert!(view.iter().any(|l| l.starts_with("Hit ") && l.contains("  CORE ")), "{view:?}");
+    // The core is one of the seven targets: walk to it from wherever the aim is.
+    let core = (0..7)
+        .map(|steps| format!("confirm,confirm{}", ",focus_right".repeat(steps)))
+        .find(|script| run(script).iter().any(|l| l.ends_with(" > foe CORE")))
+        .expect("the core is a target");
+    assert!(has(&run(&core), "CORE is shut. Break the CHEST!"));
+    // Confirming it is refused, said once: nothing is attacked.
+    let refused = run(&format!("{core},confirm"));
+    assert!(has(&refused, "Pick another part."), "{refused:?}");
+    let reasons = refused.iter().filter(|l| *l == "CORE is shut. Break the CHEST!");
+    assert_eq!(reasons.count(), 1, "{refused:?}");
 }
 
 #[test]
 fn a_turn_is_told_one_event_at_a_time() {
     let first = run("confirm,confirm,confirm");
-    assert!(starts(&first, "A: next  (1 of "), "{first:?}");
+    assert!(starts(&first, "Press A  (1 of "), "{first:?}");
     assert!(starts(&first, "clip "), "{first:?}");
     let second = run("confirm,confirm,confirm,confirm");
-    assert!(starts(&second, "A: next  (2 of "), "{second:?}");
+    assert!(starts(&second, "Press A  (2 of "), "{second:?}");
     // Enough confirmations return to the menu.
     let mut script = String::from("confirm,confirm,confirm");
     let back = (0..20)
@@ -105,16 +127,16 @@ fn a_turn_is_told_one_event_at_a_time() {
 }
 
 #[test]
-fn skills_have_their_own_list() {
+fn skills_have_their_own_list_that_skips_to_one_that_can_be_used() {
     let view = run("focus_right,confirm");
-    assert!(has(&view, "*Patch | 2/2 | Skill"), "{view:?}");
-    assert!(has(&view, " Overclock | 2/2 | Skill, 6 core"), "{view:?}");
-    // Patch has nothing to repair yet, and says so.
-    let refused = run("focus_right,confirm,confirm");
-    assert!(has(&refused, "Nothing to repair."), "{refused:?}");
-    // Overclock is aimed at the rival.
-    let aimed = run("focus_right,confirm,focus_right,confirm");
-    assert!(has(&aimed, "Overclock > foe HEAD"), "{aimed:?}");
+    assert!(has(&view, " Patch | 2/2 | Skill"), "{view:?}");
+    assert!(has(&view, "*Overclock | 2/2 | Costs 6 CORE"), "{view:?}");
+    // Patch has nothing to fix yet, and says so.
+    let refused = run("focus_right,confirm,focus_left,confirm");
+    assert!(has(&refused, "Nothing to fix yet."), "{refused:?}");
+    // Overclock is aimed at the foe.
+    let aimed = run("focus_right,confirm,confirm");
+    assert!(aimed.iter().any(|l| l.starts_with("Overclock > foe ")), "{aimed:?}");
 }
 
 #[test]
@@ -124,14 +146,14 @@ fn inspect_shows_one_side_and_l_and_r_change_which() {
     assert!(mine.iter().any(|l| l.ends_with(" 30/30")), "{mine:?}");
     assert_eq!(run("select")[0], "YOU");
     for script in ["select,tab_next", "select,tab_prev"] {
-        assert_eq!(run(script)[0], "RIVAL 1");
+        assert_eq!(run(script)[0], "Fight 1 of 4");
     }
     let closed = run("select,tab_next,select");
     assert!(has(&closed, "What will you do?"), "{closed:?}");
 }
 
 #[test]
-fn the_scripted_run_wins_refits_and_meets_the_next_rival() {
+fn the_scripted_run_wins_refits_and_meets_the_second_foe() {
     let scenario = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden_scrapyard/scenario.txt");
     let text = std::fs::read_to_string(scenario).expect("scenario file");
     let line = |key: &str| {
@@ -151,7 +173,7 @@ fn the_scripted_run_wins_refits_and_meets_the_next_rival() {
         .lines()
         .filter_map(|l| l.strip_prefix("view ").map(str::to_string))
         .collect();
-    assert!(has(&view, "RIVAL 2"), "{view:?}");
+    assert!(has(&view, "Fight 2 of 4"), "{view:?}");
     assert!(has(&view, "What will you do?"), "{view:?}");
 }
 

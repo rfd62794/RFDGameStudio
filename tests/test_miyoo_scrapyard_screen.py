@@ -566,7 +566,8 @@ def test_the_game_starts_on_a_title_with_play_highlighted(runtime_name):
     assert view.battle is None
     assert view.title == "Chimera Scrapyard"
     assert (list(view.actions.values()), view.focus) == (["Play", "How to play"], 1)
-    assert "A=Space" in view.footer
+    # The same screen runs on the handheld: it names no keyboard key.
+    assert view.footer == "Press A"
     s.press("select", "cancel")
     assert s.mode == "title"
     s.press("confirm")

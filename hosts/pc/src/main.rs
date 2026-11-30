@@ -33,6 +33,24 @@ use crate::window::Windowed;
 /// The dev reload marker, from the repository root, in a folder git ignores.
 const MARKER: &str = "hosts/pc/out/reload";
 
+/// Which PC key is which button, for the window's title: the screens name the
+/// device's buttons, which a keyboard does not have. The first key by name where
+/// a button has several.
+fn key_hints(keys: &HashMap<Key, Intent>) -> String {
+    [("A", Intent::Confirm), ("B", Intent::Cancel), ("menu", Intent::OpenMenu)]
+        .into_iter()
+        .filter_map(|(button, intent)| {
+            let first = keys
+                .iter()
+                .filter(|(_, sent)| **sent == intent)
+                .map(|(key, _)| format!("{key:?}"))
+                .min()?;
+            Some(format!("{button}: {first}"))
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 /// The flags only this host has.
 #[derive(Default)]
 struct Own {
@@ -144,7 +162,11 @@ fn run(args: impl IntoIterator<Item = String>) -> Result<()> {
     })?;
     options.marker = Some(root.join(MARKER));
     let mut pc = Pc {
-        title: format!("{game} - {} on PC", device.name),
+        title: format!(
+            "{game} - {} on PC - {}",
+            device.name,
+            key_hints(&device.keys)
+        ),
         scale,
         delay: Duration::from_millis(delay_ms),
         keys: device.keys,
@@ -156,5 +178,22 @@ fn main() {
     if let Err(e) = run(std::env::args().skip(1)) {
         eprintln!("error: {e}");
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_title_names_the_key_for_each_button() {
+        let keys = HashMap::from([
+            (Key::Space, Intent::Confirm),
+            (Key::LeftCtrl, Intent::Cancel),
+            (Key::Escape, Intent::OpenMenu),
+            (Key::Enter, Intent::OpenMenu),
+        ]);
+        assert_eq!(key_hints(&keys), "A: Space, B: LeftCtrl, menu: Enter");
+        assert_eq!(key_hints(&HashMap::new()), "");
     }
 }

@@ -1222,7 +1222,7 @@ local function title_view(s)
   return {
     title = s.title,
     status = "",
-    footer = "A: go   (PC: A=Space  B=Ctrl)",
+    footer = "Press A",
     actions = TITLE_MENU,
     focus = s.cursor,
     figure = figure(s, "player", status(s.demo, "player"), "triumph"),
