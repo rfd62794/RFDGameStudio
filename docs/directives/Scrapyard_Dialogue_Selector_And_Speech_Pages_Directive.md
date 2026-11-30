@@ -1,0 +1,77 @@
+# Directive: Scrapyard dialogue selector and speech pages (format only — words pending Robert's rework)
+
+**Assignee:** devin. **Size:** M. **Status:** Draft.
+
+From robert-claude-laptop #822899 (amended by #823098): the dialogue *words* in
+`data/scrapyard-dialogue` @`d1a82346` are a draft for Robert's all-ages rework —
+**do not ship them in a handheld release and hold their merge**. The file
+format, kinds, ids and limits stand: this directive builds the selector and
+speech pages *against that format*. No new story text from builders.
+
+Design refs: `docs/design/Scrapyard_Characters_and_Dialogue_Design.md` §3–4
+(how lines are chosen, situations, chapter-1 draft shape) and
+`docs/design/Scrapyard_Combat_Tutorial_and_Exchanges_Design.md` §4 (exchanges,
+name-box pages, `You`/`Handler` voices).
+
+## Scope
+
+In, all inside `games/chimera_scrapyard/` + its host/screen wiring:
+
+1. **A pure Lua selector** (`dialogue.lua` or the game's existing rules
+   module — follow the four-file contract): given beat, situation, moment,
+   character and theme, pick the exchange per the §3 pool order — story beat,
+   situation, moment, character, theme — each pool a **shuffled bag** (no line
+   repeats until the rest are used). Heard ids persist in the **lasting
+   record** (the slice-10 `record` save surface — read how slices 13–16 expose
+   it; if not yet landed on the base, isolate behind a small `heard` list the
+   record can own later). **At most one mid-fight remark per three turns.**
+2. **Speech pages**: a name box plus up to **three lines of 36 characters**;
+   an exchange is 1–3 pages (pages alternate speaker name boxes per the
+   exchanges design).
+3. **The screen reads `dialogue.yaml`** and drops the game's own `FOES`/`STORY`
+   words for characters the file covers (the file's `who` ids win; uncovered
+   characters keep the built-in words).
+4. **Check `build.ps1` ships the YAML** the way other game data ships, and the
+   host can read it — prove it in the package test, not by assumption.
+
+Data contract (from the held branch — read it there, do not merge it):
+`games/chimera_scrapyard/dialogue.yaml` entries are
+`id, who, area, kind, when, pages, once` — `kind` ∈ story beat / situation /
+moment / character / theme; `when` carries the situation/moment tags; `once`
+marks story beats played a single time. `lore.yaml` is area/theme text — treat
+as optional input the selector may draw theme lines from.
+
+## Stop rules
+
+- **No story text.** If a needed line is missing for a situation/moment the
+  tests require, STOP and report the gap — do not write replacement prose.
+- The `data/scrapyard-dialogue` branch and its yaml **must not merge** into
+  `integration/scrapyard-demo` or any release base while Robert's rework is
+  pending. For tests, carry the yaml *on this directive's branch only* as
+  test data (it is existing text, not new writing); the merge decision stays
+  Robert's.
+- No `hosts/core` changes unless the screen genuinely cannot express name-box
+  pages — if it comes to that, STOP and mail devin-overseer first (same fence
+  that bit the arrows directive).
+- Rules stay pure (no I/O, no host imports — ADR-025 boundary).
+
+## Verification
+
+- `uv run pytest tests/test_chimera_scrapyard_dialogue.py` (new) green:
+  pool order respected; bag does not repeat until exhausted; heard ids carry;
+  one mid-fight remark per three turns; every situation/moment the design
+  lists has coverage *or* the test reports the gap honestly; line-length and
+  page-count limits enforced; `once` beats fire a single time.
+- `uv run pytest -m "chimera_scrapyard or not slow"` scoped run green.
+- `hosts/miyoo/scripts/build.ps1 -Test` (or the repo's mapped equivalent)
+  green; package test proves `dialogue.yaml` lands in `out/` and the host
+  reads it.
+- Golden frames: dialogue changes pixels only where speech/name-box panels
+  draw; regen via the documented path and eyeball every changed frame.
+
+## Report
+
+Branch, head sha, test totals, the selector's pool-order proof, how heard ids
+persist (and what happens if the lasting record isn't on the base yet), and
+the yaml-on-branch status. Queue the merge as **held pending Robert's story
+rework** — do not merge to `integration/scrapyard-demo`.
