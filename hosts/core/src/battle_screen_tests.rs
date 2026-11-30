@@ -200,7 +200,7 @@ fn check(session: &Session, sprites: &Sprites, what: &str) {
     }
     match &battle.panel {
         Panel::Buttons { items, .. } => expected.extend(items.iter().cloned()),
-        Panel::Lines(lines) => expected.extend(lines.iter().cloned()),
+        Panel::Lines { lines, .. } => expected.extend(lines.iter().cloned()),
         Panel::Grid { cells, .. } => {
             for cell in cells {
                 expected.extend([cell.title.clone(), cell.note.clone(), cell.detail.clone()]);
@@ -415,7 +415,7 @@ fn message(session: &Session) -> String {
     let battle = view.battle.expect("battle");
     // A speaker's words are told in the panel, under their name.
     match (battle.speaker, battle.panel) {
-        (Some(_), crate::battle_view::Panel::Lines(lines)) => lines[0].clone(),
+        (Some(_), crate::battle_view::Panel::Lines { lines, .. }) => lines[0].clone(),
         _ => battle.message,
     }
 }
@@ -587,6 +587,196 @@ fn every_screen_between_fights_fits() {
     tweak(&session, "s.run.player.core = 1; s.run.foe.core = 999; s.run.foe.core_max = 999");
     only_a(&session, |said| said.starts_with("Good try! You got"));
     at("lost");
+}
+
+/// The number of rows the screen's rules offer as moves, read back in Lua.
+fn move_count(session: &Session) -> usize {
+    let count: mlua::Function = session
+        ._lua
+        .load("return function(s) return #list_moves(s.run, 'player') end")
+        .eval()
+        .expect("counter parses");
+    count.call(session.state.clone()).expect("count")
+}
+
+#[test]
+fn a_paged_grid_reports_its_pages_turns_them_and_draws_its_arrows() {
+    let (session, sprites) = (session(), shared::sprites());
+    let ids = &mixes()[0];
+    show(&session, ids, ids, "fight", 100);
+    press(&session, &["confirm"]);
+    let offered = move_count(&session);
+    let pages = (offered + 3) / 4;
+    assert!(pages > 1, "the moves list needs a second page");
+    tweak(&session, "s.chosen = 1");
+    // Page one: the way on to the rest is lit on the right only.
+    let view = session.view().expect("view");
+    let Panel::Grid { cells, more, .. } = &view.battle.as_ref().expect("battle").panel else {
+        panic!("not the moves grid")
+    };
+    assert_eq!((more.page, more.pages), (Some(1), Some(pages)));
+    assert!(more.right && !more.left && !more.up && !more.down);
+    let first: Vec<&str> = cells.iter().map(|c| c.title.as_str()).collect();
+    let plan = layout::plan(&view, &sprites, None);
+    assert_eq!(
+        plan.arrows.iter().map(|a| a.way).collect::<Vec<_>>(),
+        [crate::layout::Way::Right]
+    );
+    assert_eq!(plan.counts.len(), 1, "{:?}", plan.counts);
+    assert_eq!(plan.counts[0].text, format!("1/{pages}"));
+    drop(plan);
+    // Moving the cursor past the right edge turns the page.
+    press(&session, &["focus_right"; 4]);
+    let view = session.view().expect("view");
+    let Panel::Grid { cells, focus, more } = &view.battle.as_ref().expect("battle").panel else {
+        panic!("not the moves grid")
+    };
+    assert_eq!((more.page, *focus), (Some(2), 1));
+    assert!(more.left && more.right == (more.page < more.pages));
+    let second: Vec<&str> = cells.iter().map(|c| c.title.as_str()).collect();
+    assert_ne!(first, second);
+    assert_eq!(layout::plan(&view, &sprites, None).counts[0].text, format!("2/{pages}"));
+    // The last cell turns no further page and lights nothing right.
+    tweak(&session, &format!("s.chosen = {offered}"));
+    let view = session.view().expect("view");
+    let Panel::Grid { more, .. } = &view.battle.as_ref().expect("battle").panel else {
+        panic!("not the moves grid")
+    };
+    assert_eq!((more.page, more.pages), (Some(pages), Some(pages)));
+    assert!(more.left && !more.right);
+    press(&session, &["focus_right"]);
+    let Panel::Grid { more, .. } = &session.view().expect("view").battle.expect("battle").panel
+    else {
+        panic!("not the moves grid")
+    };
+    assert_eq!(more.page, Some(pages), "the last page is the last");
+}
+
+#[test]
+fn a_single_page_panel_reports_no_more_and_draws_nothing() {
+    let (session, sprites) = (session(), shared::sprites());
+    let ids = &mixes()[0];
+    show(&session, ids, ids, "fight", 100);
+    // The buttons, then the skills list, which fits its one page.
+    let view = session.view().expect("view");
+    let plan = layout::plan(&view, &sprites, None);
+    let Panel::Buttons { more, .. } = &view.battle.as_ref().expect("battle").panel else {
+        panic!("not the fight menu")
+    };
+    assert_eq!(*more, crate::contract::More::default());
+    assert!(plan.arrows.is_empty() && plan.counts.is_empty());
+    drop(plan);
+    press(&session, &["focus_right", "confirm"]);
+    tweak(&session, "s.chosen = 1");
+    let count: mlua::Function = session
+        ._lua
+        .load("return function(s) return #list_skills(s.run) end")
+        .eval()
+        .expect("counter parses");
+    assert!(count.call::<usize>(session.state.clone()).expect("count") <= 4);
+    let view = session.view().expect("view");
+    let plan = layout::plan(&view, &sprites, None);
+    let Panel::Grid { more, .. } = &view.battle.as_ref().expect("battle").panel else {
+        panic!("not the skills grid")
+    };
+    assert_eq!(*more, crate::contract::More::default());
+    assert!(plan.arrows.is_empty() && plan.counts.is_empty());
+}
+
+#[test]
+fn a_list_reports_rows_above_and_below_and_moves_one_at_a_time() {
+    let (session, sprites) = (session(), shared::sprites());
+    let ids = &mixes()[0];
+    show(&session, ids, ids, "fight", 100);
+    // Fight, the first move: its targets are the list, up and down the rows.
+    press(&session, &["confirm", "confirm"]);
+    let rows: mlua::Function = session
+        ._lua
+        .load("return function(s) return #list_targets(s.run, s.action.id) end")
+        .eval()
+        .expect("counter parses");
+    assert!(rows.call::<usize>(session.state.clone()).expect("rows") > 1);
+    let view = session.view().expect("view");
+    let Panel::Lines { lines, more } = &view.battle.as_ref().expect("battle").panel else {
+        panic!("not the targets list")
+    };
+    assert!(more.up && more.down && !more.left && !more.right);
+    let first = lines[0].clone();
+    let plan = layout::plan(&view, &sprites, None);
+    let ways: Vec<_> = plan.arrows.iter().map(|a| a.way).collect();
+    assert_eq!(ways, [crate::layout::Way::Up, crate::layout::Way::Down]);
+    drop(plan);
+    // Down moves the window's row; up returns it.
+    press(&session, &["focus_down"]);
+    let Panel::Lines { lines, .. } = &session.view().expect("view").battle.expect("battle").panel
+    else {
+        panic!("not the targets list")
+    };
+    assert_ne!(lines[0], first);
+    press(&session, &["focus_up"]);
+    let Panel::Lines { lines, .. } = &session.view().expect("view").battle.expect("battle").panel
+    else {
+        panic!("not the targets list")
+    };
+    assert_eq!(lines[0], first);
+}
+
+#[test]
+fn what_is_said_marks_a_next_page_and_down_reads_it() {
+    let (session, sprites) = (session(), shared::sprites());
+    // From the title: the menu, the first run's help, the first ladder and the
+    // story line the fight opens with, which has a next page.
+    press(
+        &session,
+        &["confirm", "confirm", "confirm", "confirm", "confirm", "confirm"],
+    );
+    let view = session.view().expect("view");
+    let Panel::Lines { more, .. } = &view.battle.as_ref().expect("battle").panel else {
+        panic!("no one is talking")
+    };
+    assert!(more.down && !more.up && !more.left && !more.right);
+    assert_eq!(
+        layout::plan(&view, &sprites, None).arrows,
+        [crate::layout::Arrow { at: (313, 468), way: crate::layout::Way::Down }]
+    );
+    // Down reads the next page, where no further page is lit.
+    press(&session, &["focus_down"]);
+    let Panel::Lines { more, .. } = &session.view().expect("view").battle.expect("battle").panel
+    else {
+        panic!("no one is talking")
+    };
+    assert!(!more.down);
+    press(&session, &["confirm"]);
+    assert_eq!(message(&session), "What will you do?");
+}
+
+#[test]
+fn the_gallery_reports_its_book_and_draws_each_way() {
+    let (session, sprites) = (session(), shared::sprites());
+    // The title's menu's third row is the gallery of parts.
+    press(&session, &["confirm", "focus_down", "confirm"]);
+    let view = session.view().expect("view");
+    assert!(view.battle.is_none() && view.backdrop.is_none());
+    let more = view.more;
+    assert_eq!((more.page, more.pages), (Some(1), Some(30)));
+    assert!(more.left && more.right && more.up && more.down);
+    let plan = layout::plan(&view, &sprites, None);
+    for way in [
+        crate::layout::Way::Left,
+        crate::layout::Way::Right,
+        crate::layout::Way::Up,
+        crate::layout::Way::Down,
+    ] {
+        assert!(plan.arrows.iter().any(|a| a.way == way), "{way:?}");
+    }
+    assert_eq!(plan.counts.len(), 1, "{:?}", plan.counts);
+    assert_eq!(plan.counts[0].text, "1/30");
+    drop(plan);
+    // Right turns the page; the count follows.
+    press(&session, &["focus_right"]);
+    let view = session.view().expect("view");
+    assert_eq!(view.more.page, Some(2));
+    assert_eq!(layout::plan(&view, &sprites, None).counts[0].text, "2/30");
 }
 
 /// Writes one frame of each state of the battle screen for the visual check, to

@@ -20,8 +20,8 @@
 use crate::battle_view::{Battle, Cell, Combatant, Panel};
 use crate::contract::Skin;
 use crate::layout::{
-    inside_of, intersect, Mark, Plan, Rect, Staged, BAR, BUTTON, CELL_FOCUS, DIM, FOCUS, HEIGHT,
-    MARGIN, TEXT, WIDTH,
+    inside_of, intersect, more_on, Mark, Plan, Rect, Staged, BAR, BUTTON, CELL_FOCUS, DIM, FOCUS,
+    HEIGHT, MARGIN, TEXT, WIDTH,
 };
 use crate::sprites::Sprites;
 
@@ -229,10 +229,16 @@ pub fn plan<'a>(battle: &Battle, sprites: &'a Sprites, skin: Skin) -> Plan<'a> {
         Some(name) if battle.message.is_empty() => plan.centred(MESSAGE, TEXT, name),
         _ => plan.centred(MESSAGE, TEXT, &battle.message),
     }
-    match &battle.panel {
-        Panel::Buttons { items, focus } => buttons(&mut plan, items, *focus),
-        Panel::Grid { cells, focus } => grid(&mut plan, cells, *focus),
-        Panel::Lines(lines) => {
+    let more = match &battle.panel {
+        Panel::Buttons { items, focus, more } => {
+            buttons(&mut plan, items, *focus);
+            more
+        }
+        Panel::Grid { cells, focus, more } => {
+            grid(&mut plan, cells, *focus);
+            more
+        }
+        Panel::Lines { lines, more } => {
             let inner = inside_of(PANEL);
             for (i, line) in lines.iter().take(PANEL_LINES).enumerate() {
                 let colour = if i == 0 { TEXT } else { DIM };
@@ -247,7 +253,11 @@ pub fn plan<'a>(battle: &Battle, sprites: &'a Sprites, skin: Skin) -> Plan<'a> {
                     plan.centred(Rect::new(PANEL.x, y, PANEL.w, 16), colour, line);
                 }
             }
+            more
         }
+    };
+    if skin == Skin::Pocket {
+        more_on(&mut plan, PANEL, more);
     }
     plan
 }

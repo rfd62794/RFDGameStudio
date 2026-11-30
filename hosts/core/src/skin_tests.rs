@@ -240,6 +240,47 @@ fn the_widest_label_fits_its_cell_without_touching_the_cursor() {
     check_labels(&layout::plan(&view, &sprites, None), "plain actions 2");
 }
 
+/// The red arrows and the `n/m` count on the panel's edges: the first run's
+/// help pages are always three and point sideways only, so the arrows light
+/// exactly where a page lies and nowhere else.
+#[test]
+fn the_arrows_and_count_are_lit_only_where_the_page_goes_on() {
+    let sprites = shared::sprites();
+    let scrap = session("chimera_scrapyard", 219);
+    // PRESS START, New game: the first run's help, three pages of it.
+    press(&scrap, &["confirm", "confirm"]);
+    let at = |canvas: &Canvas, x: usize, y: usize| canvas.pixels[y * WIDTH + x];
+    let strip_has_red =
+        |canvas: &Canvas| (464..472).flat_map(|y| (0..WIDTH).map(move |x| (x, y))).any(|(x, y)| at(canvas, x, y) == CURSOR);
+
+    let canvas = frame(&scrap, &sprites, None);
+    assert_eq!(at(&canvas, 634, 429), CURSOR, "a page lies right of page 1");
+    assert_ne!(at(&canvas, 4, 429), CURSOR, "no page lies left of page 1");
+    assert_ne!(at(&canvas, 320, 385), CURSOR, "no rows lie above");
+    assert_ne!(at(&canvas, 320, 473), CURSOR, "no rows lie below");
+    assert!(strip_has_red(&canvas), "the 1/3 count is drawn");
+
+    press(&scrap, &["confirm"]);
+    let canvas = frame(&scrap, &sprites, None);
+    assert_eq!(at(&canvas, 4, 429), CURSOR, "a page lies left of page 2");
+    assert_eq!(at(&canvas, 634, 429), CURSOR, "a page lies right of page 2");
+
+    press(&scrap, &["confirm"]);
+    let canvas = frame(&scrap, &sprites, None);
+    assert_eq!(at(&canvas, 4, 429), CURSOR, "a page lies left of page 3");
+    assert_ne!(at(&canvas, 634, 429), CURSOR, "the last page turns no further");
+
+    // The fight's buttons are a single page: no arrow and no count anywhere.
+    let fight = session("chimera_scrapyard", 219);
+    to_buttons(&fight);
+    let canvas = frame(&fight, &sprites, None);
+    assert_ne!(at(&canvas, 4, 429), CURSOR);
+    assert_ne!(at(&canvas, 634, 429), CURSOR);
+    assert_ne!(at(&canvas, 320, 385), CURSOR);
+    assert_ne!(at(&canvas, 320, 473), CURSOR);
+    assert!(!strip_has_red(&canvas), "a one-page panel draws no count");
+}
+
 /// Writes one pocket-skinned frame of each kind of screen for the visual check,
 /// to `out/review/skin/`.
 #[test]

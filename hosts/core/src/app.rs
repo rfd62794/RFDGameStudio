@@ -175,19 +175,19 @@ fn said(view: &View) -> Vec<String> {
         words.extend(battle.speaker.iter().map(|name| format!("speaker {name}")));
         words.push(battle.message.clone());
         match &battle.panel {
-            Panel::Buttons { items, focus } => {
+            Panel::Buttons { items, focus, .. } => {
                 words.extend(items.iter().enumerate().map(|(i, item)| {
                     let mark = if i + 1 == *focus { "*" } else { " " };
                     format!("{mark}{item}")
                 }));
             }
-            Panel::Grid { cells, focus } => {
+            Panel::Grid { cells, focus, .. } => {
                 words.extend(cells.iter().enumerate().map(|(i, c)| {
                     let mark = if i + 1 == *focus { "*" } else { " " };
                     format!("{mark}{} | {} | {}", c.title, c.note, c.detail)
                 }));
             }
-            Panel::Lines(lines) => words.extend(lines.iter().cloned()),
+            Panel::Lines { lines, .. } => words.extend(lines.iter().cloned()),
         }
         return words;
     }

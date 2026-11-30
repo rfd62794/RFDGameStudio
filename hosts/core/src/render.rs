@@ -4,7 +4,7 @@ use font8x8::{UnicodeFonts, BASIC_FONTS};
 
 use crate::contract::Skin;
 use crate::layout::{
-    pause_rows, wrap, Mark, Pause, Plan, Rect, Staged, BAR, BOX_EDGE, BOX_FILL, BOX_INNER,
+    pause_rows, wrap, Mark, Pause, Plan, Rect, Staged, Way, BAR, BOX_EDGE, BOX_FILL, BOX_INNER,
     BOX_OUTER, CELL_FOCUS, CURSOR, CURSOR_SIZE, DIM, FOCUS, TEXT,
 };
 use crate::sprites::Layer;
@@ -222,6 +222,35 @@ impl Canvas {
         }
     }
 
+    /// A red arrow pointing `way` from its box at `at`: the cursor's triangle,
+    /// turned. Sideways arrows are 8 wide and 14 high, up and down 14 and 8.
+    fn arrow(&mut self, at: (usize, usize), way: Way) {
+        let (x, y) = at;
+        let blocks = |i: usize| {
+            if i <= CURSOR_SIZE.0 / 4 { i + 1 } else { CURSOR_SIZE.1 / 2 - i }
+        };
+        match way {
+            Way::Right => self.cursor(x, y),
+            Way::Left => {
+                for row in 0..CURSOR_SIZE.1 / 2 {
+                    let w = blocks(row) * 2;
+                    self.rect(x + CURSOR_SIZE.0 - w, y + row * 2, w, 2, CURSOR);
+                }
+            }
+            Way::Down => {
+                for col in 0..CURSOR_SIZE.1 / 2 {
+                    self.rect(x + col * 2, y, 2, blocks(col) * 2, CURSOR);
+                }
+            }
+            Way::Up => {
+                for col in 0..CURSOR_SIZE.1 / 2 {
+                    let h = blocks(col) * 2;
+                    self.rect(x + col * 2, y + CURSOR_SIZE.0 - h, 2, h, CURSOR);
+                }
+            }
+        }
+    }
+
     /// What is wrong, over the top of the screen.
     pub fn banner(&mut self, message: &str) {
         let mut lines: Vec<String> = message
@@ -331,6 +360,12 @@ impl Canvas {
         }
         for (x, y) in &plan.cursors {
             self.cursor(*x, *y);
+        }
+        for arrow in &plan.arrows {
+            self.arrow(arrow.at, arrow.way);
+        }
+        for count in &plan.counts {
+            self.text(count.at.0, count.at.1, 1, CURSOR, &count.text);
         }
         for text in &plan.texts {
             self.halo(text);

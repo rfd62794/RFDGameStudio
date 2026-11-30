@@ -3,7 +3,7 @@
 
 use mlua::Table;
 
-use crate::contract::{figure, strings, Figure, Result};
+use crate::contract::{figure, more, strings, Figure, More, Result};
 
 pub struct Battle {
     /// Drawn on the left.
@@ -53,11 +53,12 @@ pub struct Cell {
     pub enabled: bool,
 }
 
-/// The bottom of the screen. `focus` counts from 1.
+/// The bottom of the screen. `focus` counts from 1. Each kind's `more` says
+/// where the panel goes on past what is drawn; absent flags light no arrow.
 pub enum Panel {
-    Buttons { items: Vec<String>, focus: usize },
-    Grid { cells: Vec<Cell>, focus: usize },
-    Lines(Vec<String>),
+    Buttons { items: Vec<String>, focus: usize, more: More },
+    Grid { cells: Vec<Cell>, focus: usize, more: More },
+    Lines { lines: Vec<String>, more: More },
 }
 
 fn list<T>(table: &Table, key: &str, read: impl Fn(Table) -> Result<T>) -> Result<Vec<T>> {
@@ -90,10 +91,12 @@ fn combatant(table: &Table) -> Result<Combatant> {
 
 fn panel(table: &Table) -> Result<Panel> {
     let kind: String = table.get("kind")?;
+    let more = more(table)?;
     Ok(match kind.as_str() {
         "buttons" => Panel::Buttons {
             items: strings(table, "items")?,
             focus: table.get("focus")?,
+            more,
         },
         "grid" => Panel::Grid {
             cells: list(table, "cells", |cell| {
@@ -105,8 +108,12 @@ fn panel(table: &Table) -> Result<Panel> {
                 })
             })?,
             focus: table.get("focus")?,
+            more,
         },
-        "lines" => Panel::Lines(strings(table, "items")?),
+        "lines" => Panel::Lines {
+            lines: strings(table, "items")?,
+            more,
+        },
         other => return Err(format!("unknown panel {other}").into()),
     })
 }

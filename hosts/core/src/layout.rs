@@ -15,7 +15,7 @@
 //! layout file says where each part's line ends and how high its name sits.
 
 use crate::battle;
-use crate::contract::{Skin, Verdict, View};
+use crate::contract::{More, Skin, Verdict, View};
 use crate::sprites::{Art, Layer, Sprites, Tag};
 
 pub const WIDTH: usize = 640;
@@ -162,6 +162,31 @@ pub enum Mark {
     Core((usize, usize)),
 }
 
+/// The way an arrow points: the direction that reaches more of the view.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Way {
+    Left,
+    Right,
+    Up,
+    Down,
+}
+
+/// A red arrow on an edge, `at` its box's top-left pixel. Sideways arrows are
+/// the cursor's size; up and down are that size turned.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Arrow {
+    pub at: (usize, usize),
+    pub way: Way,
+}
+
+/// The `n/m` count of a paged view, drawn small and red like the arrows, `at`
+/// its top-left pixel.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Count {
+    pub at: (usize, usize),
+    pub text: String,
+}
+
 #[derive(Default)]
 pub struct Plan<'a> {
     /// Flat areas, painted first, in order.
@@ -170,6 +195,10 @@ pub struct Plan<'a> {
     pub boxes: Vec<Rect>,
     /// A pocket cursor's top-left pixel, beside the focused label.
     pub cursors: Vec<(usize, usize)>,
+    /// Red arrows on the edges, each lit only while its way reaches more.
+    pub arrows: Vec<Arrow>,
+    /// The `n/m` counts of paged views, drawn small and red like the arrows.
+    pub counts: Vec<Count>,
     pub texts: Vec<Text>,
     pub leaders: Vec<Leader>,
     pub figures: Vec<Staged<'a>>,
@@ -397,6 +426,36 @@ impl Plan<'_> {
     }
 }
 
+/// The arrows of `more` on the edges of `area`, each straddling its edge and
+/// pointing out, and the `n/m` count centred on the bottom edge — shifted
+/// right of the down arrow when one is drawn. An arrow is pushed only while
+/// its flag says that way reaches more.
+pub fn more_on(plan: &mut Plan, area: Rect, more: &More) {
+    let mid_x = area.x + area.w / 2;
+    let mid_y = area.y + area.h.saturating_sub(CURSOR_SIZE.1) / 2;
+    if more.left {
+        plan.arrows.push(Arrow { at: (area.x - CURSOR_SIZE.0 / 2, mid_y), way: Way::Left });
+    }
+    if more.right {
+        plan.arrows.push(Arrow {
+            at: (area.x + area.w - CURSOR_SIZE.0 / 2, mid_y),
+            way: Way::Right,
+        });
+    }
+    let mid_top = mid_x - CURSOR_SIZE.1 / 2;
+    if more.up {
+        plan.arrows.push(Arrow { at: (mid_top, area.y - 2), way: Way::Up });
+    }
+    if more.down {
+        plan.arrows.push(Arrow { at: (mid_top, area.y + area.h - 4), way: Way::Down });
+    }
+    if let (Some(page), Some(pages)) = (more.page, more.pages) {
+        let text = format!("{page}/{pages}");
+        let x = mid_x + usize::from(more.down) * 28 - text.len() * GLYPH / 2;
+        plan.counts.push(Count { at: (x, area.y + area.h - GLYPH), text });
+    }
+}
+
 /// The rows of a menu box on the open left: the red cursor on the focused row,
 /// the dim rows dark, the box growing to fit and never below MENU_BOX's end.
 fn menu_box(plan: &mut Plan, menu: &crate::contract::Menu) {
@@ -418,6 +477,9 @@ fn menu_box(plan: &mut Plan, menu: &crate::contract::Menu) {
             row
         };
         plan.inside(label_at, colour, item);
+    }
+    if plan.skin == Skin::Pocket {
+        more_on(plan, area, &menu.more);
     }
 }
 
@@ -513,6 +575,37 @@ pub fn plan<'a>(view: &View, sprites: &'a Sprites, shown: Option<usize>) -> Plan
     plan.actions(&view.actions, view.focus);
     plan.fills.push((FOOTER_BAR, BAR));
     plan.centred(FOOTER_BAR, DIM, &view.footer);
+    if view.skin == Skin::Pocket {
+        // A view that goes on to more: arrows at the ends of the footer's row
+        // and above and below the stage, the `n/m` count under the stage,
+        // right of the down arrow when one is drawn.
+        let more = &view.more;
+        let ends = FOOTER_BAR.y + (FOOTER_BAR.h - CURSOR_SIZE.1) / 2;
+        if more.left {
+            plan.arrows.push(Arrow { at: (MARGIN + 2, ends), way: Way::Left });
+        }
+        if more.right {
+            plan.arrows.push(Arrow {
+                at: (WIDTH - MARGIN - 2 - CURSOR_SIZE.0, ends),
+                way: Way::Right,
+            });
+        }
+        let mid_top = (WIDTH - CURSOR_SIZE.1) / 2;
+        if more.up {
+            plan.arrows.push(Arrow { at: (mid_top, TITLE_BAR.h + 4), way: Way::Up });
+        }
+        if more.down {
+            plan.arrows.push(Arrow {
+                at: (mid_top, ACTION_ROW.y + ACTION_ROW.h),
+                way: Way::Down,
+            });
+        }
+        if let (Some(page), Some(pages)) = (more.page, more.pages) {
+            let text = format!("{page}/{pages}");
+            let x = WIDTH / 2 + usize::from(more.down) * 28 - text.len() * GLYPH / 2;
+            plan.counts.push(Count { at: (x, ACTION_ROW.y + ACTION_ROW.h), text });
+        }
+    }
     plan
 }
 

@@ -289,6 +289,8 @@ pub struct View {
     /// The kinds whose saved file proved damaged: the host sets each aside as
     /// `<kind>.save.bad` rather than throwing it away.
     pub bad: Vec<String>,
+    /// Where the view goes on to more than it shows, for the whole view.
+    pub more: More,
 }
 
 /// A menu box on a backdrop screen.
@@ -298,6 +300,23 @@ pub struct Menu {
     pub focus: usize,
     /// The rows that are drawn dim and cannot be chosen, 1-based.
     pub dim: Vec<usize>,
+    /// Where the menu goes on to more rows than it shows.
+    pub more: More,
+}
+
+/// Where a view or a panel goes on to more than it shows: each flag lights
+/// the arrow on that edge while pressing that way reaches more, `page` and
+/// `pages` the `n/m` count of a paged view. A view of one page or a list of
+/// one row sets none.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct More {
+    pub left: bool,
+    pub right: bool,
+    pub up: bool,
+    pub down: bool,
+    /// This page of `pages`; both absent on a view of one page.
+    pub page: Option<usize>,
+    pub pages: Option<usize>,
 }
 
 /// One figure of a backdrop's crowd, at half size.
@@ -367,6 +386,19 @@ pub fn figure(table: &Table) -> Result<Figure> {
     })
 }
 
+/// Where more of a view lies, as a screen's `can_left`/`can_right`/`can_up`/
+/// `can_down`/`page`/`pages` fields set it. Fields absent mean none.
+pub fn more(table: &Table) -> Result<More> {
+    Ok(More {
+        left: table.get::<Option<bool>>("can_left")?.unwrap_or(false),
+        right: table.get::<Option<bool>>("can_right")?.unwrap_or(false),
+        up: table.get::<Option<bool>>("can_up")?.unwrap_or(false),
+        down: table.get::<Option<bool>>("can_down")?.unwrap_or(false),
+        page: table.get("page")?,
+        pages: table.get("pages")?,
+    })
+}
+
 fn menu(table: &Table) -> Result<Menu> {
     let dim = match table.get::<Option<Table>>("dim")? {
         Some(dim) => dim
@@ -378,6 +410,7 @@ fn menu(table: &Table) -> Result<Menu> {
         items: strings(table, "items")?,
         focus: table.get::<Option<usize>>("focus")?.unwrap_or(0),
         dim,
+        more: more(table)?,
     })
 }
 
@@ -458,6 +491,7 @@ impl Session {
             home: t.get::<Option<bool>>("home")?.unwrap_or(false),
             save,
             bad,
+            more: more(&t)?,
         })
     }
 
