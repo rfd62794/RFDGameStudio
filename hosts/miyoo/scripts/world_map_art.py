@@ -1,4 +1,4 @@
-"""Draft world map: 320x240 pixel art shown at 2x (640x480). Shapes drawn by this script only.
+"""Draft world map, web-shaped: 320x240 pixel art shown at 2x (640x480). Shapes drawn by this script only.
 
     python world_map_art.py <output png>
 """
@@ -57,43 +57,6 @@ def speckle(box, colours, count):
         d.rectangle([x, y, x + rng.randrange(1, 4), y + 1], fill=rng.choice(colours))
 
 
-# Land: sand in the middle, frost to the north, rust to the west, forge to the east.
-speckle((0, 0, W, H), ["#a97a4c", "#c99a66", "#9a6c44"], 900)
-d.polygon([(40, 0), (262, 0), (236, 40), (214, 92), (176, 108), (120, 96), (82, 72), (62, 30)], fill="#8fbfd8")
-speckle((84, 4, 214, 88), ["#cfeaf6", "#a9d4e8", "#6ea4c4"], 260)
-d.polygon([(0, 62), (62, 76), (96, 112), (104, 160), (92, 204), (40, 222), (0, 214)], fill="#a2522f")
-speckle((2, 82, 90, 204), ["#c06a38", "#7c3a24", "#d08a4a"], 220)
-d.polygon([(320, 22), (262, 30), (226, 84), (212, 142), (234, 180), (282, 188), (320, 172)], fill="#4a2230")
-speckle((236, 40, 316, 174), ["#6a2e34", "#e2602c", "#35161f"], 200)
-# Rivers: cold water in the north, a molten channel in the east.
-d.line([(78, 0), (96, 40), (140, 52), (150, 76), (200, 70), (214, 92)], fill="#3d78a8", width=3)
-d.line([(320, 74), (290, 96), (262, 118), (250, 140), (214, 150)], fill="#ff8a30", width=4)
-d.line([(320, 74), (290, 96), (262, 118), (250, 140), (214, 150)], fill="#ffd060", width=1)
-# The dark band on the horizon.
-d.rectangle([0, 0, 38, 14], fill="#0b0716")
-speckle((0, 0, 38, 14), ["#cfd8ff", "#241a44"], 24)
-
-PLACES = {
-    "wreck": (252, 214), "yard": (160, 206), "crane": (62, 178), "market": (156, 136),
-    "throne": (40, 120), "dock": (178, 96), "vault": (112, 66), "hall": (168, 30),
-    "foundry": (232, 160), "bridge": (272, 112), "forge": (270, 58), "radio": (32, 46), "deep": (300, 204),
-}
-ROUTES = (
-    ("#ffcf4a", ["yard", "crane", "market", "throne"], 0),
-    ("#e8fbff", ["yard", "market", "dock", "vault", "hall"], -3),
-    ("#ff6a4a", ["yard", "market", "foundry", "bridge", "forge"], 3),
-)
-for colour, stops, shift in ROUTES:
-    for a, b in zip(stops, stops[1:]):
-        (x0, y0), (x1, y1) = PLACES[a], PLACES[b]
-        steps = max(abs(x1 - x0), abs(y1 - y0)) // 6
-        for i in range(steps + 1):
-            x = x0 + (x1 - x0) * i // max(1, steps) + shift
-            y = y0 + (y1 - y0) * i // max(1, steps)
-            d.rectangle([x - 2, y - 2, x + 1, y + 1], fill=INK)
-            d.rectangle([x - 1, y - 1, x, y], fill=colour)
-
-
 def node(x, y, fill, boss=False):
     d.ellipse([x - 10, y - 7, x + 10, y + 7], fill=INK)
     d.ellipse([x - 8, y - 6, x + 8, y + 5], fill=fill)
@@ -128,30 +91,90 @@ def icon(name, x, y):
         d.rectangle([x + 4, y - 5, x + 11, y], fill="#c08a50", outline=INK)
 
 
+
+# Land: one sandy world with a country for each road, and the sky above it.
+speckle((0, 0, W, H), ["#a97a4c", "#c99a66", "#9a6c44"], 900)
+LANDS = (
+    ([(0, 64), (52, 74), (66, 130), (72, 190), (30, 214), (0, 206)], "#a2522f", ["#c06a38", "#7c3a24"]),
+    ([(62, 56), (122, 48), (132, 100), (118, 166), (74, 170), (58, 104)], "#8fbfd8", ["#cfeaf6", "#6ea4c4"]),
+    ([(190, 52), (248, 60), (262, 120), (246, 176), (196, 170), (186, 110)], "#4a2230", ["#6a2e34", "#e2602c"]),
+    ([(268, 66), (320, 60), (320, 206), (272, 196), (260, 130)], "#2f6a78", ["#4a8c96", "#1f4a58"]),
+    ([(128, 66), (184, 66), (188, 150), (150, 160), (126, 140)], "#5c6a3a", ["#7a8a4a", "#3c4a28"]),
+)
+for shape, colour, flecks in LANDS:
+    d.polygon(shape, fill=colour)
+    xs, ys = [p[0] for p in shape], [p[1] for p in shape]
+    speckle((min(xs) + 8, min(ys) + 8, max(xs) - 8, max(ys) - 8), flecks, 90)
+d.rectangle([0, 0, W, 30], fill="#0f0b24")
+d.rectangle([0, 31, W, 33], fill="#33205c")
+speckle((0, 0, W, 29), ["#cfd8ff", "#6a6aa8", "#171236"], 130)
+
+PLACES = {
+    "yard": (160, 214), "market": (160, 180), "crane": (38, 184), "throne": (32, 130),
+    "dock": (94, 150), "vault": (88, 106), "hall": (98, 76),
+    "foundry": (222, 150), "bridge": (232, 112), "forge": (218, 76),
+    "tide1": (292, 168), "tide2": (294, 116), "mire1": (154, 134), "mire2": (160, 92),
+    "mast": (62, 46), "gate": (162, 46), "horizon": (270, 46), "space": (292, 13),
+    "radio": (20, 62), "garden": (128, 62), "under": (216, 198), "wreck": (264, 214), "deep": (100, 198),
+}
+
+
+def path(stops, colour, gap=6):
+    for a, b in zip(stops, stops[1:]):
+        (x0, y0), (x1, y1) = PLACES[a], PLACES[b]
+        steps = max(1, max(abs(x1 - x0), abs(y1 - y0)) // gap)
+        for i in range(steps + 1):
+            x, y = x0 + (x1 - x0) * i // steps, y0 + (y1 - y0) * i // steps
+            d.rectangle([x - 2, y - 2, x + 1, y + 1], fill=INK)
+            d.rectangle([x - 1, y - 1, x, y], fill=colour)
+
+
+# Open roads in colour, later roads in grey, hidden ways faint and wide apart.
+for stops in (["yard", "market", "tide1", "tide2", "horizon"], ["market", "mire1", "mire2", "gate"]):
+    path(stops, "#8a8a98")
+path(["yard", "crane", "throne", "mast"], "#ffcf4a")
+path(["yard", "market", "dock", "vault", "hall", "mast"], "#e8fbff")
+path(["market", "foundry", "bridge", "forge", "gate"], "#ff6a4a")
+path(["hall", "gate"], "#e8fbff")
+path(["forge", "horizon"], "#ff6a4a")
+for stops in (["throne", "radio", "mast"], ["vault", "garden", "gate"], ["market", "under", "foundry"],
+              ["dock", "deep", "market"], ["under", "wreck"]):
+    path(stops, "#b8a8c8", 11)
+path(["mast", "space"], "#7ff2e0", 12)
+
 for name, fill in (("yard", "#fff0b8"), ("market", "#ffe2a0"), ("crane", "#e89a52"), ("dock", "#bfe6f6"),
                    ("vault", "#bfe6f6"), ("foundry", "#c86a50"), ("bridge", "#c86a50")):
     node(*PLACES[name], fill)
     icon(name, *PLACES[name])
 for name, fill in (("throne", "#e89a52"), ("hall", "#bfe6f6"), ("forge", "#c86a50")):
     node(*PLACES[name], fill, boss=True)
+for name in ("tide1", "tide2", "mire1", "mire2"):
+    node(*PLACES[name], "#8a8a98")
+for name in ("mast", "gate", "horizon"):
+    x, y = PLACES[name]
+    d.polygon([(x - 10, y + 6), (x - 7, y - 9), (x, y - 13), (x + 7, y - 9), (x + 10, y + 6)], fill="#d8c8ff", outline=INK)
+    d.rectangle([x - 3, y - 3, x + 3, y + 6], fill=INK)
+x, y = PLACES["space"]
+d.ellipse([x - 8, y - 8, x + 8, y + 8], fill="#2a1c4a", outline="#7ff2e0")
+d.line([x - 14, y + 4, x + 14, y - 4], fill="#7ff2e0")
+for name in ("radio", "garden", "under", "deep"):
+    x, y = PLACES[name]
+    d.ellipse([x - 6, y - 5, x + 6, y + 5], fill="#3a2a44", outline=INK)
+    text(x, y - 3, "?")
 x, y = PLACES["wreck"]
 d.polygon([(x - 16, y + 4), (x - 8, y - 8), (x + 12, y - 4), (x + 16, y + 5)], fill="#5a5266", outline=INK)
 d.rectangle([x - 4, y - 3, x + 1, y], fill="#7ff2e0")
-x, y = PLACES["radio"]
-d.line([x - 6, y + 6, x, y - 12], fill=INK, width=2)
-d.line([x + 6, y + 6, x, y - 12], fill=INK, width=2)
-d.ellipse([x - 2, y - 15, x + 2, y - 11], fill="#ff6a4a")
 
-for name, label, dy in (
-    ("yard", "THE YARD", 10), ("crane", "CRANE DOCK", 10), ("market", "SCRAP MARKET", 10),
-    ("throne", "JUNK THRONE", 10), ("dock", "FREEZER DOCK", 10), ("vault", "ICICLE VAULT", 10),
-    ("hall", "FROST HALL", 10), ("foundry", "FOUNDRY FLOOR", 10), ("bridge", "MOLTEN BRIDGE", 10),
-    ("forge", "THE BIG FORGE", 10), ("wreck", "THE WRECK", 10), ("radio", "?????", 10),
+for name, label, dx, dy in (
+    ("yard", "THE YARD", 0, 11), ("market", "SCRAP MARKET", 0, 9), ("crane", "CRANE DOCK", 4, 10),
+    ("throne", "JUNK THRONE", 4, 10), ("dock", "FREEZER DOCK", -2, 10), ("vault", "ICICLE VAULT", 0, 9),
+    ("hall", "FROST HALL", 0, 10), ("foundry", "FOUNDRY", 0, 10), ("bridge", "MOLTEN BRIDGE", 6, 10),
+    ("forge", "BIG FORGE", 0, 10), ("tide1", "?????", 0, 10), ("tide2", "?????", 0, 10),
+    ("mire1", "?????", 0, 10), ("mire2", "?????", 0, 10), ("mast", "SIGNAL MAST", 0, 9),
+    ("gate", "RIG GATE", 0, 9), ("horizon", "HORIZON", 0, 9), ("space", "?", -18, -9),
+    ("wreck", "THE WRECK", 6, 10),
 ):
-    text(PLACES[name][0], PLACES[name][1] + dy, label)
-text(PLACES["deep"][0], PLACES["deep"][1], "?")
-for y, (label, colour) in enumerate((("RUST ROAD", "#ffcf4a"), ("FROST ROAD", "#e8fbff"), ("FORGE ROAD", "#ff6a4a"))):
-    text(38, 210 + y * 9, label, colour)
+    text(PLACES[name][0] + dx, PLACES[name][1] + dy, label)
 d.rectangle([0, 0, W - 1, H - 1], outline=INK)
 img.resize((640, 480), Image.Resampling.NEAREST).save(out, optimize=True)
 print(out)
