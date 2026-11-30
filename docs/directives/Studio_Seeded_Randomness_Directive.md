@@ -173,3 +173,17 @@ Two boundaries the audit must respect (verified 2026-11-30):
 - Exec(uv run python)
 - Exec(cd ts && npx vitest run)
 - Exec(cd ts && npx tsc --noEmit)
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Draft |
+| Assigned to | - |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-11-30 13:32 · devin-overseer (delegated) · none → Draft — under delegate.envelope
+<!-- queue:end -->
