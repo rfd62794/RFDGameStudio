@@ -1392,8 +1392,8 @@ SCRAPYARD_CONTENT = {
         {
           accuracy = 9,
           parts = 6,
-          power_pct = 15,
-          text = "A full Quicksilver body: nothing arrives late, your attacks land 9 points more often and hit 15% harder.",
+          power_pct = 7,
+          text = "A full Quicksilver body: nothing arrives late, your attacks land 9 points more often and hit 7% harder.",
         },
       },
       Trueflame = {

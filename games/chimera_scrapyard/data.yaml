@@ -584,7 +584,7 @@ set_bonuses:
     Quicksilver:
       - {parts: 2, accuracy: 1, text: "Two Quicksilver parts: the message lands, your attacks land 1 point more often."}
       - {parts: 4, accuracy: 2, text: "Four Quicksilver parts: the courier strikes, your attacks land 2 points more often."}
-      - {parts: 6, accuracy: 9, power_pct: 15, text: "A full Quicksilver body: nothing arrives late, your attacks land 9 points more often and hit 15% harder."}
+      - {parts: 6, accuracy: 9, power_pct: 7, text: "A full Quicksilver body: nothing arrives late, your attacks land 9 points more often and hit 7% harder."}
 
 build_budget:
   formula: "cost = base + round(half-up)(health*weights.health + accuracy*weights.accuracy + endurance*weights.endurance + power*weights.power + speed*weights.speed); a part's own cost field overrides the formula"

@@ -9,6 +9,12 @@ finals are full brand bodies, so the same moves arm them: win7 re-recorded
 pinned-fight surface (tests/fixtures/chimera_scrapyard_pinned.json is
 never-change): this file pins them by name so a later tuning pass cannot move
 one silently.
+
+Same commit: the shipped Quicksilver 6-tier declared power 15 + accuracy 9 but
+the owner-cap check measured a 17.6% real gain (> 15% set_max, > 20% combined) —
+a pre-existing shipped-data violation exposed by the pre-push full suite. The
+tier's power_pct was lowered to 7 (measured 14.6% / 19.6%); the QS seeded
+fights below are recorded against that corrected tier.
 """
 
 import sys
@@ -70,7 +76,7 @@ BRAND_BODY_FIGHTS = {
     "Icevault": {"wins": 15,
                  "turns": [2, 3, 4, 4, 5, 6, 7, 8, 8, 9, 12, 12, 14, 14, 15, 16, 18, 20, 34, 60]},
     "Quicksilver": {"wins": 18,
-                    "turns": [4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 7, 8, 9, 9, 9, 11, 13, 13, 15, 20]},
+                    "turns": [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 8, 9, 9, 9, 11, 12, 13, 14, 20]},
 }
 
 
