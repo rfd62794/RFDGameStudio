@@ -27,6 +27,12 @@ release, use the effect tiers, keep the flash limit, and offer animations off.
 Not planned work. To leave the door open, move data carries wind-up, contact and recovery times, a
 reach point and which parts can be hit. Moves keep coming from equipped parts.
 
+### Holding A
+
+Holding A plays on through talk and fights: after a short pause it repeats, a few times a second. In a
+fight it takes the highlighted move and target. It stops by itself at any choice that matters (taking
+or giving back a part, a reply, a new game, a menu) and stays stopped until A is let go.
+
 ## 2. Tutorial
 
 Rules: one idea at a time; the player does it before being told more; first use locks the choices;

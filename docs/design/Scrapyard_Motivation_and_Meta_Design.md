@@ -84,7 +84,8 @@ A character who is freed moves to **the Yard** and helps. The Yard visibly fills
 
 ## 7. The ending
 
-You can break the Arranger's stage. The last choice stays the story's question: **do you ask?** The
+You break the Arranger's stage, then **ask the Arranger** too. (Approved.) The story's question stays
+last: **do you ask?** The
 Arranger has never been asked anything either. The earlier endings (Stay, Walk, Answer) then follow for
 you. The optional boss in the sky, The Last Shift, remains apart.
 
