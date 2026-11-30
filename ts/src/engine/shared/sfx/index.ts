@@ -8,4 +8,5 @@
  */
 export * from './types';
 export * from './events';
+export * from './events.generated';
 export * from './engine';

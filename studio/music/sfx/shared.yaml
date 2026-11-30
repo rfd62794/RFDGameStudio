@@ -1,0 +1,55 @@
+# Shared, game-agnostic sound events — the built-in registry of ts/src/engine/shared/sfx.
+# After editing, regenerate the TS table: uv run python -m studio.music.sfx_ts
+docs:
+  click: Short UI tick — button press, tab switch, launch confirmation.
+  confirm: Two-note soft chime — modal opened, choice offered, selection made.
+  hit: Impact thud — collision, hit landed, damage taken.
+  crit: Heavier sawtooth impact — critical hit, breaking blow.
+  coin: Three bright sine notes — coins, sale, payout, purchase.
+  win: Ascending three-note arpeggio — victory, level up, goal scored.
+  lose: Descending three-note sting — defeat, game over, run ended.
+  pickup: Rising triangle confirmation — steal, grab, equip, evolve pick.
+  blip: Quick rising blip — eat, collect, small reward.
+  alert: Hard square ping plus sparkle — shield break, alarm, error.
+  error: Low square wobble — malfunction, denied action, invalid input.
+  cheer: Slow rising sawtooth — crowd cheer, fanfare swell.
+  splash: Filtered noise burst — splash, whoosh, explosion body.
+  whoosh: Short airy noise — swoosh, dash, card flick.
+events:
+  click:
+    - {type: triangle, from: 660, to: 990, dur: 0.08, vol: 0.1}
+  confirm:
+    - {type: sine, from: 392, dur: 0.18, vol: 0.1}
+    - {type: sine, from: 588, at: 0.1, dur: 0.22, vol: 0.1}
+  hit:
+    - {type: triangle, from: 180, to: 30, dur: 0.18, vol: 0.18}
+  crit:
+    - {type: sawtooth, from: 350, to: 40, dur: 0.35, vol: 0.3}
+  coin:
+    - {type: sine, from: 987, dur: 0.2, vol: 0.12}
+    - {type: sine, from: 1318, at: 0.08, dur: 0.2, vol: 0.12}
+    - {type: sine, from: 1567, at: 0.16, dur: 0.2, vol: 0.12}
+  win:
+    - {type: sine, from: 523.25, dur: 0.2, vol: 0.12}
+    - {type: sine, from: 659.25, at: 0.08, dur: 0.2, vol: 0.12}
+    - {type: sine, from: 783.99, at: 0.16, dur: 0.24, vol: 0.12}
+  lose:
+    - {type: triangle, from: 392.0, dur: 0.3, vol: 0.12}
+    - {type: triangle, from: 311.13, at: 0.16, dur: 0.3, vol: 0.12}
+    - {type: triangle, from: 261.63, at: 0.32, dur: 0.34, vol: 0.12}
+  pickup:
+    - {type: triangle, from: 260, to: 520, dur: 0.15, vol: 0.12}
+  blip:
+    - {type: sine, from: 480, to: 720, dur: 0.09, vol: 0.12}
+  alert:
+    - {type: square, from: 900, to: 300, dur: 0.12, vol: 0.1}
+    - {type: sine, from: 1200, to: 1600, at: 0.05, dur: 0.1, vol: 0.08}
+  error:
+    - {type: square, from: 120, to: 90, dur: 0.2, vol: 0.12}
+    - {type: square, from: 380, at: 0.04, to: 140, dur: 0.16, vol: 0.06}
+  cheer:
+    - {type: sawtooth, from: 220, to: 440, dur: 0.6, vol: 0.08, attack: 0.4}
+  splash:
+    - {kind: noise, dur: 0.25, vol: 0.14, filterType: lowpass, filterFreq: 900}
+  whoosh:
+    - {kind: noise, dur: 0.12, vol: 0.1, filterType: bandpass, filterFreq: 1800, filterQ: 1.2}
