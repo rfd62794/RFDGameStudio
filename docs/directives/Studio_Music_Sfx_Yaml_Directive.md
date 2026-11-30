@@ -79,3 +79,17 @@ These are data only — no wiring into the game (the screen chain is frozen toni
 
 Final line of every report: head sha, files, test counts (pytest + vitest separately),
 whether generated-TS equality test passes, anything not met.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | - |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-11-29 23:34 · devin-overseer (delegated) · none → Queued — new directive landed on main 3579d24d; owner-approved via laptop mail #822733 (Robert verbatim sfx/music->YAML); base feat/studio-music@297a11ea per laptop; hosts/+Scrapyard screen frozen tonight (#822727) - directive forbids both; under delegate.envelope
+<!-- queue:end -->
