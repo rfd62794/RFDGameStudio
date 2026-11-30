@@ -42,6 +42,12 @@ rework (`directive/scrapyard-4b-set-balance`). If 4b is not on the base, STOP an
 
 ## 1. The slices (in this order)
 
+**Slice selection (the SAME directive is re-dispatched for each next slice):** the slice for this run
+is the LOWEST-numbered slice below whose branch `directive/scrapyard-rq-<n>-*` does not yet exist on
+the remote AND whose result is not yet on the base (`integration/scrapyard-demo`). Run exactly that
+one, then stop. If every slice is done, write "all slices done" and stop. If a slice branch exists but
+is not on the base, the overseer is still reviewing it: STOP and say which one.
+
 **1. `rq-1-lr-limbs`: arms and legs fit either side.** Add a slot class (`arm`, `leg`) in data: a part
 row gets `slots` listing its allowed slots. Existing builds and the pinned fixture stay valid. Two of
 the same part only if owned twice. A move follows the side worn. `check_build`/`equip` accept a
