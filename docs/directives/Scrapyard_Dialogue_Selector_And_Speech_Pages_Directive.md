@@ -85,6 +85,24 @@ persist (and what happens if the lasting record isn't on the base yet), and
 the yaml-on-branch status. Queue the merge as **held pending Robert's story
 rework** — do not merge to `integration/scrapyard-demo`.
 
+## Sandbox needs
+
+- Exec(uv run pytest)
+- Exec(uv run python)
+- Exec(cargo test)
+- Exec(cargo build)
+- Exec(git status)
+
+Note for the agent: `hosts/miyoo/scripts/build.ps1` runs in Docker and is outside
+your sandbox, per the arrows directive's precedent — the mapped equivalent of
+`build.ps1 -Test` is `cargo test` in `hosts/miyoo` and `hosts/core` (plus
+`cargo test --offline --manifest-path hosts/pc/Cargo.toml`); report golden
+diffs with reasons for the controller to regenerate. The dialogue yaml was
+merged into `integration/scrapyard-demo` @`d5724ca8` under the owner's
+permanent approval (#828388) — the "must not merge" stop rule above is
+satisfied by that decision; carry the yaml on this branch as test data as
+instructed (your base `directive/scrapyard-pocket-play` does not have it).
+
 <!-- queue:start -->
 ## Queue
 
