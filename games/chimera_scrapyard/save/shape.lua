@@ -125,9 +125,9 @@ end
 --- on a damaged one; `false, reason, true` when the save is newer than this
 --- build and must be left alone.
 function SCRAPYARD_SAVE.unpack_run(text)
-    local ok, state = Framework.save.unpack(text, RUN_VERSION, RUN_MIGRATIONS)
+    local ok, state, newer = Framework.save.unpack(text, RUN_VERSION, RUN_MIGRATIONS)
     if not ok then
-        return false, state, type(state) == "string" and state:find("newer version") ~= nil
+        return false, state, newer == true
     end
     local good, checked = pcall(SCRAPYARD_SAVE.check_run, state)
     if not good then
@@ -143,9 +143,9 @@ end
 --- Reads a record save; same answer shape as `unpack_run`. A record that
 --- fails its read is not a table, which the caller treats as damaged.
 function SCRAPYARD_SAVE.unpack_record(text)
-    local ok, record = Framework.save.unpack(text, RECORD_VERSION, RECORD_MIGRATIONS)
+    local ok, record, newer = Framework.save.unpack(text, RECORD_VERSION, RECORD_MIGRATIONS)
     if not ok then
-        return false, record, type(record) == "string" and record:find("newer version") ~= nil
+        return false, record, newer == true
     end
     local good, checked = pcall(SCRAPYARD_SAVE.read_record, record)
     if not good then

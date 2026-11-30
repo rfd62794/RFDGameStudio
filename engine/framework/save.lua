@@ -30,7 +30,9 @@ function M.pack(version, state)
     })
 end
 
--- Returns true, state, from_version or false, reason.
+-- Returns true, state, from_version or false, reason. A save from a newer
+-- version answers false, reason, true so a caller can tell it from damage
+-- without reading the reason's words.
 function M.unpack(text, current_version, migrations)
     local env, err = Json.decode(text)
     if type(env) ~= "table" then return false, "unreadable save: " .. tostring(err) end
@@ -40,7 +42,7 @@ function M.unpack(text, current_version, migrations)
     end
     if M.checksum(env.payload) ~= env.check then return false, "save failed its checksum" end
     if env.version > current_version then
-        return false, "save is from a newer version (" .. env.version .. ")"
+        return false, "save is from a newer version (" .. env.version .. ")", true
     end
     local state, perr = Json.decode(env.payload)
     if type(state) ~= "table" then return false, "save payload unreadable: " .. tostring(perr) end

@@ -564,6 +564,21 @@ local function resume(s)
   end
 end
 
+-- Whether a saved run can be taken up and shown without an error, tried on a
+-- copy of the screen: a save that reads well but cannot be played is as
+-- broken as one that cannot be read, and the real screen is never touched.
+local function playable(s, text)
+  local trial = {}
+  for key, value in pairs(s) do trial[key] = value end
+  trial.save = { run = text }
+  trial.broken = {}
+  trial.record = SCRAPYARD_SAVE.read_record(s.record)
+  return (pcall(function()
+    resume(trial)
+    screen.view(trial)
+  end)) and trial.run ~= nil
+end
+
 function to_title(s, page)
   s.mode, s.refusal, s.inspect = "title", nil, nil
   s.cursor = has_run_save(s) and 2 or 1
@@ -1403,7 +1418,12 @@ function screen.new(data, ui, saved)
     if type(saved.run) == "string" then
       local ok, _, newer = SCRAPYARD_SAVE.unpack_run(saved.run)
       if ok then
-        s.save.run = saved.run
+        if playable(s, saved.run) then
+          s.save.run = saved.run
+        else
+          s.broken.run = true
+          s.note = "Saved game is broken."
+        end
       elseif newer then
         s.newer = true
       else

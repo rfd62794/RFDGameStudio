@@ -1555,6 +1555,43 @@ def test_a_damaged_save_is_replaced_once_the_player_plays():
     assert s.view().prompt == "The broken save will be replaced."
 
 
+def _crafted(screen, change):
+    """The screen's own run save with `change` applied inside its envelope: a
+    file that reads well and passes the shape check but cannot be played."""
+    return screen.run(
+        f"""local env = Framework.json.decode(SCRAPYARD_SAVE.pack_run(s))
+        local state = Framework.json.decode(env.payload)
+        {change}
+        env.payload = Framework.json.encode(state)
+        env.check = Framework.save.checksum(env.payload)
+        return Framework.json.encode(env)"""
+    )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "state.run.player.parts = {}",
+        "state.run.foe.parts = {}",
+        "state.run.ladder = nil",
+        "state.run.player.status = nil",
+    ],
+    ids=["no_parts", "foe_no_parts", "no_ladder", "no_status"],
+)
+def test_a_save_that_reads_but_cannot_play_is_broken(change):
+    real = Screen()  # mid-fight: foe, ladder, bag and skills are all in the save
+    text = _crafted(real, change)
+    # The checksum and the shape check pass; only playing it fails.
+    assert real.run(f"return (SCRAPYARD_SAVE.unpack_run([==[{text}]==]))") is True
+    s = Screen(at="title", saved={"run": text})
+    assert s.run("return s.broken.run") is True
+    s.press("confirm")
+    assert list(s.view().menu["dim"].values()) == [2]  # Continue stays dim
+    assert s.view().prompt == "Saved game is broken."
+    _to_ladders(s)  # a fresh run still starts
+    assert s.run("return s.save.run") is not None
+
+
 def test_a_newer_save_is_left_alone_and_continue_stays_dim():
     old = Screen()
     text = old.run(

@@ -152,6 +152,20 @@ fn a_damaged_save_is_set_aside_and_never_replaced_unasked() {
 }
 
 #[test]
+fn an_unreadable_save_is_said_and_set_aside_like_a_damaged_one() {
+    let saves = folder("save-unreadable");
+    let dir = saves.join("chimera_scrapyard");
+    // A folder where run.save should be: a read of it fails, so the kind is
+    // surfaced to the screen as an empty, damaged text.
+    fs::create_dir_all(dir.join("run.save")).expect("a folder, not a file");
+    let mut host = Host::start(content(&saves), false).expect("starts");
+    host.apply(Intent::Confirm).expect("page on");
+    assert_eq!(host.view().prompt.as_deref(), Some("Saved game is broken."));
+    assert!(dir.join("run.save.bad").is_dir(), "set aside unread");
+    assert!(!dir.join("run.save").exists(), "no longer in the way");
+}
+
+#[test]
 fn a_newer_save_is_left_untouched() {
     let saves = folder("save-newer");
     let dir = saves.join("chimera_scrapyard");

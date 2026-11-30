@@ -12,6 +12,7 @@
 
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
@@ -73,22 +74,31 @@ impl Content {
                 Ok(text) => {
                     saved.insert(kind.to_string(), text);
                 }
-                Err(error) => println!("save {name} not read: {error}"),
+                Err(error) => {
+                    println!("save {name} not read: {error}");
+                    // The file is there but cannot be read: an empty text is
+                    // one the screen reports as damaged and sets aside.
+                    saved.insert(kind.to_string(), Vec::new());
+                }
             }
         }
         saved
     }
 }
 
-/// Writes `text` to `path` as one whole step: a `.tmp` beside it first, then
-/// the rename, so a truncated write is never the file a next start reads.
+/// Writes `text` to `path` as one whole step: a `.tmp` beside it first,
+/// flushed to the card, then the rename, so a truncated write is never the
+/// file a next start reads.
 fn write_save(path: &Path, text: &[u8]) -> std::io::Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
     let mut part = path.as_os_str().to_owned();
     part.push(".tmp");
-    fs::write(&part, text)?;
+    let mut file = fs::File::create(&part)?;
+    file.write_all(text)?;
+    file.sync_all()?;
+    drop(file);
     fs::rename(&part, path)
 }
 
