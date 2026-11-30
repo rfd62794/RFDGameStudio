@@ -5,8 +5,8 @@ Advance (GBA) games, and make it feel like a genuine one. No fixed date. Every s
 handheld.
 
 This document sets order and targets. The older design documents still describe the features; where this file settles
-a conflict between them, it says so in section 7. Calls marked **proposed** were made without the owner and can be
-changed.
+a conflict between them, it says so in section 7. Calls marked **proposed** were approved by the owner on 2026-11-30
+("I approve all recommendations") and can still be changed. The size of the finish line in section 1 is under review.
 
 ## 1. The finish line
 
