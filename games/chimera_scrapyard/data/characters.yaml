@@ -1,0 +1,12 @@
+# Chimera Scrapyard — the lasting record's characters (rules queue rq-10)
+#
+# The three big characters: each sits at the top rung of one area's ladder
+# (zone.final.character names them) and is "met" when that fight starts.
+# `freed` is a record state per character; nothing frees anyone yet — the
+# residents, wanderers, beats and the free/rebellion calls land with rq-16.
+# The laptop's save v1 `met` set holds names; data.yaml's `aliases` folds
+# "Junk Queen" and friends onto these ids.
+characters:
+  - {id: junk_queen, name: "Junk Queen", zone: rust_yard, big: true}
+  - {id: frost_giant, name: "Frost Giant", zone: cold_storage, big: true}
+  - {id: one_eye_smith, name: "One-Eye Smith", zone: slag_row, big: true}

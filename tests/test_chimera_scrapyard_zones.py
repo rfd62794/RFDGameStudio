@@ -119,7 +119,7 @@ def test_data_three_zones_three_types_four_variants() -> None:
 
 def test_systems_yaml_appends_zones_lua_after_logic() -> None:
     sy = yaml.safe_load((GAME_DIR / "systems.yaml").read_text(encoding="utf-8"))
-    assert sy["lua_files"] == ["content.lua", "logic.lua", "zones.lua"]
+    assert sy["lua_files"] == ["content.lua", "logic.lua", "zones.lua", "record.lua"]
     names = {f for s in sy["systems"] for f in s["functions"]}
     assert {"list_zones", "rung_foe", "enter_zone", "repair", "assess_zone",
             "assess_begin", "assess_step", "ladder_check"} <= names

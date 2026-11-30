@@ -200,6 +200,7 @@ function rung_foe(state, zone_id, rung)
   foe.power_bonus_pct = (v.power_pct - 100) + (scale - 100)
   foe.zone_id, foe.rung, foe.final = z.id, rung, final
   foe.variant, foe.scale_pct = variant_id, scale
+  if final then foe.character = z.final.character end
   return foe
 end
 

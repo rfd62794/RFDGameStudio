@@ -7,10 +7,29 @@
 SCRAPYARD_SAVE = {}
 
 local RUN_VERSION = 1
-local RECORD_VERSION = 1
+local RECORD_VERSION = 2
 -- Each version step gets one crosswalk; at version 1 there is nothing older.
 local RUN_MIGRATIONS = {}
-local RECORD_MIGRATIONS = {}
+local RECORD_MIGRATIONS = {
+    -- v1 -> v2: `ladders` is renamed `cleared` (the lasting record's cleared
+    -- areas); the new sets open, freed, stages and held appear empty in
+    -- read_record. Ids inside every set carry over unchanged — the rules
+    -- side folds data aliases when a record seeds a run.
+    [1] = function(saved)
+        if type(saved.ladders) == "table" then
+            if type(saved.cleared) ~= "table" then
+                saved.cleared = {}
+            end
+            for id, yes in pairs(saved.ladders) do
+                if yes then
+                    saved.cleared[id] = true
+                end
+            end
+        end
+        saved.ladders = nil
+        return saved
+    end,
+}
 
 --- JSON reads whole numbers back as floats; force them back.
 function SCRAPYARD_SAVE.whole(value)
@@ -25,8 +44,12 @@ function SCRAPYARD_SAVE.new_record()
     return {
         discovered = {}, -- part id -> true once it has been on a robot
         collected = {}, -- part id -> true once built or salvaged
-        met = {}, -- rival name -> true once fought
-        ladders = {}, -- zone id -> true once cleared
+        met = {}, -- character id -> true once its fight started
+        freed = {}, -- character id -> true once freed
+        open = {}, -- area id -> true once open
+        cleared = {}, -- area id -> true once cleared
+        stages = {}, -- stage id -> true once seen
+        held = {}, -- lost thing id -> true once held
         scrap = 0,
     }
 end
@@ -48,7 +71,11 @@ function SCRAPYARD_SAVE.read_record(saved)
     copy("discovered")
     copy("collected")
     copy("met")
-    copy("ladders")
+    copy("freed")
+    copy("open")
+    copy("cleared")
+    copy("stages")
+    copy("held")
     if type(saved.scrap) == "number" then
         record.scrap = SCRAPYARD_SAVE.whole(saved.scrap)
     end

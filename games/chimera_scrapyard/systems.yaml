@@ -7,6 +7,7 @@ lua_files:
   - content.lua
   - logic.lua
   - zones.lua
+  - record.lua
 
 systems:
   - id: run
@@ -45,6 +46,16 @@ systems:
       - assess_begin
       - assess_step
       - assess_fight
+  - id: record
+    description: "The lasting record (save v1 record kind): discovery and collection, characters met and freed, areas open and cleared, stages seen, scrap and held lost things; merge laws and the gallery calls"
+    functions:
+      - record_get
+      - record_merge
+      - record_progress
+      - list_parts
+      - list_characters
+      - area_states
+      - unlock_check
 
 entities:
   creature:

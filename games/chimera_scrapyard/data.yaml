@@ -683,7 +683,11 @@ zones:
     scale: {start: 40, top: 56}
     pools: [{pool: scrap, weight: 6}, {pool: Quicksilver, weight: 2}]
     variants: {rusted: 5, standard: 4, plated: 1, overclocked: 1}
-    final: {brand: Quicksilver, variant: standard}
+    stages:
+      - {id: crane_dock, name: Crane Dock}
+      - {id: scrap_market, name: Scrap Market}
+      - {id: junk_throne, name: Junk Throne}
+    final: {brand: Quicksilver, variant: standard, character: junk_queen}
   - id: cold_storage
     name: Cold Storage
     type: brand_territory
@@ -693,7 +697,11 @@ zones:
     scale: {start: 50, top: 68}
     pools: [{pool: scrap, weight: 4}, {pool: Icevault, weight: 4}]
     variants: {rusted: 2, standard: 4, plated: 3, overclocked: 1}
-    final: {brand: Icevault, variant: standard}
+    stages:
+      - {id: freezer_dock, name: Freezer Dock}
+      - {id: icicle_vault, name: Icicle Vault}
+      - {id: frost_hall, name: Frost Hall}
+    final: {brand: Icevault, variant: standard, character: frost_giant}
   - id: slag_row
     name: Slag Row
     type: stronghold
@@ -703,4 +711,18 @@ zones:
     scale: {start: 60, top: 100}
     pools: [{pool: scrap, weight: 2}, {pool: Trueflame, weight: 6}]
     variants: {rusted: 1, standard: 3, plated: 3, overclocked: 3}
-    final: {brand: Trueflame, variant: overclocked}
+    stages:
+      - {id: foundry_floor, name: Foundry Floor}
+      - {id: molten_bridge, name: Molten Bridge}
+      - {id: big_forge, name: The Big Forge}
+    final: {brand: Trueflame, variant: overclocked, character: one_eye_smith}
+
+# ---- the lasting record (rules queue slice rq-10) --------------------------------
+# Ids an older save may carry fold into the current id when a record is read
+# or merged. The laptop's save v1 `met` set holds character NAMES; the big
+# characters now have ids, so their names alias to them. An id with no alias
+# and no data row is kept aside in the record, never dropped.
+aliases:
+  "Junk Queen": junk_queen
+  "Frost Giant": frost_giant
+  "One-Eye Smith": one_eye_smith
