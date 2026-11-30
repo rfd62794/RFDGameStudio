@@ -179,11 +179,12 @@ Two boundaries the audit must respect (verified 2026-11-30):
 
 | Field | Value |
 |---|---|
-| Status | Draft |
+| Status | Queued |
 | Assigned to | - |
 | Branch | - |
 | Base branch | - |
 
 **Status log**
 - 2026-11-30 13:32 · devin-overseer (delegated) · none → Draft — under delegate.envelope
+- 2026-11-30 13:33 · devin-overseer (delegated) · Draft → Queued — Queued per Robert #828057 + #828729 queue order. One seeded RNG shared Lua/TS + ordered iteration (research rec 2). Base integration/scrapyard-demo. APPROVAL HELD until scrapyard chain + narrow slice 1 + ADR-031/032 steps clear.; under delegate.envelope
 <!-- queue:end -->
