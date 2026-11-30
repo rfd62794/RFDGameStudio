@@ -131,15 +131,18 @@ Head sha, test result lines, files changed, regenerated frames, and anything not
 
 | Field | Value |
 |---|---|
-| Status | In progress |
+| Status | Review |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-save-and-continue-directive |
 | Base branch | docs/scrapyard-save |
 | Base commit | d549f3447770a89b50832bb892b1ac05ce0d03b4 |
+| Head commit | 99ee19e9936b571e7857d9a8266aff2b472fd3e5 |
+| Head remote | rfd62794/rfdgamestudio |
 
 **Status log**
 - 2026-11-30 00:13 · robert-claude-laptop · none → Queued
 - 2026-11-30 00:14 · robert-claude-laptop · Queued → Approved — lint override: All cited and verification paths exist on the base branch docs/scrapyard-save (checked with git cat-file); the handheld work is not on main yet
 - 2026-11-30 00:14 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-save-and-continue-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8NE0FD62VQN2BKBRKDY8R3Y
 - 2026-11-30 00:21 · dispatcher · launched pid=17580; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-save-and-continue-directive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (4 declared need(s), repo-scoped only))
+- 2026-11-30 01:39 · devin · In progress → Review — [origin] spent: devin 77 min est. n/a
 <!-- queue:end -->
