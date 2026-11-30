@@ -120,12 +120,14 @@ Head sha, test result lines, files changed, failing golden steps, and anything n
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
-| Branch | - |
+| Branch | directive/rfdgamestudio-scrapyard-title-start-menu-directive |
 | Base branch | docs/scrapyard-title |
+| Base commit | d3822709bbeaab0e1ce2d0573787c5d6c8412617 |
 
 **Status log**
 - 2026-11-29 22:28 · robert-claude-laptop · none → Queued
 - 2026-11-29 22:29 · robert-claude-laptop · Queued → Approved — lint override: All reported paths exist on the base branch docs/scrapyard-title (each checked with git cat-file); the handheld work is not on main yet
+- 2026-11-29 22:29 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-title-start-menu-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8N80TDVY1GMW40BG5PFV5Z9
 <!-- queue:end -->
