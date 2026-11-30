@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" width="240" height="320">
+  <rect x="4" y="4" width="232" height="312" rx="16" fill="none" stroke="#d4a017" stroke-width="8"/>
+  <rect x="14" y="14" width="212" height="292" rx="12" fill="none" stroke="#f4cf5a" stroke-width="2"/>
+  <path d="M 40 292 L 200 292 L 188 306 L 52 306 Z" fill="#d4a017"/>
+  <text x="120" y="303" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#101418">VARIANT</text>
+  <circle cx="24" cy="24" r="8" fill="#f4cf5a"/>
+  <circle cx="216" cy="24" r="8" fill="#f4cf5a"/>
+</svg>
