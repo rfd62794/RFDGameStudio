@@ -151,9 +151,14 @@ def test_two_of_the_same_part_fills_both_sides(c) -> None:
 
 def test_three_copies_of_a_two_side_class_still_refuse(c) -> None:
     build = dict(STARTER_IDS, left_arm="arm_pile", right_arm="arm_pile", head="arm_pile")
+    # an arm where a head goes is a wrong slot, not a slot count problem
     assert c("check_build", build, None)["reason"] == "wrong slot"
     listed = ["head_basic", "chest_basic", "arm_pile", "arm_pile", "arm_pile", "leg_basic"]
-    assert c("check_build", listed, None)["reason"] in ("duplicate slot", "missing slot")
+    # three arm_pile in a two-slot class: the third copy has no slot left, and the
+    # refusal names exactly that (rq-3: fails on a wrong reason, not any refusal)
+    assert c("check_build", listed, None)["reason"] == "duplicate slot"
+    with pytest.raises(Exception, match="duplicate slot"):
+        c("new_run", 5, {"build": listed})
 
 
 # ---- equip onto either side ------------------------------------------------------------

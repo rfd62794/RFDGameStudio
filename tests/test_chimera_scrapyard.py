@@ -394,9 +394,9 @@ def test_list_moves_shape_and_usability(c) -> None:
     st = c("begin_fight", c("new_run", 3))["state"]
     rows = c("list_moves", st, "player")
     assert [r["id"] for r in rows] == [
-        "head_basic_basic", "headbutt", "chest_basic_basic", "shore_up",
-        "arm_basic_basic", "rake", "arm_pile_basic", "piston_slam",
-        "leg_basic_basic", "kick", "leg_sprint_basic", "dash", "ram"]
+        "head_basic_bonk", "headbutt", "chest_basic_bump", "shore_up",
+        "arm_basic_swat", "rake", "arm_pile_swat", "piston_slam",
+        "leg_basic_boot", "kick", "leg_sprint_boot", "dash", "ram"]
     for r in rows:
         assert set(r) >= {"id", "name", "source_slot", "kind", "uses_left", "uses_max", "power", "accuracy", "usable"}
         assert ("reason" in r) == (not r["usable"])

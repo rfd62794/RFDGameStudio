@@ -85,8 +85,10 @@ for _, def in ipairs(PARTS) do
   end
   local cls = def.slot
   if cls ~= "head" and cls ~= "chest" then cls = cls:sub(-3) end
+  -- the Basic's id names the move, never a doubled "_basic" (head_basic_basic)
+  local bname = BASICS.names[cls] or "basic"
   table.insert(list, 1, {
-    id = def.id .. "_basic", part = def.id, name = BASICS.names[cls],
+    id = def.id .. "_" .. string.lower(bname), part = def.id, name = bname,
     kind = "strike", power = power, accuracy = acc, uses = -1,
     priority = 0, basic = true,
   })
@@ -345,13 +347,18 @@ end
 
 -- Starting creature and an empty salvage bag.
 -- opts (optional): { difficulty = "easy"|"normal"|"hard",
---                    build = { slot = part_id, ... } or { part_id, ... } }
+--                    build = { slot = part_id, ... } or { part_id, ... },
+--                    owned = { part_id, ... } }
 -- An invalid or over-budget build raises an error; screens call check_build
--- first. With no opts the run is exactly the classic starter.
+-- first. `owned` is the found record the run may draw from, one entry per copy:
+-- a part the build wears twice must be owned twice. With no `owned` the build
+-- spec itself declares what is owned (the classic caller is unchanged). With no
+-- opts the run is exactly the classic starter.
 -- Returns: state
 function new_run(seed, opts)
   local build_ids = STARTER_IDS
   local difficulty = nil
+  local owned = nil
   if opts ~= nil then
     if opts.difficulty ~= nil and opts.difficulty ~= "" then
       difficulty = string.lower(tostring(opts.difficulty))
@@ -362,12 +369,46 @@ function new_run(seed, opts)
       build_ids = {}
       for _, e in ipairs(entries) do build_ids[e.slot] = e.id end
     end
+    if opts.owned ~= nil then
+      if type(opts.owned) ~= "table" then error("new_run: unknown part") end
+      owned = {}
+      for _, id in ipairs(opts.owned) do
+        if type(id) ~= "string" or part_def(id) == nil then
+          error("new_run: unknown part")
+        end
+        owned[id] = (owned[id] or 0) + 1
+      end
+    end
   end
   local chk = check_build(build_ids, difficulty)
   if not chk.ok then error("new_run: " .. tostring(chk.reason)) end
+  if owned ~= nil then
+    local need = {}
+    for _, slot in ipairs(SLOTS) do
+      local id = build_ids[slot]
+      need[id] = (need[id] or 0) + 1
+    end
+    for id, n in pairs(need) do
+      if (owned[id] or 0) < n then error("new_run: part not owned") end
+    end
+  end
   local parts = {}
   for _, slot in ipairs(SLOTS) do
-    parts[slot] = make_part(part_def(build_ids[slot]))
+    local p = make_part(part_def(build_ids[slot]))
+    p.slot = slot   -- the side it is worn on; the def's slot only names its home
+    parts[slot] = p
+  end
+  -- the found-parts record: every part id the run has ever held, unique, in
+  -- first-found order (a plain table the save can keep; ids only, never stats)
+  local found, have = {}, {}
+  if opts ~= nil and type(opts.owned) == "table" then
+    for _, id in ipairs(opts.owned) do
+      if not have[id] then have[id] = true; found[#found + 1] = id end
+    end
+  end
+  for _, slot in ipairs(SLOTS) do
+    local id = build_ids[slot]
+    if not have[id] then have[id] = true; found[#found + 1] = id end
   end
   local player = { parts = parts, skills = { equipped = { "patch", "overclock" }, uses = {} } }
   prepare(player)
@@ -386,6 +427,7 @@ function new_run(seed, opts)
     salvaged = false,
     salvaged_slot = nil,
     result_reason = nil,
+    found = found,
   }
   return state
 end
@@ -1123,7 +1165,15 @@ function set_skills(state, ids)
   return { state = s, events = { { type = "skills_set", skills = copy(ids) } } }
 end
 
--- After a win: move one undestroyed foe part into the bag (once per fight).
+-- Add a part id to the run's found record (unique ids, first-found order).
+local function note_found(s, id)
+  if s.found == nil then s.found = {} end
+  for _, x in ipairs(s.found) do if x == id then return end end
+  s.found[#s.found + 1] = id
+end
+
+-- After a win: move one undestroyed foe part into the bag (once per fight) and
+-- note its id in the found record.
 -- Returns: { state, events } — a refusal returns the same state and one "invalid" event.
 function salvage(state, slot)
   if state.phase ~= "won" then return refuse(state, "salvage", "no win to salvage from") end
@@ -1135,21 +1185,26 @@ function salvage(state, slot)
   s.bag = add_item(s.bag, copy(part))
   s.salvaged = true
   s.salvaged_slot = slot
+  note_found(s, part.id)
   return { state = s, events = { { type = "salvage", slot = slot, id = part.id } } }
 end
 
 -- Swap a bagged part into a slot between fights; the replaced part goes to the bag
 -- and keeps its damage. `slot` (optional) names the side to wear it on: any slot
--- the part's class allows, else the part's own slot. Wearing the same part on the
--- other side takes a second copy out of the bag. A run started with a difficulty
--- refuses a swap that would put the build over that difficulty's budget
--- ("over budget").
+-- the part's class allows, else the slot the part was last worn in. Wearing the
+-- same part on the other side takes a second copy out of the bag. A run started
+-- with a difficulty refuses a swap that would put the build over that
+-- difficulty's budget ("over budget"). A part's `slot` field always names the
+-- slot it is (or was last) worn in: after a side swap the incoming part and the
+-- replaced one both carry the target slot, so a stale `slot` never lingers.
+-- equip and the swap screens' swap share this body; `action` names the caller in
+-- events and refusals.
 -- Returns: { state, events } — a refusal returns the same state and one "invalid" event.
-function equip(state, part_id, slot)
+local function swap_parts(state, part_id, slot, action)
   if state.phase ~= "idle" and state.phase ~= "won" then
-    return refuse(state, "equip", "not between fights")
+    return refuse(state, action, "not between fights")
   end
-  if not has_item(state.bag, part_id) then return refuse(state, "equip", "not in bag") end
+  if not has_item(state.bag, part_id) then return refuse(state, action, "not in bag") end
   local incoming
   for _, it in ipairs(state.bag.items) do
     if it.id == part_id then incoming = copy(it); break end
@@ -1162,7 +1217,7 @@ function equip(state, part_id, slot)
   for _, s in ipairs(allowed) do
     if s == target then fits = true end
   end
-  if not fits then return refuse(state, "equip", "wrong slot") end
+  if not fits then return refuse(state, action, "wrong slot") end
   if state.difficulty ~= nil then
     local ids = {}
     for _, s in ipairs(SLOTS) do ids[s] = state.player.parts[s].id end
@@ -1170,13 +1225,87 @@ function equip(state, part_id, slot)
     local cost = build_cost(ids)
     local cap = BUDGET.caps[state.difficulty]
     if cap ~= nil and cost ~= nil and cost > cap then
-      return refuse(state, "equip", "over budget")
+      return refuse(state, action, "over budget")
     end
   end
   local s = copy(state)
   local bag = remove_item(s.bag, part_id)
   local old = s.player.parts[target]
+  incoming.slot = target
+  old.slot = target
   s.player.parts[target] = incoming
   s.bag = add_item(bag, old)
-  return { state = s, events = { { type = "equip", slot = target, id = incoming.id, replaced = old.id } } }
+  return { state = s, events = { { type = action, slot = target, id = incoming.id, replaced = old.id } } }
+end
+
+function equip(state, part_id, slot)
+  return swap_parts(state, part_id, slot, "equip")
+end
+
+-- The swap screens' verb: identical rules to equip, refusing mid-fight and on a
+-- dead run ("not between fights").
+function swap(state, part_id, slot)
+  return swap_parts(state, part_id, slot, "swap")
+end
+
+-- Every bagged part as a row the swap screens can list: id and name, the slot it
+-- was last worn in, every slot its class allows, its damage, its stats and its
+-- build cost. One row per bagged copy, in bag order.
+-- Returns: list of { id, name, slot, slots, brand?, health, max_health, destroyed,
+--          accuracy, endurance, power, speed, cost }
+function list_bag(state)
+  local out = {}
+  local items = state.bag and state.bag.items or {}
+  for _, it in ipairs(items) do
+    local def = part_def(it.id)
+    local allowed = def ~= nil and allowed_slots(def) or { it.slot }
+    local function stat(k) return it[k] or (def and def[k]) or 0 end
+    out[#out + 1] = {
+      id = it.id, name = it.name or (def and def.name) or it.id,
+      slot = it.slot or allowed[1], slots = copy(allowed),
+      brand = it.brand or (def and def.brand),
+      health = it.health, max_health = it.max_health,
+      destroyed = it.health ~= nil and it.health <= 0,
+      accuracy = stat("accuracy"), endurance = stat("endurance"),
+      power = stat("power"), speed = stat("speed"),
+      cost = def ~= nil and part_cost(def) or 0,
+    }
+  end
+  return out
+end
+
+-- The plain-number difference between two parts, for the swap screens' compare:
+-- found minus worn on each stat and on build cost. Both may be part ids or part
+-- tables (a worn or bagged instance counts its own max_health, so a scaled or
+-- rolled part compares by its real numbers; ids compare by the data rows).
+-- Returns: { health, accuracy, endurance, power, speed, cost } or nil, "unknown part"
+function compare(found, worn)
+  local function side(x)
+    local t = x
+    if type(x) == "string" then t = part_def(x) end
+    if type(t) ~= "table" or type(t.id) ~= "string" or part_def(t.id) == nil then
+      return nil
+    end
+    return t
+  end
+  local f, w = side(found), side(worn)
+  if f == nil or w == nil then return nil, "unknown part" end
+  local fd, wd = part_def(f.id), part_def(w.id)
+  local function stat(t, d, k) return t[k] or d[k] or 0 end
+  return {
+    health = (f.max_health or f.health or fd.health or 0)
+           - (w.max_health or w.health or wd.health or 0),
+    accuracy = stat(f, fd, "accuracy") - stat(w, wd, "accuracy"),
+    endurance = stat(f, fd, "endurance") - stat(w, wd, "endurance"),
+    power = stat(f, fd, "power") - stat(w, wd, "power"),
+    speed = stat(f, fd, "speed") - stat(w, wd, "speed"),
+    cost = part_cost(fd) - part_cost(wd),
+  }
+end
+
+-- The found-parts record: every part id the run has ever held, unique, in
+-- first-found order. A plain table the save can keep; ids only, never stats.
+-- Returns: list of ids (a copy; writing it changes nothing)
+function found_parts(state)
+  return copy(state.found or {})
 end
