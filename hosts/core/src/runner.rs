@@ -16,6 +16,10 @@ use crate::sprites::Sprites;
 pub const REVEAL_HOLD: Duration = Duration::from_millis(70);
 /// How often dev mode looks for a changed `reload` file while no button is pressed.
 pub const RELOAD_POLL: Duration = Duration::from_millis(200);
+/// How long A is held before it starts to repeat on a screen that asks for `hold`.
+pub const HOLD_DELAY: Duration = Duration::from_millis(400);
+/// The time between repeats after that.
+pub const HOLD_EVERY: Duration = Duration::from_millis(150);
 
 /// What happened while the loop waited.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,6 +40,10 @@ pub trait Front {
     /// The next press. With `wait`, `Idle` once that long passes without one;
     /// without it, blocks.
     fn next(&mut self, wait: Option<Duration>) -> io::Result<Event>;
+    /// Whether A is down now, as far as the presses and releases read say.
+    fn confirm_held(&mut self) -> bool {
+        false
+    }
 }
 
 /// The reveal steps owed before `view` settles: all of them for a new figure,
@@ -94,6 +102,9 @@ pub fn play(
     let mut figure = None;
     // Only dev mode wakes without a button.
     let wait = host.is_dev().then_some(RELOAD_POLL);
+    // When a held A is next due. Only a real press on a screen that asks for
+    // `hold` sets it, so a repeat never carries on past a screen that does not.
+    let mut repeat: Option<Instant> = None;
     loop {
         host.refresh()?;
         // Presses made during a reveal wait for the loop to ask for them.
@@ -113,15 +124,39 @@ pub fn play(
         // is not waited on: it is given a tick whenever no press is waiting.
         loop {
             let busy = host.wants_tick();
-            match front.next(if busy { Some(Duration::ZERO) } else { wait })? {
+            if !(host.wants_hold() && front.confirm_held()) {
+                repeat = None;
+            }
+            let due = repeat.map(|at| at.saturating_duration_since(Instant::now()));
+            let patience = if busy {
+                Some(Duration::ZERO)
+            } else {
+                match (due, wait) {
+                    (Some(due), Some(wait)) => Some(due.min(wait)),
+                    (due, wait) => due.or(wait),
+                }
+            };
+            match front.next(patience)? {
                 Event::Pressed(intent) => {
+                    let holds = host.wants_hold();
                     if !host.apply(intent)? {
                         println!("quit");
                         return Ok(());
                     }
+                    if intent == Intent::Confirm {
+                        repeat = holds.then(|| Instant::now() + HOLD_DELAY);
+                    }
                     break;
                 }
                 Event::Idle => {
+                    if repeat.is_some_and(|at| Instant::now() >= at) && front.confirm_held() {
+                        if !host.apply(Intent::Confirm)? {
+                            println!("quit");
+                            return Ok(());
+                        }
+                        repeat = Some(Instant::now() + HOLD_EVERY);
+                        break;
+                    }
                     if host.poll() {
                         break;
                     }

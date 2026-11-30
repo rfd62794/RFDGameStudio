@@ -206,6 +206,9 @@ pub struct View {
     /// The screen has work it can do a piece at a time: it asks to be sent
     /// `tick` while no button is waiting.
     pub tick: bool,
+    /// Holding A plays on: the host repeats `confirm` while it is down. Absent on
+    /// any screen where a choice matters.
+    pub hold: bool,
     /// The look the screen is drawn with: `pocket` for boxed text and a pixel
     /// cursor; absent or nil keeps the plain one. Any other name is an error.
     pub skin: Skin,
@@ -370,6 +373,7 @@ impl Session {
             actions: strings(&t, "actions")?,
             focus: t.get("focus")?,
             tick: t.get::<Option<bool>>("tick")?.unwrap_or(false),
+            hold: t.get::<Option<bool>>("hold")?.unwrap_or(false),
             backdrop: t.get("backdrop")?,
             menu: menu_rows.as_ref().map(menu).transpose()?,
             prompt: t.get("prompt")?,

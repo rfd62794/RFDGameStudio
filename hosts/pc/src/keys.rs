@@ -61,6 +61,11 @@ impl Presses {
         self.held.clear();
     }
 
+    /// Whether a key that means `intent` is down.
+    pub fn held(&self, intent: Intent) -> bool {
+        self.held.iter().any(|key| self.map.get(key) == Some(&intent))
+    }
+
     /// Whether no press is waiting.
     pub fn is_empty(&self) -> bool {
         self.waiting.is_empty()

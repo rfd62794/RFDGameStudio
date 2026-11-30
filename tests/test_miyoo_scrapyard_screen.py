@@ -665,13 +665,28 @@ def test_home_drops_the_run_and_returns_to_the_menu():
     assert not s.view().home
 
 
+def test_holding_a_plays_on_through_talk_and_fights_only():
+    s = Screen(at="title")
+    assert not s.view().hold
+    s.press("confirm", "confirm")
+    seen = {}
+    for _ in range(400):
+        seen[s.mode] = bool(s.view().hold)
+        if s.mode in ("salvage", "lost", "cleared", "champion"):
+            break
+        s.press("confirm")
+    assert seen.get("talk") and seen.get("menu") and seen.get("events"), seen
+    assert not any(seen.get(mode) for mode in ("ladders", "howto", "salvage", "lost", "cleared"))
+    assert not s.view().hold, "the choice after a fight is never held through"
+
+
 def test_the_credits_page_lists_and_returns():
     s = Screen(at="title")
     s.press("confirm", "focus_up", "confirm")
     assert s.mode == "credits"
     assert s.message == "Chimera Mech Scrap Crawl"
-    assert list(s.lines) == ["RFD Game Studio", "Built with Claude and Devin",
-                           "Pixel font: font8x8", "Thanks for playing!"]
+    assert list(s.lines) == ["Designer: Robert Dugger", "Engineers: Claude & Devin",
+                             "RFD Game Studio", "Thanks for playing!"]
     s.press("cancel")
     assert s.mode == "title" and s.view().menu.focus == 4
     s.press("confirm")

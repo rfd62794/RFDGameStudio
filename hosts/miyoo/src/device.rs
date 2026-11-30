@@ -11,7 +11,7 @@ use host_core::present::{chosen, Copier, Geometry, Method, Screen, Times};
 use host_core::render::{Canvas, HEIGHT, WIDTH};
 use host_core::runner::{Event, Front};
 
-use crate::keys::{from_key, pressed_key};
+use crate::keys::{from_key, key_event, pressed_key};
 
 const FBIOGET_VSCREENINFO: u32 = 0x4600;
 const FBIOGET_FSCREENINFO: u32 = 0x4602;
@@ -176,12 +176,17 @@ impl Drop for Framebuffer {
 
 pub struct Buttons {
     file: File,
+    /// Whether A is down, from the presses and releases read so far.
+    confirm_down: bool,
 }
 
 impl Buttons {
     /// The device is not grabbed, so Onion's `keymon` keeps power and volume.
     pub fn open() -> io::Result<Buttons> {
-        Ok(Buttons { file: File::open("/dev/input/event0")? })
+        Ok(Buttons {
+            file: File::open("/dev/input/event0")?,
+            confirm_down: false,
+        })
     }
 
     /// Whether an event can be read within `wait`.
@@ -208,17 +213,33 @@ impl Buttons {
     pub fn next_intent(&mut self, wait: Option<Duration>) -> io::Result<Option<Intent>> {
         let size = std::mem::size_of::<libc::input_event>();
         let mut record = vec![0u8; size];
+        // One deadline, so that releases and the system's repeats do not stretch
+        // the wait.
+        let deadline = wait.map(|wait| Instant::now() + wait);
         loop {
-            if let Some(wait) = wait {
-                if !self.ready(wait)? {
+            if let Some(deadline) = deadline {
+                if !self.ready(deadline.saturating_duration_since(Instant::now()))? {
                     return Ok(None);
                 }
             }
             self.file.read_exact(&mut record)?;
+            if let Some((code, value)) = key_event(&record) {
+                if from_key(code) == Some(Intent::Confirm) {
+                    self.confirm_down = value != 0;
+                }
+            }
             if let Some(intent) = pressed_key(&record).and_then(from_key) {
                 return Ok(Some(intent));
             }
+            // An event that is no press must not keep a wait that is over alive.
+            if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
+                return Ok(None);
+            }
         }
+    }
+
+    pub fn confirm_held(&self) -> bool {
+        self.confirm_down
     }
 }
 
@@ -253,6 +274,10 @@ impl Front for Device {
             Some(intent) => Event::Pressed(intent),
             None => Event::Idle,
         })
+    }
+
+    fn confirm_held(&mut self) -> bool {
+        self.buttons.confirm_held()
     }
 }
 

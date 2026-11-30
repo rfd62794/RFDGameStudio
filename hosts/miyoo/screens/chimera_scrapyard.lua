@@ -260,14 +260,16 @@ local CROWD_Y = 270
 -- The credits page's lines.
 local CREDITS = {
   "Chimera Mech Scrap Crawl",
+  "Designer: Robert Dugger",
+  "Engineers: Claude & Devin",
   "RFD Game Studio",
-  "Built with Claude and Devin",
-  "Pixel font: font8x8",
   "Thanks for playing!",
 }
 -- A part's picture id; defined further down, the crowd's bots need it first.
 local picture
 local MENU = { "Fight", "Skill", "Look" }
+-- Where holding A plays on: talk and the fight. Never where a choice matters.
+local HOLD = { talk = true, events = true, menu = true, list = true, targets = true }
 local LOST_MENU = { "Try again", "Ladders", "New robot" }
 local PAGE = 4
 -- The widest line the host writes whole, and the widest title of a grid cell
@@ -1808,6 +1810,7 @@ function screen.view(s)
   view.skin = "pocket"
   -- The two title pages are the only place with no way home to offer.
   if s.mode ~= "title" then view.home = true end
+  view.hold = HOLD[s.mode] == true and not s.inspect
   return view
 end
 

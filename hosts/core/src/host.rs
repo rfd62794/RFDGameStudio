@@ -157,6 +157,12 @@ impl Host {
         self.view.tick && self.pause.is_none() && self.error().is_none()
     }
 
+    /// Whether a held A should repeat: the screen asks for it, and neither the
+    /// pause menu nor an error is over it.
+    pub fn wants_hold(&self) -> bool {
+        self.view.hold && self.pause.is_none() && self.error().is_none()
+    }
+
     /// Gives the screen the time it asked for, as the intent `tick`, which is no
     /// button's and cannot be scripted.
     pub fn tick(&mut self) -> Result<()> {

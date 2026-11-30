@@ -24,6 +24,12 @@ pub fn from_key(code: u16) -> Option<Intent> {
 /// Decodes one Linux `input_event` record and returns the key code of a press.
 /// `record` is 16 bytes on 32-bit ARM and 24 bytes on 64-bit hosts.
 pub fn pressed_key(record: &[u8]) -> Option<u16> {
+    let (code, value) = key_event(record)?;
+    (value == 1).then_some(code)
+}
+
+/// A key's code and what happened to it: 1 press, 0 release, 2 auto-repeat.
+pub fn key_event(record: &[u8]) -> Option<(u16, i32)> {
     if record.len() < 16 {
         return None;
     }
@@ -31,8 +37,8 @@ pub fn pressed_key(record: &[u8]) -> Option<u16> {
     let kind = u16::from_ne_bytes([tail[0], tail[1]]);
     let code = u16::from_ne_bytes([tail[2], tail[3]]);
     let value = i32::from_ne_bytes([tail[4], tail[5], tail[6], tail[7]]);
-    // EV_KEY is 1; value 1 is a press (0 release, 2 auto-repeat).
-    (kind == 1 && value == 1).then_some(code)
+    // EV_KEY is 1.
+    (kind == 1).then_some((code, value))
 }
 
 #[cfg(test)]

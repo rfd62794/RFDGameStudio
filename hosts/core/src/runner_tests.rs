@@ -29,6 +29,8 @@ use Answer::{Say, Touch};
 struct Fake {
     answers: VecDeque<Answer>,
     did: Vec<Did>,
+    /// Whether A is down.
+    held: bool,
 }
 
 impl Fake {
@@ -36,6 +38,7 @@ impl Fake {
         Fake {
             answers: answers.into_iter().collect(),
             did: Vec::new(),
+            held: false,
         }
     }
 
@@ -70,9 +73,18 @@ impl Front for Fake {
         Ok(())
     }
 
+    fn confirm_held(&mut self) -> bool {
+        self.held
+    }
+
     fn next(&mut self, wait: Option<Duration>) -> io::Result<Event> {
         self.did.push(Did::Wait(wait));
         match self.answers.pop_front() {
+            // While A is down, a quiet wait lasts as long as was asked.
+            Some(Say(Event::Idle)) if self.held => {
+                std::thread::sleep(wait.expect("a limit while A is held"));
+                Ok(Event::Idle)
+            }
             Some(Say(event)) => Ok(event),
             Some(Touch(path)) => {
                 std::fs::write(path, "again")?;
@@ -194,4 +206,60 @@ fn a_failing_screen_ends_the_run_with_its_error() {
     let error = play(&mut start(false), &mut Broken, &mut Canvas::new(), &mut times)
         .expect_err("fails");
     assert!(error.to_string().contains("no screen"), "{error}");
+}
+
+/// A screen that counts presses of A and asks for `hold` below four of them.
+fn counting(name: &str) -> Host {
+    let folder = std::env::temp_dir().join(format!("rfd-hold-{name}-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).expect("folder");
+    let screen = r#"
+        local screen = { version = 1 }
+        function screen.new() return { n = 0 } end
+        function screen.handle(s, intent) if intent == "confirm" then s.n = s.n + 1 end end
+        function screen.view(s)
+          return { title = tostring(s.n), status = "", footer = "", actions = {}, focus = 0,
+                   hold = s.n < 4 }
+        end
+        return screen
+    "#;
+    std::fs::write(folder.join("chimera_wilds.lua"), screen).expect("screen");
+    let content = Content {
+        root: miyoo().join("../.."),
+        screens: folder,
+        sprites: miyoo().join("sprites"),
+        game: "chimera_wilds".into(),
+        seed: 2,
+    };
+    Host::start(content, false).expect("starts")
+}
+
+#[test]
+fn holding_a_repeats_it_until_a_screen_stops_asking() {
+    let mut host = counting("repeats");
+    let idle = || Say(Event::Idle);
+    let mut front = Fake::answering([press(Intent::Confirm), idle(), idle(), idle(), CLOSE]);
+    front.held = true;
+    run(&mut host, &mut front);
+    assert_eq!(host.view().title, "4");
+    let waits: Vec<Option<Duration>> = front
+        .did
+        .iter()
+        .filter_map(|did| match did {
+            Did::Wait(wait) => Some(*wait),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(waits.len(), 5, "{waits:?}");
+    assert_eq!((waits[0], waits[4]), (None, None), "{waits:?}");
+    assert!(waits[1].expect("limit") <= HOLD_DELAY && waits[1] > Some(HOLD_EVERY), "{waits:?}");
+    assert!(waits[2..4].iter().all(|w| w.expect("limit") <= HOLD_EVERY), "{waits:?}");
+}
+
+#[test]
+fn a_press_let_go_is_not_repeated() {
+    let mut host = counting("released");
+    let mut front = Fake::answering([press(Intent::Confirm), CLOSE]);
+    run(&mut host, &mut front);
+    assert_eq!(host.view().title, "1");
+    assert_eq!(front.shape().last(), Some(&BLOCK));
 }

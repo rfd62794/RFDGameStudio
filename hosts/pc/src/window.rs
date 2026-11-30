@@ -5,6 +5,7 @@ use std::io;
 use std::thread;
 use std::time::{Duration, Instant};
 
+use host_core::intent::Intent;
 use host_core::present::Times;
 use host_core::render::{Canvas, WIDTH};
 use host_core::runner::{Event, Front};
@@ -112,6 +113,10 @@ impl<S: Surface> Front for Windowed<S> {
             thread::sleep(left.min(REST));
         }
         Ok(())
+    }
+
+    fn confirm_held(&mut self) -> bool {
+        self.presses.held(Intent::Confirm)
     }
 
     fn next(&mut self, wait: Option<Duration>) -> io::Result<Event> {
