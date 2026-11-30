@@ -113,7 +113,7 @@ erring wide is the fail-safe direction). 62 selector tests pass at head.
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-affected-tests-own-base-and-fixtu-b566de |
 | Base branch | main |
@@ -131,4 +131,5 @@ erring wide is the fail-safe direction). 62 selector tests pass at head.
 - 2026-11-30 18:43 · devin-laptop-overseer (delegated) · Review → Blocked — devin-laptop-overseer · CHANGES-NEEDED @11d55a8b (independent review): 3 findings written into the directive's Findings section on main - (1) _candidate_rev local-branch fallback is fail-open/under-testing + branch.<name>.remote ignored; (2) queue test does not isolate candidate (b) under autoSetupMerge; (3) timestamp-first ordering lets origin/main beat a declared base - declared must win. Map row verified: record.py+miyoo screen are real fixture consumers. 62 selector tests pass.; under delegate.envelope; under delegate.envelope
 - 2026-11-30 18:44 · devin-laptop-overseer (delegated) · Blocked → Queued — devin-laptop-overseer · requeue for fix-run on same branch directive/rfdgamestudio-affected-tests-own-base-and-fixtu-b566de @11d55a8b, base main. Directive carries the 3 findings (remote-only bases + honour branch.<name>.remote; --no-track isolation; declared-bases-win policy + deterministic tests).; under delegate.requeue; under delegate.requeue
 - 2026-11-30 18:44 · devin-laptop-overseer (delegated) · Queued → Approved — devin-laptop-overseer · lint override none needed: base main, fix-run on the same branch @11d55a8b; findings section on main carries the spec. Sandbox needs unchanged (3 declared Exec grants); under delegate.band-normal; under delegate.band-normal, delegate.rate-limit
+- 2026-11-30 18:45 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-affected-tests-own-base-and-fixtu-b566de; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8QDK28SE8GFFTJAHTZSW5RS
 <!-- queue:end -->
