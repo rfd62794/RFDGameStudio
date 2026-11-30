@@ -331,7 +331,7 @@ After the fix-run: mail the new head; re-review is short. Keep everything else a
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-rules-queue-directive |
 | Base branch | integration/scrapyard-demo |
@@ -382,4 +382,5 @@ After the fix-run: mail the new head; re-review is short. Keep everything else a
 - 2026-11-30 09:09 · dispatcher · In progress → Approved — dispatch rolled back: flow hard-stopped (stage provision)
 - 2026-11-30 09:14 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8PCXNHP5Y041S8S0DCDVHH1
 - 2026-11-30 09:15 · dispatcher · In progress → Approved — dispatch rolled back: flow hard-stopped (stage provision)
+- 2026-11-30 09:20 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8PD8N1KFAXDT6M1C0TXR74H
 <!-- queue:end -->
