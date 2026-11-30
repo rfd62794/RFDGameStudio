@@ -4,4 +4,4 @@
 # menu. The step-NN.png files beside this one are its frames. Rewrite them with:
 # build.ps1 -UpdateGolden
 seed 151
-script confirm,confirm,confirm,confirm,home,focus_right,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,cancel,focus_right,confirm,cancel,select,tab_next,open_menu,focus_down,focus_down,confirm
+script confirm,confirm,confirm,confirm,home,focus_right,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,cancel,focus_right,confirm,cancel,select,tab_next,open_menu,focus_down,focus_down,confirm

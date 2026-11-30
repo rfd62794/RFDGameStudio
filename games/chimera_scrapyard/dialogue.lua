@@ -196,10 +196,15 @@ function dialogue_pick(sel, ctx)
   return nil
 end
 
+-- Remarks on something that goes on and on, each said once a fight at most.
+local ONCE_A_FIGHT = { same_move = true, long_fight = true }
+
 --- A mid-fight remark: at most one in three turns, so talk never gets in the
 --- way. Remarks come from the situation (or moment) pools only; a story beat
---- never interrupts a fight. ctx.turn is the turn it fell on. Answers the
---- picked talk, or nil when the turn is too soon or nothing may be said.
+--- never interrupts a fight. ctx.turn is the turn it fell on; ctx.spent, when
+--- given, is the fight's set of remarks already made, which this adds to.
+--- Answers the picked talk, or nil when the turn is too soon or nothing may be
+--- said.
 function dialogue_remark(sel, ctx)
   if sel == nil or sel.data == nil then return nil end
   local turn = ctx.turn or 0
@@ -210,8 +215,20 @@ function dialogue_remark(sel, ctx)
   elseif ctx.moment ~= nil then
     bag = pool(sel, "moment", when_set(ctx.moment), ctx, true)
   end
+  if bag and ctx.spent then
+    local open = {}
+    for _, row in ipairs(bag) do
+      if not (ONCE_A_FIGHT[row.when] and ctx.spent[row.id]) then
+        open[#open + 1] = row
+      end
+    end
+    bag = open
+  end
   local talk = bag and draw(sel, bag) or nil
-  if talk then sel.remarked = turn end
+  if talk then
+    sel.remarked = turn
+    if ctx.spent then ctx.spent[talk.id] = true end
+  end
   return talk
 end
 

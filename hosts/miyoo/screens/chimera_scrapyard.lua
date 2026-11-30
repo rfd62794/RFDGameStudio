@@ -248,6 +248,8 @@ local STORY = {
     done = { "Kettle", "We all take turns now!" },
   },
 }
+-- Hints tell where lost things are: off until the lost things can be played.
+local HINTS = false
 -- Keeps the line picks of the three kinds apart.
 local KINDS = { hello = 1, beaten = 2, wins = 3 }
 local TITLE_MENU = { "New game", "Continue", "Gallery", "Credits" }
@@ -453,16 +455,16 @@ local function add_talk(s, list, talk, opts)
   end
 end
 
--- The situation words that fit before a fight: wearing a part the opponent
--- has too, or a whole set of one brand.
-local function wear_situations(s)
-  local theirs = {}
-  for _, part in pairs(s.run.foe and s.run.foe.parts or {}) do
-    theirs[part.id] = true
-  end
+-- The situation words that fit before a fight: wearing an arm taken from the
+-- opponent (the file's words for it speak of an arm), or a whole set of one
+-- brand. A part like one of theirs that was never theirs does not count.
+local function wear_situations(s, name)
   local found, brand, same = {}, nil, true
-  for _, part in pairs(s.run.player.parts) do
-    if theirs[part.id] then found[#found + 1] = "wear_their_part" end
+  for slot, part in pairs(s.run.player.parts) do
+    if (slot == "left_arm" or slot == "right_arm") and part.taken_from == name
+      and found[1] == nil then
+      found[#found + 1] = "wear_their_part"
+    end
     if part.brand == nil then
       same = false
     elseif brand == nil then
@@ -538,7 +540,7 @@ local function greet(s)
       add_talk(s, talk,
         dialogue_pick(s.speech, { who = who, chapter = chapter, beat = "wake" }))
     end
-    local situations = wear_situations(s)
+    local situations = wear_situations(s, name)
     if s.said[lost_key(name)] then
       table.insert(situations, 1, "rematch_after_loss")
     end
@@ -742,6 +744,7 @@ local function climb(s, zone)
   s.met_before = s.record.met[foe_of(s)] == true
   s.hurt_fight, s.low_fight, s.prev_action = nil, nil, nil
   if s.speech then s.speech.remarked = -3 end
+  s.said.remarks = nil
   note_fight(s)
   greet(s)
 end
@@ -1101,7 +1104,9 @@ local function act(s, target)
         end
         add_talk(s, after, dialogue_pick(s.speech, ctx))
         -- Then what the beaten one knows of a lost thing.
-        if won then add_talk(s, after, dialogue_hint(s.speech, { who = who })) end
+        if won and HINTS then
+          add_talk(s, after, dialogue_hint(s.speech, { who = who }))
+        end
       else
         add_said(after, line_of(s, zone, rung, won and "beaten" or "wins"))
       end
@@ -1115,12 +1120,16 @@ local function act(s, target)
   end
   -- A mid-fight remark, at most one in three turns.
   if not over and s.speech and ladder and #s.queue > 0 then
+    -- The fight's remarks so far go with the run's told lines, so they save.
+    local spent = s.said.remarks or {}
     local remark = dialogue_remark(s.speech, {
+      spent = spent,
       who = who,
       chapter = zone_chapter(s, ladder.zone_id),
       situation = situations_of(s, turn.events),
       turn = s.run.turn_no,
     })
+    if remark then s.said.remarks = spent end
     local last = s.queue[#s.queue]
     for _, page in ipairs(dialogue_pages(s.speech, remark)) do
       s.queue[#s.queue + 1] = { who = page.name, lines = page.lines, event = last.event }
@@ -1393,6 +1402,9 @@ function handlers.salvage(s, intent)
     local slot = slots[s.pick]
     local id = status(s.run, "foe").parts[slot].id
     if not change(s, salvage(s.run, slot)) then return end
+    -- The part, the last into the bag, remembers whose it was wherever it goes.
+    local bag = s.run.bag.items
+    bag[#bag].taken_from = foe_of(s)
     s.record.collected[id] = true
     s.record.discovered[id] = true
     for _, spare in ipairs(spares(s)) do

@@ -176,26 +176,6 @@ SCRAPYARD_DIALOGUE = {
       who = "handler",
     },
     {
-      chapter = 1,
-      id = "handler.act1_end",
-      kind = "story",
-      once = true,
-      pages = {
-        {
-          "handler",
-          "Look at your hand.",
-          "Where did the remote go?",
-        },
-        {
-          "handler",
-          "I can't see it.",
-          "I can't see any of me.",
-        },
-      },
-      when = "chapter_end",
-      who = "handler",
-    },
-    {
       id = "handler.core_open.1",
       kind = "situation",
       pages = {
@@ -1414,6 +1394,26 @@ SCRAPYARD_DIALOGUE = {
       },
       when = "chapter_end",
       who = "junk_queen",
+    },
+    {
+      chapter = 1,
+      id = "handler.act1_end",
+      kind = "story",
+      once = true,
+      pages = {
+        {
+          "handler",
+          "Look at your hand.",
+          "Where did the remote go?",
+        },
+        {
+          "handler",
+          "I can't see it.",
+          "I can't see any of me.",
+        },
+      },
+      when = "chapter_end",
+      who = "handler",
     },
     {
       id = "junk_queen.talk",

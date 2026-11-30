@@ -68,9 +68,6 @@ talks:
              [handler, "...Did we ask?"]]}
   - {id: handler.core_low.1, who: handler, kind: situation, when: your_core_low,
      pages: [[handler, "Stay with me.", "I lost someone this way."]]}
-  - {id: handler.act1_end, who: handler, kind: story, when: chapter_end, chapter: 1, once: true,
-     pages: [[handler, "Look at your hand.", "Where did the remote go?"],
-             [handler, "I can't see it.", "I can't see any of me."]]}
   - {id: handler.core_open.1, who: handler, kind: situation, when: your_core_open,
      pages: [[handler, "Your middle is open.", "Cover it. Please."]]}
   - {id: handler.broke_yours.1, who: handler, kind: situation, when: they_broke_yours,
@@ -282,6 +279,9 @@ talks:
      pages: [[junk_queen, "Little walker, who steers you?"],
              [handler, "I do. I have the remote."],
              [junk_queen, "I see no one beside you."]]}
+  - {id: handler.act1_end, who: handler, kind: story, when: chapter_end, chapter: 1, once: true,
+     pages: [[handler, "Look at your hand.", "Where did the remote go?"],
+             [handler, "I can't see it.", "I can't see any of me."]]}
   - {id: junk_queen.talk, who: junk_queen, kind: character, when: talk,
      pages: [[junk_queen, "Forty-one spoons.", "I polish them on Sundays.", "I have to decide it is Sunday."]]}
 

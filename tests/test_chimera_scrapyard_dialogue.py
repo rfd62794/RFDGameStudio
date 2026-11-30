@@ -201,6 +201,24 @@ def test_a_mid_fight_remark_comes_at_most_once_in_three_turns(game):
     assert fell == [1, 4, 7, 10, 13, 16, 19]
 
 
+@pytest.mark.parametrize("who, when", [("wobble", "same_move"), ("clank", "long_fight")])
+def test_a_remark_on_what_goes_on_is_made_once_a_fight(game, who, when):
+    sel = selector(game)
+    spent = game.table_from({})
+    said = []
+    for turn in range(1, 50):
+        ctx = game.table_from({"who": who, "chapter": 1, "turn": turn, "situation": when})
+        ctx.spent = spent
+        talk = game.globals().dialogue_remark(sel, ctx)
+        if talk is not None:
+            said.append(talk.id)
+    assert said and len(said) == len(set(said)), said
+    # The next fight starts with nothing spent.
+    ctx = game.table_from({"who": who, "chapter": 1, "turn": 99, "situation": when})
+    ctx.spent = game.table_from({})
+    assert game.globals().dialogue_remark(sel, ctx).id in said
+
+
 def test_a_story_beat_never_interrupts_a_fight(game):
     sel = selector(game)
     assert pick(game, sel, "dialogue_remark", who="wobble", chapter=1, turn=1,

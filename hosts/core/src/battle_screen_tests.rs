@@ -468,10 +468,10 @@ fn a_win_offers_a_part_and_goes_on_to_the_next_rival() {
     let session = session();
     let ids = &mixes()[0];
     // The first win ever is the Handler's to speak to; the next has the rival's
-    // own word. Each ends with what the rival knows of a lost thing.
+    // own word.
     let spoken_after: [&[&str]; 2] = [
-        &["Good. Take what you need.", "...Did we ask?", "Clank's clapper fell at night."],
-        &["That's all right.", "She waits for post."],
+        &["Good. Take what you need.", "...Did we ask?"],
+        &["That's all right."],
     ];
     for (choice, words) in ["confirm", "cancel"].into_iter().zip(spoken_after) {
         nearly_won(&session, ids);

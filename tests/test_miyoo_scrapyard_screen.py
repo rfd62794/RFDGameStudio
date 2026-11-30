@@ -371,9 +371,8 @@ def test_the_end_says_the_turn_limit_and_names_no_skill_you_cannot_pick(s):
         "{ { type = 'fight_over', result = 'won', reason = 'turn_limit', turn = 60, unlocked = { 'reboot' } } }"
     )
     assert said[0] == "Time is up. YOU WIN!"
-    # The first win's two pages, then the hint the beaten one tells.
-    assert said[1:] == ["Good. Take what you need.", "...Did we ask?",
-                        "Clank's clapper fell at night."]
+    # The first win's two pages, and no hint of a lost thing.
+    assert said[1:] == ["Good. Take what you need.", "...Did we ask?"]
 
 
 def test_a_real_last_hit_wins_and_offers_a_part(s):
@@ -385,9 +384,8 @@ def test_a_real_last_hit_wins_and_offers_a_part(s):
         said = s.read_events()
         if s.run("return s.run.phase") == "won":
             break
-    assert said[-4] == "YOU WIN!"
-    assert said[-3:] == ["Good. Take what you need.", "...Did we ask?",
-                         "Clank's clapper fell at night."]
+    assert said[-3] == "YOU WIN!"
+    assert said[-2:] == ["Good. Take what you need.", "...Did we ask?"]
     assert s.message == "YOU WIN! Take a part?"
 
 
@@ -1898,10 +1896,10 @@ def test_a_covered_ladder_says_none_of_the_screens_story_or_hellos():
         s.press("confirm")
     assert s.mode == "cleared"
     assert old.isdisjoint(line for _, line in told), told
-    # The chapter ends with the Handler's words and then the Queen's.
+    # The chapter ends with the Queen's question and then what the Handler finds.
     assert [line for _, line in told][-5:] == [
-        "Look at your hand.", "I can't see it.", "Little walker, who steers you?",
-        "I do. I have the remote.", "I see no one beside you."]
+        "Little walker, who steers you?", "I do. I have the remote.",
+        "I see no one beside you.", "Look at your hand.", "I can't see it."]
 
 
 def test_a_remark_is_told_after_the_turn_and_not_again_at_once(s):
@@ -1936,3 +1934,74 @@ def test_a_reload_keeps_what_was_heard_bound_to_the_record():
     new = old.screen.new(table(files.data, recursive=True), table(files.ui, recursive=True))
     old.screen.restore(new, old.state)
     assert old.lua.eval("function(s) return s.speech.heard == s.record.heard end")(new)
+
+
+def test_the_same_move_is_remarked_on_once_in_a_fight(s):
+    said = []
+    for turn in range(1, 31):
+        s.run(f"s.run.turn_no = {turn}")
+        said += s.tell("{ { type = 'miss', side = 'player' } }")
+        assert s.mode == "menu"
+    assert said.count("Same move again.") == 1
+    assert s.run("return s.said.remarks['handler.same_move.1']") is True
+    # It goes with the saved run, so going on does not say it again.
+    later = Screen("lua54", at="title", saved=dict(s.view().save))
+    later.press("confirm", "confirm")
+    assert later.run("return s.said.remarks['handler.same_move.1']") is True
+    # The next fight starts afresh.
+    s.run("s.run.phase = 'won'; s.mode, s.cursor = 'camp', 1")
+    s.press("confirm")
+    assert s.run("return s.said.remarks") is None
+
+
+def _wobble_a_third_time(s):
+    """Wobble's two meetings heard, and the first ladder climbed afresh."""
+    s.run("s.record.heard['wobble.meet'] = true; s.record.heard['wobble.trust'] = true")
+    s.run("s.pick = 1")
+    s.press("confirm")
+    assert s.view().battle.theirs.owner == "Wobble 1/4"
+    said = [line for _, lines in _opening(s) for line in lines]
+    assert said, "Wobble says something"
+    return said
+
+
+def test_an_untouched_robot_is_not_told_it_wears_the_rivals_arm():
+    s = Screen("lua54", at="title")
+    _to_ladders(s)
+    s.run("for _, p in pairs(rung_foe(s.run, 'rust_yard', 1).parts) do"
+          " if p.slot == 'left_arm' or p.slot == 'right_arm' then"
+          " s.run.player.parts[p.slot] = p end end")
+    assert "That was my arm." not in _wobble_a_third_time(s)
+
+
+@pytest.mark.parametrize("slot, told", [("left_arm", True), ("right_arm", True), ("head", False)])
+def test_only_an_arm_taken_from_the_rival_and_worn_is_theirs(slot, told):
+    s = Screen("lua54")
+    s.run("s.run.phase = 'won'; s.mode, s.pick = 'salvage', 1")
+    at = s.run(f"for i, slot in ipairs(fight_status(s.run).salvageable) do"
+               f" if slot == '{slot}' then return i end end")
+    s.run(f"s.pick = {at}")
+    s.press("confirm")
+    assert s.run("return s.offer ~= nil")
+    s.run("s.choice = 1")
+    s.press("confirm")
+    s.hear()
+    assert s.run(f"return s.run.player.parts.{slot}.taken_from") == "Wobble"
+    s.run("s.run.phase, s.run.ladder = 'idle', nil; s.mode, s.jobs = 'ladders', {}")
+    assert ("That was my arm." in _wobble_a_third_time(s)) is told
+
+
+def test_a_win_tells_no_hint_of_a_lost_thing():
+    s = Screen("lua54")
+    s.run("s.record.heard['handler.first_win'] = true")
+    s.run("s.run.foe.core = 1; s.run.player.core = 999; s.run.player.core_max = 999")
+    said = []
+    for _ in range(200):
+        if s.mode == "salvage":
+            break
+        s.press("confirm")
+        if s.mode == "events" and s.speaker:
+            said.append(s.message)
+    assert s.mode == "salvage"
+    assert "Clank's clapper fell at night." not in said, said
+    assert not s.run("return s.record.heard['hint.clank']")
