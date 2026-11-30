@@ -41,6 +41,15 @@ moment / character / theme; `when` carries the situation/moment tags; `once`
 marks story beats played a single time. `lore.yaml` is area/theme text — treat
 as optional input the selector may draw theme lines from.
 
+Story-rework constraints (Robert via laptop #825678, design
+`Scrapyard_All_Ages_Story_Rework_Design.md` @`29945ded` — wins over earlier
+story designs): leave room for talks limited to **before or after a story
+point** (`when` may need such bounds later); a **hint needs a second speaker
+when its first speaker is gone** (Act-2 sacrifice means hints must survive a
+missing `who`); and **do NOT add the story loss to the merged lasting
+record** — it may belong to the save instead; Robert has not decided. Build
+none of the story itself.
+
 ## Stop rules
 
 - **No story text.** If a needed line is missing for a situation/moment the
