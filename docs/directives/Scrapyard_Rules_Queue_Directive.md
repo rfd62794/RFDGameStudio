@@ -60,11 +60,12 @@ Characters_and_Dialogue, Combat_Tutorial_and_Exchanges) give detail. All are
 `docs/design/Scrapyard_*_Design.md`. The world map is a DRAFT: counts are for the balance tool to test.
 No story text beyond what those docs already publish.
 
-**RUN ORDER: 1, 2, 3, 10, 11, 12, 14, 15, 16, 13, 4, 5, 6, 7, 8, 9.** Slice 1 is DONE and merged on
-integration (done @8b042079).
+**RUN ORDER: 1, 2, 3, 2b, 10, 11, 12, 14, 15, 16, 13, 4, 5, 6, 7, 8, 9.** Slices 1, 2 and 3 are DONE and merged on
+integration (done @8b042079, @7b896551, @c9710f4e). 2b was added 2026-11-30 after the slice-3 review
+(hometower #822762): signature tuning before slice 12 re-records the baseline.
 
 **Slice selection (the SAME directive is re-dispatched for each next slice):** the slice for this run
-is the FIRST slice in the RUN ORDER above (1, 2, 3, 10, 11, 12, 14, 15, 16, 13, 4, 5, 6, 7, 8, 9), whose branch `directive/scrapyard-rq-<n>-*` does not yet exist on
+is the FIRST slice in the RUN ORDER above (1, 2, 3, 2b, 10, 11, 12, 14, 15, 16, 13, 4, 5, 6, 7, 8, 9), whose branch `directive/scrapyard-rq-<n>-*` does not yet exist on
 the remote AND whose result is not yet on the base (`integration/scrapyard-demo`). Run exactly that
 one, then stop. If every slice is done, write "all slices done" and stop. If a slice branch exists but
 is not on the base, the overseer is still reviewing it: STOP and say which one.
@@ -90,6 +91,15 @@ state in and state out. *Carried nits from the slice-1 review (fix here, with te
 checks duplicate-part ownership (the same part twice only if owned twice); (b) normalise the stale `slot`
 field on a part after a side swap; (c) tighten the "three copies" refusal test so it fails on a wrong
 reason or count, not merely on any refusal.
+
+**2b. `rq-2b-signature-tuning`: move the median turns-per-fight toward 10 to 12.** Data only:
+lower signature `uses` counts or raise signature power in `data.yaml` so fights end sooner. Slice 2
+showed basics only fix the post-exhaustion tail; the median (about 15 turns, aim 10 to 12) needs
+the signatures themselves tuned. Report the balance numbers before and after
+(`python -m studio.balance_check --seed 1 --sample 20` shape as slice 2 used). Constraints: the
+starter risk labels must stay Low/Moderate/High; `test_affordable_builds_stay_under_win_rate_ceilings`
+must still pass (run it); the pinned fixture and foe rungs/strengths stay untouched. Keep it small —
+one knob, honest numbers.
 
 **4. `rq-4-set-skills`: set and combo skills.** Skills carry `requires` (a brand set count, or named
 slot or part combos). A skill is lost the moment a qualifying part breaks. The existing four skills
