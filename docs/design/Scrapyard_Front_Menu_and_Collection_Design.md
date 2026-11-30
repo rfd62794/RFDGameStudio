@@ -38,6 +38,29 @@ grown-up action that asks twice.
   ladder wearing a full set, clear all ordinary ladders, reach a percentage.
 - Rewards: secret characters and alternate skin packs. Skins change looks only.
 
+## Credits
+
+Designer: Robert Dugger. Engineers: Claude & Devin.
+
+## Fight stages
+
+Fights happen in places, each with its own picture, in the spirit of classic arcade fighters. All
+designs are original: no franchise stages, names or look-alikes.
+
+| Ladder | Stages (the boss has the last) |
+|---|---|
+| Rust Yard | Crane Dock, Scrap Market, Junk Throne |
+| Cold Storage | Freezer Dock, Icicle Vault, Frost Hall |
+| Slag Row | Foundry Floor, Molten Bridge, The Big Forge |
+| Secret ladders | their own stages |
+
+- Drawn by code, 320 x 240 shown at 2x, from a script in the repository.
+- Same ground line under the fighters on every stage; the middle stays calm and darker than the
+  fighters so they read clearly. Words and boxes keep their places.
+- The stage comes from the run seed and fight number, never the same twice in a row.
+- A stage seen is part of the lasting record and shows on the Areas page.
+- Later, with the animation timer: small moving details.
+
 ## Who builds what
 
 | Part | Layer |
@@ -53,6 +76,8 @@ grown-up action that asks twice.
 3. Discovery states, characters met, areas, percentage.
 4. Sequential area unlocks.
 5. Secret ladders, secret characters, skin packs.
+
+Fight stages need no saving: they follow step 1 as their own release.
 
 ## Later
 
