@@ -78,12 +78,13 @@ on pushes to `main`, `-MergeCheck`, `-Full`, `CHECK_FULL=1`, and whenever the se
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | - |
-| Base branch | - |
+| Base branch | main |
 
 **Status log**
 - 2026-11-30 12:38 · devin-overseer (delegated) · none → Draft — Narrow-testing slice 1 per Robert #826903: own-base affected selection + save-fixture map rows. Base main.; under delegate.envelope
 - 2026-11-30 12:38 · devin-overseer (delegated) · Draft → Queued — Queued per Robert #826903 narrow-testing slice 1 (start when memory allows). Base main.; under delegate.envelope
+- 2026-11-30 12:39 · devin-overseer (delegated) · Queued → Approved — lint override: cited-path warnings expected: tests/test_chimera_scrapyard_record.py and the v2/v3 save fixtures live on integration/scrapyard-demo, not main - the directive names them as consumers to verify, which is the point of the map-row work; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 <!-- queue:end -->
