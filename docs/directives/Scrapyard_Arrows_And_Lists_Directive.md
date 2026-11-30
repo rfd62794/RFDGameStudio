@@ -41,12 +41,14 @@ Head sha, test result lines, files changed, golden frames that differ (with reas
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-arrows-and-lists-directive |
 | Base branch | directive/scrapyard-pocket-play |
+| Base commit | 72bd00ffcc5220fb96eccafb57d5bcc1b508bdeb |
 
 **Status log**
 - 2026-11-30 03:53 · devin-overseer (delegated) · Draft → Queued — overnight chain step 3: arrows/page-count/vertical-lists per design section 5, based on saves result (pocket-play@72bd00ff). Queued for approve+dispatch.; under delegate.envelope
 - 2026-11-30 03:56 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base directive/scrapyard-pocket-play carries hosts/miyoo screens+goldens, SAVE v1, and the directive itself is on main; handheld work not on main yet (same class as prior base-branched approvals). Overnight chain step 3; sandbox needs declared (4 Exec grants, agent reports golden diffs for controller regen).; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
+- 2026-11-30 03:56 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-arrows-and-lists-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8NTQ7WWKBKAMH3SARG68EQ9
 <!-- queue:end -->
