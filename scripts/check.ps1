@@ -62,8 +62,13 @@ $SelectiveMode = $false
 if ($Affected -and -not ($Full -or $MergeCheck -or $env:CHECK_FULL -eq "1")) {
     $selJson = & uv run --no-sync python (Join-Path $PSScriptRoot "affected_tests.py") --json --head $AffectedHead
     $selRc = $LASTEXITCODE
+    $sel = $null
     if ($selRc -eq 0) {
-        $sel = ($selJson -join "`n") | ConvertFrom-Json
+        try { $sel = ($selJson -join "`n") | ConvertFrom-Json } catch { $sel = $null }
+    }
+    # Fail closed (mirrors stage_decision in affected_tests.py): unparseable output, or a
+    # selection with no pytest and no vitest file (e.g. cargo only), means FULL.
+    if ($selRc -eq 0 -and $null -ne $sel -and $sel.mode -eq "selective" -and (@($sel.pytest).Count + @($sel.vitest).Count) -gt 0) {
         $SelectiveMode = $true
         $PytestFiles = @($sel.pytest)
         $VitestFiles = @($sel.vitest)

@@ -243,3 +243,130 @@ def test_real_map_parses():
     cfg, problem = at.load_map(REPO, None)
     assert problem is None
     assert cfg["rows"] and cfg["full_triggers"]
+
+
+# ---- review fixes: glob loaders, ?raw, fail-closed runner, renames, scanners ----
+
+def _add(repo, files):
+    for rel, body in files.items():
+        p = repo / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(body, encoding="utf-8")
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+
+
+GLOB_FILES = {
+    "ts/src/games/registry.ts": (
+        "export const R = import.meta.glob<{ default: unknown }>(\n"
+        "  ['./*/config.ts', '!./skipme/config.ts'],\n  { eager: true });\n"
+    ),
+    "ts/src/games/ledger/config.ts": "export default {};\n",
+    "ts/src/games/skipme/config.ts": "export default {};\n",
+    "ts/tests/test_arcade_manifest.ts": "import { R } from '../src/games/registry';\n",
+    "ts/tests/test_arcade_manifest_counts.ts": "import { R } from '../src/games/registry';\n",
+    "ts/tests/test_unrelated.ts": "export {};\n",
+}
+
+
+def test_glob_loaded_file_selects_tests_importing_the_loader(repo):
+    """The ledger/config.ts repro: only registry.ts reaches it, via import.meta.glob."""
+    _add(repo, GLOB_FILES)
+    r = run(repo, ["ts/src/games/ledger/config.ts"])
+    assert r.mode == "selective"
+    assert {"ts/tests/test_arcade_manifest.ts", "ts/tests/test_arcade_manifest_counts.ts"} <= r.vitest
+    assert "ts/tests/test_unrelated.ts" not in r.vitest
+
+
+def test_negated_glob_entry_is_not_followed(repo):
+    _add(repo, GLOB_FILES)
+    # skipme is excluded from the glob, so nothing imports it: unmapped => FULL
+    assert run(repo, ["ts/src/games/skipme/config.ts"]).mode == "full"
+
+
+def test_raw_query_import_is_an_edge(repo):
+    _add(repo, {
+        "ts/src/data/prices.yaml": "a: 1\n",
+        "ts/src/loader.ts": "import raw from './data/prices.yaml?raw';\nexport default raw;\n",
+        "ts/tests/test_loader.ts": "import l from '../src/loader';\n",
+    })
+    r = run(repo, ["ts/src/data/prices.yaml"])
+    assert r.mode == "selective" and r.vitest == {"ts/tests/test_loader.ts"}
+
+
+def test_glob_with_braces_and_lua_assets(repo):
+    _add(repo, {
+        "games/shoal/a.lua": "x\n",
+        "ts/src/engine_loader.ts": "export const L = import.meta.glob('../../games/{shoal,other}/*.lua', { query: '?raw' });\n",
+        "ts/tests/test_loader2.ts": "import { L } from '../src/engine_loader';\n",
+    })
+    r = run(repo, ["games/shoal/a.lua"])
+    assert "ts/tests/test_loader2.ts" in r.vitest
+
+
+def test_dynamic_glob_loader_makes_its_folder_full(repo):
+    _add(repo, {
+        "ts/src/dyn/loader.ts": "const p = './x/*.ts';\nexport const M = import.meta.glob(p);\n",
+        "ts/src/dyn/x/a.ts": "export {};\n",
+        "ts/tests/test_dyn.ts": "import '../src/dyn/loader';\n",
+    })
+    r = run(repo, ["ts/src/dyn/x/a.ts"])
+    assert r.mode == "full" and "non-literal" in r.reasons["ts/src/dyn/x/a.ts"]
+
+
+def test_game_change_adds_all_games_scanners(repo):
+    _add(repo, {"tests/test_multi_return_detector.py": "pass\n", "tests/test_registry_files.py": "pass\n"})
+    r = run(repo, ["games/shoal/logic.lua"], extra={
+        "game_always_tests": ["tests/test_multi_return_detector*.py", "tests/test_registry_files*.py"]})
+    assert r.mode == "selective"
+    assert {"tests/test_multi_return_detector.py", "tests/test_registry_files.py"} <= r.pytest
+
+
+def test_scanners_alone_do_not_place_an_untested_game(repo):
+    _add(repo, {"tests/test_registry_files.py": "pass\n"})
+    r = run(repo, ["games/orphan/logic.lua"], extra={"game_always_tests": ["tests/test_registry_files*.py"]})
+    assert r.mode == "full"
+
+
+def test_per_game_vite_config_is_full_and_scanners_configured():
+    cfg, _ = at.load_map(REPO, None)
+    assert at.Globs(cfg["full_triggers"])("ts/vite.shoal.config.ts")
+    assert cfg["game_always_tests"]
+
+
+def test_renames_count_both_paths(tmp_path):
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "config", "user.email", "t@t"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "config", "user.name", "t"], cwd=tmp_path, check=True)
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg/old_name.py").write_text("X = 1\n" * 20)
+    subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "commit", "-qm", "a"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "mv", "pkg/old_name.py", "pkg/new_name.py"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "commit", "-qm", "b"], cwd=tmp_path, check=True)
+    files = at.changed_files(tmp_path, "HEAD~1", "HEAD", False)
+    assert files == ["pkg/new_name.py", "pkg/old_name.py"]
+
+
+def test_stage_decision_fails_closed():
+    sel = json.dumps({"mode": "selective", "pytest": ["tests/test_a.py"], "vitest": [], "cargo": []})
+    assert at.stage_decision(0, sel)[0] == "selective"
+    assert at.stage_decision(20, "")[0] == "none"
+    assert at.stage_decision(10, sel)[0] == "full"
+    assert at.stage_decision(1, "")[0] == "full"
+    assert at.stage_decision(0, "not json")[0] == "full"
+    assert at.stage_decision(0, "")[0] == "full"
+    cargo_only = json.dumps({"mode": "selective", "pytest": [], "vitest": [], "cargo": ["c"]})
+    assert at.stage_decision(0, cargo_only)[0] == "full"
+    assert at.stage_decision(0, json.dumps({"mode": "full"}))[0] == "full"
+
+
+def test_check_ps1_has_the_same_fail_closed_guard():
+    text = (REPO / "scripts" / "check.ps1").read_text(encoding="utf-8")
+    assert "catch { $sel = $null }" in text
+    assert "$null -ne $sel" in text and '$sel.mode -eq "selective"' in text
+    assert "@($sel.pytest).Count + @($sel.vitest).Count) -gt 0" in text
+
+
+def test_merge_enforcement_hook_exists_and_runs_full():
+    hook = (REPO / ".githooks" / "pre-merge-commit").read_text(encoding="utf-8")
+    assert "-MergeCheck" in hook and "main|master" in hook and "--no-verify" in hook

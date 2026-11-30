@@ -59,11 +59,14 @@ DEFAULTS = {
         "**/vitest.config.*", "**/vitest.workspace.*", "ts/vite.config.*",
         "**/affected_tests.py", "**/affected_map.json", "**/affected_map.yaml",
     ],
+    "game_always_tests": [],
     "rows": [],
 }
 
 _GENERIC_BASENAMES = {"__init__.py", "index.ts", "index.tsx", "index.js", "package.json"}
 _TS_EXT = (".ts", ".tsx", ".js", ".jsx", ".mjs")
+_GLOB_CALL = re.compile(r"import\.meta\.glob\s*(?:<[^()]*?>)?\s*\(")
+_QUOTED = re.compile(r"""(['"`])((?:\\.|(?!\1).)*)\1""")
 
 
 # ---------------------------------------------------------------- glob helper
@@ -77,6 +80,14 @@ def _glob_re(pat: str) -> "re.Pattern[str]":
         elif pat.startswith("**", i):
             out.append(".*")
             i += 2
+        elif c == "{":
+            j = pat.find("}", i)
+            if j > i:
+                out.append("(?:" + "|".join(_glob_re(x).pattern[1:-1] for x in pat[i + 1:j].split(",")) + ")")
+                i = j + 1
+                continue
+            out.append(re.escape(c))
+            i += 1
         elif c == "*":
             out.append("[^/]*")
             i += 1
@@ -125,9 +136,9 @@ def repo_root() -> Path:
 def changed_files(root: Path, base: Optional[str], head: str, working_tree: bool) -> List[str]:
     if base is None:
         base = git(root, "merge-base", head, "origin/main").strip()
-    files = set(git(root, "diff", "--name-only", f"{base}...{head}").splitlines())
+    files = set(git(root, "diff", "--name-only", "--no-renames", f"{base}...{head}").splitlines())
     if working_tree:
-        files |= set(git(root, "diff", "--name-only", "HEAD").splitlines())
+        files |= set(git(root, "diff", "--name-only", "--no-renames", "HEAD").splitlines())
         files |= set(git(root, "ls-files", "--others", "--exclude-standard").splitlines())
     return sorted(norm(f) for f in files if f.strip())
 
@@ -151,6 +162,7 @@ class Repo:
         self.ts_tests = sorted(f for f in files if ts_t(f) and not ts_x(f))
         self._py_graph: Optional[Dict[str, Set[str]]] = None
         self._ts_graph: Optional[Dict[str, Set[str]]] = None
+        self.dynamic_loaders: Set[str] = set()
 
     def text(self, f: str) -> str:
         if f not in self._text:
@@ -231,6 +243,7 @@ class Repo:
     def _ts_resolve(self, src: str, spec: str) -> Optional[str]:
         if not spec.startswith("."):
             return None
+        spec = spec.split("?", 1)[0]  # './x.yaml?raw' is an edge to x.yaml
         base = PurePosixPath(src).parent
         parts: List[str] = []
         for seg in (base / spec).parts:
@@ -258,14 +271,63 @@ class Repo:
             if not f.endswith(_TS_EXT) or not f.startswith(roots) or self.ignore(f):
                 continue
             deps = set()
-            for spec in pat.findall(self.text(f)):
+            text = self.text(f)
+            for spec in pat.findall(text):
                 r = self._ts_resolve(f, spec)
                 if r:
                     deps.add(r)
+            for m in _GLOB_CALL.finditer(text):
+                pats = self._glob_patterns(text, m.end())
+                if not pats:
+                    self.dynamic_loaders.add(f)  # cannot resolve statically
+                    continue
+                deps |= self._expand_glob(f, pats)
             deps.discard(f)
             g[f] = deps
         self._ts_graph = g
         return g
+
+    @staticmethod
+    def _glob_patterns(text: str, pos: int) -> List[str]:
+        """String literals of the FIRST argument of an import.meta.glob( call at `pos`.
+        Returns [] when the argument is not made of plain literals (dynamic)."""
+        depth, i, arg = 1, pos, []
+        while i < len(text) and depth:
+            c = text[i]
+            if c in "([{":
+                depth += 1
+            elif c in ")]}":
+                depth -= 1
+            elif c == "," and depth == 1:
+                break
+            arg.append(c)
+            i += 1
+        first = "".join(arg)
+        lits = [m.group(2) for m in _QUOTED.finditer(first)]
+        if re.search(r"[A-Za-z_$]", _QUOTED.sub("", first)) or any("${" in x for x in lits):
+            return []
+        return lits
+
+    def _expand_glob(self, src: str, pats: List[str]) -> Set[str]:
+        base = PurePosixPath(src).parent
+        pos, neg = [], []
+        for pt in pats:
+            negated = pt.startswith("!")
+            pt = pt[1:] if negated else pt
+            if pt.startswith("/"):
+                full = (self.cfg["ts_roots"][0].rstrip("/") + pt) if self.cfg["ts_roots"] else pt[1:]
+            else:
+                parts: List[str] = []
+                for seg in (base / pt).parts:
+                    if seg == "..":
+                        if parts:
+                            parts.pop()
+                    elif seg != ".":
+                        parts.append(seg)
+                full = "/".join(parts)
+            (neg if negated else pos).append(_glob_re(full))
+        return {f for f in self.files
+                if any(r.match(f) for r in pos) and not any(r.match(f) for r in neg)}
 
     def dependents(self, start: str, graph: Dict[str, Set[str]]) -> Set[str]:
         rev: Dict[str, Set[str]] = {}
@@ -357,6 +419,7 @@ def select(root: Path, files: List[str], cfg: dict, map_problem: Optional[str] =
     rows = [(Globs([r["match"]]), r) for r in cfg["rows"]]
     game_globs = [_glob_re(g) for g in cfg["game_dirs"]]
     pyg, tsg = repo.py_graph(), repo.ts_graph()
+    dyn_dirs = sorted({str(PurePosixPath(x).parent) for x in repo.dynamic_loaders})
     py_test_set, ts_test_set = set(repo.py_tests), set(repo.ts_tests)
 
     def expand(globs: Iterable[str], universe: Iterable[str]) -> Set[str]:
@@ -371,6 +434,11 @@ def select(root: Path, files: List[str], cfg: dict, map_problem: Optional[str] =
             res.reasons[f] = f"FULL: shared/config/dependency file (matches {trig})"
             res.full_reasons.append(f"{f}: matches full trigger {trig}")
             continue
+        dyn = next((d for d in dyn_dirs if f.startswith(d + "/") and f not in repo.dynamic_loaders), None)
+        if dyn:
+            res.reasons[f] = f"FULL: under {dyn}/, which has an import.meta.glob loader with a non-literal pattern"
+            res.full_reasons.append(f"{f}: dynamic glob loader in {dyn}")
+            continue
         if not (root / f).exists():
             if f in py_test_set or f in ts_test_set or f.endswith((".py",) + _TS_EXT) and "/tests/" in "/" + f:
                 res.reasons[f] = "deleted test file: nothing to run"
@@ -383,6 +451,7 @@ def select(root: Path, files: List[str], cfg: dict, map_problem: Optional[str] =
         ts: Set[str] = set()
         cargo: Set[str] = set()
         why: List[str] = []
+        in_game = False
 
         if f in py_test_set:
             py.add(f)
@@ -407,7 +476,7 @@ def select(root: Path, files: List[str], cfg: dict, map_problem: Optional[str] =
                 if hit:
                     py |= hit
                     why.append(f"imported (transitively) by {len(hit)} python test(s)")
-            if f.endswith(_TS_EXT) and f in tsg:
+            if not f.endswith(".py"):
                 hit = repo.dependents(f, tsg) & ts_test_set
                 if hit:
                     ts |= hit
@@ -418,6 +487,7 @@ def select(root: Path, files: List[str], cfg: dict, map_problem: Optional[str] =
                 for i in range(1, len(parts)):
                     d = "/".join(parts[:i])
                     if gr.match(d):
+                        in_game = True
                         name = parts[i - 1]
                         variants = {name, name.replace("_", "-")}
                         word = re.compile(r"\b(?:%s)\b" % "|".join(re.escape(v) for v in variants))
@@ -459,6 +529,13 @@ def select(root: Path, files: List[str], cfg: dict, map_problem: Optional[str] =
             res.reasons[f] = "FULL: unmapped (no test covers it; add a row to tests/affected_map.json)"
             res.full_reasons.append(f"{f}: unmapped")
             continue
+        if in_game and cfg["game_always_tests"]:
+            extra_py = expand(cfg["game_always_tests"], repo.py_tests)
+            extra_ts = expand(cfg["game_always_tests"], repo.ts_tests)
+            if extra_py or extra_ts:
+                py |= extra_py
+                ts |= extra_ts
+                why.append("game change: all-games scanner tests")
         res.pytest |= py
         res.vitest |= ts
         res.cargo |= cargo
@@ -469,6 +546,27 @@ def select(root: Path, files: List[str], cfg: dict, map_problem: Optional[str] =
     if res.full_reasons:
         res.mode = "full"
     return res
+
+
+def stage_decision(rc: int, stdout: str, stages: Tuple[str, ...] = ("pytest", "vitest")):
+    """What a runner (check.ps1) must do with the selector's answer. Fail-closed:
+    ("full", None) unless the answer is a parseable selective result naming at
+    least one test for a stage the runner has; ("none", None) only for the
+    docs-only exit code. scripts/check.ps1 mirrors this guard."""
+    if rc == EXIT_NONE:
+        return "none", None
+    if rc != EXIT_SELECTIVE:
+        return "full", None
+    try:
+        data = json.loads(stdout)
+    except (TypeError, ValueError):
+        return "full", None
+    if not isinstance(data, dict) or data.get("mode") != "selective":
+        return "full", None
+    picked = {k: list(data.get(k) or []) for k in stages}
+    if not any(picked.values()):  # e.g. cargo only: no stage to run => run more
+        return "full", None
+    return "selective", picked
 
 
 # ------------------------------------------------------------------------ CLI
@@ -504,7 +602,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if a.stdin:
             files = sorted({norm(x) for x in sys.stdin.read().splitlines() if x.strip()})
         elif a.diff:
-            files = sorted(norm(x) for x in git(root, "diff", "--name-only", *a.diff).splitlines() if x.strip())
+            files = sorted(norm(x) for x in git(root, "diff", "--name-only", "--no-renames", *a.diff).splitlines() if x.strip())
         else:
             files = changed_files(root, a.base, a.head, a.working_tree)
         cfg, problem = load_map(root, a.map)

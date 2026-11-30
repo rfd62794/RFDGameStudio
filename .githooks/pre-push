@@ -55,7 +55,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
         base="$remote_sha"
     fi
 
-    files="$(git diff --name-only "$base" "$local_sha")"
+    files="$(git diff --name-only --no-renames "$base" "$local_sha")"
     [ -n "$files" ] && all_files="$all_files
 $files"
 done

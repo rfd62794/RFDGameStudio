@@ -60,3 +60,35 @@ runs the full suite once, on purpose.
     .\scripts\check.ps1 -Full        # or -MergeCheck
     $env:CHECK_FULL = "1"            # makes the hook run full
     python scripts/affected_tests.py --full
+
+## Files loaded by pattern, not by import
+
+Vite code often loads files with `import.meta.glob('./*/config.ts')` or
+`import x from './data.yaml?raw'`. The selector follows both. It expands each
+glob to the real files, so a change to `ts/src/games/ledger/config.ts` selects
+every test that imports `registry.ts` (the arcade manifest tests, for one). A
+`?raw` import counts as a normal import. If a loader's glob is built at run time
+and cannot be read, every file under that loader's folder runs the full suite.
+
+Changing anything under `games/<name>/` or `ts/src/games/<name>/` also runs the
+all-games scanner tests listed under `game_always_tests` in the map.
+Per-game `ts/vite.*.config.ts` files count as test config (full).
+Renames count both the old and the new path.
+
+## Where full really runs
+
+"Full before merge" is enforced only where a script runs it:
+
+- A push to `main` runs the full suite (pre-push hook).
+- A local merge commit made while on `main` runs `scripts/check.ps1 -MergeCheck`
+  (`.githooks/pre-merge-commit`).
+- `$env:CHECK_FULL = "1"` makes any push run full.
+- `scripts/check.ps1 -MergeCheck` is the documented merge-verification command.
+
+A server-side merge (the GitHub button, `gh pr merge`) runs no local hook. It is
+covered only if whoever merges runs `scripts/check.ps1 -MergeCheck` first.
+Recommended: the laptop overseer and any merge actor run `-MergeCheck` on the
+branch (or on the merge result) before merging.
+
+If the selector fails, prints something unreadable, or picks no Python or
+TypeScript test, `check.ps1` runs the full suite.
