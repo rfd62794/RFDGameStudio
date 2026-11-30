@@ -10,6 +10,12 @@ Runs what CI used to run, and exits non-zero at the first failing stage:
 The pre-push hook picks the stages per push via scripts/hook_scope.py
 (-SkipPython / -SkipTypeScript).
 
+CORE RULE: feature-branch uploads run ONLY the affected tests (-Affected, see
+scripts/affected_tests.py and docs/AFFECTED_TESTS.md); the FULL suite runs for
+pushes to main and for any merge verification (the default, or -Full /
+-MergeCheck, which beat -Affected). Anything the selector cannot place, shared
+engine, test config and dependency files all select FULL. Never less.
+
 Called by .githooks/pre-push. Skip the hook once with: git push --no-verify
 
 .EXAMPLE
@@ -19,7 +25,11 @@ Called by .githooks/pre-push. Skip the hook once with: git push --no-verify
 
 param (
     [switch]$SkipPython,
-    [switch]$SkipTypeScript
+    [switch]$SkipTypeScript,
+    [switch]$Affected,
+    [string]$AffectedHead = "HEAD",
+    [switch]$Full,
+    [switch]$MergeCheck
 )
 
 $ErrorActionPreference = "Continue"
@@ -45,6 +55,36 @@ function Invoke-Step([string]$Name, [scriptblock]$Command) {
 
 $started = Get-Date
 
+# --- Affected-only selection (feature-branch pushes). Default stays FULL. ----
+$PytestFiles = @()
+$VitestFiles = @()
+$SelectiveMode = $false
+if ($Affected -and -not ($Full -or $MergeCheck -or $env:CHECK_FULL -eq "1")) {
+    $selJson = & uv run --no-sync python (Join-Path $PSScriptRoot "affected_tests.py") --json --head $AffectedHead
+    $selRc = $LASTEXITCODE
+    $sel = $null
+    if ($selRc -eq 0) {
+        try { $sel = ($selJson -join "`n") | ConvertFrom-Json } catch { $sel = $null }
+    }
+    # Fail closed (mirrors stage_decision in affected_tests.py): unparseable output, or a
+    # selection with no pytest and no vitest file (e.g. cargo only), means FULL.
+    if ($selRc -eq 0 -and $null -ne $sel -and $sel.mode -eq "selective" -and (@($sel.pytest).Count + @($sel.vitest).Count) -gt 0) {
+        $SelectiveMode = $true
+        $PytestFiles = @($sel.pytest)
+        $VitestFiles = @($sel.vitest)
+        Write-Host "affected-only: $($PytestFiles.Count) pytest file(s), $($VitestFiles.Count) vitest file(s)" -ForegroundColor Yellow
+        # Selector decides the stages (it may place a ts file under a python test).
+        $SkipPython = ($PytestFiles.Count -eq 0)
+        $SkipTypeScript = ($VitestFiles.Count -eq 0)
+    } elseif ($selRc -eq 20) {
+        Write-Host "affected-only: nothing to test (docs-only)" -ForegroundColor Yellow
+        exit 0
+    } else {
+        # 10 = selector says FULL; anything else (error) also means FULL: run more, never less.
+        Write-Host "affected-only: selector exit $selRc -> running the FULL suite" -ForegroundColor Yellow
+    }
+}
+
 # Prep runs for either stage: TS tests read the generated game-metadata.json.
 if (-not ($SkipPython -and $SkipTypeScript)) {
     Invoke-Step "Sync Python environment" { uv sync --frozen }
@@ -66,8 +106,20 @@ if (-not $SkipPython) {
     # Load the rerun plugin explicitly with autoload off, so this behaves the
     # same whether or not the machine sets PYTEST_DISABLE_PLUGIN_AUTOLOAD.
     $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = "1"
-    Invoke-Step "Python tests (slow and e2e excluded)" {
-        uv run --no-sync python -X faulthandler -m pytest -m "not e2e and not slow" -q -p pytest_rerunfailures --reruns 2
+    if ($SelectiveMode) {
+        Invoke-Step "Python tests (affected only; slow and e2e excluded)" {
+            uv run --no-sync python -X faulthandler -m pytest -m "not e2e and not slow" -q -p pytest_rerunfailures --reruns 2 @PytestFiles
+            # pytest exit 5 = selected files collected no runnable test (all e2e/slow):
+            # that is "zero selected", so run the FULL Python suite instead of passing empty.
+            if ($LASTEXITCODE -eq 5) {
+                Write-Host "selected pytest files collected zero tests -> FULL Python suite" -ForegroundColor Yellow
+                uv run --no-sync python -X faulthandler -m pytest -m "not e2e and not slow" -q -p pytest_rerunfailures --reruns 2
+            }
+        }
+    } else {
+        Invoke-Step "Python tests (slow and e2e excluded)" {
+            uv run --no-sync python -X faulthandler -m pytest -m "not e2e and not slow" -q -p pytest_rerunfailures --reruns 2
+        }
     }
 }
 
@@ -79,8 +131,20 @@ if (-not $SkipTypeScript) {
         # parallel. Run everything else first, then that file on its own.
         Invoke-Step "TypeScript type check" { npx tsc --noEmit }
         $buildTest = "tests/test_shoal_y8_integration.ts"
-        Invoke-Step "TypeScript tests" { npx vitest run --retry=2 --exclude $buildTest }
-        Invoke-Step "TypeScript build test (runs alone)" { npx vitest run --retry=2 $buildTest }
+        if ($SelectiveMode) {
+            # Selector paths are repo-relative (ts/tests/x.ts); vitest runs inside ts/.
+            $vt = @($VitestFiles | ForEach-Object { $_ -replace '^ts/', '' })
+            $others = @($vt | Where-Object { $_ -ne $buildTest })
+            if ($others.Count -gt 0) {
+                Invoke-Step "TypeScript tests (affected only)" { npx vitest run --retry=2 --exclude $buildTest @others }
+            }
+            if ($vt -contains $buildTest) {
+                Invoke-Step "TypeScript build test (runs alone)" { npx vitest run --retry=2 $buildTest }
+            }
+        } else {
+            Invoke-Step "TypeScript tests" { npx vitest run --retry=2 --exclude $buildTest }
+            Invoke-Step "TypeScript build test (runs alone)" { npx vitest run --retry=2 $buildTest }
+        }
     } finally {
         Pop-Location
     }

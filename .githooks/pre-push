@@ -2,6 +2,9 @@
 # Local replacement for GitHub Actions CI: run the checks before every push.
 # Install once per clone with: powershell -File scripts/install-hooks.ps1
 # Skip once with: git push --no-verify
+# CORE RULE: a feature-branch push runs ONLY the affected tests (scripts/affected_tests.py
+# via check.ps1 -Affected); a push to main (and any merge verification) runs FULL.
+# The selector widens to FULL for anything it cannot place. Never use --no-verify.
 # Docs-only pushes (e.g. the AgentFlow queue's bookkeeping commits under
 # docs/directives/*.md) skip the check suite below since they cannot break code.
 
@@ -25,6 +28,9 @@ run_checks() {
 
 all_files=""
 saw_line=0
+ref_count=0
+feature_head=""
+touches_main=0
 
 while read -r local_ref local_sha remote_ref remote_sha; do
     [ -z "$local_sha" ] && continue
@@ -32,6 +38,12 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 
     # Branch deletion: nothing to check for this ref.
     [ "$local_sha" = "$zero" ] && continue
+
+    ref_count=$((ref_count + 1))
+    feature_head="$local_sha"
+    case "$remote_ref" in
+        refs/heads/main|refs/heads/master) touches_main=1 ;;
+    esac
 
     if [ "$remote_sha" = "$zero" ]; then
         # New branch: diff against where it forked from main.
@@ -43,7 +55,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
         base="$remote_sha"
     fi
 
-    files="$(git diff --name-only "$base" "$local_sha")"
+    files="$(git diff --name-only --no-renames "$base" "$local_sha")"
     [ -n "$files" ] && all_files="$all_files
 $files"
 done
@@ -93,5 +105,12 @@ case "$flags" in
     "python=1 typescript=0") skip="-SkipTypeScript" ;;
     "python=0 typescript=1") skip="-SkipPython" ;;
 esac
-echo "pre-push: stages: ${flags:-unclassified (running all)}"
+
+# Feature-branch push (single ref, not main): affected tests only. Main, multi-ref
+# pushes and CHECK_FULL=1 keep the full stages chosen above.
+if [ "$touches_main" = "0" ] && [ "$ref_count" = "1" ] && [ "${CHECK_FULL:-0}" != "1" ] && [ -n "$feature_head" ]; then
+    echo "pre-push: feature branch -> affected tests only (scripts/affected_tests.py)"
+    run_checks "-Affected -AffectedHead $feature_head"
+fi
+echo "pre-push: stages: ${flags:-unclassified (running all)} (FULL)"
 run_checks "$skip"
