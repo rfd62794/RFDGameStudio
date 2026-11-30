@@ -68,7 +68,8 @@ pub fn load(root: &Path, screens: &Path, game_id: &str, seed: i64) -> Result<Ses
     let game = root.join("games").join(game_id);
     let engine = root.join("engine");
     let lua = Lua::new();
-    lua.load(format!("math.randomseed({seed})")).exec()?;
+    lua.load(format!("math.randomseed({seed}); SEED = {seed}"))
+        .exec()?;
 
     let data = yaml_file(&game.join("data.yaml"))?;
     for field in ["id", "name", "version", "studio"] {
@@ -208,6 +209,40 @@ pub struct View {
     /// The look the screen is drawn with: `pocket` for boxed text and a pixel
     /// cursor; absent or nil keeps the plain one. Any other name is an error.
     pub skin: Skin,
+    /// The name of a picture folder under the sprites: `<sprites>/<name>/backdrop.png`
+    /// covers the whole screen, and no title bar, footer or figure is drawn. A
+    /// name with no picture is an error that names it.
+    pub backdrop: Option<String>,
+    /// A pocket box on the open left of a backdrop: one row per item, the red
+    /// cursor on the focused row.
+    pub menu: Option<Menu>,
+    /// One line centred near the bottom, drawn with a dark outline so it reads
+    /// over the picture.
+    pub prompt: Option<String>,
+    /// Whole figures drawn over the backdrop at half size, top-left at x, y.
+    pub crowd: Vec<Crowd>,
+    /// The START button is sent to the screen as the intent `start` and opens
+    /// no menu.
+    pub start: bool,
+    /// The pause menu offers `Main menu`, which asks `Lose this game?` and then
+    /// sends the screen the intent `home`.
+    pub home: bool,
+}
+
+/// A menu box on a backdrop screen.
+pub struct Menu {
+    pub items: Vec<String>,
+    /// The row the cursor is on, 1-based; 0 is no row.
+    pub focus: usize,
+    /// The rows that are drawn dim and cannot be chosen, 1-based.
+    pub dim: Vec<usize>,
+}
+
+/// One figure of a backdrop's crowd, at half size.
+pub struct Crowd {
+    pub figure: Figure,
+    pub x: usize,
+    pub y: usize,
 }
 
 /// One line saying how the last turn went.
@@ -270,6 +305,33 @@ pub fn figure(table: &Table) -> Result<Figure> {
     })
 }
 
+fn menu(table: &Table) -> Result<Menu> {
+    let dim = match table.get::<Option<Table>>("dim")? {
+        Some(dim) => dim
+            .sequence_values::<usize>()
+            .collect::<mlua::Result<_>>()?,
+        None => Vec::new(),
+    };
+    Ok(Menu {
+        items: strings(table, "items")?,
+        focus: table.get::<Option<usize>>("focus")?.unwrap_or(0),
+        dim,
+    })
+}
+
+fn crowd(table: &Table) -> Result<Vec<Crowd>> {
+    let mut crowd = Vec::new();
+    for member in table.sequence_values::<Table>() {
+        let member = member?;
+        crowd.push(Crowd {
+            figure: figure(&member.get::<Table>("figure")?)?,
+            x: member.get("x")?,
+            y: member.get("y")?,
+        });
+    }
+    Ok(crowd)
+}
+
 fn outcome(table: &Table) -> Result<Outcome> {
     let verdict: String = table.get("verdict")?;
     Ok(Outcome {
@@ -289,6 +351,8 @@ impl Session {
         let drawn = t.get::<Option<Table>>("figure")?;
         let result = t.get::<Option<Table>>("result")?;
         let battle = t.get::<Option<Table>>("battle")?;
+        let menu_rows = t.get::<Option<Table>>("menu")?;
+        let crowd_rows = t.get::<Option<Table>>("crowd")?;
         let skin = match t.get::<Option<String>>("skin")?.as_deref() {
             None => Skin::Plain,
             Some("pocket") => Skin::Pocket,
@@ -306,6 +370,16 @@ impl Session {
             actions: strings(&t, "actions")?,
             focus: t.get("focus")?,
             tick: t.get::<Option<bool>>("tick")?.unwrap_or(false),
+            backdrop: t.get("backdrop")?,
+            menu: menu_rows.as_ref().map(menu).transpose()?,
+            prompt: t.get("prompt")?,
+            crowd: crowd_rows
+                .as_ref()
+                .map(crowd)
+                .transpose()?
+                .unwrap_or_default(),
+            start: t.get::<Option<bool>>("start")?.unwrap_or(false),
+            home: t.get::<Option<bool>>("home")?.unwrap_or(false),
         })
     }
 

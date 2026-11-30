@@ -15,7 +15,7 @@ pub fn from_key(code: u16) -> Option<Intent> {
         97 => Intent::Select,         // SELECT = KEY_RIGHTCTRL
         18 => Intent::TabPrev,        // L1 = KEY_E
         20 => Intent::TabNext,        // R1 = KEY_T
-        28 => Intent::OpenMenu,       // START = KEY_ENTER
+        28 => Intent::Start,          // START = KEY_ENTER
         1 => Intent::OpenMenu,        // MENU = KEY_ESC
         _ => return None,
     })

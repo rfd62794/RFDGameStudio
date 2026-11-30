@@ -29,9 +29,12 @@ fn output(seed: u32, script: &str) -> String {
 }
 
 /// The words of the last view after `script`, pressed in the first fight: after
-/// Play, the first ladder and the two lines said as it opens.
+/// the title's two pages, the first run's help, the first ladder and the two
+/// lines said as it opens.
 fn run(script: &str) -> Vec<String> {
-    said(&format!("confirm,confirm,confirm,confirm,{script}"))
+    said(&format!(
+        "confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,{script}"
+    ))
 }
 
 /// The words of the last view after `script`, pressed from the title.
@@ -54,7 +57,11 @@ fn starts(view: &[String], start: &str) -> bool {
 fn the_game_starts_on_the_title_and_the_ladders_show_their_risk() {
     let title = said("");
     assert!(has(&title, "Chimera Scrapyard"), "{title:?}");
-    let ladders = said("confirm");
+    assert!(has(&title, "PRESS START"), "{title:?}");
+    let menu = said("confirm");
+    assert!(has(&menu, "*New game") && has(&menu, "-Continue"), "{menu:?}");
+    // The menu, the first run's help, then the ladders.
+    let ladders = said("confirm,confirm,confirm,confirm,confirm");
     assert!(starts(&ladders, "Boss: you win "), "{ladders:?}");
     assert!(has(&ladders, "BOSS Junk Queen"), "{ladders:?}");
     // The headless run waits while the screen works the chances out.
@@ -75,11 +82,12 @@ fn a_fight_opens_on_the_menu_with_both_sides() {
 
 #[test]
 fn the_story_opens_and_the_opponent_says_hello_before_the_first_move() {
-    let start = said("confirm,confirm");
+    // The menu, the first run's help, the first ladder, then the talk it opens with.
+    let start = said("confirm,confirm,confirm,confirm,confirm,confirm");
     for line in ["Wobble 1/4", "My golden bolt is gone!", "speaker Wobble", "Press A"] {
         assert!(has(&start, line), "{line}: {start:?}");
     }
-    let hello = said("confirm,confirm,confirm");
+    let hello = said("confirm,confirm,confirm,confirm,confirm,confirm,confirm");
     assert!(has(&hello, "speaker Wobble") && !has(&hello, "My golden bolt is gone!"), "{hello:?}");
 }
 
@@ -175,16 +183,16 @@ fn the_scripted_run_wins_refits_and_meets_the_second_foe() {
     };
     let seed: u32 = line("seed ").parse().expect("seed");
     let script = line("script ");
-    // Without the quit at its end.
-    let played = script.trim_end_matches(",open_menu,focus_down,confirm");
+    // Without the pause menu's way to Quit at its end.
+    let played = script.trim_end_matches(",open_menu,focus_down,focus_down,confirm");
     assert_ne!(played, script, "the scenario ends by quitting");
     let said = output(seed, played);
     let view: Vec<String> = said
         .lines()
         .filter_map(|l| l.strip_prefix("view ").map(str::to_string))
         .collect();
-    assert!(has(&view, "Clank 2/4"), "{view:?}");
-    assert!(has(&view, "What will you do?"), "{view:?}");
+    // The last look was at the second foe.
+    assert!(starts(&view, "Clank 2/4"), "{view:?}");
 }
 
 #[test]

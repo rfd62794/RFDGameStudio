@@ -16,7 +16,7 @@ use std::time::Instant;
 
 use crate::contract::{self, Result, Session, View};
 use crate::intent::Intent;
-use crate::layout;
+use crate::layout::{self, Pause};
 use crate::render::Canvas;
 use crate::sprites::Sprites;
 
@@ -59,15 +59,26 @@ pub struct Host {
     sprites: Sprites,
     /// The last screen the game described.
     view: View,
-    /// The quit menu: `Some(0)` is Resume, `Some(1)` is Quit.
-    menu: Option<usize>,
+    /// The pause menu's state: open with a focused row, and asking `Lose this
+    /// game?` before the way home is taken.
+    pause: Option<Pause>,
     dev: Option<Dev>,
+}
+
+/// A view that names a backdrop the sprites do not hold is an error naming it.
+fn checked(sprites: &Sprites, view: View) -> Result<View> {
+    if let Some(name) = &view.backdrop {
+        if sprites.backdrop(name).is_none() {
+            return Err(format!("the sprites have no backdrop {name:?}").into());
+        }
+    }
+    Ok(view)
 }
 
 impl Host {
     pub fn start(content: Content, dev: bool) -> Result<Host> {
         let (session, sprites) = content.load(content.seed)?;
-        let view = session.view()?;
+        let view = checked(&sprites, session.view()?)?;
         let dev = dev.then(|| {
             let marker = content.root.join(MARKER);
             // What is already there asks for nothing.
@@ -85,7 +96,7 @@ impl Host {
             session,
             sprites,
             view,
-            menu: None,
+            pause: None,
             dev,
         })
     }
@@ -132,14 +143,18 @@ impl Host {
 
     /// Asks the game for its screen again.
     pub fn refresh(&mut self) -> Result<()> {
-        let done = self.session.view().map(|view| self.view = view);
+        let done = self
+            .session
+            .view()
+            .and_then(|view| checked(&self.sprites, view))
+            .map(|view| self.view = view);
         self.survive(done)
     }
 
     /// Whether the game asks for time while no button is pressed. Not while the
-    /// quit menu is open, nor after an error, which asking again would repeat.
+    /// pause menu is open, nor after an error, which asking again would repeat.
     pub fn wants_tick(&self) -> bool {
-        self.view.tick && self.menu.is_none() && self.error().is_none()
+        self.view.tick && self.pause.is_none() && self.error().is_none()
     }
 
     /// Gives the screen the time it asked for, as the intent `tick`, which is no
@@ -150,10 +165,23 @@ impl Host {
         self.refresh()
     }
 
+    /// The screen is told `home` and the pause menu goes away.
+    fn home(&mut self) -> Result<()> {
+        self.pause = None;
+        let done = self.session.handle(Intent::Home.name());
+        self.survive(done)?;
+        self.refresh()
+    }
+
     /// Returns false when the player quits.
     pub fn apply(&mut self, intent: Intent) -> Result<bool> {
-        match (self.menu, intent) {
-            (None, Intent::OpenMenu) => self.menu = Some(0),
+        match (self.pause, intent) {
+            (None, Intent::OpenMenu) => self.pause = Some(Pause { focus: 0, asking: false }),
+            // START opens the menu wherever the view does not claim it.
+            (None, Intent::Start) if !self.view.start => {
+                self.pause = Some(Pause { focus: 0, asking: false })
+            }
+            (None, Intent::Home) => self.home()?,
             (None, other) => {
                 if let Some(dev) = &mut self.dev {
                     dev.failed = None;
@@ -162,9 +190,41 @@ impl Host {
                 self.survive(done)?;
                 self.refresh()?;
             }
-            (Some(i), Intent::FocusUp | Intent::FocusDown) => self.menu = Some(1 - i),
-            (Some(1), Intent::Confirm) => return Ok(false),
-            (Some(_), Intent::Confirm | Intent::Cancel | Intent::OpenMenu) => self.menu = None,
+            (Some(pause), Intent::FocusUp | Intent::FocusDown) => {
+                let rows = if pause.asking {
+                    2
+                } else {
+                    layout::pause_rows(self.view.home).len()
+                };
+                let step = match intent {
+                    Intent::FocusUp => rows - 1,
+                    _ => 1,
+                };
+                self.pause = Some(Pause {
+                    focus: (pause.focus + step) % rows,
+                    asking: pause.asking,
+                });
+            }
+            (Some(Pause { focus: 1, asking: true }), Intent::Confirm) => self.home()?,
+            (Some(pause), Intent::Confirm) if pause.asking => {
+                // No: back to the pause menu's rows, on `Main menu`.
+                self.pause = Some(Pause { focus: 1, asking: false });
+            }
+            (Some(pause), Intent::Confirm) => {
+                match layout::pause_rows(self.view.home)[pause.focus] {
+                    "Main menu" => self.pause = Some(Pause { focus: 0, asking: true }),
+                    "Quit" => return Ok(false),
+                    _ => self.pause = None,
+                }
+            }
+            (Some(pause), Intent::Cancel | Intent::OpenMenu | Intent::Start) => {
+                self.pause = if pause.asking {
+                    // The question gives way to the pause menu's rows.
+                    Some(Pause { focus: 1, asking: false })
+                } else {
+                    None
+                };
+            }
             (Some(_), _) => {}
         }
         Ok(true)
@@ -174,7 +234,7 @@ impl Host {
     fn replacement(&self, seed: i64) -> Result<(Session, Sprites, View, bool)> {
         let (session, sprites) = self.content.load(seed)?;
         let carried = session.adopt(&self.session).and_then(|kept| {
-            let view = session.view()?;
+            let view = checked(&sprites, session.view()?)?;
             Ok((kept, view))
         });
         match carried {
@@ -185,6 +245,7 @@ impl Host {
                 let (session, sprites) = self.content.load(seed)?;
                 let view = session
                     .view()
+                    .and_then(|view| checked(&sprites, view))
                     .map_err(|e| session.locate(&e.to_string()))?;
                 Ok((session, sprites, view, false))
             }
@@ -228,7 +289,7 @@ impl Host {
     /// Draws the screen. With `shown`, its figure is part-way through its reveal
     /// and still in the idle pose.
     pub fn draw(&self, canvas: &mut Canvas, shown: Option<usize>) {
-        canvas.draw(&layout::plan(&self.view, &self.sprites, shown), self.menu);
+        canvas.draw(&layout::plan(&self.view, &self.sprites, shown), self.pause);
         if let Some(error) = self.error() {
             canvas.banner(error);
         }

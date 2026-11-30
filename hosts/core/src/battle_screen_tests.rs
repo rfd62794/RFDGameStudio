@@ -129,6 +129,13 @@ fn show(session: &Session, mine: &[String], theirs: &[String], phase: &str, heal
 fn check(session: &Session, sprites: &Sprites, what: &str) {
     let view = session.view().unwrap_or_else(|e| panic!("{what}: {e}"));
     let Some(battle) = view.battle.as_ref() else {
+        if view.backdrop.is_some() {
+            // The title's pages: the yard's picture and its bots at half size.
+            let plan = layout::plan(&view, sprites, None);
+            assert!(plan.backdrop.is_some(), "{what}");
+            assert!(plan.crowd.iter().all(|bot| bot.half), "{what}");
+            return;
+        }
         // An inspection: the labelled screen.
         let figure = view.figure.as_ref().expect("one creature");
         let plan = layout::plan(&view, sprites, None);
@@ -505,12 +512,13 @@ fn every_screen_between_fights_fits() {
     let (session, sprites) = (session(), shared::sprites());
     let at = |what: &str| check(&session, &sprites, what);
     at("title");
-    press(&session, &["focus_right", "confirm"]);
+    press(&session, &["confirm"]);
+    at("title menu");
+    press(&session, &["confirm"]);
     for page in 0..3 {
         at(&format!("how to play {page}"));
         press(&session, &["confirm"]);
     }
-    press(&session, &["focus_left", "confirm"]);
     assert!(session.view().expect("view").tick, "the ladders ask for time");
     for intent in ["focus_right", "focus_down", "focus_left", "focus_up"] {
         at(&format!("ladders before {intent}"));
@@ -573,7 +581,7 @@ fn every_screen_between_fights_fits() {
         }
     }
     assert_eq!(message(&session), "YOU DID IT!");
-    press(&session, &["confirm", "confirm", "confirm"]);
+    press(&session, &["confirm", "confirm", "confirm", "confirm"]);
     tweak(&session, "s.run.player.core = 1; s.run.foe.core = 999; s.run.foe.core_max = 999");
     only_a(&session, |said| said.starts_with("Good try! You got"));
     at("lost");
@@ -591,10 +599,10 @@ fn review_frames() {
         std::fs::remove_dir_all(&dir).expect("old frames removed");
     }
     std::fs::create_dir_all(&dir).expect("folder");
-    let save = |name: &str, menu: Option<usize>| {
+    let save = |name: &str, pause: Option<layout::Pause>| {
         let view = session.view().expect("view");
         let mut canvas = crate::render::Canvas::new();
-        canvas.draw(&layout::plan(&view, &sprites, None), menu);
+        canvas.draw(&layout::plan(&view, &sprites, None), pause);
         let png = canvas.to_png().expect("png");
         std::fs::write(dir.join(format!("{name}.png")), png).expect("frame written");
     };
@@ -663,7 +671,7 @@ fn review_frames() {
     read_until(&session, 0, "Good try!");
     save("20-lose", None);
     fresh();
-    save("21-quit-menu", Some(0));
+    save("21-quit-menu", Some(layout::Pause { focus: 0, asking: false }));
     for (n, (a, b)) in [(0, 3), (2, 0), (3, 2)].into_iter().enumerate() {
         show(&session, &mixes[a], &mixes[b], "fight", 100);
         save(&format!("{}-mix", 22 + n), None);

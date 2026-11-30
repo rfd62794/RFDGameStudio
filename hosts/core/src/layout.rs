@@ -16,7 +16,7 @@
 
 use crate::battle;
 use crate::contract::{Skin, Verdict, View};
-use crate::sprites::{Art, Sprites, Tag};
+use crate::sprites::{Art, Layer, Sprites, Tag};
 
 pub const WIDTH: usize = 640;
 pub const HEIGHT: usize = 480;
@@ -92,6 +92,8 @@ pub struct Text {
     pub y: usize,
     pub scale: usize,
     pub colour: u32,
+    /// A dark echo drawn one pixel each way first, for words over a picture.
+    pub outline: Option<u32>,
     pub text: String,
 }
 
@@ -117,7 +119,40 @@ pub struct Staged<'a> {
     pub art: Art<'a>,
     /// What is picked out on this figure, and in which colour.
     pub mark: Option<(Mark, u32)>,
+    /// Drawn at half size, every second pixel: a figure of a backdrop's crowd.
+    pub half: bool,
 }
+
+/// The state of the pause menu a canvas is asked to draw.
+#[derive(Clone, Copy)]
+pub struct Pause {
+    /// The highlighted row, 0-based.
+    pub focus: usize,
+    /// Asking `Lose this game?` with No and Yes in the rows' places.
+    pub asking: bool,
+}
+
+/// The pause menu's rows for a view: Quit last, and the way home when it
+/// offers one.
+pub fn pause_rows(home: bool) -> &'static [&'static str] {
+    if home {
+        &["Resume", "Main menu", "Quit"]
+    } else {
+        &["Resume", "Quit"]
+    }
+}
+
+/// Where a backdrop's menu box sits on the open left, and the space a row has.
+/// The box's height fits its rows and never reaches below y 420.
+pub const MENU_BOX: Rect = Rect::new(28, 200, 260, 420 - 200);
+const MENU_ROW: usize = 36;
+const MENU_FILL: usize = 30;
+/// The band the prompt's one line is centred in.
+const PROMPT: Rect = Rect::new(0, 436, WIDTH, 24);
+/// The dark outline a prompt keeps so it reads over the picture.
+const PROMPT_EDGE: u32 = 0xFF0A_0E12;
+/// Most figures a backdrop's crowd holds.
+const CROWD: usize = 4;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Mark {
@@ -138,6 +173,12 @@ pub struct Plan<'a> {
     pub texts: Vec<Text>,
     pub leaders: Vec<Leader>,
     pub figures: Vec<Staged<'a>>,
+    /// A picture that covers the screen, under everything else.
+    pub backdrop: Option<Layer<'a>>,
+    /// The backdrop's figures at half size, under the boxes and words.
+    pub crowd: Vec<Staged<'a>>,
+    /// The pause menu offers `Main menu` over this plan.
+    pub home: bool,
     /// The look this plan is drawn in.
     pub skin: Skin,
 }
@@ -220,7 +261,15 @@ fn stack(column: Rect, blocks: &[(usize, usize)]) -> Vec<usize> {
 
 impl Plan<'_> {
     fn text(&mut self, x: usize, y: usize, scale: usize, colour: u32, text: String) {
-        self.texts.push(Text { x, y, scale, colour, text });
+        self.texts.push(Text { x, y, scale, colour, outline: None, text });
+    }
+
+    /// Text in the middle of `area`, with a dark outline round every glyph.
+    fn outlined(&mut self, area: Rect, colour: u32, text: &str) {
+        let (text, scale) = fit(text, area.w);
+        let x = area.x + (area.w - width_of(&text, scale)) / 2;
+        let y = area.y + area.h.saturating_sub(GLYPH * scale) / 2;
+        self.texts.push(Text { x, y, scale, colour, outline: Some(PROMPT_EDGE), text });
     }
 
     /// Text at the left of `area`, in the middle of its height.
@@ -348,14 +397,73 @@ impl Plan<'_> {
     }
 }
 
+/// The rows of a menu box on the open left: the red cursor on the focused row,
+/// the dim rows dark, the box growing to fit and never below MENU_BOX's end.
+fn menu_box(plan: &mut Plan, menu: &crate::contract::Menu) {
+    let rows = menu.items.len();
+    if rows == 0 {
+        return;
+    }
+    let height = (MENU_ROW * (rows - 1) + MENU_FILL + 2 * BOX_EDGE).min(MENU_BOX.h);
+    let area = Rect::new(MENU_BOX.x, MENU_BOX.y, MENU_BOX.w, height);
+    plan.boxes.push(area);
+    let inner = inside_of(area);
+    for (i, item) in menu.items.iter().enumerate() {
+        let row = intersect(Rect::new(inner.x, inner.y + i * MENU_ROW, inner.w, MENU_FILL), inner);
+        let colour = if menu.dim.contains(&(i + 1)) { DIM } else { TEXT };
+        let label_at = if menu.focus == i + 1 {
+            plan.fills.push((row, CELL_FOCUS));
+            plan.cursor_left_of(row, row)
+        } else {
+            row
+        };
+        plan.inside(label_at, colour, item);
+    }
+}
+
+/// A backdrop view: the picture covers the screen, the crowd stands on it at
+/// half size, and the menu box and prompt sit on top. Nothing else is drawn.
+fn backdrop_plan<'a>(view: &View, sprites: &'a Sprites) -> Plan<'a> {
+    let mut plan = Plan {
+        skin: view.skin,
+        home: view.home,
+        backdrop: sprites
+            .backdrop(view.backdrop.as_deref().unwrap_or_default())
+            .map(Layer::plain),
+        ..Plan::default()
+    };
+    for member in view.crowd.iter().take(CROWD) {
+        let figure = &member.figure;
+        plan.crowd.push(Staged {
+            at: (member.x, member.y),
+            art: sprites.art(figure, &figure.pose, sprites.reveal_steps()),
+            mark: None,
+            half: true,
+        });
+    }
+    if let Some(menu) = &view.menu {
+        menu_box(&mut plan, menu);
+    }
+    if let Some(prompt) = &view.prompt {
+        plan.outlined(PROMPT, TEXT, prompt);
+    }
+    plan
+}
+
 /// Lays out `view`. `shown` is how many slots of a new figure have appeared
 /// while it is still appearing; the result waits until it is whole.
 pub fn plan<'a>(view: &View, sprites: &'a Sprites, shown: Option<usize>) -> Plan<'a> {
+    if view.backdrop.is_some() {
+        return backdrop_plan(view, sprites);
+    }
     if let Some(sides) = &view.battle {
-        return battle::plan(sides, sprites, view.skin);
+        let mut plan = battle::plan(sides, sprites, view.skin);
+        plan.home = view.home;
+        return plan;
     }
     let mut plan = Plan {
         skin: view.skin,
+        home: view.home,
         ..Plan::default()
     };
     plan.title_bar(&view.title, &view.status);
@@ -374,7 +482,7 @@ pub fn plan<'a>(view: &View, sprites: &'a Sprites, shown: Option<usize>) -> Plan
             .collect();
         plan.names(at, LEFT_COLUMN, true, &tags);
         plan.names(at, RIGHT_COLUMN, false, &tags);
-        plan.figures.push(Staged { at, art, mark: None });
+        plan.figures.push(Staged { at, art, mark: None, half: false });
     }
     if let Some(notice) = &view.notice {
         if view.skin == Skin::Pocket {

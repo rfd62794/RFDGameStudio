@@ -4,8 +4,8 @@ use font8x8::{UnicodeFonts, BASIC_FONTS};
 
 use crate::contract::Skin;
 use crate::layout::{
-    wrap, Mark, Plan, Rect, Staged, BAR, BOX_EDGE, BOX_FILL, BOX_INNER, BOX_OUTER, CELL_FOCUS,
-    CURSOR, CURSOR_SIZE, DIM, FOCUS, TEXT,
+    pause_rows, wrap, Mark, Pause, Plan, Rect, Staged, BAR, BOX_EDGE, BOX_FILL, BOX_INNER,
+    BOX_OUTER, CELL_FOCUS, CURSOR, CURSOR_SIZE, DIM, FOCUS, TEXT,
 };
 use crate::sprites::Layer;
 
@@ -62,23 +62,39 @@ impl Canvas {
         }
     }
 
+    /// One source pixel over the canvas pixel at `at`, mixed by its alpha.
+    fn over(&mut self, at: usize, p: [u8; 4]) {
+        let alpha = u32::from(p[3]);
+        if alpha == 0 {
+            return;
+        }
+        let under = &mut self.pixels[at];
+        let mix = |over: u8, shift: u32| {
+            let below = (*under >> shift) & 0xFF;
+            (u32::from(over) * alpha + below * (255 - alpha) + 127) / 255
+        };
+        *under = 0xFF00_0000 | mix(p[0], 16) << 16 | mix(p[1], 8) << 8 | mix(p[2], 0);
+    }
+
     /// Alpha-composites a layer of the figure whose canvas is at `at`.
     pub fn blend(&mut self, at: (usize, usize), layer: &Layer) {
         let (left, top) = (at.0 + layer.x, at.1 + layer.y);
         for row in 0..layer.height().min(HEIGHT.saturating_sub(top)) {
             let start = (top + row) * WIDTH + left;
             for col in 0..layer.width().min(WIDTH.saturating_sub(left)) {
-                let p = layer.pixel(col, row);
-                let alpha = u32::from(p[3]);
-                if alpha == 0 {
-                    continue;
-                }
-                let under = &mut self.pixels[start + col];
-                let mix = |over: u8, shift: u32| {
-                    let below = (*under >> shift) & 0xFF;
-                    (u32::from(over) * alpha + below * (255 - alpha) + 127) / 255
-                };
-                *under = 0xFF00_0000 | mix(p[0], 16) << 16 | mix(p[1], 8) << 8 | mix(p[2], 0);
+                self.over(start + col, layer.pixel(col, row));
+            }
+        }
+    }
+
+    /// Alpha-composites a layer at half size: each canvas pixel takes the
+    /// layer's even rows and columns, for the figures of a backdrop's crowd.
+    fn blend_half(&mut self, at: (usize, usize), layer: &Layer) {
+        let (left, top) = (at.0 + layer.x / 2, at.1 + layer.y / 2);
+        for row in 0..(layer.height() / 2).min(HEIGHT.saturating_sub(top)) {
+            let start = (top + row) * WIDTH + left;
+            for col in 0..(layer.width() / 2).min(WIDTH.saturating_sub(left)) {
+                self.over(start + col, layer.pixel(2 * col, 2 * row));
             }
         }
     }
@@ -130,7 +146,11 @@ impl Canvas {
 
     fn figure(&mut self, staged: &Staged) {
         for layer in &staged.art.layers {
-            self.blend(staged.at, layer);
+            if staged.half {
+                self.blend_half(staged.at, layer);
+            } else {
+                self.blend(staged.at, layer);
+            }
         }
     }
 
@@ -219,8 +239,75 @@ impl Canvas {
         }
     }
 
-    pub fn draw(&mut self, plan: &Plan, menu_focus: Option<usize>) {
+    /// A word with a dark outline: the text itself in the outline colour one
+    /// pixel each way first, then over the top in its own colour.
+    fn halo(&mut self, text: &crate::layout::Text) {
+        if let Some(edge) = text.outline {
+            for (dx, dy) in [
+                (-1isize, -1isize),
+                (0, -1),
+                (1, -1),
+                (-1, 0),
+                (1, 0),
+                (-1, 1),
+                (0, 1),
+                (1, 1),
+            ] {
+                let x = (text.x as isize + dx).max(0) as usize;
+                let y = (text.y as isize + dy).max(0) as usize;
+                self.text(x, y, text.scale, edge, &text.text);
+            }
+        }
+        self.text(text.x, text.y, text.scale, text.colour, &text.text);
+    }
+
+    /// The pause menu's box, its heading and its rows, over a dimmed screen.
+    /// When `pause.asking`, the heading is the question and No and Yes stand
+    /// in the rows' places.
+    fn pause_menu(&mut self, plan: &Plan, pause: Pause) {
+        let (x, y, w, _) = MENU;
+        self.dim();
+        let (heading, rows): (&str, &[&str]) = if pause.asking {
+            ("Lose this game?", &["No", "Yes"])
+        } else {
+            ("Menu", pause_rows(plan.home))
+        };
+        // Two rows fit the old box; a third row grows it by a row's height.
+        let h = MENU.3.max(52 + rows.len() * 36 + 16);
+        if plan.skin == Skin::Pocket {
+            self.box_fill(Rect::new(x, y, w, h));
+            self.box_edges(Rect::new(x, y, w, h));
+            self.text(x + 24, y + 16, 2, DIM, heading);
+            for (i, label) in rows.iter().enumerate() {
+                let row = y + 52 + i * 36;
+                if pause.focus == i {
+                    self.rect(x + 16, row, w - 32, 30, CELL_FOCUS);
+                    self.cursor(x + 18, row + 8);
+                }
+                self.text(x + 32, row + 7, 2, TEXT, label);
+            }
+        } else {
+            self.rect(x - 2, y - 2, w + 4, h + 4, DIM);
+            self.rect(x, y, w, h, BAR);
+            self.text(x + 24, y + 16, 2, DIM, heading);
+            for (i, label) in rows.iter().enumerate() {
+                let row = y + 52 + i * 36;
+                if pause.focus == i {
+                    self.rect(x + 16, row, w - 32, 30, FOCUS);
+                }
+                self.text(x + 32, row + 7, 2, TEXT, label);
+            }
+        }
+    }
+
+    pub fn draw(&mut self, plan: &Plan, pause: Option<Pause>) {
         self.rect(0, 0, WIDTH, HEIGHT, BG);
+        if let Some(backdrop) = &plan.backdrop {
+            self.blend((0, 0), backdrop);
+        }
+        for staged in &plan.crowd {
+            self.figure(staged);
+        }
         for area in &plan.boxes {
             self.box_fill(*area);
         }
@@ -246,36 +333,11 @@ impl Canvas {
             self.cursor(*x, *y);
         }
         for text in &plan.texts {
-            self.text(text.x, text.y, text.scale, text.colour, &text.text);
+            self.halo(text);
         }
 
-        if let Some(focus) = menu_focus {
-            let (x, y, w, h) = MENU;
-            self.dim();
-            if plan.skin == Skin::Pocket {
-                self.box_fill(Rect::new(x, y, w, h));
-                self.box_edges(Rect::new(x, y, w, h));
-                self.text(x + 24, y + 16, 2, DIM, "Menu");
-                for (i, label) in ["Resume", "Quit"].iter().enumerate() {
-                    let row = y + 52 + i * 36;
-                    if focus == i {
-                        self.rect(x + 16, row, w - 32, 30, CELL_FOCUS);
-                        self.cursor(x + 18, row + 8);
-                    }
-                    self.text(x + 32, row + 7, 2, TEXT, label);
-                }
-            } else {
-                self.rect(x - 2, y - 2, w + 4, h + 4, DIM);
-                self.rect(x, y, w, h, BAR);
-                self.text(x + 24, y + 16, 2, DIM, "Menu");
-                for (i, label) in ["Resume", "Quit"].iter().enumerate() {
-                    let row = y + 52 + i * 36;
-                    if focus == i {
-                        self.rect(x + 16, row, w - 32, 30, FOCUS);
-                    }
-                    self.text(x + 32, row + 7, 2, TEXT, label);
-                }
-            }
+        if let Some(pause) = pause {
+            self.pause_menu(plan, pause);
         }
     }
 
@@ -314,7 +376,7 @@ mod tests {
     #[test]
     fn the_quit_menu_dims_the_screen_and_marks_its_choice() {
         let mut canvas = Canvas::new();
-        canvas.draw(&Plan::default(), Some(1));
+        canvas.draw(&Plan::default(), Some(Pause { focus: 1, asking: false }));
         let at = |x: usize, y: usize| canvas.pixels[y * WIDTH + x];
         assert_eq!(at(0, 0), 0xFF08_0A0C);
         assert_eq!(at(MENU.0 + 18, MENU.1 + 52 + 36), FOCUS);

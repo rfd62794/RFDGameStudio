@@ -83,5 +83,10 @@ if ($Package) {
     Copy-Item "$HostDir/screens/$Game.lua" "$App/content/screens/"
     New-Item -ItemType Directory -Force "$App/content/sprites" | Out-Null
     Copy-Item "$HostDir/sprites/*.png", "$HostDir/sprites/layout.json" "$App/content/sprites/"
+    # The named pictures a view's backdrop names, each in its own folder.
+    if (Test-Path "$HostDir/sprites/title") {
+        New-Item -ItemType Directory -Force "$App/content/sprites/title" | Out-Null
+        Copy-Item "$HostDir/sprites/title/*.png" "$App/content/sprites/title/"
+    }
     Write-Host "Packaged: $App"
 }

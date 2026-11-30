@@ -13,6 +13,10 @@ pub enum Intent {
     TabPrev,
     TabNext,
     OpenMenu,
+    /// The START button, which a screen may ask to be sent instead of the menu.
+    Start,
+    /// Asks the screen to go home, the way the pause menu's Main menu does.
+    Home,
 }
 
 impl Intent {
@@ -28,6 +32,8 @@ impl Intent {
             Intent::TabPrev => "tab_prev",
             Intent::TabNext => "tab_next",
             Intent::OpenMenu => "open_menu",
+            Intent::Start => "start",
+            Intent::Home => "home",
         }
     }
 
@@ -35,7 +41,7 @@ impl Intent {
         use Intent::*;
         [
             FocusUp, FocusDown, FocusLeft, FocusRight, Select, Confirm, Cancel, TabPrev, TabNext,
-            OpenMenu,
+            OpenMenu, Start, Home,
         ]
         .into_iter()
         .find(|i| i.name() == name)

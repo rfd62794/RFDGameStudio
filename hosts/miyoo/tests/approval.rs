@@ -32,17 +32,35 @@ fn approved(manifest: &str) -> BTreeMap<String, String> {
 }
 
 /// Everything that decides what the screen shows: the pictures and their layout.
+/// A folder beside them holds the named pictures a view's backdrop names; its
+/// files are listed as `<folder>/<name>.png`.
 fn files(dir: &Path) -> BTreeMap<String, String> {
-    fs::read_dir(dir)
-        .expect("sprite folder")
-        .map(|entry| entry.expect("entry").path())
-        .filter(|path| {
-            path.extension().is_some_and(|e| e == "png") || path.ends_with("layout.json")
-        })
-        .map(|path| {
-            let sum = Sha256::digest(fs::read(&path).expect("sprite reads"));
+    let mut found = Vec::new();
+    for entry in fs::read_dir(dir).expect("sprite folder") {
+        let path = entry.expect("entry").path();
+        if path.is_dir() {
+            for entry in fs::read_dir(&path).expect("picture folder") {
+                let file = entry.expect("entry").path();
+                if file.extension().is_some_and(|e| e == "png") {
+                    let folder = path.file_name().expect("folder name");
+                    let name = file.file_name().expect("name");
+                    found.push(format!(
+                        "{}/{}",
+                        folder.to_string_lossy(),
+                        name.to_string_lossy()
+                    ));
+                }
+            }
+        } else if path.extension().is_some_and(|e| e == "png") || path.ends_with("layout.json") {
+            found.push(path.file_name().expect("name").to_string_lossy().into_owned());
+        }
+    }
+    found
+        .iter()
+        .map(|name| {
+            let sum = Sha256::digest(fs::read(dir.join(name)).expect("sprite reads"));
             let sum = sum.iter().map(|byte| format!("{byte:02x}")).collect();
-            (path.file_name().expect("name").to_string_lossy().into_owned(), sum)
+            (name.clone(), sum)
         })
         .collect()
 }
@@ -96,18 +114,25 @@ fn an_unapproved_a_changed_and_a_missing_sprite_are_each_refused() {
     if dir.exists() {
         fs::remove_dir_all(&dir).expect("old folder removed");
     }
-    fs::create_dir_all(&dir).expect("folder");
+    fs::create_dir_all(dir.join("title")).expect("folder");
     fs::write(dir.join("a.png"), b"abc").expect("a");
+    fs::write(dir.join("title/backdrop.png"), b"abc").expect("backdrop");
     fs::write(dir.join("layout.json"), b"{}").expect("layout");
     // The published SHA-256 of "abc".
     let abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
     let layout = &files(&dir)["layout.json"];
-    let full = format!(r#"{{"sprites":{{"a.png":"{abc}","layout.json":"{layout}"}}}}"#);
+    let full = format!(
+        r#"{{"sprites":{{"a.png":"{abc}","title/backdrop.png":"{abc}","layout.json":"{layout}"}}}}"#
+    );
     assert!(problems(&dir, &full).is_empty());
 
     assert_eq!(
         problems(&dir, r#"{"sprites":{}}"#),
-        ["a.png: not approved", "layout.json: not approved"]
+        [
+            "a.png: not approved",
+            "layout.json: not approved",
+            "title/backdrop.png: not approved"
+        ]
     );
 
     fs::write(dir.join("a.png"), b"abd").expect("a changes");

@@ -231,3 +231,124 @@ fn a_marker_already_there_asks_for_nothing() {
     let mut host = folder.start(true);
     assert!(!host.poll());
 }
+
+#[test]
+fn start_goes_to_the_screen_where_the_view_asks_for_it() {
+    let folder = Folder::new();
+    folder.edit(SCREEN, "    actions = s.actions,", "    actions = s.actions,\n    start = true,");
+    folder.edit(
+        SCREEN,
+        "  elseif intent == \"confirm\" then",
+        "  elseif intent == \"start\" then s.footer = \"started\"\n  elseif intent == \"confirm\" then",
+    );
+    let mut host = folder.start(false);
+    assert!(host.apply(Intent::Start).expect("start"));
+    assert_eq!(host.view().footer, "started");
+    // The pause menu did not open: a focus press still reaches the screen.
+    assert!(host.apply(Intent::FocusDown).expect("focus"));
+    assert_eq!(host.view().focus, 2);
+}
+
+#[test]
+fn start_opens_and_closes_the_pause_menu_where_the_view_does_not_ask_for_it() {
+    let folder = Folder::new();
+    let mut host = folder.start(false);
+    assert!(host.apply(Intent::Start).expect("menu"));
+    // The menu ate the press: the screen's focus did not move.
+    assert_eq!(host.view().focus, 1);
+    assert!(host.apply(Intent::FocusDown).expect("eaten"));
+    assert_eq!(host.view().focus, 1);
+    // START again closes it, like MENU.
+    assert!(host.apply(Intent::Start).expect("closed"));
+    assert!(host.apply(Intent::FocusDown).expect("focus"));
+    assert_eq!(host.view().focus, 2);
+}
+
+#[test]
+fn main_menu_asks_before_sending_home_and_quit_stays_last() {
+    let folder = Folder::new();
+    folder.edit(SCREEN, "    actions = s.actions,", "    actions = s.actions,\n    home = true,");
+    folder.edit(
+        SCREEN,
+        "  elseif intent == \"confirm\" then",
+        "  elseif intent == \"home\" then s.footer = \"went home\"\n  elseif intent == \"confirm\" then",
+    );
+    let mut host = folder.start(false);
+    assert!(host.apply(Intent::OpenMenu).expect("menu"));
+    // The second row is Main menu, not Quit: choosing it asks a question.
+    assert!(host.apply(Intent::FocusDown).expect("main menu"));
+    assert!(host.apply(Intent::Confirm).expect("asking"));
+    assert_eq!(host.view().footer, FOOTER, "no home intent yet");
+    // No is focused first; B leaves the question for the pause menu.
+    assert!(host.apply(Intent::Cancel).expect("back"));
+    assert!(host.apply(Intent::Cancel).expect("closed"));
+    // Main menu -> Lose this game? -> Yes sends the screen `home`.
+    assert!(host.apply(Intent::OpenMenu).expect("menu"));
+    assert!(host.apply(Intent::FocusDown).expect("main menu"));
+    assert!(host.apply(Intent::Confirm).expect("asking"));
+    assert!(host.apply(Intent::FocusDown).expect("yes"));
+    assert!(host.apply(Intent::Confirm).expect("home"));
+    assert_eq!(host.view().footer, "went home");
+    // And the pause menu went away: Quit is still the last row.
+    assert!(host.apply(Intent::OpenMenu).expect("menu"));
+    assert!(host.apply(Intent::FocusDown).expect("down"));
+    assert!(host.apply(Intent::FocusDown).expect("down"));
+    assert!(!host.apply(Intent::Confirm).expect("quit"));
+}
+
+#[test]
+fn without_home_the_second_row_quits() {
+    let folder = Folder::new();
+    let mut host = folder.start(false);
+    assert!(host.apply(Intent::OpenMenu).expect("menu"));
+    assert!(host.apply(Intent::FocusDown).expect("quit row"));
+    assert!(!host.apply(Intent::Confirm).expect("quit"));
+}
+
+#[test]
+fn a_backdrop_the_sprites_do_not_hold_is_an_error_naming_it() {
+    let folder = Folder::new();
+    folder.edit(
+        SCREEN,
+        "    actions = s.actions,",
+        "    actions = s.actions,\n    backdrop = \"missing\",",
+    );
+    let content = Content {
+        root: folder.dir.clone(),
+        screens: folder.dir.join("screens"),
+        sprites: folder.dir.join("sprites"),
+        game: "chimera_wilds".into(),
+        seed: 2,
+    };
+    let error = Host::start(content, false).err().expect("refused").to_string();
+    assert!(error.contains("\"missing\""), "{error}");
+}
+
+#[test]
+fn a_backdrop_view_draws_the_picture_the_menu_box_and_the_prompt() {
+    let folder = Folder::new();
+    folder.edit(
+        SCREEN,
+        "    actions = s.actions,",
+        concat!(
+            "    actions = s.actions,\n",
+            "    backdrop = \"title\",\n",
+            "    prompt = \"PRESS START\",\n",
+            "    menu = { items = { \"New game\", \"Continue\" }, focus = 1, dim = { 2 } },",
+        ),
+    );
+    let host = folder.start(false);
+    let mut canvas = Canvas::new();
+    host.draw(&mut canvas, None);
+    let at = |x: usize, y: usize| canvas.pixels[y * WIDTH + x];
+    // The picture covers the screen: the flat background is gone.
+    assert_ne!(at(0, 0), Canvas::new().pixels[0]);
+    // The menu box stands on the open left with the focused row lit.
+    use crate::layout::{BOX_EDGE, BOX_OUTER, CELL_FOCUS, MENU_BOX};
+    assert_eq!(at(MENU_BOX.x + MENU_BOX.w / 2, MENU_BOX.y), BOX_OUTER);
+    let focused = at(MENU_BOX.x + MENU_BOX.w / 2, MENU_BOX.y + BOX_EDGE + 7);
+    assert_eq!(focused, CELL_FOCUS);
+    // The prompt's dark outline shows in its band at the bottom.
+    let band = &canvas.pixels[436 * WIDTH..460 * WIDTH];
+    assert!(band.contains(&0xFF0A_0E12), "no outlined prompt");
+}
