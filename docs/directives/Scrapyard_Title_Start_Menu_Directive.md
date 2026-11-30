@@ -16,6 +16,10 @@ drawn and committed on this branch: `hosts/miyoo/sprites/title/backdrop.png` (64
 3. `hosts/miyoo/screens/chimera_scrapyard.lua`: the new title and the `home` intent.
 4. Tests for all of it (`hosts/core/src/*_tests.rs`, `tests/test_miyoo_scrapyard_screen.py`).
 5. Short README entries for the new view fields, beside the `skin` entry.
+6. `hosts/miyoo/scripts/build.ps1`: package `sprites/title/*.png` into `content/sprites/title/` (today only
+   top-level sprites are copied).
+7. `hosts/miyoo/tests/approval.rs`: cover `sprites/title/*.png` too, listed as `title/<name>.png`, with a
+   test on a temporary folder. The controller adds the checksum to `approved.json`.
 
 ## The work
 
