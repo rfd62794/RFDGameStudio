@@ -1,4 +1,4 @@
-# Scrapyard rules queue: parts, skills, sets, frames, bot and saves (Size L, nine slices)
+# Scrapyard rules queue: parts, skills, sets, frames, bot and saves (Size L, sixteen slices)
 
 **Status: approved to build by the owner (Robert, 2026-11-29: "I approve all recommendations").**
 Builder: **Devin** (Robert 2026-11-29: "Put more work on Devin"). One slice per run, in order, each
@@ -20,6 +20,12 @@ rework (`directive/scrapyard-4b-set-balance`). If 4b is not on the base, STOP an
 2. **Data first.** New numbers live in `data.yaml`; `content.lua` is regenerated with
    `scripts/scrapyard_content.py` (`--check` must pass). No new battle rule or effect kind unless
    the slice names it.
+   **All NEW content (characters, events, lost things, map, roads, locations, scrap tiers, the alpha
+   variant) is YAML under `games/chimera_scrapyard/data/` (`characters.yaml`, `events.yaml`,
+   `lost_things.yaml`, `map.yaml`); parts, moves, variants and zones stay in the existing `data.yaml`
+   sections, which the repo already pins. Pure Lua reads it through the generator. No content tables,
+   names, lines or numbers in Lua or in screens.** Data is validated at load and by tests: unknown ids
+   and over-long lines fail by name.
 3. **Never change:** the 12 scrap parts' ids, names or stats; `tests/fixtures/chimera_scrapyard_pinned.json`;
    the tutorial script; `engine/`; Dissonance; `hosts/`; `ts/tools/miyoo-art`. `lua_files` edits are append-only.
 4. **Additive API:** no existing public call changes its signature; refusals stay `{state, events}`
@@ -35,21 +41,35 @@ rework (`directive/scrapyard-4b-set-balance`). If 4b is not on the base, STOP an
 6. **Mail the head** (sha, files, test counts, balance key lines, reused list) the moment the targeted
    tests pass. Reuse before build: list what you reused from other demos in the commit body.
 7. **Kid-friendly:** names are plain and cartoon-silly; no franchise names or look-alikes anywhere.
-8. **Non-interactive run:** a tool call that needs confirmation ends the run. No install, download or
+8. **Saves (binding, laptop #822728):** the laptop builds Scrapyard SAVE v1 through
+   `engine/framework/save.lua`, kinds `run` and `record` (the record includes `scrap = 0`), with frozen
+   samples under `tests/fixtures/save/scrapyard/`. A slice that touches saves USES that, adding fields
+   through a crosswalk step and a new frozen sample; never a second save format. Saves hold ids and
+   choices, never stats. If the save v1 kinds or samples are not on the base, the slice STOPS and says so.
+9. **Non-interactive run:** a tool call that needs confirmation ends the run. No install, download or
    fetch. Read nothing outside the worktree. Commit only on the slice branch; no merge, no deploy,
    no history rewrite. Push with `git push origin HEAD:directive/scrapyard-rq-<n>-<name>`; the
    overseer fast-forwards `integration/scrapyard-demo`.
 
 ## 1. The slices (in this order)
 
+**Authority when design docs disagree (newest wins):** World_Map > Runs_Rotation_and_Lore >
+Events_and_Hidden_Places > Scrap_and_Brand_Families > Motivation_and_Meta > Data_First_and_Title_Music;
+the others (Saves_Areas_and_Frames, Front_Menu_and_Collection, Lost_Things_and_Reuse,
+Characters_and_Dialogue, Combat_Tutorial_and_Exchanges) give detail. All are
+`docs/design/Scrapyard_*_Design.md`. The world map is a DRAFT: counts are for the balance tool to test.
+No story text beyond what those docs already publish.
+
+**RUN ORDER: 1, 2, 3, 10, 11, 12, 14, 15, 16, 13, 4, 5, 6, 7, 8, 9.** Slice 1 is DONE and merged on
+integration (done @8b042079).
+
 **Slice selection (the SAME directive is re-dispatched for each next slice):** the slice for this run
-is the FIRST slice in this RUN ORDER: 1, 2, 3, 10, 11, 12, 13, 4, 5, 6, 7, 8, 9 (slices 10 to 13 were added later
-and run right after slice 3), whose branch `directive/scrapyard-rq-<n>-*` does not yet exist on
+is the FIRST slice in the RUN ORDER above (1, 2, 3, 10, 11, 12, 14, 15, 16, 13, 4, 5, 6, 7, 8, 9), whose branch `directive/scrapyard-rq-<n>-*` does not yet exist on
 the remote AND whose result is not yet on the base (`integration/scrapyard-demo`). Run exactly that
 one, then stop. If every slice is done, write "all slices done" and stop. If a slice branch exists but
 is not on the base, the overseer is still reviewing it: STOP and say which one.
 
-**1. `rq-1-lr-limbs`: arms and legs fit either side.** Add a slot class (`arm`, `leg`) in data: a part
+**1. `rq-1-lr-limbs`: arms and legs fit either side. DONE @8b042079 (merged).** Add a slot class (`arm`, `leg`) in data: a part
 row gets `slots` listing its allowed slots. Existing builds and the pinned fixture stay valid. Two of
 the same part only if owned twice. A move follows the side worn. `check_build`/`equip` accept a
 class-compatible slot and refuse others with a reason. Tests: swapped sides, owned-twice, old builds
@@ -66,7 +86,10 @@ turns at the top rung; today 14 to 20); tune the 40 percent, not the caps.
 **3. `rq-3-collect-swap-calls`: calls the swap screens need.** Bag listing with allowed slots;
 `compare(found, worn)` returning plain numbers; swap between fights (never in a fight); a
 found-parts record that the save can keep (a plain table). Additive only. Tests: each call, refusals,
-state in and state out.
+state in and state out. *Carried nits from the slice-1 review (fix here, with tests):* (a) `new_run`
+checks duplicate-part ownership (the same part twice only if owned twice); (b) normalise the stale `slot`
+field on a part after a side swap; (c) tighten the "three copies" refusal test so it fails on a wrong
+reason or count, not merely on any refusal.
 
 **4. `rq-4-set-skills`: set and combo skills.** Skills carry `requires` (a brand set count, or named
 slot or part combos). A skill is lost the moment a qualifying part breaks. The existing four skills
@@ -108,47 +131,144 @@ Mail the signature before you start.
 envelope and file layout (the laptop mails it when it lands): do not build a second save path.
 STOP and ask if the layout is not yet on your base.
 
-**10. `rq-10-collection-record`: one lasting collection record per device.** A plain table that only
-grows and unions across runs and saves: parts DISCOVERED (faced or collected; collected = starred),
-characters met, areas open and cleared. Percentage discovered (secrets counted apart and shown as "?").
-Calls: `record_get(state)`, `record_merge(a, b)` (pure, commutative, idempotent), `list_characters(state)`,
-`area_states(state)` (areas unlock in order), `unlock_check(state)`. Aligned to the save envelope: the
-record is a field the save keeps (no second save path). Design source: the laptop's
-`docs/design/Scrapyard_Front_Menu_and_Collection_Design.md` (branch `docs/scrapyard-title`; read it once
-it is pushed, STOP and say so if it is not on your base). Tests: merge laws (union, idempotent,
-commutative), percentage, secrets hidden, areas in order, determinism.
+**10. `rq-10-collection-record`: the lasting record (save v1 kind `record`).** Pure Lua, data first. The
+record IS the laptop's save v1 `record` kind (rule 8): fields are added through its crosswalk step, never
+a second format. It only grows and unions across runs and saves. Fields: parts `discovered` and `collected`
+(ids; collected = starred, and implies discovered), characters `met`, characters `freed` (one state per
+character, used by slice 16), areas `open` and `cleared`, stages seen, `scrap` (the wallet: integer, never
+below 0, value 0 in v1; earning and spending arrive in slice 14), and `held` (lost things, filled by slice
+14). Percentage discovered = discovered / all ordinary entries; secrets counted apart, shown as "?".
+Calls: `record_get(state)`, `record_merge(a, b)` (pure, commutative, idempotent, associative; sets by union,
+`scrap` and counters by max, `freed` never reverts), `list_parts(state)` (id, display name, brand, slot
+class, seen, owned; plain parts display as "Salvage" tier, ids unchanged, aliases resolve),
+`list_characters(state)`, `area_states(state)` (areas open in road order), `unlock_check(state)`. Unknown
+ids are kept aside, never dropped. Design: Front_Menu_and_Collection, Saves_Areas_and_Frames,
+Motivation_and_Meta. Tests: merge laws, `freed` never lost, scrap max-merge, percentage, secrets hidden,
+areas in order, a frozen v1 sample loads and walks forward, determinism.
 
-**11. `rq-11-secret-ladders`: secret ladders from data triggers.** Data-driven unlocks: a full brand set
-collected, a ladder cleared wearing a full set, all ladders cleared, a percentage reached. They reward
-secret characters and alternate skin packs (looks only, no rule effect). Secret entries are hidden as "?"
-until earned. Within the caps; no new battle rule. Tests: each trigger, hidden until earned, never counted
-in the visible percentage.
+**11. `rq-11-secret-ladders`: secret roads from data triggers.** Triggers are data on the shared condition
+system: a full brand set collected, a road cleared wearing a full set, all roads cleared, a percentage
+reached. Rewards: secret characters and alternate skin packs (looks only, no rule effect). Entries hidden
+as "?" until earned, never in the visible percentage. Within the caps; no new battle rule. If the shared
+module `engine/systems/signals.lua` is not on the base, reuse the `engine/systems/tutorial.lua` matching
+through a thin Lua wrapper and say so (do not move engine code). Tests: each trigger, hidden until earned,
+not counted.
 
-**12. `rq-12-nine-areas`: nine areas replace the 4/7/10 ladders (owner approved).** Three acts of three
-areas with 3,4,5 / 4,4,5 / 4,5,5 fights; areas open in order; the bosses of areas 3, 6 and 9 are the
-three big characters (names from the laptop's design,
-`docs/design/Scrapyard_Saves_Areas_and_Frames_Design.md` on branch `docs/scrapyard-title`; STOP and say so
-if it is not on your base). Targets: 8 to 12 turns per fight; boss win rate at least 85 of 100 at area 1
-easing to about 60 at area 9 (starter-quality builds, measured with the balance tool: report the
-numbers). This DELIBERATELY changes the shipped ladders, so regenerate
-`tests/fixtures/chimera_scrapyard_ladder_baseline.json` from the new data in the SAME commit and say so in
-the commit body; keep the strictness (exact equality) and the strengths-never-fall check; the old three
-ladders' ids stay as aliases so older saves resolve (see rule below). Keep rungs of area 1 gentle for a
-six-year-old. Within the caps; no new battle rule.
+**12. `rq-12-roads-locations-rotation`: roads, locations and run rotation (replaces the nine fixed areas).**
+Per World_Map and Runs_Rotation_and_Lore: three ROADS cross nine AREAS (a road is what was a ladder; each
+area has its own stage). Scrap Market is shared by all roads.
+
+| Road | Areas in order (fights) | Opens |
+|---|---|---|
+| Rust | Crane Dock 3, Scrap Market 4, Junk Throne 5 | start |
+| Frost | Scrap Market 2, Freezer Dock 3, Icicle Vault 3, Frost Hall 4 | Rust cleared |
+| Forge | Scrap Market 2, Foundry Floor 3, Molten Bridge 3, The Big Forge 4 | Frost cleared |
+
+36 fights in all. Data in `data/map.yaml` (roads, areas, fight counts, openers; map positions are the
+laptop's). A run = one road, location by location, until cleared or fallen; the last location holds the
+road's big character (Junk Throne, Frost Hall, The Big Forge). Calls: `roads_get(state)`,
+`start_run(state, road)` (a closed road is refused with an `invalid` event), `next_location(state)`.
+Opening state lives in the record (slice 10 `area_states`). KEEP: the old ladder ids (Rust Yard, Cold
+Storage, Slag Row) stay as ALIASES so older saves resolve; strengths never fall along a road (the existing
+strictness check, exact equality); the first location (Crane Dock) is gentle for a six-year-old (data
+only; report what you changed). Regenerate `tests/fixtures/chimera_scrapyard_ladder_baseline.json` from
+the new data DELIBERATELY in the SAME commit and say so in the commit body. Targets, measured with
+`python -m studio.balance_check` and REPORTED as numbers: 8 to 12 turns per fight; boss win at least 85 of
+100 on the first road, easing to about 60 at the last (starter-quality builds). Within the caps; no new
+battle rule. Saves: the `run` kind holds road id, location index and seed (ids only). Tests: map data
+validates (unknown ids fail by name), road opening order, aliases resolve, refusals, baseline fixture
+regenerated and exact, determinism. Start the balance test ONCE at the end in the background.
+
+**14. `rq-14-lost-things-and-scrap`: lost things held across runs, and Scrap.** Data in
+`data/lost_things.yaml` (item id, owner, where, condition on the shared condition system; first set from
+Lost_Things_and_Reuse, where "area" now means a location on a road) and a scrap table in `data.yaml` (earn
+on a win and on a broken part; tiers Salvage / Brand / Unique / Themed / Alpha as labels only). Rules: a
+found thing goes to the record's `held` list and stays across runs; after BEATING the owner the game
+offers Give back or Keep (`lost_offer(state)`, `lost_choose(state, item, give|keep)`; Keep may be changed
+at a later meeting); losing to the owner keeps the item held; a held item raises its owner's appearance
+weight (used by slice 16); never gone for good, every condition can be retried; counted progress such as
+`2 of 3`. Scrap is the one currency, the record's `scrap` field: `scrap_get`, `scrap_earn`, `scrap_spend`
+(refused below 0 with `invalid`); a lost run never takes Scrap, parts or lost things; no real money.
+Spending in this slice: repairs only (trades and patterns later). RECONCILE brand set bonuses: Trueflame
+power, Icevault guard and Quicksilver speed/accuracy are ALREADY in `data.yaml` `set_bonuses.brands` (4b);
+this slice only re-checks them against the caps with the balance tool and states what is left (the three
+later brands stay slice 5). Uses save v1 `record` (rule 8). Tests: first lost-thing conditions,
+give/keep, losing keeps the item, appearance weight, scrap never negative and kept across a lost run,
+record merge unaffected, determinism.
+
+**15. `rq-15-events-hidden-alpha`: events, hidden places, dusk places and the `alpha` variant.** Data in
+`data/events.yaml`: the sixteen first events plus the ten gentle ones from the design (kinds Help, Choice,
+Trade, Chance, Rumour, Rest, Hazard, Visit, Doorway; two choices; lines within the length limits). Rules:
+between two fights an event happens about two gaps in three, picked from the run seed, location, held
+items and heard hints; no event repeats within a run; an event NEVER removes anything from the collection
+(costs are health or a move use, for this run only); gentle by default; replayable from a seed. Hidden
+places (eight, with their opener conditions from the design) are data. Dusk places each hold an ALPHA bot:
+add variant `alpha` in `data.yaml` `variants` beside rusted/standard/plated/overclocked (existing rules
+carry it; its one extra trick is data only); optional, never needed for an ending, losing costs only the
+run. Set its strength with the balance tool to about 1 win in 3 on first meeting and REPORT the number.
+Rewards are ids (alternate skin, Mk 0 pattern, lore piece; lore at most three lines of 36 characters).
+Calls: `event_roll(state, location)`, `event_choose(state, event, choice)`, `hidden_places(state)`,
+`dusk_foe(state, place)`. Tests: seed replay, no repeat, never removes parts, cost bounds, each opener,
+alpha win rate, determinism.
+
+**16. `rq-16-arranger-casting`: per-location casting, rotation, freed and the Yard.** Data in
+`data/characters.yaml` (cast, residents per road, wanderers, big characters, four beats each: meet, trust,
+their lost thing, change; main beats in order, each with a condition). Per location the pick is, in
+order: a character whose next beat is ready; one not seen lately (not two runs running unless needed);
+otherwise seeded chance. An owner of a lost thing you still need appears at least once in every three runs
+of their road; the big character is last; wanderers can appear anywhere; deterministic from the seed plus
+the record. No run is wasted: every run gives at least one new talk, hint, lore piece or progress
+(`run_reward(state)` says which). At most one main beat and one character beat per run. FREED: a character
+whose four beats are done is set `freed` in the record and moves to the Yard; Rebellion size opens
+features: 3 freed (second frame's best bench, first hidden places), 6 (Frost road's gate and the dusk
+places), 9 (all three top gates). Dialogue state per character is scripted until freed, then own voice
+(a flag only; lines are the laptop's). Calls: `cast_for(state, road)`, `beat_ready(state)`,
+`free_character(state, id)`, `yard_state(state)`, `rebellion_unlocks(state)`. Uses save v1 `record`
+(rule 8). Tests: pick order, rotation fairness over many seeds, lost-thing owner at least once in 3, big
+character last, same seed and record give the same cast, freed never reverts, unlocks at 3/6/9, no
+wasted run, determinism.
 
 **13. `rq-13-frames-workshop`: frames, workshop and spare frame (owner approved).** The FIRST frame is given;
 the SECOND is BUILT from stored parts and unlocks after the first area is cleared or after the first
 defeat. The workshop stores 12 parts, plus 2 per area cleared. A spare frame can be swapped in once per
 area, between fights only. Any part on any frame (no frame-locked parts). Data first; frames differ by
 core, bag size and one rule-light perk (see slice 7's design doc when it exists; if it does not, keep the
-frame data minimal and say so). Additive calls: `frames_get`, `workshop_get`, `workshop_store`,
+frame data minimal and say so). Aligned to Saves_Areas_and_Frames: the second frame is the first body you
+choose; frames and workshop are the separate save kind `workshop` (ids only, one crosswalk and one frozen
+sample, through `engine/framework/save.lua`; STOP and ask if that kind is not yet on the base); a spare
+frame in play lives in the `run` kind; broken parts stay broken on the frame left behind; the freed-bench
+unlock (slice 16, 3 freed) is the only extra gate. Additive calls: `frames_get`, `workshop_get`, `workshop_store`,
 `frame_swap` with refusals as `invalid` events. Tests: unlock paths, capacity growth, swap once per area,
 refusals, determinism.
 
-**Save rule for slices 9 to 13:** saves hold part and area IDS, not stats; a renamed part gets an alias
+**Save rule for slices 9 to 16:** saves hold part and area IDS, not stats; a renamed part gets an alias
 entry so old saves resolve; unknown ids are kept aside (never dropped) and never crash a load.
 
-## 2. What NOT to do
+## 2. Out of scope (laptop/host/screens/art/sound)
+
+Not the rules track; listed only, not built: front menu, gallery and map screens, yard bots, PRESS START;
+hosts (Miyoo, PC, web, phone, tablet) and touch controls; event, catalogue, keeper-shop and collection
+screens; the Bodies, Catalogues and Web Map hosts/screens parts; art, stage pictures, dawn/day/night looks,
+skin pictures; title music, Yard layers, sound effects; dialogue and character line text beyond what the
+design docs publish; the shared `engine/systems/signals.lua` extraction; menu arrows and tutorial screens.
+
+## 2a. Open questions (recommendation; how to reverse)
+
+1. Exact numbers of characters and events: use the design lists (17 lost things, 26 events, 8 hidden
+   places, 6 dusk places). Reverse: they are data rows; add or drop rows, no code change.
+2. Scrap rates and prices: start at 5 per win, 2 per broken part, repair 3, then tune with the balance tool
+   so a run feels even. Reverse: edit the scrap table in `data.yaml`.
+3. A held lost thing raises its owner's appearance: recommend a plain weight bump (x2). Reverse: set the
+   weight to 1 in data.
+4. New content in `data/*.yaml` while existing sections stay in `data.yaml`. Reverse: the generator reads
+   both; move rows with no logic change.
+5. Alpha strength about 1 win in 3: recommend one shared variant plus a small per-place `power_pct`.
+   Reverse: drop the per-place modifier.
+6. Slice 13 runs after 16 so the freed-bench unlock exists. Reverse: move 13 up in the RUN ORDER (it
+   needs only slice 10).
+7. The map is a DRAFT: if fight counts change, edit `map.yaml` and regenerate the baseline fixture.
+
+## 2b. What NOT to do
 
 No story, no flashbacks, no handler lines, nothing from the private story doc. No screens, hosts,
 TypeScript or art change. No second save path. No cap change. No whole-suite run.
