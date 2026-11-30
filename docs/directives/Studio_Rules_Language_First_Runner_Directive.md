@@ -389,3 +389,17 @@ compares.
 - **Robert-level choices:** none left open. Every decision above is data or reversible code — the
   vocabulary word list grows by minor version without code change, the `scrapyard.` prefix and file
   locations can move, and write-trust enforcement is flagged as later work rather than decided here.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Draft |
+| Assigned to | - |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-11-30 13:23 · devin-overseer (delegated) · none → Draft — under delegate.envelope
+<!-- queue:end -->
