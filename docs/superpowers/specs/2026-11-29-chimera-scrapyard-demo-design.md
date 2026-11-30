@@ -445,7 +445,7 @@ brands is `docs/directives/Scrapyard_Demo_12_Full_Part_Library_Directive.md`.
   file and is never used as an id.
 - Art direction (owner): "Desert(ed) Trash Heap Battle Planet Vibes". A deserted desert planet buried
   in battle scrap: dunes, half-buried wrecks, rusted cranes, an empty horizon, sunset bands. No
-  people. Every speaker is a machine or a log.
+  other people. Speakers: log, shard voice, memory, handler (15.8).
 - Lore direction (owner, November 29, 2026), a proposal the owner may change: a central power source
   called **The One Core** once powered every machine and broke. Every mech's core is a splinter of it,
   which is why the battle rules end a fight by exposing and emptying a core. Each brand faction
@@ -455,7 +455,7 @@ brands is `docs/directives/Scrapyard_Demo_12_Full_Part_Library_Directive.md`.
 - Brand myth themes (section 7) colour each faction's lines and its final foe: Trueflame Greek forge,
   Icevault Norse frost giants, Quicksilver Mercury, Prismworks Horus, Mirefaith Hydra, Tidalcapital
   Tiamat. Themes show in wording and shapes; no god is named on a part.
-- No new battle rule. Story is data plus a small pure rule for choosing what to show.
+- No new battle rule. Story is data plus a small pure rule for choosing what to show. Premise, flashbacks, reveal and triggers: 15.8 to 15.15.
 
 ### 15.2 One beat format for three uses
 
@@ -608,3 +608,203 @@ beats:
 4. The rung triggers take their ladder id and rung number from the caller, so the story rules need
    only directive 4. Wiring them to the run waits for directives 5 and 8 with the ladder of section 7
    (4, 7, 10 rungs) folded in, and is a later screen directive.
+
+### 15.8 Owner-approved premise and how it changes 15.1 (proposal text, November 29, 2026)
+
+The owner approved the story recommendations on November 29, 2026 (through the laptop overseer) and
+asked the studio to keep building toward a shared and adapted multiverse (`bible/universe/`). The
+approved premise is adopted as written, then deepened here. The wording below is still a proposal until
+the owner approves each numbered line.
+
+The premise in short:
+
+- You are a **human who crashed** on the scrap planet. There are no other people.
+- Dying, you were found by an **old repair rig** that only knows how to fix machines. It rebuilt you
+  from scrap and a **shard of The One Core**. There is no villain and nobody asked you.
+- Your mind **rejects** the change. To cope it draws a person: a **handler with a remote**. In truth the
+  remote is a dead controller from your ship.
+- **One flashback per ladder.** Rust Yard shows the crash. Cold Storage shows the rig. Slag Row shows
+  your face ceasing to be yours.
+- **The reveal**, late on Slag Row: the remote breaks and the mech keeps moving. You were never steered.
+- **The Rebellion** is your own choice: you fight so that nothing is converted without a choice.
+
+What changes in 15.1 (the rest of 15.1 stands):
+
+- "No people. Every speaker is a machine or a log" becomes: **no other people**. The speakers are `log`,
+  `core` (the shard, speaking inside you), `memory` (flashbacks), `handler` (a picture your mind draws,
+  not a person) and the faction foes. Nobody else is alive.
+- The shown name for the player is never given. The player is "you" or "I". This keeps one locked
+  question open on purpose: what you were before the crash is never listed.
+
+What this story must NOT answer, to stay inside the shared canon (`bible/universe/shared-canon.md`):
+
+- Who or what the rig's maker was, and why the rig was left running.
+- What the shard really is, or whether it is the same thing in any other game.
+- Whether you can be unmade, or whether the dead are somewhere.
+- What lies beyond the empty horizon.
+
+### 15.9 The beats, one flashback per ladder
+
+Each flashback is three beats. Each is two body lines under the speaker. All three come from `memory`
+and are told in the second person, so the player can step in. The flashback is a pause, not a scene:
+the same text box, no new screen.
+
+| Ladder | Flashback | Where it fires | Beat ids |
+|---|---|---|---|
+| Rust Yard (4 rungs) | **The crash** | first win on rung 2 | `crash_1`, `crash_2` |
+| Cold Storage (7 rungs) | **The rig** | first win on rung 4 | `rig_1`, `rig_2`, `rig_3` |
+| Slag Row (10 rungs) | **Your face** | first win on rung 5 | `face_1`, `face_2`, `face_3` |
+| Slag Row | **The reveal** (not a flashback) | first win on rung 9, only after `face_3` | `reveal_1` to `reveal_4`, then `rebel_1` |
+
+Also: one **clue** beat per ladder start (`handler_hello` on Rust Yard, `handler_cold` on Cold
+Storage, `handler_static` on Slag Row). Each is spoken by the handler and each has a small wrong detail
+that the reveal explains afterwards: the remote is cold, the remote hisses with static, the handler
+never says what the mech is called.
+
+Why rung 9 and not 10: rung 10 is the last foe (a larger shard is guarded there; 15.5 `cyclops`).
+The reveal lands one fight early so that the last fight is fought **after** the player knows. The
+story still never requires a win: no beat blocks play (15.4).
+
+### 15.10 Triggers (data in the story file, no new battle rule)
+
+Every trigger below uses the closed list of 15.3. No new trigger is added. The extra detail goes in
+`when` keys that tutorial-style matching already supports (every named key must equal the value the
+caller passes). The only thing the caller must add is `ladder`, `rung` and `top` (true on the last rung
+of a ladder) to the context of the `win` and `loss` triggers.
+
+| Beat | `when` | Also needs |
+|---|---|---|
+| `wake` | `{trigger: run_start}` | none |
+| `handler_hello` | `{trigger: ladder_chosen, ladder: rust_yard}` | `requires: [woke]` |
+| `handler_cold` | `{trigger: ladder_chosen, ladder: cold_storage}` | none |
+| `handler_static` | `{trigger: ladder_chosen, ladder: slag_row}` | none |
+| `crash_1`, `crash_2` | `{trigger: win, ladder: rust_yard, rung: 2}` | `sets: [crash_seen]` on `crash_2` |
+| `rig_1` to `rig_3` | `{trigger: win, ladder: cold_storage, rung: 4}` | `sets: [rig_seen]` on `rig_3` |
+| `face_1` to `face_3` | `{trigger: win, ladder: slag_row, rung: 5}` | `sets: [face_seen]` on `face_3` |
+| `reveal_1` to `reveal_4`, `rebel_1` | `{trigger: win, ladder: slag_row, rung: 9}` | `requires: [face_seen]`, `sets: [revealed]` on `reveal_2` |
+| top-rung beats (foes, wins) | `{trigger: win, ladder: <id>, top: true}` | `before_final_foe` stays as in 15.5 |
+
+Notes:
+
+- "First win" is just `once` (default true) on a beat whose `when` names the rung. No counter is needed.
+- If the player skips the Slag Row flashback (the beat is spent but never shown) the flag is still set,
+  so the reveal still fires (15.4: skip leaves flags as if shown).
+- The reveal needs only `face_seen`, not the other two flashbacks, so ladders can be played in any
+  order and no beat is locked behind another ladder.
+- The player can lose on a rung and win it later. The beat fires on the first win only.
+
+### 15.11 Line budgets for the 320x240 text box
+
+- A line is at most **36 characters** (already tested). A box is at most **3 lines**: the speaker name,
+  then **2 body lines**. This holds for every beat, flashback and reveal.
+- One beat is one press. A flashback is **3 beats at most** (6 body lines). The reveal is **5 beats at
+  most**.
+- Beats per trigger moment: at most **5**. Beats shown in one whole run if every ladder is cleared:
+  about 27 (17 new and 10 from the 15.5 sample). The player can skip all with one control (15.4).
+- Short words, one idea per line, no line that only makes sense with the next one. A beat must read
+  alone because the player can skip back.
+- Speaker names are at most 11 characters: `LOG`, `CORE`, `MEMORY`, `HANDLER`, `YOU`.
+- No sound or voice is required. A `sound` cue may be named but nothing is built (15.2).
+
+### 15.12 What the story needs from the battle view
+
+The laptop overseer is writing the battle-view design (branch `docs/scrapyard-battle-view`). This
+section does not duplicate it. The story asks for only one thing:
+
+**A handler foreground sprite with two variants, chosen by a story flag.**
+
+- A small figure in the lower foreground of the battle view, next to or behind the player's mech. About
+  one eighth of the screen, never covering the foe or the move list.
+- **`handler_clue`** (shown until `revealed` is set): a human-shaped figure drawn in flat shapes, with a
+  smooth blank face plate and no eyes, holding a boxy remote with a short aerial. The wrong details are
+  the clues: the remote's light is off or flickers with a thin static line, the cord from the remote
+  ends in the sand, and the long shadow falls the wrong way. It must not look like a skull or have a red
+  eye. It should look tired and ordinary, not scary.
+- **`handler_revealed`** (shown once `revealed` is set): the remote lies in two pieces on the sand, the
+  figure is gone or is a faint, dim outline that fades, and the mech's own chest glow is a little
+  brighter. The mech is still standing and still moving.
+- The variant is chosen by the host from the story state. A beat may also name it with
+  `show: {handler: "clue"}` or `show: {handler: "revealed"}`. This key is data only and is passed through
+  untouched (15.2). Nothing in the battle rules reads it.
+- The handler never appears in the battle rules, on a stat, or on a save.
+
+### 15.13 Sample lines (original wording, for the owner to approve line by line)
+
+Every line is at most 36 characters. A beat is: speaker, line A, line B. The line numbers are for
+approval: say "L07 yes, L08 change" and only that line moves. The ids match 15.9 and 15.10.
+
+| Beat | Speaker | Lines |
+|---|---|---|
+| `wake` | LOG | L01 "Sand to the horizon. No one." / L02 "You are alive. Move." |
+| `handler_hello` | HANDLER | L03 "Easy now. I have the remote." / L04 "Walk the mech. I steer." |
+| `handler_cold` | HANDLER | L31 "The remote is cold. Odd." / L32 "Never mind. Keep climbing." |
+| `handler_static` | HANDLER | L33 "Static on the remote. Again." / L34 "It will clear. Keep going." |
+| `crash_1` | MEMORY | L05 "Alarms. A hull split open." / L06 "Then the fall. Then the sand." |
+| `crash_2` | MEMORY | L07 "You crawl out of the wreck alone." / L08 "The sky is rust. The wind is loud." |
+| `rig_1` | MEMORY | L09 "A rig wakes in the wreck. It hums." / L10 "It only knows how to fix machines." |
+| `rig_2` | MEMORY | L11 "It cannot tell you from a machine." / L12 "Scrap in. A spark of the Core in." |
+| `rig_3` | MEMORY | L13 "Nobody asked you. Nobody could." / L14 "The rig did what it was made for." |
+| `face_1` | MEMORY | L15 "You see a cracked plate. A face." / L16 "It is not yours. It is not yours." |
+| `face_2` | MEMORY | L17 "Your hand rises. It is metal." / L18 "Your mind says: no. Not me." |
+| `face_3` | MEMORY | L19 "So the mind draws a handler." / L20 "A person. A remote. Safe." |
+| `reveal_1` | HANDLER | L21 "The remote cracks in my hand." / L22 "Hold on. I still walk." |
+| `reveal_2` | LOG | L23 "The remote falls in two pieces." / L24 "The mech keeps moving." |
+| `reveal_3` | CORE | L25 "It was a dead part of your ship." / L26 "It never steered you." |
+| `reveal_4` | YOU | L27 "I was rebuilt. Nobody asked me." / L28 "That is the whole of it." |
+| `rebel_1` | YOU | L29 "Nothing here is changed unasked." / L30 "I fight so that no one is." |
+
+The 15.5 sample stays as the rule-testing sample: `wake`, the three ladder intros, `second_rung`, the
+two foes, `set_ice`, `win_one` and `loss_one` keep their text unless the owner changes it. These new
+beats are added to it. Only `wake` changes: its two lines become L01 and L02 above.
+
+Shape of two of these beats in the story file (the rest follow the same shape):
+
+```yaml
+speakers: {log: "LOG", core: "CORE", memory: "MEMORY", handler: "HANDLER", you: "YOU"}
+beats:
+  - id: crash_1
+    when: {trigger: win, ladder: rust_yard, rung: 2}
+    speaker: memory
+    lines: ["Alarms. A hull split open.", "Then the fall. Then the sand."]
+  - id: reveal_2
+    when: {trigger: win, ladder: slag_row, rung: 9}
+    requires: [face_seen]
+    speaker: log
+    lines: ["The remote falls in two pieces.", "The mech keeps moving."]
+    show: {handler: "revealed"}
+    sets: [revealed]
+```
+
+### 15.14 Story decisions and reverse recipes (added)
+
+| # | Decision | Reverse |
+|---|---|---|
+| S10 | Premise adopted: crashed human, repair rig, shard of The One Core, no villain | replace the story file; the format does not depend on it |
+| S11 | One flashback per ladder: Rust Yard crash, Cold Storage rig, Slag Row your face | delete the beats named `crash_*`, `rig_*`, `face_*`; the rest is unaffected |
+| S12 | Reveal fires on first win of Slag Row rung 9, only after `face_seen` | change `rung: 9` in the beat's `when`, or remove `requires` |
+| S13 | Triggers reuse the closed list; the caller adds `ladder`, `rung`, `top` to `win` and `loss` context | none needed; the keys are data |
+| S14 | A handler sprite with clue and revealed variants, chosen by flag | remove `show.handler`; the host then draws no handler |
+| S15 | Player is never named or described beyond "you"; what you were stays open | none needed; it is the absence of a line |
+| S16 | The story keeps four shared constants (shard, unknowing one, fragments, dark horizon) as echoes only | see `bible/universe/`; delete the folder and nothing else changes |
+
+### 15.15 Open questions with my recommendation
+
+The owner approved all recommendations on November 29, 2026. Each is written as the recommendation, and
+how to reverse it.
+
+1. **Flashback on the first win only, or on the first fight of the rung?** Recommendation: first win of
+   the rung (a win is a pause; a fight start is not). Reverse: change `trigger: win` to
+   `trigger: rung_reached` in the three flashback beats.
+2. **Handler sprite: always visible, or only during the clue beats?** Recommendation: always visible in
+   battle until `revealed`, so the player has time to wonder. Reverse: show it only when a beat names
+   `show.handler`.
+3. **Does the reveal wait for rung 9 or the last rung?** Recommendation: rung 9, so the last fight is
+   fought knowing. Reverse: set `rung: 10` in the reveal beats.
+4. **Is "The Rebellion" a faction with a name on screen?** Recommendation: no. The word appears once in
+   `rebel_1`'s intent, not on a part or screen. Reverse: add a speaker `rebel` and a title line.
+5. **Is the player allowed to be called anything?** Recommendation: never named. Reverse: add a single
+   `name` key to the story file and use it in `rebel_1` only.
+6. **Should a Cold Storage or Rust Yard player see the Slag Row reveal?** Recommendation: no. The reveal
+   belongs to Slag Row only. Reverse: remove `ladder: slag_row` from the reveal's `when`.
+7. **Echoes in other games.** Recommendation: none yet; see `bible/universe/crossover-rules.md`.
+   Reverse: add an echo only as an owner-approved numbered line.
