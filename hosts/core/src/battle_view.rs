@@ -11,6 +11,8 @@ pub struct Battle {
     /// Drawn on the right.
     pub theirs: Combatant,
     pub message: String,
+    /// Who is talking, shown in a name box over the panel in the pocket look.
+    pub speaker: Option<String>,
     pub panel: Panel,
 }
 
@@ -116,6 +118,7 @@ pub fn battle(table: &Table) -> Result<Battle> {
         mine: combatant(&mine)?,
         theirs: combatant(&theirs)?,
         message: table.get("message")?,
+        speaker: table.get("speaker")?,
         panel: panel(&bottom)?,
     })
 }

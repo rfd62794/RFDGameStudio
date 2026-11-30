@@ -405,7 +405,12 @@ fn press(session: &Session, intents: &[&str]) {
 
 fn message(session: &Session) -> String {
     let view = session.view().expect("view");
-    view.battle.expect("battle").message
+    let battle = view.battle.expect("battle");
+    // A speaker's words are told in the panel, under their name.
+    match (battle.speaker, battle.panel) {
+        (Some(_), crate::battle_view::Panel::Lines(lines)) => lines[0].clone(),
+        _ => battle.message,
+    }
 }
 
 /// Reads events until the message starts with `wanted`, taking further turns with

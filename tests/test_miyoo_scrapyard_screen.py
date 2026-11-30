@@ -106,7 +106,13 @@ class Screen:
 
     @property
     def message(self):
-        return self.view().battle.message
+        """What is being told: the message line, or a speaker's words in the big box."""
+        battle = self.view().battle
+        return self.lines[0] if battle.speaker else battle.message
+
+    @property
+    def speaker(self):
+        return self.view().battle.speaker
 
     @property
     def lines(self):
@@ -579,7 +585,7 @@ def test_the_game_starts_on_a_title_with_play_highlighted(runtime_name):
     view = s.view()
     assert view.battle is None
     assert view.title == "Chimera Scrapyard"
-    assert (list(view.actions.values()), view.focus) == (["Play", "How to play"], 1)
+    assert (list(view.actions.values()), view.focus) == (["Play", "How to play", "Parts"], 1)
     # The same screen runs on the handheld: it names no keyboard key.
     assert view.footer == "Press A"
     s.press("select", "cancel")
@@ -655,6 +661,108 @@ def test_brand_parts_are_drawn_as_themselves_and_keep_their_name():
     boss = s.view().battle.theirs
     assert any(part.startswith("Quicksilver") for part in boss.figure.parts.values())
     assert "Herald Crest" in boss.figure.names.values()
+
+
+# ---- the parts gallery ---------------------------------------------------------
+
+
+KIND = {"head": "HEAD", "chest": "CHEST", "left_arm": "L ARM",
+        "right_arm": "R ARM", "left_leg": "L LEG", "right_leg": "R LEG"}
+
+
+def _gallery_order():
+    """The gallery's order: parts grouped by family in first-seen order, each
+    family holding its parts in the rules' slot order."""
+    data = load_game_files("chimera_scrapyard").data
+    slots = {slot: i for i, slot in enumerate(data["part_slots"])}
+    families = {}
+    for part in data["parts"]:
+        families.setdefault(part.get("pool", "scrap"), []).append(part)
+    return [part for parts in families.values()
+            for part in sorted(parts, key=lambda p: slots[p["slot"]])]
+
+
+def test_parts_is_the_last_title_entry_and_opens_the_gallery(runtime_name):
+    s = Screen(runtime_name, at="title")
+    assert list(s.view().actions.values()) == ["Play", "How to play", "Parts"]
+    # Up wraps to the last entry; Play and How to play keep their presses.
+    s.press("focus_up", "confirm")
+    assert s.mode == "gallery"
+    view = s.view()
+    assert view.battle is None and view.focus == 0
+    assert list(view.figure.parts.values()) == ["head_basic"]
+    s.press("cancel")
+    assert s.mode == "title" and s.view().focus == 3
+    s.press("focus_left", "focus_left", "confirm")
+    assert s.mode == "ladders"
+
+
+def test_the_gallery_shows_every_part_once_in_family_and_slot_order():
+    s = Screen(at="title")
+    s.press("focus_up", "confirm")
+    assert s.mode == "gallery"
+    wanted = _gallery_order()
+    assert s.run("return #s.gallery") == len(wanted) == 30
+    for i, part in enumerate(wanted, 1):
+        _check(s, f"part {i} {part['id']}")
+        view = s.view()
+        assert list(view.figure.parts.values()) == [part["id"]]
+        assert list(view.figure.names.values()) == [part["name"]]
+        family = part.get("pool", "scrap").capitalize()
+        assert view.title == f"{family} {KIND[part['slot']]}"
+        assert view.status == f"Tough {part['endurance']}  {i}/30"
+        assert list(view.actions.values()) == [
+            f"Health {part['health']} Power {part['power']}",
+            f"Fast {part['speed']} Aim {part['accuracy']}",
+        ]
+        s.press("confirm" if i % 2 else "focus_right")
+    assert s.run("return s.page") == 1
+
+
+def test_left_and_right_wrap_and_up_and_down_jump_families():
+    s = Screen(at="title")
+    s.press("focus_up", "confirm")
+    wanted = _gallery_order()
+    firsts = [i for i, part in enumerate(wanted, 1)
+              if i == 1 or part["pool"] != wanted[i - 2]["pool"]]
+    assert firsts == [1, 13, 19, 25]
+    assert s.run("return s.page") == 1
+    s.press("focus_left")
+    assert s.run("return s.page") == 30
+    s.press("focus_right", "focus_right")
+    assert s.run("return s.page") == 2
+    for first in firsts[1:] + firsts[:1]:
+        s.press("focus_down")
+        assert s.run("return s.page") == first
+    for first in firsts[::-1]:
+        s.press("focus_up")
+        assert s.run("return s.page") == first
+
+
+def test_a_turns_a_page_and_b_returns_to_the_title_on_parts():
+    s = Screen(at="title")
+    s.press("focus_up", "confirm")
+    s.press("confirm")
+    assert s.run("return s.page") == 2
+    s.press("cancel")
+    assert s.mode == "title"
+    assert s.view().focus == 3
+    s.press("confirm")
+    assert s.mode == "gallery"
+
+
+def test_looking_at_the_gallery_leaves_a_run_alone():
+    runs = []
+    for browsed in (False, True):
+        s = Screen("lua54", 13, at="title")
+        if browsed:
+            s.press("focus_up", "confirm")
+            s.press(*(["focus_right"] * 7), "focus_down", "focus_left", "cancel")
+            s.press("focus_left", "focus_left")  # back to Play
+        s.press("confirm")
+        assert s.mode == "ladders"
+        runs.append(s.run("return s.run.seed"))
+    assert runs[0] == runs[1]
 
 
 # ---- pressing A plays on -------------------------------------------------------------
@@ -1088,7 +1196,7 @@ def test_each_ladder_tells_its_story_once_and_its_opponents_speak(pick, zone, se
         assert owner == f"{who} {rung}/{len(rows)}"
         heard = []
         while s.mode == "talk":
-            heard.append((s.message, s.lines))
+            heard.append((s.message, s.speaker, list(s.lines)))
             _check(s, f"{zone} {rung} talk")
             # One press each.
             s.press("confirm")
@@ -1097,9 +1205,9 @@ def test_each_ladder_tells_its_story_once_and_its_opponents_speak(pick, zone, se
             expected.append(story["start"])
         if first and rung in story["before"]:
             expected.append(story["before"][rung])
-        assert [(lines[0], line) for line, lines in heard[:-1]] == [
-            (f"- {w}", line) for w, line in expected]
-        assert heard[-1][1] == [f"- {who}", "Press A"]
+        assert [(speaker, line) for line, speaker, _ in heard[:-1]] == [
+            (w, line) for w, line in expected]
+        assert heard[-1][1:] == (who, [heard[-1][0], "", "Press A"])
         pooled(rung, "hello", who, heard[-1][0])
         return who
 
@@ -1134,7 +1242,7 @@ def test_each_ladder_tells_its_story_once_and_its_opponents_speak(pick, zone, se
             s.press("cancel")
         s.run("s.cursor = 1")
         s.press("confirm")
-    assert (s.message, s.lines[0]) == (story["done"][1], f"- {story['done'][0]}")
+    assert (s.message, s.speaker) == (story["done"][1], story["done"][0])
     _check(s, f"{zone} done")
     s.press("confirm")
     assert s.mode == "cleared"

@@ -66,6 +66,12 @@ const SOUND: u32 = 0xFF2E_7D32;
 const HURT: u32 = 0xFF8A_6A14;
 const FAILING: u32 = 0xFFA3_2F27;
 
+/// The little box for a speaker's name: on the message line, resting on the panel.
+pub fn name_box(name: &str) -> Rect {
+    let width = name.chars().count() * 16 + 24;
+    Rect::new(PANEL.x + MARGIN, PANEL.y - 20, width.min(PANEL.w - 2 * MARGIN), 24)
+}
+
 fn health_colour(share: u8) -> u32 {
     match share {
         51.. => SOUND,
@@ -213,7 +219,15 @@ pub fn plan<'a>(battle: &Battle, sprites: &'a Sprites, skin: Skin) -> Plan<'a> {
         // The message line is one glyph high: a box around it would shrink the words.
         plan.boxes.push(PANEL);
     }
-    plan.centred(MESSAGE, TEXT, &battle.message);
+    match &battle.speaker {
+        // After the panel, so that its edges paint over the panel's.
+        Some(name) if skin == Skin::Pocket => {
+            plan.boxes.push(name_box(name));
+            plan.inside(inside_of(name_box(name)), TEXT, name);
+        }
+        Some(name) if battle.message.is_empty() => plan.centred(MESSAGE, TEXT, name),
+        _ => plan.centred(MESSAGE, TEXT, &battle.message),
+    }
     match &battle.panel {
         Panel::Buttons { items, focus } => buttons(&mut plan, items, *focus),
         Panel::Grid { cells, focus } => grid(&mut plan, cells, *focus),
@@ -222,7 +236,10 @@ pub fn plan<'a>(battle: &Battle, sprites: &'a Sprites, skin: Skin) -> Plan<'a> {
             for (i, line) in lines.iter().take(PANEL_LINES).enumerate() {
                 let colour = if i == 0 { TEXT } else { DIM };
                 if skin == Skin::Pocket {
-                    let row = Rect::new(inner.x, inner.y + i * inner.h / PANEL_LINES, inner.w, inner.h / PANEL_LINES);
+                    // A name box rests on the panel's top: the words start below it.
+                    let top = if battle.speaker.is_some() { 6 } else { 0 };
+                    let height = (inner.h - top) / PANEL_LINES;
+                    let row = Rect::new(inner.x, inner.y + top + i * height, inner.w, height);
                     plan.inside(row, colour, line);
                 } else {
                     let y = PANEL.y + PANEL_TOP + i * PANEL_LINE;

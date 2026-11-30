@@ -164,6 +164,7 @@ fn said(view: &View) -> Vec<String> {
             words.extend(side.pips.iter().map(|p| format!("{} {}", p.label, p.share)));
             words.extend(side.clip.iter().map(|clip| format!("clip {clip}")));
         }
+        words.extend(battle.speaker.iter().map(|name| format!("speaker {name}")));
         words.push(battle.message.clone());
         match &battle.panel {
             Panel::Buttons { items, focus } => {

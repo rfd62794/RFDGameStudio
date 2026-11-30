@@ -3,7 +3,7 @@
 
 use mlua::Function;
 
-use crate::battle::PANEL;
+use crate::battle::{name_box, PANEL};
 use crate::battle_view::Panel;
 use crate::contract::{self, Session};
 use crate::layout::screen_tests as shared;
@@ -152,6 +152,36 @@ fn pocket_boxes_the_panel_and_marks_the_focus() {
     let after = cursor_at(&moved).expect("a cursor");
     assert_ne!(after, (x0, y0, x1, y1), "the cursor did not move");
     assert_eq!(moved.pixels.iter().filter(|p| **p == CURSOR).count(), 64);
+}
+
+#[test]
+fn a_speaker_gets_a_name_box_over_the_panel() {
+    let sprites = shared::sprites();
+    let scrap = session("chimera_scrapyard", 219);
+    for _ in 0..40 {
+        let view = scrap.view().expect("view");
+        if view.battle.as_ref().is_some_and(|b| b.speaker.is_some()) {
+            break;
+        }
+        press(&scrap, &["confirm"]);
+    }
+    let view = scrap.view().expect("view");
+    let name = view.battle.as_ref().and_then(|b| b.speaker.clone()).expect("someone talks");
+    let area = name_box(&name);
+    // It rests on the panel, so its lower corners show the panel's edge: only
+    // its own edges and fill are checked.
+    let canvas = frame(&scrap, &sprites, None);
+    let at = |x: usize, y: usize| canvas.pixels[y * WIDTH + x];
+    let (mx, my) = (area.x + area.w / 2, area.y + area.h / 2);
+    for (x, y) in [(mx, area.y), (mx, area.y + area.h - 1), (area.x, my), (area.x + area.w - 1, my)] {
+        assert_eq!(at(x, y), BOX_OUTER, "edge of {area:?} at {x},{y}");
+    }
+    assert_eq!(at(area.x + 6, area.y + 6), BOX_FILL, "fill of {area:?}");
+    let plan = layout::plan(&view, &sprites, None);
+    let shown: Vec<_> = plan.texts.iter().filter(|t| t.text == name).collect();
+    assert_eq!(shown.len(), 1, "{name}");
+    assert_eq!(shown[0].scale, 2, "the name keeps full size");
+    assert!(shared::inside(shown[0].rect(), area), "{name} leaves its box");
 }
 
 /// No text touches a cursor, and every word in a focused cell stays inside it.

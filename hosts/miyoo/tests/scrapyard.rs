@@ -76,11 +76,11 @@ fn a_fight_opens_on_the_menu_with_both_sides() {
 #[test]
 fn the_story_opens_and_the_opponent_says_hello_before_the_first_move() {
     let start = said("confirm,confirm");
-    for line in ["Wobble 1/4", "My golden bolt is gone!", "- Wobble", "Press A"] {
+    for line in ["Wobble 1/4", "My golden bolt is gone!", "speaker Wobble", "Press A"] {
         assert!(has(&start, line), "{line}: {start:?}");
     }
     let hello = said("confirm,confirm,confirm");
-    assert!(has(&hello, "- Wobble") && !has(&hello, "My golden bolt is gone!"), "{hello:?}");
+    assert!(has(&hello, "speaker Wobble") && !has(&hello, "My golden bolt is gone!"), "{hello:?}");
 }
 
 #[test]

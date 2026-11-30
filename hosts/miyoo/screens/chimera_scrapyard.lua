@@ -250,7 +250,7 @@ local STORY = {
 }
 -- Keeps the line picks of the three kinds apart.
 local KINDS = { hello = 1, beaten = 2, wins = 3 }
-local TITLE_MENU = { "Play", "How to play" }
+local TITLE_MENU = { "Play", "How to play", "Parts" }
 local MENU = { "Fight", "Skill", "Look" }
 local LOST_MENU = { "Try again", "Ladders", "New robot" }
 local PAGE = 4
@@ -803,8 +803,10 @@ function handlers.title(s, intent)
     if s.cursor == 1 then
       s.cleared, s.said, s.last = {}, {}, {}
       new_robot(s)
-    else
+    elseif s.cursor == 2 then
       s.mode, s.page, s.back = "howto", 1, "title"
+    else
+      s.mode, s.page = "gallery", 1
     end
   end
 end
@@ -828,6 +830,29 @@ function handlers.howto(s, intent)
     s.page = math.max(1, s.page - 1)
   elseif intent == "cancel" then
     s.mode = s.back
+  end
+end
+
+-- The family holding the gallery's page `at`: the families tile it in order.
+local function family_at(s, at)
+  for i, family in ipairs(s.families) do
+    if at <= family.last then return i end
+  end
+  return #s.families
+end
+
+-- Left and right turn one page and wrap at the ends; up and down jump a whole
+-- family and wrap too. A turns a page like right; B is back to the title.
+function handlers.gallery(s, intent)
+  if intent == "focus_left" or intent == "focus_right" then
+    s.page = turned(s.page, intent, #s.gallery)
+  elseif intent == "focus_up" or intent == "focus_down" then
+    local at = turned(family_at(s, s.page), intent, #s.families)
+    s.page = s.families[at].first
+  elseif intent == "confirm" then
+    s.page = s.page % #s.gallery + 1
+  elseif intent == "cancel" then
+    s.mode, s.cursor = "title", #TITLE_MENU
   end
 end
 
@@ -1066,6 +1091,40 @@ function screen.restore(s, old)
   for _, key in ipairs(KEPT) do s[key] = old[key] end
 end
 
+-- The parts book's list and families: the families in the order they first
+-- come in the content, each holding its parts in the rules' slot order. The
+-- same order every time, and nothing about a run goes into it.
+local function gallery_of(data)
+  local slots = {}
+  for i, slot in ipairs(data.part_slots) do slots[slot] = i end
+  local order, families = {}, {}
+  for i, part in ipairs(data.parts or {}) do
+    local name = part.pool or "scrap"
+    local rows = families[name]
+    if not rows then
+      rows = {}
+      families[name] = rows
+      order[#order + 1] = name
+    end
+    rows[#rows + 1] = { part = part, at = i }
+  end
+  local list, groups = {}, {}
+  for _, name in ipairs(order) do
+    local rows = families[name]
+    table.sort(rows, function(a, b)
+      if slots[a.part.slot] ~= slots[b.part.slot] then
+        return slots[a.part.slot] < slots[b.part.slot]
+      end
+      return a.at < b.at
+    end)
+    local group = { word = name:sub(1, 1):upper() .. name:sub(2), first = #list + 1 }
+    for _, row in ipairs(rows) do list[#list + 1] = row.part end
+    group.last = #list
+    groups[#groups + 1] = group
+  end
+  return list, groups
+end
+
 function screen.new(data, ui)
   local title = data.game.name
   if ui.regions and ui.regions.header then
@@ -1075,10 +1134,13 @@ function screen.new(data, ui)
   for _, skill in ipairs(data.skills or {}) do skill_names[skill.id] = skill.name end
   -- A robot to draw before a game is started.
   local demo = new_run(1)
+  local gallery, groups = gallery_of(data)
   local s = {
     title = title,
     slots = data.part_slots,
     skill_names = skill_names,
+    gallery = gallery,
+    families = groups,
     demo = demo,
     zones = list_zones(demo),
     cleared = {},
@@ -1404,19 +1466,20 @@ end
 
 MESSAGES.targets = aiming
 
-local function speaker(said)
-  return said.who and ("- " .. said.who) or nil
+-- A line with a speaker is told in the big box, under the speaker's name box;
+-- one without stays on the message line.
+local function told(said, press)
+  if said.who then return "", lines(said.line, "", press), said.who end
+  return said.line, lines(press)
 end
 
 function MESSAGES.talk(s)
-  local said = s.talk[s.at]
-  return said.line, lines(speaker(said), "Press A")
+  return told(s.talk[s.at], "Press A")
 end
 
 function MESSAGES.events(s)
   local said = s.queue[s.at]
-  return said.line,
-    lines(speaker(said), string.format("Press A  (%d of %d)", s.at, #s.queue))
+  return told(said, string.format("Press A  (%d of %d)", s.at, #s.queue))
 end
 
 function MESSAGES.salvage(s)
@@ -1556,10 +1619,33 @@ local function title_view(s)
   }
 end
 
+-- One page of the parts book: the part alone with its name, its family and
+-- kind above, its numbers below, and how far through the book it is.
+local function gallery_view(s)
+  local part = s.gallery[s.page]
+  local family = s.families[family_at(s, s.page)]
+  return {
+    title = family.word .. " " .. SHORT[part.slot],
+    status = string.format("Tough %d  %d/%d", part.endurance, s.page, #s.gallery),
+    footer = "L/R: part  U/D: family  B: back",
+    actions = {
+      string.format("Health %d Power %d", part.health, part.power),
+      string.format("Fast %d Aim %d", part.speed, part.accuracy),
+    },
+    focus = 0,
+    figure = {
+      parts = { picture(part.id) },
+      names = { part.name },
+      pose = "idle", view = "front", mirror = false, broken = {},
+    },
+  }
+end
+
 local function plain_view(s)
   if s.mode == "title" then return title_view(s) end
+  if s.mode == "gallery" then return gallery_view(s) end
   if s.inspect then return inspect_view(s) end
-  local message, panel = MESSAGES[s.mode](s)
+  local message, panel, who = MESSAGES[s.mode](s)
   local mine, theirs = sides(s)
   if s.mode ~= "howto" and s.mode ~= "ladders" then
     mine.marked, theirs.marked = marks(s)
@@ -1576,6 +1662,7 @@ local function plain_view(s)
       mine = combatant(s, "player", mine),
       theirs = combatant(s, "foe", theirs),
       message = message,
+      speaker = who,
       panel = panel,
     },
   }
