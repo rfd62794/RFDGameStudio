@@ -67,6 +67,41 @@ on pushes to `main`, `-MergeCheck`, `-Full`, `CHECK_FULL=1`, and whenever the se
 - Report: files changed, the resolution order as implemented, test counts, and the fixture-consumer
   finding for `run/v1.save`.
 
+## Findings — fix-run (independent review of `11d55a8b`)
+
+1. **`_candidate_rev` accepts an unpushed local branch as a fetched base (fail-open).**
+   `scripts/affected_tests.py` tries `origin/{name}` then bare `name`; a local
+   `integration/...` branch that was never pushed (or is ahead of its remote)
+   can supply a base that excludes real changes → under-testing. Restrict the
+   fallback to remote-tracking revs only (require the configured remote's ref;
+   never a bare local name). Relatedly, `_tracking_base` reads
+   `branch.<name>.merge` but ignores `branch.<name>.remote` — a branch tracking
+   `upstream/x` gets resolved against `origin/x`. Honour the configured remote.
+   Add tests: a misleading local branch of the same name; a non-origin remote.
+2. **The queue-resolution test does not isolate candidate (b).**
+   `tests/test_affected_tests.py` creates `directive/queue-demo` via
+   `checkout -qb ... origin/integration/demo`; with `branch.autoSetupMerge`
+   (default true) that installs upstream tracking, so candidate (a) can supply
+   the same base — the test passes even if queue parsing is broken. Use
+   `checkout --no-track` (or unset `branch.*.merge` and assert it is absent)
+   before calling `resolve_base`.
+3. **"Newest merge-base" is commit timestamp, not ancestry — and declared
+   bases should win over `origin/main`.** The slice's point is "the branch's
+   own pushed/verified base when it has one"; weighing `_commit_ts` ahead of
+   `declared` lets main's merge-base beat a declared base whenever its
+   timestamp is newer, which can under-select. Make the policy explicit:
+   verified declared candidates (a)/(b) preferred over `origin/main`; pick the
+   newest verified candidate within a class; keep fail-closed FULL. Add
+   deterministic tests (newer main vs older declared base, newer declared
+   base, timestamp inversion, declared/main tie).
+
+Verified by the reviewer/controller: the `tests/fixtures/save/**` map row names
+real consumers — `test_chimera_scrapyard_record.py` (integration) reads
+`record/v1-v3.save` + `run/v1.save`; `test_miyoo_scrapyard_screen.py`
+(pocket-play / save-and-continue bases) reads `run/v1.save`;
+`test_framework_core.py` is the save-framework test (names it defensively —
+erring wide is the fail-safe direction). 62 selector tests pass at head.
+
 ## Sandbox needs
 
 - Exec(uv run pytest)
