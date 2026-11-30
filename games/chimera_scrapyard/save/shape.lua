@@ -27,6 +27,7 @@ function SCRAPYARD_SAVE.new_record()
         collected = {}, -- part id -> true once built or salvaged
         met = {}, -- rival name -> true once fought
         ladders = {}, -- zone id -> true once cleared
+        heard = {}, -- talk id -> true once said (dialogue.yaml)
         scrap = 0,
     }
 end
@@ -49,6 +50,7 @@ function SCRAPYARD_SAVE.read_record(saved)
     copy("collected")
     copy("met")
     copy("ladders")
+    copy("heard")
     if type(saved.scrap) == "number" then
         record.scrap = SCRAPYARD_SAVE.whole(saved.scrap)
     end

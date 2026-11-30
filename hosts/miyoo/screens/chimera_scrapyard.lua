@@ -419,13 +419,128 @@ local function say(s, talk, after)
   end
 end
 
+-- The name on the rung just fought or about to be fought.
+local function foe_of(s)
+  local ladder = s.run and s.run.ladder
+  if ladder == nil then return nil end
+  return roster(s, ladder.zone_id)[ladder.rung]
+end
+
+-- The id a shown name is in the talk file, or nil when it is not loaded or
+-- has no one by that name: those words stay the screen's own.
+local function who_id(s, name)
+  if s.speech == nil or name == nil then return nil end
+  return dialogue_who(s.speech, name)
+end
+
+-- The chapter a ladder is: its place in the zones list.
+local function zone_chapter(s, zone)
+  for i, row in ipairs(s.zones) do
+    if row.id == zone then return i end
+  end
+  return 1
+end
+
+-- A picked talk's pages, each a said of the page's speaker and its lines,
+-- added to `list`. `opts` is passed to `dialogue_pages` (a choice's `reply`).
+local function add_talk(s, list, talk, opts)
+  for _, page in ipairs(dialogue_pages(s.speech, talk, opts)) do
+    list[#list + 1] = { who = page.name, lines = page.lines }
+  end
+end
+
+-- The situation words that fit before a fight: wearing a part the opponent
+-- has too, or a whole set of one brand.
+local function wear_situations(s)
+  local theirs = {}
+  for _, part in pairs(s.run.foe and s.run.foe.parts or {}) do
+    theirs[part.id] = true
+  end
+  local found, brand, same = {}, nil, true
+  for _, part in pairs(s.run.player.parts) do
+    if theirs[part.id] then found[#found + 1] = "wear_their_part" end
+    if part.brand == nil then
+      same = false
+    elseif brand == nil then
+      brand = part.brand
+    elseif part.brand ~= brand then
+      same = false
+    end
+  end
+  if same and brand then found[#found + 1] = "wear_brand_set" end
+  if #found == 0 then return nil end
+  return found
+end
+
+-- The situation words a turn's events give: what broke, what is open, what
+-- was healed or blocked, the same move twice, a long fight, a low core.
+local function situations_of(s, events)
+  local found, seen = {}, {}
+  local function note(when)
+    if not seen[when] then seen[when] = true; found[#found + 1] = when end
+  end
+  for _, event in ipairs(events) do
+    if event.type == "part_destroyed" then
+      if event.side == "foe" then
+        if event.slot == "left_arm" or event.slot == "right_arm" then
+          note("you_broke_arm")
+        elseif event.slot == "left_leg" or event.slot == "right_leg" then
+          note("you_broke_leg")
+        elseif event.slot == "head" then
+          note("you_broke_head")
+        end
+      else
+        note("they_broke_yours")
+      end
+    elseif event.type == "core_exposed" then
+      note(event.side == "foe" and "their_core_open" or "your_core_open")
+    elseif event.type == "status_applied" and event.side == "player" then
+      if event.status == "repair" or event.status == "restore" then
+        note("you_healed")
+      end
+    elseif event.type == "part_damage" and event.side == "player" and event.glancing then
+      note("you_blocked")
+    end
+  end
+  if s.action and s.action.id == s.prev_action then note("same_move") end
+  if s.run.turn_no >= 6 then note("long_fight") end
+  local you = status(s.run, "player")
+  if you.core_max > 0 and you.core * 100 <= you.core_max * 30 then
+    note("your_core_low")
+    s.low_fight = true
+  end
+  if #found == 0 then return nil end
+  return found
+end
+
 -- Opens the fight just begun: the story's moment if one is due, then the
--- opponent's hello.
+-- opponent's hello — a whole talk from the file for someone it knows, a line
+-- of the screen's own words otherwise.
 local function greet(s)
   local zone, rung = s.run.ladder.zone_id, s.run.ladder.rung
   local talk = {}
   if rung == 1 then add_said(talk, moment(s, zone, "start")) end
-  add_said(talk, moment(s, zone, "before", rung), line_of(s, zone, rung, "hello"))
+  add_said(talk, moment(s, zone, "before", rung))
+  local who = who_id(s, foe_of(s))
+  if who then
+    local ctx = { who = who, chapter = zone_chapter(s, zone) }
+    ctx.beat = rung == 1
+      and { "wake", "meet", "trust", "lost", "change" }
+      or { "meet", "trust", "lost", "change" }
+    add_talk(s, talk, dialogue_pick(s.speech, ctx))
+    ctx.beat = nil
+    if s.met_before then
+      ctx.situation = "rematch_after_loss"
+      add_talk(s, talk, dialogue_pick(s.speech, ctx))
+    end
+    ctx.situation = wear_situations(s)
+    add_talk(s, talk, dialogue_pick(s.speech, ctx))
+    ctx.situation = nil
+    ctx.moment = s.met_before and { "rematch", "arrive", "hello" } or { "arrive", "hello" }
+    add_talk(s, talk, dialogue_pick(s.speech, ctx))
+  else
+    add_said(talk, line_of(s, zone, rung, "hello"))
+  end
   say(s, talk, "menu")
 end
 
@@ -609,6 +724,8 @@ local function climb(s, zone)
   if not change(s, enter_zone(s.run, zone)) then return end
   s.mode, s.cursor, s.queue = "menu", 1, {}
   s.names, s.offer, s.action, s.inspect, s.jobs = {}, nil, nil, nil, {}
+  s.met_before = s.record.met[foe_of(s)] == true
+  s.hurt_fight, s.low_fight, s.prev_action = nil, nil, nil
   note_fight(s)
   greet(s)
 end
@@ -934,21 +1051,62 @@ local function act(s, target)
   local turn = take_turn(s.run, s.action.id, target)
   if not change(s, turn) then return end
   s.queue = {}
+  local ladder, who = s.run.ladder, who_id(s, foe_of(s))
+  local over = false
   for _, event in ipairs(turn.events) do
     local words = WORDS[event.type]
     if words then s.queue[#s.queue + 1] = { line = words(s, event), event = event } end
-    local ladder = event.type == "fight_over" and s.run.ladder
-    if ladder then
+    if event.side == "player"
+      and (event.type == "part_damage" or event.type == "core_damage"
+        or event.type == "part_destroyed") then
+      s.hurt_fight = true
+    end
+    if event.type == "fight_over" and ladder then
+      over = true
       local zone, rung = ladder.zone_id, ladder.rung
       local won = event.result == "won"
       local after = {}
-      add_said(after, line_of(s, zone, rung, won and "beaten" or "wins"),
-        won and moment(s, zone, "after", rung) or nil)
+      if who then
+        local ctx = { who = who, chapter = zone_chapter(s, zone) }
+        ctx.moment = won and "they_lose" or "they_win"
+        add_talk(s, after, dialogue_pick(s.speech, ctx))
+        ctx.moment = nil
+        if won then
+          -- How it was won, then a hint about a lost thing.
+          if s.low_fight then
+            ctx.situation = "comeback_win"
+          elseif not s.hurt_fight then
+            ctx.situation = "clean_win"
+          end
+          add_talk(s, after, dialogue_pick(s.speech, ctx))
+          ctx.situation = nil
+          add_talk(s, after, dialogue_hint(s.speech, { who = who }))
+        end
+      else
+        add_said(after, line_of(s, zone, rung, won and "beaten" or "wins"))
+      end
+      add_said(after, won and moment(s, zone, "after", rung) or nil)
       for _, said in ipairs(after) do
-        s.queue[#s.queue + 1] = { line = said.line, who = said.who, event = event }
+        s.queue[#s.queue + 1] = {
+          line = said.line, who = said.who, lines = said.lines, event = event,
+        }
       end
     end
   end
+  -- A mid-fight remark, at most one in three turns.
+  if not over and s.speech then
+    local remark = dialogue_remark(s.speech, {
+      who = who,
+      chapter = zone_chapter(s, ladder.zone_id),
+      situation = situations_of(s, turn.events),
+      turn = s.run.turn_no,
+    })
+    local last = s.queue[#s.queue]
+    for _, page in ipairs(dialogue_pages(s.speech, remark)) do
+      s.queue[#s.queue + 1] = { who = page.name, lines = page.lines, event = last and last.event }
+    end
+  end
+  s.prev_action = s.action.id
   s.at, s.shown = 1, before
   if #s.queue == 0 then
     settle(s)
@@ -1225,14 +1383,34 @@ function handlers.salvage(s, intent)
   end
 end
 
+-- What the beaten one says as you decide over its part — a parting word it
+-- has for the choice just made — then the camp.
+local function farewell(s, when, situation)
+  local who = who_id(s, foe_of(s))
+  if who then
+    local ctx = { who = who, chapter = zone_chapter(s, s.run.ladder.zone_id) }
+    if situation then ctx.situation = when else ctx.moment = when end
+    local talk = {}
+    add_talk(s, talk, dialogue_pick(s.speech, ctx))
+    if #talk > 0 then
+      say(s, talk, "camp")
+      return
+    end
+  end
+  to_camp(s)
+end
+
 function handlers.equip(s, intent)
   if STEP[intent] then
     s.choice, s.refusal = 3 - s.choice, nil
   elseif intent == "confirm" then
-    if s.choice == 1 and not change(s, equip(s.run, s.offer.id)) then return end
-    to_camp(s)
+    local took = s.choice == 1
+    if took and not change(s, equip(s.run, s.offer.id)) then return end
+    s.chose = took and "take" or "ask"
+    farewell(s, took and "take_part" or "offer_part_back", not took)
   elseif intent == "cancel" then
-    to_camp(s)
+    s.chose = "ask"
+    farewell(s, "offer_part_back", true)
   end
 end
 
@@ -1240,8 +1418,18 @@ end
 local function ladder_done(s)
   local after = cleared_count(s) == #s.zones and "champion" or "cleared"
   s.refusal = nil
+  local zone = s.run.ladder.zone_id
   local talk = {}
-  add_said(talk, moment(s, s.run.ladder.zone_id, "done"))
+  add_said(talk, moment(s, zone, "done"))
+  local who = who_id(s, foe_of(s))
+  if who then
+    local ctx = { who = who, chapter = zone_chapter(s, zone), beat = { "chapter_end", "choice" } }
+    for _ = 1, 2 do
+      local picked = dialogue_pick(s.speech, ctx)
+      if picked == nil then break end
+      add_talk(s, talk, picked, picked.when == "choice" and { reply = s.chose or "ask" } or nil)
+    end
+  end
   say(s, talk, after)
 end
 
