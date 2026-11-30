@@ -283,7 +283,7 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-rules-queue-directive |
 | Base branch | integration/scrapyard-demo |
@@ -312,4 +312,5 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 - 2026-11-30 03:16 · devin-overseer (delegated) · Review → Blocked — slice 2 (rq-2-basic-attacks) APPROVED by hometower + integrated: integration/scrapyard-demo ff 3e6343f0->7b896551. Requeueing for slice 3 (rq-3-collect-swap-calls) per hometower #822752: carries slice-1 nits (new_run duplicate-part ownership, stale slot field after side swap, loose three-copies test) + basic-id nit (head_basic_basic). Hometower also proposes a small rq-2b signature-tuning slice after slice 3, before slice 12 re-records baseline.; under delegate.envelope
 - 2026-11-30 03:17 · devin-overseer (delegated) · Blocked → Queued — requeue for slice 3 rq-3-collect-swap-calls on base integration/scrapyard-demo @7b896551 (slice 2 integrated). Run order per 16-slice spec: 1,2 done -> 3 next. Agent self-selects lowest undone slice.; under delegate.requeue
 - 2026-11-30 03:17 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base integration/scrapyard-demo carries games/chimera_scrapyard, engine/, tests/, docs/directives; handheld/host work lives on docs/* branches not main (same class as prior base-branched approvals). Slice 3 of 16.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
+- 2026-11-30 03:17 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8NRGEZY1Y1FT5DX4BVKC42N
 <!-- queue:end -->
