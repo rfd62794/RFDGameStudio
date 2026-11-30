@@ -77,12 +77,14 @@ Head sha, test result lines, files changed, failing golden steps if known, and a
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
-| Branch | - |
+| Branch | directive/rfdgamestudio-scrapyard-parts-gallery-directive |
 | Base branch | docs/scrapyard-gallery |
+| Base commit | bf55a4c5c36acbe49f4968f1cfc9cef28b11ede3 |
 
 **Status log**
 - 2026-11-29 21:28 · robert-claude-laptop · none → Queued
 - 2026-11-29 21:28 · robert-claude-laptop · Queued → Approved — lint override: tests/test_miyoo_scrapyard_screen.py exists on the base branch docs/scrapyard-gallery (checked with git cat-file); it is not on main yet
+- 2026-11-29 21:29 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-parts-gallery-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8N4HQEG8HEBR0HA27YW1WHN
 <!-- queue:end -->
