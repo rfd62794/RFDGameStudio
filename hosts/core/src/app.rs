@@ -203,6 +203,20 @@ fn run_bench(host: &mut Host, script: &[Intent], screen: &mut dyn Screen, frames
     Ok(())
 }
 
+/// More ticks than any screen should need to finish.
+const MOST_TICKS: u32 = 100_000;
+
+/// Ticks the screen until it asks for no more.
+fn settle(host: &mut Host) -> Result<()> {
+    for _ in 0..MOST_TICKS {
+        if !host.wants_tick() {
+            return Ok(());
+        }
+        host.tick()?;
+    }
+    Err("the screen never stops asking for tick".into())
+}
+
 /// Plays the script with no screen, writing the frames if asked.
 fn headless(
     host: &mut Host,
@@ -219,6 +233,9 @@ fn headless(
     loop {
         host.poll();
         host.refresh()?;
+        // A script presses like a player who waits: the screen first finishes
+        // what it does between presses.
+        settle(host)?;
         for shown in reveal(host.view(), &mut figure, host.sprites()) {
             let started = Instant::now();
             host.draw(canvas, Some(shown));

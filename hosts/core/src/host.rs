@@ -20,6 +20,9 @@ use crate::layout;
 use crate::render::Canvas;
 use crate::sprites::Sprites;
 
+/// The intent a screen is sent while its view asks for `tick`.
+const TICK: &str = "tick";
+
 /// The file in the content folder whose change asks for a reload.
 pub const MARKER: &str = "reload";
 
@@ -131,6 +134,20 @@ impl Host {
     pub fn refresh(&mut self) -> Result<()> {
         let done = self.session.view().map(|view| self.view = view);
         self.survive(done)
+    }
+
+    /// Whether the game asks for time while no button is pressed. Not while the
+    /// quit menu is open, nor after an error, which asking again would repeat.
+    pub fn wants_tick(&self) -> bool {
+        self.view.tick && self.menu.is_none() && self.error().is_none()
+    }
+
+    /// Gives the screen the time it asked for, as the intent `tick`, which is no
+    /// button's and cannot be scripted.
+    pub fn tick(&mut self) -> Result<()> {
+        let done = self.session.handle(TICK);
+        self.survive(done)?;
+        self.refresh()
     }
 
     /// Returns false when the player quits.

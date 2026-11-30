@@ -116,6 +116,11 @@ impl<S: Surface> Front for Windowed<S> {
 
     fn next(&mut self, wait: Option<Duration>) -> io::Result<Event> {
         let started = Instant::now();
+        // A wait of nothing still hears the window once, or a screen that is
+        // never waited on would never get a press.
+        if wait.is_some_and(|wait| wait.is_zero()) {
+            self.look();
+        }
         loop {
             if !self.open {
                 return Ok(Event::Closed);

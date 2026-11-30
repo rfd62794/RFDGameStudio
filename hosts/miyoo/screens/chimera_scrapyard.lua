@@ -1,24 +1,31 @@
 -- Miyoo screen for Chimera Scrapyard: presentation only. It holds no rule: it
 -- asks the game for what may be done and what happened, keeps the cursors and
--- writes the words.
+-- writes the words. The words are short for a young reader, and the choice that
+-- is highlighted first is one that can be taken, so pressing A plays on.
 --
--- The interface, from games/chimera_scrapyard/logic.lua:
+-- The interface, from games/chimera_scrapyard/logic.lua and zones.lua:
 --   new_run(seed) -> run
---   begin_fight(run), take_turn(run, action_id, target), salvage(run, slot),
---     equip(run, part_id) -> { state, events }; a refusal is the same state and
---     one `invalid` event with a `reason`
+--   enter_zone(run, zone), take_turn(run, action_id, target), salvage(run, slot),
+--     equip(run, part_id), repair(run, spent_part_id, slot) -> { state, events };
+--     a refusal is the same state and one `invalid` event with a `reason`
+--   list_zones(run) -> rows { id, name, rungs }
+--   rung_foe(run, zone, rung) -> creature
+--   assess_begin(run, zone), assess_step(job, fights) -> job { fights, next,
+--     done, result = { win_percent, label } }: the chance against the last foe
 --   status(run, side) -> { core, core_max, exposed,
 --     parts = { [slot] = { id, name, health, max_health, destroyed } },
 --     effects = { lock, brace, evade, staggered, held = { slot } } }
 --   fight_status(run) -> { phase, turns_left, salvageable = { slot }, wins }
 --   list_moves(run, side), list_skills(run) -> rows { id, name, source_slot,
---     kind, uses_left, uses_max (below 0 is unlimited), usable, reason, cost }
+--     kind, power, uses_left, uses_max (below 0 is unlimited), usable, reason, cost }
 --   list_targets(run, action_id) -> rows { target (a slot, "core" or "self"),
 --     allowed, reason, hit_chance, glance_chance, part_damage, core_damage, heal }
 -- Events: turn_start, move, skill, miss, part_damage, core_damage,
 -- part_destroyed, core_exposed, status_applied, action_lost, fight_over.
 -- Sides are "player" and "foe"; an event's `side` is the creature acting, or the
 -- one it happens to.
+-- A run keeps `ladder = { zone_id, rung, rungs, final }` and the spare parts in
+-- `bag.items`.
 
 local screen = {}
 
@@ -33,30 +40,59 @@ local PIPS = {
   left_arm = "LA", right_arm = "RA",
   left_leg = "LL", right_leg = "RL",
 }
-local MENU = { "Fight", "Skill", "Inspect" }
+-- Parts that have no picture yet borrow the picture of a part of the same slot.
+local STAND_IN = {
+  Quicksilver_head = "head_tactical", Quicksilver_chest = "chest_light",
+  Quicksilver_left_arm = "arm_basic", Quicksilver_right_arm = "arm_pile",
+  Quicksilver_left_leg = "leg_basic", Quicksilver_right_leg = "leg_sprint",
+  Icevault_head = "head_iron", Icevault_chest = "chest_heavy",
+  Icevault_left_arm = "arm_grab", Icevault_right_arm = "arm_pile",
+  Icevault_left_leg = "leg_stomp", Icevault_right_leg = "leg_sprint",
+  Trueflame_head = "head_iron", Trueflame_chest = "chest_heavy",
+  Trueflame_left_arm = "arm_grab", Trueflame_right_arm = "arm_pile",
+  Trueflame_left_leg = "leg_stomp", Trueflame_right_leg = "leg_sprint",
+}
+-- The rules' risk labels in easy words.
+local RISK = { Low = "Easy", Moderate = "OK", High = "Hard", Deadly = "Tough" }
+local TITLE_MENU = { "Play", "How to play" }
+local MENU = { "Fight", "Skill", "Look" }
+local LOST_MENU = { "Try again", "Ladders", "New robot" }
 local PAGE = 4
--- The widest line the host writes whole.
+-- The widest line the host writes whole, and the widest title of a grid cell
+-- that shows its uses beside it.
 local WIDE = 39
+local NARROW = 12
 -- The menu counts the turns down from here.
 local COUNTDOWN = 10
+-- Fights assessed for each tick, so that buttons stay quick on the handheld.
+local BATCH = 5
+-- A part below this share of its health is worth fixing without being asked.
+local WORTH_FIXING = 70
 
 -- What each lasting effect is called.
 local TAGS = {
-  { key = "brace", word = "braced" },
-  { key = "lock", word = "locked" },
-  { key = "evade", word = "evading" },
-  { key = "staggered", word = "staggered" },
+  { key = "brace", word = "blocking" },
+  { key = "lock", word = "aiming" },
+  { key = "evade", word = "dodging" },
+  { key = "staggered", word = "wobbly" },
 }
 
-local function owner(s, side)
-  if side == "player" then return "YOU" end
-  return "RIVAL " .. s.rivals
-end
+-- Reasons the rules give, in easy words.
+local REASONS = {
+  ["core not exposed"] = "CORE is shut. Break the CHEST!",
+  ["part destroyed"] = "That part is broken.",
+  ["not damaged"] = "That part is not hurt.",
+  ["no uses left"] = "All used up. Pick another.",
+  ["core too low"] = "Your CORE is too low.",
+  ["nothing to repair"] = "Nothing to fix yet.",
+  ["core at full health"] = "Your CORE is full.",
+  ["limb held"] = "That part is stuck.",
+}
 
 -- A refusal's reason as a sentence.
 local function sentence(reason)
-  if not reason or reason == "" then return "Not possible." end
-  return reason:sub(1, 1):upper() .. reason:sub(2) .. "."
+  if not reason or reason == "" then return "Not now." end
+  return REASONS[reason] or reason:sub(1, 1):upper() .. reason:sub(2) .. "."
 end
 
 -- The reason a call was refused, or nil if it was not.
@@ -66,41 +102,69 @@ local function refusal_of(result)
   return nil
 end
 
--- The one place a fight is set up: whatever chooses the next opponent goes here.
-local function next_fight(s)
-  local begun = begin_fight(s.run)
-  local refused = refusal_of(begun)
-  if refused then
-    s.refusal = refused
-    return
+-- Makes a rules call that changes the run. False, with the reason shown, if the
+-- rules refuse it.
+local function change(s, result)
+  s.refusal = refusal_of(result)
+  if s.refusal then return false end
+  s.run = result.state
+  return true
+end
+
+local function zone_name(s, id)
+  for _, zone in ipairs(s.zones) do
+    if zone.id == id then return zone.name end
   end
-  s.run = begun.state
-  s.rivals = s.rivals + 1
+  return id
+end
+
+local function cleared_count(s)
+  local n = 0
+  for _, zone in ipairs(s.zones) do
+    if s.cleared[zone.id] then n = n + 1 end
+  end
+  return n
+end
+
+local function new_seed()
+  return math.random(1, 1000000000)
+end
+
+local function to_title(s)
+  s.mode, s.cursor, s.refusal, s.inspect = "title", 1, nil, nil
+end
+
+-- The ladder list, on the first ladder still to climb, with the chances worked
+-- out afresh for the robot as it is now.
+local function to_ladders(s)
+  s.mode, s.refusal, s.inspect, s.queue = "ladders", nil, nil, {}
+  s.pick, s.jobs = 1, {}
+  for i = #s.zones, 1, -1 do
+    local id = s.zones[i].id
+    s.jobs[id] = assess_begin(s.run, id)
+    if not s.cleared[id] then s.pick = i end
+  end
+end
+
+local function new_robot(s)
+  s.run = new_run(new_seed())
+  to_ladders(s)
+end
+
+-- Starts the next fight of a ladder.
+local function climb(s, zone)
+  if not change(s, enter_zone(s.run, zone)) then return end
   s.mode, s.cursor, s.queue = "menu", 1, {}
-  s.names, s.refusal, s.offer, s.action = {}, nil, nil, nil
+  s.names, s.offer, s.action, s.inspect, s.jobs = {}, nil, nil, nil, {}
 end
 
-local function start_run(s)
-  s.run = new_run(math.random(1, 1000000000))
-  s.rivals = 0
-  next_fight(s)
-end
-
-function screen.new(data, ui)
-  local title = data.game.name
-  if ui.regions and ui.regions.header then
-    title = ui.regions.header.bindings.title
-  end
-  local skill_names = {}
-  for _, skill in ipairs(data.skills or {}) do skill_names[skill.id] = skill.name end
-  local s = {
-    title = title,
-    slots = data.part_slots,
-    skill_names = skill_names,
-    inspect = nil,
-  }
-  start_run(s)
-  return s
+-- Puts the robot back as it was when it started the ladder it just lost. The
+-- run's fight count goes on, so the same foes are met with new luck.
+local function back_to_start(s)
+  local again = {}
+  for key, value in pairs(s.entry) do again[key] = value end
+  again.fight_no = s.run.fight_no
+  s.run = again
 end
 
 -- The actions on offer in the list that is open.
@@ -123,6 +187,40 @@ local function aimed_side(s, row)
   return "foe"
 end
 
+-- The row of `rows` to highlight first, and how good it is: the biggest heal,
+-- or the most damage to expect, the core's counted three times since an empty
+-- core wins.
+local function best_target(rows)
+  local pick, best = 1, nil
+  for i, row in ipairs(rows) do
+    local value
+    if row.allowed and row.heal and row.heal > 0 then
+      value = row.heal
+    elseif row.allowed then
+      value = row.hit_chance * (row.part_damage + 3 * row.core_damage)
+    end
+    if value and (not best or value > best) then pick, best = i, value end
+  end
+  return pick, best or 0
+end
+
+-- The place in the list to highlight first: the strongest move that can be used
+-- now, or else the first thing that can be.
+local function best_action(s)
+  local pick, best
+  for i, action in ipairs(actions(s)) do
+    if action.usable then
+      local value = 0
+      if s.list == "moves" and action.power > 0 then
+        local _, found = best_target(list_targets(s.run, action.id))
+        value = found
+      end
+      if not best or value > best then pick, best = i, value end
+    end
+  end
+  return pick or 1
+end
+
 local function part_name(s, side, slot)
   if slot == "core" then return "Core" end
   return status(s.run, side).parts[slot].name
@@ -136,7 +234,7 @@ end
 -- Short words for what is going on with one side, or nil for nothing.
 local function tags(state, side)
   local found = {}
-  if state.exposed then found[#found + 1] = "exposed" end
+  if state.exposed then found[#found + 1] = "open" end
   for _, tag in ipairs(TAGS) do
     local value = state.effects[tag.key]
     if value == true or (type(value) == "number" and value > 0) then
@@ -144,7 +242,7 @@ local function tags(state, side)
     end
   end
   for _, slot in ipairs(state.effects.held) do
-    found[#found + 1] = "held " .. PIPS[slot]
+    found[#found + 1] = "stuck " .. PIPS[slot]
   end
   if #found == 0 then return nil end
   local lead = side == "player" and "You: " or "Foe: "
@@ -175,22 +273,22 @@ local function name_of(s, event)
   return s.names[(event.side or "") .. event.id] or s.skill_names[event.id] or event.id
 end
 
--- "You brace" or "Foe braces".
+-- "You block" or "Foe blocks".
 local function acts(side, yours, theirs)
   if side == "player" then return "You " .. yours end
   return "Foe " .. theirs
 end
 
 local STATUS_WORDS = {
-  lock = function(e) return acts(e.side, "take", "takes") .. " aim: +" .. e.amount .. "." end,
-  brace = function(e) return acts(e.side, "brace", "braces") .. ": damage -" .. e.amount .. "%." end,
-  evade = function(e) return acts(e.side, "dodge", "dodges") .. " better: +" .. e.amount .. "." end,
+  lock = function(e) return acts(e.side, "aim", "aims") .. " well!" end,
+  brace = function(e) return acts(e.side, "get", "gets") .. " ready to block." end,
+  evade = function(e) return acts(e.side, "get", "gets") .. " ready to dodge." end,
   repair = function(e)
-    return string.format("%s %s repairs %d.", whose(e.side), SHORT[e.slot], e.amount)
+    return string.format("%s %s heals %d.", whose(e.side), SHORT[e.slot], e.amount)
   end,
-  restore = function(e) return string.format("%s core restores %d.", whose(e.side), e.amount) end,
-  held = function(e) return string.format("%s %s is held!", whose(e.side), SHORT[e.slot]) end,
-  staggered = function(e) return acts(e.side, "are", "is") .. " staggered!" end,
+  restore = function(e) return string.format("%s CORE heals %d.", whose(e.side), e.amount) end,
+  held = function(e) return string.format("%s %s is stuck!", whose(e.side), SHORT[e.slot]) end,
+  staggered = function(e) return acts(e.side, "wobble", "wobbles") .. "!" end,
 }
 
 -- The line for each kind of event; a kind not listed has nothing to say.
@@ -204,33 +302,36 @@ local WORDS = {
   miss = function(_, e) return acts(e.side, "miss", "misses") .. "." end,
   part_damage = function(_, e)
     return string.format("%s %s takes %d%s.", whose(e.side), SHORT[e.slot], e.amount,
-      e.glancing and " (glancing)" or "")
+      e.glancing and " (just a bit)" or "")
   end,
   core_damage = function(_, e)
     if e.source == "skill_cost" then
-      return string.format("%s %d core.", acts(e.side, "pay", "pays"), e.amount)
+      return string.format("%s %d CORE.", acts(e.side, "use", "uses"), e.amount)
     elseif e.source == "recoil" then
-      return string.format("Recoil: %s core takes %d.", e.side == "player" and "your" or "foe", e.amount)
+      return string.format("Bump! %s CORE takes %d.", whose(e.side), e.amount)
     end
-    return string.format("%s core takes %d.", whose(e.side), e.amount)
+    return string.format("%s CORE takes %d.", whose(e.side), e.amount)
   end,
   part_destroyed = function(_, e)
-    return string.format("%s %s is destroyed!", whose(e.side), SHORT[e.slot])
+    return string.format("%s %s broke!", whose(e.side), SHORT[e.slot])
   end,
-  core_exposed = function(_, e) return string.format("%s core is exposed!", whose(e.side)) end,
+  core_exposed = function(_, e)
+    if e.side == "foe" then return "Foe CORE is open! Hit it!" end
+    return "Your CORE is open!"
+  end,
   status_applied = function(_, e)
     local words = STATUS_WORDS[e.status]
     if words then return words(e) end
     return string.format("%s: %s.", whose(e.side), e.status)
   end,
   action_lost = function(s, e)
-    local line = string.format("%s %s fails: %s.", whose(e.side), name_of(s, e), e.reason)
+    local line = string.format("%s %s did not work.", whose(e.side), name_of(s, e))
     if #line <= WIDE then return line end
-    return string.format("%s %s fails.", whose(e.side), name_of(s, e))
+    return string.format("%s move did not work.", whose(e.side))
   end,
   fight_over = function(_, e)
-    local line = e.result == "won" and "YOU WIN." or "YOU LOSE."
-    if e.reason == "turn_limit" then return "Turn limit reached: " .. line end
+    local line = e.result == "won" and "YOU WIN!" or "Good try!"
+    if e.reason == "turn_limit" then return "Time is up. " .. line end
     return line
   end,
 }
@@ -239,14 +340,94 @@ local function salvageable(s)
   return fight_status(s.run).salvageable
 end
 
+-- The slots whose fitted part is hurt but standing, the worst hurt first.
+local function hurt_slots(s)
+  local parts = status(s.run, "player").parts
+  local found = {}
+  for order, slot in ipairs(s.slots) do
+    local part = parts[slot]
+    if not part.destroyed and part.health < part.max_health then
+      found[#found + 1] = {
+        slot = slot, order = order, share = part.health * 100 // part.max_health,
+      }
+    end
+  end
+  table.sort(found, function(a, b)
+    if a.share ~= b.share then return a.share < b.share end
+    return a.order < b.order
+  end)
+  return found
+end
+
+-- The spare parts the rules can be asked for, the most worn first. The rules
+-- know a spare by its id and take the first of that id.
+local function spares(s)
+  local found, seen = {}, {}
+  for order, item in ipairs(s.run.bag.items or {}) do
+    if not seen[item.id] then
+      seen[item.id] = true
+      found[#found + 1] = {
+        id = item.id, name = item.name, slot = item.slot, order = order,
+        health = math.max(0, item.health), max_health = item.max_health,
+        destroyed = item.health <= 0,
+      }
+    end
+  end
+  table.sort(found, function(a, b)
+    if a.health ~= b.health then return a.health < b.health end
+    return a.order < b.order
+  end)
+  return found
+end
+
+-- The spare to put where a part is broken: its place in `spares`, or nil.
+local function wanted_swap(s, held)
+  local parts = status(s.run, "player").parts
+  local pick
+  for i, spare in ipairs(held) do
+    if parts[spare.slot].destroyed and not spare.destroyed then pick = i end
+  end
+  return pick
+end
+
+-- Between fights, on the button that helps most: swap out a broken part, fix a
+-- badly hurt one, or go on.
+local function to_camp(s)
+  s.mode, s.refusal = "camp", nil
+  local held, hurt = spares(s), hurt_slots(s)
+  if wanted_swap(s, held) then
+    s.cursor = 3
+  elseif #held > 0 and hurt[1] and hurt[1].share < WORTH_FIXING then
+    s.cursor = 2
+  else
+    s.cursor = 1
+  end
+end
+
+-- The part to offer first: the one that is most better than yours.
+local function best_salvage(s)
+  local mine = status(s.run, "player").parts
+  local theirs = status(s.run, "foe").parts
+  local pick, best = 1, nil
+  for i, slot in ipairs(salvageable(s)) do
+    local gain = theirs[slot].health - math.max(0, mine[slot].health)
+    if not best or gain > best then pick, best = i, gain end
+  end
+  return pick
+end
+
 -- Where the screen goes once the last event has been read.
 local function settle(s)
   s.refusal = nil
   if s.run.phase == "won" then
-    s.pick = 1
-    s.mode = #salvageable(s) > 0 and "salvage" or "won"
+    if s.run.ladder and s.run.ladder.final then s.cleared[s.run.ladder.zone_id] = true end
+    if #salvageable(s) > 0 then
+      s.mode, s.pick = "salvage", best_salvage(s)
+    else
+      to_camp(s)
+    end
   elseif s.run.phase == "lost" then
-    s.mode = "lost"
+    s.mode, s.cursor = "lost", 1
   else
     s.mode, s.cursor = "menu", 1
   end
@@ -293,19 +474,11 @@ local function act(s, target)
   remember_names(s)
   local before = { player = status(s.run, "player"), foe = status(s.run, "foe") }
   local turn = take_turn(s.run, s.action.id, target)
-  s.refusal = refusal_of(turn)
-  if s.refusal then return end
-  s.run = turn.state
+  if not change(s, turn) then return end
   s.queue = {}
-  local function tell(line, event)
-    s.queue[#s.queue + 1] = { line = line, event = event }
-  end
   for _, event in ipairs(turn.events) do
     local words = WORDS[event.type]
-    if words then tell(words(s, event), event) end
-    for _, id in ipairs(event.type == "fight_over" and event.unlocked or {}) do
-      tell("Skill unlocked: " .. (s.skill_names[id] or id) .. ".", event)
-    end
+    if words then s.queue[#s.queue + 1] = { line = words(s, event), event = event } end
   end
   s.at, s.shown = 1, before
   if #s.queue == 0 then
@@ -319,17 +492,96 @@ end
 local STEP = { focus_left = -1, focus_right = 1, focus_up = -1, focus_down = 1 }
 local GRID = { focus_left = -1, focus_right = 1, focus_up = -2, focus_down = 2 }
 
+-- `at` moved by an intent round a row of `count`.
+local function turned(at, intent, count)
+  return (at - 1 + STEP[intent]) % count + 1
+end
+
 local handlers = {}
+
+function handlers.title(s, intent)
+  if STEP[intent] then
+    s.cursor = turned(s.cursor, intent, #TITLE_MENU)
+  elseif intent == "confirm" then
+    if s.cursor == 1 then
+      s.cleared = {}
+      new_robot(s)
+    else
+      s.mode, s.page, s.back = "howto", 1, "title"
+    end
+  end
+end
+
+local HOWTO = {
+  { "How to win", "1. Break the foe's CHEST.", "2. That opens its CORE.", "3. Hit the CORE. You win!",
+    marked = "chest" },
+  { "Your turn", "Press A on Fight.", "Pick a move. Pick a part.", "Just A picks a good one.",
+    marked = "head" },
+  { "After a win", "Take a part from the foe.", "Fix or swap your parts.", "Lost? Pick Try again!" },
+}
+
+function handlers.howto(s, intent)
+  if intent == "confirm" or intent == "focus_right" then
+    if s.page < #HOWTO then
+      s.page = s.page + 1
+    elseif intent == "confirm" then
+      s.mode = s.back
+    end
+  elseif intent == "focus_left" then
+    s.page = math.max(1, s.page - 1)
+  elseif intent == "cancel" then
+    s.mode = s.back
+  end
+end
+
+function handlers.ladders(s, intent)
+  -- The ladders and, after them, the help.
+  local count = #s.zones + 1
+  if GRID[intent] then
+    local to = s.pick + GRID[intent]
+    if to >= 1 and to <= count then s.pick, s.refusal = to, nil end
+  elseif intent == "confirm" then
+    local zone = s.zones[s.pick]
+    if zone then
+      s.entry = s.run
+      climb(s, zone.id)
+    else
+      s.mode, s.page, s.back = "howto", 1, "ladders"
+    end
+  end
+end
+
+-- Assesses a few more fights, of the highlighted ladder first.
+local function assess(s)
+  local order = {}
+  if s.zones[s.pick] then order[1] = s.zones[s.pick].id end
+  for _, zone in ipairs(s.zones) do order[#order + 1] = zone.id end
+  for _, id in ipairs(order) do
+    local job = s.jobs[id]
+    if job and not job.done then
+      s.jobs[id] = assess_step(job, BATCH)
+      return
+    end
+  end
+end
+
+local function assessing(s)
+  for _, job in pairs(s.jobs) do
+    if not job.done then return true end
+  end
+  return false
+end
 
 function handlers.menu(s, intent)
   if STEP[intent] then
-    s.cursor = (s.cursor - 1 + STEP[intent]) % #MENU + 1
+    s.cursor = turned(s.cursor, intent, #MENU)
   elseif intent == "confirm" then
     if s.cursor == 3 then
       s.inspect = "player"
     else
       s.list = s.cursor == 1 and "moves" or "skills"
-      s.mode, s.chosen, s.refusal = "list", 1, nil
+      s.mode, s.refusal = "list", nil
+      s.chosen = best_action(s)
     end
   end
 end
@@ -348,21 +600,15 @@ function handlers.list(s, intent)
       return
     end
     s.action = action
-    -- The cursor starts on the first target the rules allow.
-    s.mode, s.aim, s.refusal = "targets", 1, nil
-    for i, row in ipairs(list_targets(s.run, action.id)) do
-      if row.allowed then
-        s.aim = i
-        break
-      end
-    end
+    s.mode, s.refusal = "targets", nil
+    s.aim = best_target(list_targets(s.run, action.id))
   end
 end
 
 function handlers.targets(s, intent)
   local rows = list_targets(s.run, s.action.id)
   if STEP[intent] then
-    s.aim, s.refusal = (s.aim - 1 + STEP[intent]) % #rows + 1, nil
+    s.aim, s.refusal = turned(s.aim, intent, #rows), nil
   elseif intent == "cancel" then
     s.mode, s.refusal = "list", nil
   elseif intent == "confirm" then
@@ -393,69 +639,168 @@ end
 
 function handlers.salvage(s, intent)
   local slots = salvageable(s)
-  local step = STEP[intent]
-  if step then
-    s.pick, s.refusal = (s.pick - 1 + step) % #slots + 1, nil
+  if STEP[intent] then
+    s.pick, s.refusal = turned(s.pick, intent, #slots), nil
   elseif intent == "confirm" then
     local slot = slots[s.pick]
-    local part = status(s.run, "foe").parts[slot]
-    local moves = moves_of(s, "foe", slot)
-    local taken = salvage(s.run, slot)
-    s.refusal = refusal_of(taken)
-    if s.refusal then return end
-    s.run = taken.state
-    s.offer = {
-      id = part.id, name = part.name, slot = slot,
-      health = health_of(part), moves = moves,
-    }
-    s.mode = "equip"
+    local id = status(s.run, "foe").parts[slot].id
+    if not change(s, salvage(s.run, slot)) then return end
+    for _, spare in ipairs(spares(s)) do
+      if spare.id == id then s.offer = spare end
+    end
+    local mine = status(s.run, "player").parts[slot]
+    local better = not s.offer.destroyed and (mine.destroyed or s.offer.health > mine.health)
+    s.mode, s.choice = "equip", better and 1 or 2
   elseif intent == "cancel" then
-    next_fight(s)
+    to_camp(s)
   end
 end
 
 function handlers.equip(s, intent)
-  if intent == "confirm" then
-    local fitted = equip(s.run, s.offer.id)
-    s.refusal = refusal_of(fitted)
-    if s.refusal then return end
-    s.run = fitted.state
-    next_fight(s)
+  if STEP[intent] then
+    s.choice, s.refusal = 3 - s.choice, nil
+  elseif intent == "confirm" then
+    if s.choice == 1 and not change(s, equip(s.run, s.offer.id)) then return end
+    to_camp(s)
   elseif intent == "cancel" then
-    next_fight(s)
+    to_camp(s)
   end
 end
 
-function handlers.won(s, intent)
-  if intent == "confirm" then next_fight(s) end
+-- What comes after the last fight of a ladder.
+local function ladder_done(s)
+  s.mode = cleared_count(s) == #s.zones and "champion" or "cleared"
+  s.refusal = nil
+end
+
+function handlers.camp(s, intent)
+  if STEP[intent] then
+    s.cursor, s.refusal = turned(s.cursor, intent, 3), nil
+  elseif intent == "confirm" then
+    local held = spares(s)
+    if s.cursor == 1 then
+      if s.run.ladder.final then ladder_done(s) else climb(s, s.run.ladder.zone_id) end
+    elseif #held == 0 then
+      s.refusal = "No spare parts yet."
+      s.cursor = 1
+    elseif s.cursor == 2 then
+      if #hurt_slots(s) == 0 then
+        s.refusal = "Nothing to fix."
+        s.cursor = 1
+      else
+        s.mode, s.hurt, s.spend, s.refusal = "fix", 1, 1, nil
+      end
+    else
+      s.mode, s.spare, s.refusal = "swap", wanted_swap(s, held) or #held, nil
+    end
+  end
+end
+
+function handlers.fix(s, intent)
+  local hurt, held = hurt_slots(s), spares(s)
+  if intent == "focus_left" or intent == "focus_right" then
+    s.hurt, s.refusal = turned(s.hurt, intent, #hurt), nil
+  elseif intent == "focus_up" or intent == "focus_down" then
+    s.spend, s.refusal = turned(s.spend, intent, #held), nil
+  elseif intent == "cancel" then
+    to_camp(s)
+  elseif intent == "confirm" then
+    if change(s, repair(s.run, held[s.spend].id, hurt[s.hurt].slot)) then to_camp(s) end
+  end
+end
+
+function handlers.swap(s, intent)
+  local held = spares(s)
+  if STEP[intent] then
+    s.spare, s.refusal = turned(s.spare, intent, #held), nil
+  elseif intent == "cancel" then
+    to_camp(s)
+  elseif intent == "confirm" then
+    if change(s, equip(s.run, held[s.spare].id)) then to_camp(s) end
+  end
 end
 
 function handlers.lost(s, intent)
-  if intent == "confirm" then start_run(s) end
+  if STEP[intent] then
+    s.cursor = turned(s.cursor, intent, #LOST_MENU)
+  elseif intent == "confirm" then
+    if s.cursor == 1 then
+      local zone = s.run.ladder.zone_id
+      back_to_start(s)
+      climb(s, zone)
+    elseif s.cursor == 2 then
+      back_to_start(s)
+      to_ladders(s)
+    else
+      new_robot(s)
+    end
+  end
+end
+
+function handlers.cleared(s, intent)
+  if intent == "confirm" then to_ladders(s) end
+end
+
+function handlers.champion(s, intent)
+  if intent == "confirm" then to_title(s) end
 end
 
 -- A reload in dev mode carries these over when `version` is unchanged; change it
 -- when their meaning, or the shape of the rules' run, changes.
-screen.version = 3
+screen.version = 4
 
 local KEPT = {
-  "run", "rivals", "mode", "cursor", "queue", "at", "list", "chosen", "action",
-  "aim", "refusal", "offer", "pick", "inspect", "names", "shown",
+  "run", "entry", "cleared", "jobs", "mode", "cursor", "queue", "at", "list", "chosen", "action",
+  "aim", "refusal", "offer", "pick", "choice", "hurt", "spend", "spare", "page", "back",
+  "inspect", "names", "shown",
 }
 
 function screen.restore(s, old)
   for _, key in ipairs(KEPT) do s[key] = old[key] end
 end
 
+function screen.new(data, ui)
+  local title = data.game.name
+  if ui.regions and ui.regions.header then
+    title = ui.regions.header.bindings.title
+  end
+  local skill_names = {}
+  for _, skill in ipairs(data.skills or {}) do skill_names[skill.id] = skill.name end
+  -- A robot to draw before a game is started.
+  local demo = new_run(1)
+  local s = {
+    title = title,
+    slots = data.part_slots,
+    skill_names = skill_names,
+    demo = demo,
+    zones = list_zones(demo),
+    cleared = {},
+    jobs = {},
+    queue = {},
+    names = {},
+  }
+  to_title(s)
+  return s
+end
+
+-- The modes in which either robot can be looked at closely.
+local LOOKABLE = {
+  menu = true, list = true, targets = true, events = true, salvage = true, equip = true,
+  camp = true, fix = true, swap = true, lost = true, ladders = true,
+}
+
+-- `tick` is not a button: the host sends it while a view asks for it.
 function screen.handle(s, intent)
-  if s.inspect then
+  if intent == "tick" then
+    if s.mode == "ladders" then assess(s) end
+  elseif s.inspect then
     if intent == "tab_prev" or intent == "tab_next" or STEP[intent] then
       s.inspect = s.inspect == "player" and "foe" or "player"
-    elseif intent == "select" or intent == "cancel" then
+    elseif intent == "select" or intent == "cancel" or intent == "confirm" then
       s.inspect = nil
     end
   elseif intent == "select" then
-    s.inspect = "player"
+    if LOOKABLE[s.mode] then s.inspect = "player" end
   else
     handlers[s.mode](s, intent)
   end
@@ -483,27 +828,34 @@ local function clip(event, side)
   return nil
 end
 
+-- The modes in which the fight just fought is still on show.
+local FOUGHT = { events = true, salvage = true, equip = true, lost = true, cleared = true, champion = true }
+
 -- A side stands until the fight is over and its end has been read out.
 local function pose(s, side)
+  if not FOUGHT[s.mode] or s.run.phase == "fight" then return "idle" end
   local event = current(s)
-  if s.run.phase == "fight" then return "idle" end
   if event and event.type ~= "fight_over" then return "idle" end
   local won = (s.run.phase == "won") == (side == "player")
   return won and "triumph" or "beaten"
 end
 
+local function picture(id)
+  return STAND_IN[id] or id
+end
+
 -- One side's creature as a figure. The rival is the front art mirrored, so the
 -- two face each other; a back view of yours would be asked for here.
-local function figure(s, side, state)
+local function figure(s, side, state, stance)
   local out = {
     parts = {}, names = {}, broken = {},
-    pose = pose(s, side), view = "front", mirror = side == "foe",
+    pose = stance, view = "front", mirror = side == "foe",
   }
   for _, slot in ipairs(s.slots) do
     local part = state.parts[slot]
-    out.parts[#out.parts + 1] = part.id
+    out.parts[#out.parts + 1] = picture(part.id)
     out.names[#out.names + 1] = part.name
-    if part.destroyed then out.broken[#out.broken + 1] = part.id end
+    if part.destroyed then out.broken[#out.broken + 1] = picture(part.id) end
   end
   return out
 end
@@ -513,9 +865,9 @@ local function share(health, most)
   return math.max(1, health * 100 // most)
 end
 
--- `marked` is a slot, "core" or nil.
-local function combatant(s, side, marked)
-  local state = state_of(s, side)
+-- One side of the battle picture. `marked` is a slot, "core" or nil.
+local function combatant(s, side, from)
+  local state = from.state
   local pips = {}
   for _, slot in ipairs(s.slots) do
     local part = state.parts[slot]
@@ -524,21 +876,64 @@ local function combatant(s, side, marked)
       share = part.destroyed and 0 or share(part.health, part.max_health),
     }
   end
-  -- The host knows a part by its id.
-  if marked and marked ~= "core" then marked = state.parts[marked].id end
+  -- The host knows a part by the id of its picture.
+  local marked = from.marked
+  if marked and marked ~= "core" then marked = picture(state.parts[marked].id) end
   return {
-    owner = owner(s, side),
+    owner = from.owner,
     core = {
-      text = string.format("%s %d/%d", state.exposed and "EXPOSED" or "CORE",
+      text = string.format("%s %d/%d", state.exposed and "OPEN" or "CORE",
         state.core, state.core_max),
       share = share(state.core, state.core_max),
       exposed = state.exposed and true or false,
     },
-    figure = figure(s, side, state),
+    figure = figure(s, side, state, from.stance),
     pips = pips,
     marked = marked,
-    clip = clip(current(s), side),
+    clip = from.clip,
   }
+end
+
+-- The status of a creature that is not in a fight.
+local function status_of(creature)
+  return status({ player = creature, foe = creature, turn_no = 0 }, "foe")
+end
+
+local function rung_text(rung, rungs)
+  if rung == rungs then return string.format("BOSS %d of %d", rung, rungs) end
+  return string.format("Fight %d of %d", rung, rungs)
+end
+
+local AHEAD = { camp = true, fix = true, swap = true }
+
+-- Who stands on each side in this mode: its state, name, stance and clip.
+local function sides(s)
+  local mine = { owner = "YOU", stance = "idle" }
+  local theirs = { stance = "idle" }
+  if s.mode == "howto" then
+    local zone = s.zones[1]
+    mine.state = status(s.demo, "player")
+    theirs.state, theirs.owner = status_of(rung_foe(s.demo, zone.id, 1)), "FOE"
+    theirs.marked = HOWTO[s.page].marked
+  elseif s.mode == "ladders" then
+    local zone = s.zones[s.pick] or s.zones[1]
+    mine.state = status(s.run, "player")
+    theirs.state = status_of(rung_foe(s.run, zone.id, zone.rungs))
+    theirs.owner = zone.name .. " boss"
+  else
+    mine.state, theirs.state = state_of(s, "player"), state_of(s, "foe")
+    mine.stance, theirs.stance = pose(s, "player"), pose(s, "foe")
+    mine.clip, theirs.clip = clip(current(s), "player"), clip(current(s), "foe")
+    local ladder = s.run.ladder
+    theirs.owner = rung_text(ladder.rung, ladder.rungs)
+    if AHEAD[s.mode] and not ladder.final then
+      theirs.state = status_of(rung_foe(s.run, ladder.zone_id, ladder.rung + 1))
+      theirs.owner = "Next: " .. rung_text(ladder.rung + 1, ladder.rungs)
+      if #theirs.owner > 19 then theirs.owner = rung_text(ladder.rung + 1, ladder.rungs) end
+      theirs.stance = "idle"
+    end
+  end
+  return mine, theirs
 end
 
 -- The page of the action list that holds the cursor.
@@ -548,15 +943,23 @@ local function grid(s)
   local cells = {}
   for i = first + 1, math.min(first + PAGE, #offered) do
     local action = offered[i]
-    local detail
+    local note, detail = uses(action), nil
     if s.list == "skills" then
-      detail = action.cost > 0 and ("Skill, " .. action.cost .. " core") or "Skill"
+      detail = action.cost > 0 and ("Costs " .. action.cost .. " CORE") or "Skill"
     else
       detail = part_name(s, "player", action.source_slot)
+      -- A long name takes the whole line, and its uses go under it.
+      if #action.name > NARROW then
+        note, detail = "", SHORT[action.source_slot] .. "  " .. note
+      end
+    end
+    -- A move whose part is broken says so in place of everything else.
+    if action.reason == "part destroyed" then
+      note, detail = "", "BROKEN (" .. SHORT[action.source_slot] .. ")"
     end
     cells[#cells + 1] = {
       title = action.name,
-      note = uses(action),
+      note = note,
       detail = detail,
       enabled = action.usable and true or false,
     }
@@ -573,6 +976,10 @@ local function lines(...)
   return { kind = "lines", items = items }
 end
 
+local function buttons(items, focus)
+  return { kind = "buttons", items = items, focus = focus }
+end
+
 local function aiming(s)
   local row = list_targets(s.run, s.action.id)[s.aim]
   local side = aimed_side(s, row)
@@ -581,50 +988,96 @@ local function aiming(s)
   if row.target == "self" then
     first = s.action.name .. " > yourself"
     local slot = s.action.source_slot
-    second = slot == "core" and string.format("Core %d/%d", state.core, state.core_max)
+    second = slot == "core" and string.format("CORE %d/%d", state.core, state.core_max)
       or part_name(s, side, slot)
-    third = "A: use it"
+    third = "Press A to use it."
   else
     first = string.format("%s > %s %s", s.action.name,
       side == "player" and "your" or "foe", SHORT[row.target])
     if row.target == "core" then
-      second = string.format("Core %d/%d", state.core, state.core_max)
+      second = string.format("CORE %d/%d", state.core, state.core_max)
     else
       local part = state.parts[row.target]
       second = part.name .. " " .. health_of(part)
     end
     if side == "player" then
-      third = row.allowed and string.format("A: heals %d", row.heal) or nil
+      third = row.allowed and string.format("Press A to heal %d.", row.heal) or nil
     elseif row.target == "core" then
-      third = string.format("HIT %d%% GLANCE %d%%  CORE %d",
-        row.hit_chance, row.glance_chance, row.core_damage)
+      third = string.format("Hit %d%%  CORE %d", row.hit_chance, row.core_damage)
     else
-      third = string.format("HIT %d%% GLANCE %d%%  PART %d  CORE %d",
-        row.hit_chance, row.glance_chance, row.part_damage, row.core_damage)
+      third = string.format("Hit %d%%  PART %d  CORE %d",
+        row.hit_chance, row.part_damage, row.core_damage)
     end
   end
-  if not row.allowed then third = sentence(row.reason) end
+  -- Why a target cannot be hit is said once: under it, or as the message after
+  -- it has been tried.
+  if not row.allowed then
+    third = s.refusal and "Pick another part." or sentence(row.reason)
+  end
   local fourth = tags(state, side)
     or (side == "foe" and tags(status(s.run, "player"), "player") or nil)
-  return s.refusal or "Choose a target. B: back", lines(first, second, third, fourth)
+  return s.refusal or "Pick a part. B: back", lines(first, second, third, fourth)
 end
 
 local MESSAGES = {}
 
+function MESSAGES.howto(s)
+  local page = HOWTO[s.page]
+  local last = s.page == #HOWTO and "A: done   B: back" or "A: next   B: back"
+  return page[1], lines(page[2], page[3], page[4], last)
+end
+
+function MESSAGES.ladders(s)
+  local cells, done, total = {}, 0, 0
+  for _, zone in ipairs(s.zones) do
+    local job = s.jobs[zone.id]
+    local risk, chance = "...", ""
+    if job then
+      done, total = done + job.next - 1, total + job.fights
+      if job.done then
+        risk = RISK[job.result.label] or job.result.label
+        chance = job.result.win_percent .. "%"
+      end
+    end
+    if s.cleared[zone.id] then risk, chance = "DONE!", "" end
+    cells[#cells + 1] = {
+      title = zone.name,
+      note = chance,
+      detail = string.format("%d fights, %s", zone.rungs, risk),
+      enabled = true,
+    }
+  end
+  cells[#cells + 1] = { title = "How to play", note = "", detail = "Help", enabled = true }
+  local zone = s.zones[s.pick]
+  local message = "How to win the fights"
+  if zone then
+    local job = s.jobs[zone.id]
+    if job and job.done then
+      message = string.format("Boss: you win %d in 100. A: go", job.result.win_percent)
+    elseif job then
+      message = string.format("Checking boss... %d%%  A: go", done * 100 // total)
+    else
+      message = "Pick a ladder. A: go"
+    end
+  end
+  return message, { kind = "grid", cells = cells, focus = s.pick }
+end
+
 function MESSAGES.menu(s)
   local message = "What will you do?"
+  if status(s.run, "foe").exposed then message = "Foe CORE is open! Hit it!" end
   local left = fight_status(s.run).turns_left
   if left <= COUNTDOWN then
-    message = string.format("%s (%d turn%s left)", message, left, left == 1 and "" or "s")
+    message = string.format("%d turn%s left!", left, left == 1 and "" or "s")
   end
-  return message, { kind = "buttons", items = MENU, focus = s.cursor }
+  return message, buttons(MENU, s.cursor)
 end
 
 function MESSAGES.list(s)
   local panel, offered = grid(s)
   if #offered == 0 then return "Nothing to use. B: back", panel end
   if s.refusal then return s.refusal, panel end
-  local message = s.list == "skills" and "Choose a skill. B: back" or "Choose a move. B: back"
+  local message = s.list == "skills" and "Pick a skill. B: back" or "Pick a move. B: back"
   if #offered > PAGE then
     local first = (s.chosen - 1) // PAGE * PAGE
     message = string.format("%s (%d-%d of %d)", message, first + 1,
@@ -636,35 +1089,81 @@ end
 MESSAGES.targets = aiming
 
 function MESSAGES.events(s)
-  return s.queue[s.at].line, lines(string.format("A: next  (%d of %d)", s.at, #s.queue))
+  return s.queue[s.at].line, lines(string.format("Press A  (%d of %d)", s.at, #s.queue))
 end
 
 function MESSAGES.salvage(s)
   local slot = salvageable(s)[s.pick]
   local part = status(s.run, "foe").parts[slot]
-  return s.refusal or "YOU WIN. Take a part?", lines(
+  return s.refusal or "YOU WIN! Take a part?", lines(
     "< " .. part.name .. " >",
     string.format("%s  %s", SHORT[slot], health_of(part)),
     "Moves: " .. moves_of(s, "foe", slot),
-    "A: take   B: skip")
+    "A: take it   B: no thanks")
 end
 
 function MESSAGES.equip(s)
   local offer = s.offer
-  local fitted = status(s.run, "player").parts[offer.slot]
-  return s.refusal or ("Fit the " .. offer.name .. "?"), lines(
-    string.format("NEW %s %s", offer.name, offer.health),
-    string.format("NOW %s %s", fitted.name, health_of(fitted)),
-    "New moves: " .. offer.moves,
-    "A: fit it   B: keep yours")
+  local mine = status(s.run, "player").parts[offer.slot]
+  local cells = {
+    { title = "Use new", note = "", detail = SHORT[offer.slot] .. "  " .. health_of(offer),
+      enabled = true },
+    { title = "Keep mine", note = "", detail = SHORT[offer.slot] .. "  " .. health_of(mine),
+      enabled = true },
+  }
+  return s.refusal or ("New: " .. offer.name),
+    { kind = "grid", cells = cells, focus = s.choice }
 end
 
-function MESSAGES.won()
-  return "YOU WIN.", lines("A: next fight")
+function MESSAGES.camp(s)
+  local ladder = s.run.ladder
+  local message = string.format("Fight %d of %d won!", ladder.rung, ladder.rungs)
+  local go = ladder.final and "Done!" or "Go!"
+  return s.refusal or message, buttons({ go, "Fix", "Swap" }, s.cursor)
+end
+
+function MESSAGES.fix(s)
+  local slot = hurt_slots(s)[s.hurt].slot
+  local part = status(s.run, "player").parts[slot]
+  local spare = spares(s)[s.spend]
+  local tried = repair(s.run, spare.id, slot)
+  local after = refusal_of(tried)
+    or string.format("Health %d to %d", part.health, tried.events[1].health)
+  return s.refusal or "Fix a part?", lines(
+    string.format("< %s %s >", SHORT[slot], part.name),
+    after,
+    "Uses up: " .. spare.name,
+    "A: fix  B: back  Up/Down: spare")
+end
+
+function MESSAGES.swap(s)
+  local spare = spares(s)[s.spare]
+  local mine = status(s.run, "player").parts[spare.slot]
+  return s.refusal or "Use a spare part?", lines(
+    "< " .. spare.name .. " >",
+    string.format("%s  new %s", SHORT[spare.slot], health_of(spare)),
+    string.format("Yours: %s", health_of(mine)),
+    "A: use it   B: back")
 end
 
 function MESSAGES.lost(s)
-  return "YOU LOSE.", lines("Rivals beaten: " .. fight_status(s.run).wins, "A: new run")
+  local ladder = s.run.ladder
+  return string.format("Good try! You got to fight %d.", ladder.rung),
+    buttons(LOST_MENU, s.cursor)
+end
+
+function MESSAGES.cleared(s)
+  return "LADDER DONE!", lines(
+    "You beat " .. zone_name(s, s.run.ladder.zone_id) .. "!",
+    string.format("Ladders done: %d of %d", cleared_count(s), #s.zones),
+    "Press A")
+end
+
+function MESSAGES.champion(s)
+  return "YOU DID IT!", lines(
+    string.format("All %d ladders are done!", #s.zones),
+    "You are the champion!",
+    "Press A")
 end
 
 -- The slot each side shows as chosen, or "core": yours, then theirs.
@@ -681,6 +1180,10 @@ local function marks(s)
     return nil, salvageable(s)[s.pick]
   elseif s.mode == "equip" then
     return s.offer.slot, nil
+  elseif s.mode == "fix" then
+    return hurt_slots(s)[s.hurt].slot, nil
+  elseif s.mode == "swap" then
+    return spares(s)[s.spare].slot, nil
   end
   local event = current(s)
   if not event then return nil, nil end
@@ -697,32 +1200,51 @@ end
 
 local function inspect_view(s)
   local side = s.inspect
-  local state = state_of(s, side)
-  local drawn = figure(s, side, state)
+  local mine, theirs = sides(s)
+  local from = side == "player" and mine or theirs
+  local state = from.state
+  local drawn = figure(s, side, state, from.stance)
   for i, slot in ipairs(s.slots) do
     drawn.names[i] = drawn.names[i] .. " " .. health_of(state.parts[slot])
   end
   local now = tags(state, side)
   return {
-    title = owner(s, side),
+    title = from.owner,
     status = string.format("CORE %d/%d", state.core, state.core_max),
-    footer = now or "L/R: yours or theirs  B: back",
+    footer = now or "Left/Right: swap sides  B: back",
     actions = {},
     focus = 0,
     figure = drawn,
   }
 end
 
+local function title_view(s)
+  return {
+    title = s.title,
+    status = "",
+    footer = "A: go   (PC: A=Space  B=Ctrl)",
+    actions = TITLE_MENU,
+    focus = s.cursor,
+    figure = figure(s, "player", status(s.demo, "player"), "triumph"),
+  }
+end
+
 function screen.view(s)
+  if s.mode == "title" then return title_view(s) end
   if s.inspect then return inspect_view(s) end
   local message, panel = MESSAGES[s.mode](s)
-  local mine, theirs = marks(s)
+  local mine, theirs = sides(s)
+  if s.mode ~= "howto" and s.mode ~= "ladders" then
+    mine.marked, theirs.marked = marks(s)
+  end
   return {
     title = s.title,
     status = "",
     footer = "",
     actions = {},
     focus = 0,
+    -- Asks the host to send `tick` while there are chances still to work out.
+    tick = s.mode == "ladders" and assessing(s),
     battle = {
       mine = combatant(s, "player", mine),
       theirs = combatant(s, "foe", theirs),

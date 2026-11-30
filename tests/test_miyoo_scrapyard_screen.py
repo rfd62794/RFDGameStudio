@@ -39,9 +39,10 @@ def runtime_name(request):
 
 
 class Screen:
-    """One screen in its own Lua state."""
+    """One screen in its own Lua state. It starts in the first fight of the first
+    ladder, or with `at="title"` where the game itself starts."""
 
-    def __init__(self, runtime_name="lua54", seed=7):
+    def __init__(self, runtime_name="lua54", seed=7, at="fight"):
         files = load_game_files("chimera_scrapyard")
         self.lua = _runtime(runtime_name)
         self.lua.execute(f"math.randomseed({seed})")
@@ -49,6 +50,39 @@ class Screen:
         self.screen = self.lua.execute(SCREEN.read_text(encoding="utf-8"))
         table = self.lua.table_from
         self.state = self.screen.new(table(files.data, recursive=True), table(files.ui, recursive=True))
+        if at == "fight":
+            # Play, then the first ladder.
+            self.press("confirm", "confirm")
+
+    @property
+    def mode(self):
+        return self.run("return s.mode")
+
+    def tick(self, most=1000):
+        """What the host does while no button is pressed: ticks while asked to."""
+        ticks = 0
+        while self.view().tick and ticks < most:
+            self.press("tick")
+            ticks += 1
+        return ticks
+
+    def lose(self):
+        """Loses the fight in hand and reads to its end."""
+        self.run("s.run.player.core = 1; s.run.foe.core = 9999; s.run.foe.core_max = 9999")
+        for _ in range(500):
+            if self.mode == "lost":
+                return
+            self.press("confirm")
+        raise AssertionError(f"never lost: {self.mode}")
+
+    def win(self):
+        """Wins the fight in hand and reads to its end."""
+        self.run("s.run.foe.core = 1; s.run.player.core = 9999; s.run.player.core_max = 9999")
+        for _ in range(500):
+            if self.mode not in ("menu", "list", "targets", "events"):
+                return
+            self.press("confirm")
+        raise AssertionError(f"never won: {self.mode}")
 
     def press(self, *intents):
         for intent in intents:
@@ -78,14 +112,22 @@ class Screen:
         return {c.title: c for c in panel.cells.values()}
 
     def open_action(self, name, skills=False):
-        """From the menu, moves the cursor to the named move or skill and confirms it."""
+        """From the menu, moves the cursor to the named move or skill and confirms
+        it, leaving the aim on the first target the rules allow."""
         self.run("s.mode, s.cursor = 'menu', 1")
         self.press(*(["focus_right"] if skills else []), "confirm")
+        self.run("s.chosen = 1")
         for _ in range(8):
             panel = self.view().battle.panel
             cells = list(panel.cells.values())
             if cells[panel.focus - 1].title == name:
                 self.press("confirm")
+                self.run(
+                    """if s.mode ~= 'targets' then return end
+                    for i, row in ipairs(list_targets(s.run, s.action.id)) do
+                      if row.allowed then s.aim = i; return end
+                    end"""
+                )
                 return
             focus_before = self.run("return s.chosen")
             self.press("focus_right")
@@ -119,11 +161,11 @@ def s(runtime_name):
 # ---- one test per difference between the stand-in and the real rules --------------
 
 
-def test_the_first_view_is_a_fight_on_the_menu(s):
+def test_the_first_fight_of_a_ladder_opens_on_the_menu(s):
     view = s.view()
     assert view.battle.message == "What will you do?"
     assert view.battle.mine.core.text == "CORE 100/100"
-    assert view.battle.theirs.owner == "RIVAL 1"
+    assert view.battle.theirs.owner == "Fight 1 of 4"
     assert len(view.battle.theirs.pips) == 6
     assert s.run("return s.run.phase") == "fight"
 
@@ -147,25 +189,38 @@ def test_salvage_offers_only_what_the_rules_allow_and_unwraps(s):
 
 def test_refit_shows_both_parts_and_equip_keeps_the_run(s):
     s.run("s.run.phase = 'won'; s.run.foe.parts.chest.health = 12; s.mode, s.pick = 'salvage', 2")
-    offered = s.run("return s.run.foe.parts.chest.name")
-    fitted = s.run("return s.run.player.parts.chest.name")
+    offered, most = s.run("return s.run.foe.parts.chest.name, s.run.foe.parts.chest.max_health")
     s.press("confirm")
-    assert s.message == f"Fit the {offered}?"
-    assert s.lines[0] == f"NEW {offered} 12/45"
-    assert s.lines[1] == f"NOW {fitted} 45/45"
-    assert s.lines[3] == "A: fit it   B: keep yours"
-    s.press("confirm")
+    assert s.message == f"New: {offered}"
+    cells = list(s.view().battle.panel.cells.values())
+    assert [(c.title, c.detail) for c in cells] == [
+        ("Use new", f"CHEST  12/{most}"), ("Keep mine", "CHEST  45/45")]
+    # Your part is in better shape, so keeping it is highlighted.
+    assert s.view().battle.panel.focus == 2
+    s.press("focus_left", "confirm")
     assert s.run("return s.run.player.parts.chest.name") == offered
-    assert s.run("return s.rivals") == 2
-    assert s.message == "What will you do?"
+    assert s.mode == "camp"
 
 
-def test_keeping_your_part_goes_to_the_next_fight(s):
+def test_a_better_new_part_is_the_highlighted_choice(s):
+    s.run("s.run.player.parts.chest.health = 5; s.run.phase = 'won'; s.mode, s.pick = 'salvage', 2")
+    offered = s.run("return s.run.foe.parts.chest.health")
+    s.press("confirm")
+    assert s.view().battle.panel.focus == 1
+    s.press("confirm")
+    assert s.run("return s.run.player.parts.chest.health") == offered
+
+
+def test_keeping_your_part_goes_on_to_the_next_fight(s):
     s.run("s.run.phase = 'won'; s.mode, s.pick = 'salvage', 2")
     fitted = s.run("return s.run.player.parts.chest.id")
     s.press("confirm", "cancel")
     assert s.run("return s.run.player.parts.chest.id") == fitted
-    assert s.run("return s.rivals") == 2
+    assert (s.mode, s.message) == ("camp", "Fight 1 of 4 won!")
+    s.run("s.cursor = 1")
+    s.press("confirm")
+    assert s.view().battle.theirs.owner == "Fight 2 of 4"
+    assert s.message == "What will you do?"
 
 
 def test_status_core_and_part_damage_are_read_from_the_rules(s):
@@ -178,10 +233,10 @@ def test_status_core_and_part_damage_are_read_from_the_rules(s):
     )
     assert said == [
         "Foe R ARM takes 55.",
-        "Your R ARM takes 55 (glancing).",
-        "Foe core takes 12.",
-        "You pay 6 core.",
-        "Recoil: your core takes 3.",
+        "Your R ARM takes 55 (just a bit).",
+        "Foe CORE takes 12.",
+        "You use 6 CORE.",
+        "Bump! Your CORE takes 3.",
     ]
 
 
@@ -194,7 +249,7 @@ def test_a_self_move_targets_yourself_and_can_be_confirmed(s):
     assert s.view().battle.mine.marked == "chest_basic"
     assert s.view().battle.theirs.marked is None
     s.press("confirm")
-    assert "Your CHEST repairs 12." in s.read_events()
+    assert "Your CHEST heals 12." in s.read_events()
 
 
 def test_overclock_aims_at_the_foe(s):
@@ -208,9 +263,9 @@ def test_patch_aims_at_your_parts_and_shows_the_heal(s):
     s.run("s.run.player.parts.head.health = 5")
     s.open_action("Patch", skills=True)
     assert s.lines[0] == "Patch > your HEAD"
-    assert s.lines[2] == "A: heals 15"
+    assert s.lines[2] == "Press A to heal 15."
     s.press("focus_right")
-    assert s.lines[2] == "Not damaged."
+    assert s.lines[2] == "That part is not hurt."
 
 
 @pytest.mark.parametrize("move, part", [("target_lock", "head_tactical"), ("brace", "head_iron")])
@@ -224,7 +279,7 @@ def test_utility_and_guard_moves_both_name_yourself(s, move, part):
     )
     s.open_action({"target_lock": "Target Lock", "brace": "Brace"}[move])
     assert s.lines[0].endswith(" > yourself")
-    assert s.lines[2] == "A: use it"
+    assert s.lines[2] == "Press A to use it."
 
 
 def test_unlimited_uses_are_not_counted_and_skills_are_labelled(s):
@@ -233,16 +288,14 @@ def test_unlimited_uses_are_not_counted_and_skills_are_labelled(s):
     assert (ram.note, ram.detail) == ("", "Core")
     s.run("s.list, s.chosen = 'skills', 1")
     assert s.cells["Patch"].detail == "Skill"
-    assert s.cells["Overclock"].detail == "Skill, 6 core"
+    assert s.cells["Overclock"].detail == "Costs 6 CORE"
     assert s.cells["Patch"].note == "2/2"
 
 
-def test_an_attack_target_shows_the_glance_chance(s):
+def test_an_attack_target_shows_the_chance_and_the_damage(s):
     s.open_action("Rake")
-    row = s.run("return list_targets(s.run, 'rake')[1]")
-    assert s.lines[2] == (
-        f"HIT {row.hit_chance}% GLANCE {row.glance_chance}%  PART {row.part_damage}  CORE {row.core_damage}"
-    )
+    row = s.run("return list_targets(s.run, 'rake')[s.aim]")
+    assert s.lines[2] == f"Hit {row.hit_chance}%  PART {row.part_damage}  CORE {row.core_damage}"
 
 
 def test_a_lost_action_is_said(s):
@@ -251,9 +304,9 @@ def test_a_lost_action_is_said(s):
         " { type = 'action_lost', side = 'player', id = 'piston_slam', reason = 'part destroyed' },"
         " { type = 'action_lost', side = 'player', id = 'overclock', reason = 'core not exposed' } }"
     )
-    assert said[0] == "Your Rake fails: limb held."
-    assert said[1] == "Your Piston Slam fails: part destroyed."
-    assert said[2] == "Your Overclock fails: core not exposed."
+    assert said[0] == "Your Rake did not work."
+    assert said[1] == "Your Piston Slam did not work."
+    assert said[2] == "Your Overclock did not work."
 
 
 def test_every_status_is_said_with_its_slot_and_amount(s):
@@ -267,24 +320,24 @@ def test_every_status_is_said_with_its_slot_and_amount(s):
         " { type = 'status_applied', side = 'player', status = 'staggered' } }"
     )
     assert said == [
-        "You take aim: +30.",
-        "Foe braces: damage -65%.",
-        "Foe dodges better: +30.",
-        "Your CHEST repairs 12.",
-        "Your core restores 12.",
-        "Foe L ARM is held!",
-        "You are staggered!",
+        "You aim well!",
+        "Foe gets ready to block.",
+        "Foe gets ready to dodge.",
+        "Your CHEST heals 12.",
+        "Your CORE heals 12.",
+        "Foe L ARM is stuck!",
+        "You wobble!",
     ]
 
 
-def test_the_end_says_the_turn_limit_and_each_unlock(s):
+def test_the_end_says_the_turn_limit_and_names_no_skill_you_cannot_pick(s):
     said = s.tell(
         "{ { type = 'fight_over', result = 'won', reason = 'turn_limit', turn = 60, unlocked = { 'reboot' } } }"
     )
-    assert said == ["Turn limit reached: YOU WIN.", "Skill unlocked: Reboot."]
+    assert said == ["Time is up. YOU WIN!"]
 
 
-def test_a_real_last_hit_wins_and_unlocks(s):
+def test_a_real_last_hit_wins_and_offers_a_part(s):
     s.run("s.run.foe.core = 1; s.run.player.core = 999; s.run.player.core_max = 999")
     for _ in range(10):
         # Rake on the chest, half of which reaches the core.
@@ -293,8 +346,8 @@ def test_a_real_last_hit_wins_and_unlocks(s):
         said = s.read_events()
         if s.run("return s.run.phase") == "won":
             break
-    assert said[-2:] == ["YOU WIN.", "Skill unlocked: Reboot."]
-    assert s.message == "YOU WIN. Take a part?"
+    assert said[-1] == "YOU WIN!"
+    assert s.message == "YOU WIN! Take a part?"
 
 
 def test_effects_are_tagged_on_the_target_and_inspect_screens(s):
@@ -305,45 +358,39 @@ def test_effects_are_tagged_on_the_target_and_inspect_screens(s):
     s.open_action("Rake")
     tags = s.lines[3]
     assert tags.startswith("Foe: ") and len(tags) <= WIDEST
-    for word in ("brace", "lock", "evad", "stagger"):
+    for word in ("block", "aim", "dodg", "wobbl"):
         assert word in tags
     s.run("local e = s.run.foe.status; e.brace, e.lock, e.evade, e.staggered = 50, 0, 0, 0; e.held = {}")
-    assert s.lines[3] == "Foe: braced"
+    assert s.lines[3] == "Foe: blocking"
     s.press("select", "tab_next")
-    assert s.view().footer == "Foe: braced"
+    assert s.view().footer == "Foe: blocking"
 
 
 def test_the_menu_counts_down_the_last_ten_turns(s):
     s.run("s.run.turn_no = 49")
     assert s.message == "What will you do?"
     s.run("s.run.turn_no = 50")
-    assert s.message == "What will you do? (10 turns left)"
+    assert s.message == "10 turns left!"
     s.run("s.run.turn_no = 59")
-    assert s.message == "What will you do? (1 turn left)"
+    assert s.message == "1 turn left!"
 
 
-def test_a_refusal_shows_its_reason_and_keeps_the_run(s):
+def test_a_refusal_is_said_once_and_keeps_the_run(s):
     s.open_action("Rake")
-    s.press("focus_left")
-    assert s.lines[2] == "Core not exposed."
+    s.run("s.aim = 7")
+    shut = "CORE is shut. Break the CHEST!"
+    assert (s.message, s.lines[2]) == ("Pick a part. B: back", shut)
     s.press("confirm")
-    assert s.message == "Core not exposed."
+    assert (s.message, s.lines[2]) == (shut, "Pick another part.")
     assert s.run("return s.run.turn_no") == 0
     s.run("take_turn = function(run) return { state = run, events = { { type = 'invalid', reason = 'run is over' } } } end")
     s.press("focus_right", "confirm")
     assert s.message == "Run is over."
-    assert s.run("return s.mode") == "targets"
-
-
-def test_a_loss_starts_a_new_run(s):
-    s.run("s.run.phase = 'lost'; s.mode = 'lost'")
-    assert s.message == "YOU LOSE."
-    s.press("confirm")
-    assert (s.run("return s.rivals"), s.message) == (1, "What will you do?")
+    assert s.mode == "targets"
 
 
 def test_the_screen_version_moved_with_its_state(s):
-    assert s.screen.version == 3
+    assert s.screen.version == 4
 
 
 # ---- playback: the picture follows the words --------------------------------------
@@ -426,9 +473,12 @@ def _check(screen, what):
     if view.battle is None:
         assert len(view.footer) <= 40, f"{what}: {view.footer}"
         assert len(view.status) <= WIDEST, f"{what}: {view.status}"
+        assert all(len(a) <= 18 for a in view.actions.values()), what
         return
     battle = view.battle
     assert len(battle.message) <= WIDEST, f"{what}: {battle.message}"
+    for side in (battle.mine, battle.theirs):
+        assert len(side.owner) <= 19, f"{what}: {side.owner}"
     if battle.panel.kind == "lines":
         lines = list(battle.panel["items"].values())
         assert len(lines) <= PANEL_LINES, f"{what}: {lines}"
@@ -436,21 +486,12 @@ def _check(screen, what):
     elif battle.panel.kind == "grid":
         for cell in battle.panel.cells.values():
             assert len(cell.detail) <= 18, f"{what}: {cell.detail}"
-            assert len(cell.title) <= 12, f"{what}: {cell.title}"
-
-
-def test_pseudo_random_play_never_fails_and_reaches_every_screen():
-    reached = set()
-    for seed in range(1, 51):
-        screen = Screen("lua54", seed)
-        pick = random.Random(seed)
-        mode = screen.lua.eval("function(s) return s.mode end")
-        for step in range(400):
-            intent = pick.choice(INTENTS)
-            screen.press(intent)
-            reached.add(mode(screen.state))
-            _check(screen, f"seed {seed} step {step} {intent}")
-    assert {"menu", "list", "targets", "events", "salvage", "equip", "lost"} <= reached
+            # Beside a note there is room for 12 letters, alone for 17.
+            room = 12 if cell.note else 17
+            assert len(cell.title) <= room, f"{what}: {cell.title} {cell.note}"
+    else:
+        items = list(battle.panel["items"].values())
+        assert all(len(item) <= 12 for item in items), f"{what}: {items}"
 
 
 def _best(screen):
@@ -485,11 +526,365 @@ def test_a_whole_fight_is_won_salvaged_refitted_and_followed_by_the_next():
         if screen.run("return s.run.phase") != "won":
             continue
         won += 1
-        assert screen.message == "YOU WIN. Take a part?"
+        assert screen.message == "YOU WIN! Take a part?"
         screen.press("confirm")
         part = screen.run("return s.offer.id")
         slot = screen.run("return s.offer.slot")
+        screen.run("s.choice = 1")
         screen.press("confirm")
         assert screen.run(f"return s.run.player.parts.{slot}.id") == part
-        assert (screen.run("return s.rivals"), screen.run("return s.run.phase")) == (2, "fight")
+        screen.run("s.cursor = 1")
+        screen.press("confirm")
+        assert screen.run("return s.run.ladder.rung") == 2
+        assert screen.run("return s.run.phase") == "fight"
     assert won > 0
+
+
+def test_pseudo_random_play_never_fails_and_reaches_every_screen():
+    reached = set()
+    for seed in range(1, 61):
+        screen = Screen("lua54", seed, at="title")
+        pick = random.Random(seed)
+        mode = screen.lua.eval("function(s) return s.mode end")
+        for step in range(600):
+            intent = pick.choice(INTENTS + ["tick"])
+            screen.press(intent)
+            reached.add(mode(screen.state))
+            _check(screen, f"seed {seed} step {step} {intent}")
+    assert {
+        "title", "howto", "ladders", "menu", "list", "targets", "events", "salvage", "equip",
+        "camp", "fix", "swap", "lost",
+    } <= reached
+
+
+# ---- the start of the game ---------------------------------------------------------
+
+
+def test_the_game_starts_on_a_title_with_play_highlighted(runtime_name):
+    s = Screen(runtime_name, at="title")
+    view = s.view()
+    assert view.battle is None
+    assert view.title == "Chimera Scrapyard"
+    assert (list(view.actions.values()), view.focus) == (["Play", "How to play"], 1)
+    assert "A=Space" in view.footer
+    s.press("select", "cancel")
+    assert s.mode == "title"
+    s.press("confirm")
+    assert s.mode == "ladders"
+
+
+def test_how_to_play_says_how_to_win_and_returns():
+    s = Screen(at="title")
+    s.press("focus_right", "confirm")
+    said = []
+    while s.mode == "howto":
+        said.append([s.message, *s.lines])
+        _check(s, "howto")
+        s.press("confirm")
+    assert s.mode == "title"
+    assert said[0] == ["How to win", "1. Break the foe's CHEST.", "2. That opens its CORE.",
+                       "3. Hit the CORE. You win!", "A: next   B: back"]
+    assert len(said) == 3
+    s.press("confirm", "cancel")
+    assert s.mode == "title"
+
+
+def test_the_ladder_list_shows_three_ladders_and_the_rules_risk():
+    s = Screen(at="title")
+    s.press("confirm")
+    cells = list(s.view().battle.panel.cells.values())
+    assert [c.title for c in cells] == ["Rust Yard", "Cold Storage", "Slag Row", "How to play"]
+    assert [c.detail for c in cells[:3]] == ["4 fights, ...", "7 fights, ...", "10 fights, ..."]
+    assert s.message == "Checking boss... 0%  A: go"
+    assert s.view().battle.theirs.owner == "Rust Yard boss"
+    s.run("s.before = s.run")
+    s.press("tick")
+    assert s.message.startswith("Checking boss... ") and s.view().tick
+    assert s.tick() < 130
+    assert not s.view().tick
+    words = {"Low": "Easy", "Moderate": "OK", "High": "Hard", "Deadly": "Tough"}
+    cells = list(s.view().battle.panel.cells.values())
+    for cell, (zone, rungs) in zip(cells, (("rust_yard", 4), ("cold_storage", 7), ("slag_row", 10))):
+        shown = s.run(f"return assess_zone(s.run, '{zone}')")
+        assert cell.note == f"{shown.win_percent}%"
+        assert cell.detail == f"{rungs} fights, {words[shown.label]}"
+    assert s.message == f"Boss: you win {cells[0].note[:-1]} in 100. A: go"
+    assert s.run("return s.run == s.before")
+
+
+def test_only_the_ladder_list_asks_for_time():
+    s = Screen(at="title")
+    assert not s.view().tick
+    s.press("confirm", "select")
+    assert not s.view().tick, "looking at a robot"
+    s.press("cancel")
+    assert s.view().tick
+    s.press("confirm")
+    assert s.mode == "menu" and not s.view().tick
+    s.press("tick")
+    assert s.mode == "menu" and s.run("return s.cursor") == 1
+
+
+def test_a_ladder_can_be_climbed_before_its_risk_is_known():
+    s = Screen(at="title")
+    s.press("confirm", "focus_down", "confirm")
+    assert s.run("return s.run.ladder.zone_id") == "slag_row"
+    assert s.view().battle.theirs.owner == "Fight 1 of 10"
+
+
+def test_parts_without_a_picture_borrow_one_and_keep_their_name():
+    s = Screen(at="title")
+    s.press("confirm")
+    boss = s.view().battle.theirs
+    assert all(not part.startswith("Quicksilver") for part in boss.figure.parts.values())
+    assert "Herald Crest" in boss.figure.names.values()
+
+
+# ---- pressing A plays on -------------------------------------------------------------
+
+
+def _press_a(screen, most=4000):
+    """Only A, from where the screen is, until a ladder ends one way or the other.
+    No press may be refused."""
+    seen = []
+    for step in range(most):
+        screen.press("confirm")
+        assert screen.run("return s.refusal") is None, f"press {step} in {screen.mode}: {screen.message}"
+        seen.append(screen.mode)
+        if screen.mode in ("lost", "cleared", "champion"):
+            return seen
+    raise AssertionError(f"stuck in {screen.mode}")
+
+
+def test_pressing_a_clears_a_whole_ladder(runtime_name):
+    for seed in range(1, 40):
+        screen = Screen(runtime_name, seed=seed, at="title")
+        seen = _press_a(screen)
+        if screen.mode == "cleared":
+            break
+    assert screen.mode == "cleared"
+    assert {"ladders", "menu", "list", "targets", "events", "salvage", "equip", "camp"} <= set(seen)
+    assert screen.run("return s.run.ladder.rung") == 4
+    assert screen.run("return s.run.wins") == 4
+    assert screen.lines[0] == "You beat Rust Yard!"
+    assert screen.lines[1] == "Ladders done: 1 of 3"
+    screen.press("confirm")
+    assert screen.mode == "ladders"
+    assert list(screen.view().battle.panel.cells.values())[0].detail == "4 fights, DONE!"
+    # The next ladder to climb is highlighted.
+    assert screen.view().battle.panel.focus == 2
+
+
+def test_a_lost_fight_offers_try_again_first_and_meets_the_same_foes():
+    s = Screen()
+    first = list(s.view().battle.theirs.figure.names.values())
+    s.lose()
+    panel = s.view().battle.panel
+    assert list(panel["items"].values()) == ["Try again", "Ladders", "New robot"]
+    assert panel.focus == 1
+    assert s.message == "Good try! You got to fight 1."
+    fights = s.run("return s.run.fight_no")
+    s.press("confirm")
+    assert s.mode == "menu"
+    assert list(s.view().battle.theirs.figure.names.values()) == first
+    assert s.view().battle.theirs.owner == "Fight 1 of 4"
+    # The dice go on: the same buttons need not give the same fight.
+    assert s.run("return s.run.fight_no") == fights + 1
+    assert s.run("return s.run.player.parts.head.health == s.run.player.parts.head.max_health")
+
+
+def test_try_again_gives_back_the_robot_that_began_the_ladder():
+    s = Screen()
+    s.win()
+    s.press("confirm", "cancel")
+    s.run("s.run.player.parts.head.health = 3; s.cursor = 1")
+    s.press("confirm")
+    s.lose()
+    s.press("confirm")
+    assert s.view().battle.theirs.owner == "Fight 1 of 4"
+    assert s.run("return s.run.player.parts.head.health == s.run.player.parts.head.max_health")
+    assert s.run("return #(s.run.bag.items or {})") == 0
+
+
+def test_a_loss_can_go_back_to_the_ladders_or_start_a_new_robot():
+    s = Screen()
+    s.lose()
+    s.press("focus_right", "confirm")
+    assert s.mode == "ladders" and s.run("return s.run.phase") == "idle"
+    s.press("confirm")
+    s.lose()
+    s.run("s.cleared.cold_storage = true")
+    s.press("focus_left", "confirm")
+    assert s.mode == "ladders" and s.run("return s.run.fight_no") == 0
+    assert s.run("return s.cleared.cold_storage") is True
+
+
+def test_pressing_a_after_losses_never_repeats_into_a_dead_end():
+    """A player who only presses A, losing and trying again, gets through."""
+    lost = 0
+    for seed in range(1, 13):
+        screen = Screen("lua54", seed, at="title")
+        for _ in range(12):
+            _press_a(screen)
+            if screen.mode == "cleared":
+                break
+            lost += 1
+        assert screen.mode == "cleared", f"seed {seed}"
+    assert lost > 0, "no seed here ever lost"
+
+
+def test_damage_carries_to_the_next_fight_and_the_core_fills():
+    s = Screen()
+    s.run("s.run.player.parts.left_leg.health = 7")
+    s.win()
+    s.press("cancel")
+    assert s.mode == "camp"
+    s.run("s.run.player.core = 3; s.cursor = 1")
+    s.press("confirm")
+    assert s.run("return s.run.player.parts.left_leg.health") == 7
+    assert s.run("return s.run.player.core == s.run.player.core_max")
+
+
+# ---- between fights ---------------------------------------------------------------
+
+
+def _camp(spare=True):
+    """A won first fight at the camp, with the offered part kept as a spare."""
+    s = Screen()
+    s.win()
+    if spare:
+        s.press("confirm", "cancel")
+    else:
+        s.press("cancel")
+    assert s.mode == "camp"
+    return s
+
+
+def _arrive(s):
+    """Comes to the camp again, so that its highlight is chosen afresh."""
+    s.run("s.mode = 'salvage'; s.run.salvaged = false")
+    s.press("cancel")
+
+
+def test_with_nothing_to_mend_go_is_highlighted_and_refusals_are_said():
+    s = _camp(spare=False)
+    assert list(s.view().battle.panel["items"].values()) == ["Go!", "Fix", "Swap"]
+    assert s.view().battle.panel.focus == 1
+    assert s.view().battle.theirs.owner == "Next: Fight 2 of 4"
+    s.press("focus_right", "confirm")
+    assert s.message == "No spare parts yet."
+    assert s.view().battle.panel.focus == 1
+
+
+def test_a_badly_hurt_part_highlights_fix_and_the_rules_repair_it():
+    s = _camp()
+    s.run("s.run.player.parts.head.health = 5")
+    _arrive(s)
+    assert s.view().battle.panel.focus == 2
+    s.press("confirm")
+    assert s.mode == "fix"
+    spare = s.run("return s.run.bag.items[1].name")
+    healed = s.run("return repair(s.run, s.run.bag.items[1].id, 'head').events[1].health")
+    assert s.lines[0].startswith("< HEAD ")
+    assert s.lines[1] == f"Health 5 to {healed}"
+    assert s.lines[2] == f"Uses up: {spare}"
+    s.press("confirm")
+    assert s.mode == "camp"
+    assert s.run("return s.run.player.parts.head.health") == healed
+    assert s.run("return #(s.run.bag.items or {})") == 0
+    assert s.view().battle.panel.focus == 1
+
+
+def test_a_broken_part_highlights_swap_and_fits_the_spare():
+    s = _camp()
+    slot, ident = s.run("return s.run.bag.items[1].slot, s.run.bag.items[1].id")
+    s.run(f"s.run.player.parts.{slot}.health = 0")
+    _arrive(s)
+    assert s.view().battle.panel.focus == 3
+    s.press("confirm")
+    assert s.mode == "swap"
+    assert s.lines[2] == "Yours: broken"
+    s.press("confirm")
+    assert s.mode == "camp"
+    assert s.run(f"return s.run.player.parts.{slot}.id") == ident
+    assert s.run(f"return s.run.player.parts.{slot}.health") > 0
+
+
+def test_fix_and_swap_can_be_left_without_a_change():
+    s = _camp()
+    s.run("s.run.player.parts.head.health = 5")
+    s.run("s.before = s.run")
+    for cursor, mode in ((2, "fix"), (3, "swap")):
+        s.run(f"s.mode, s.cursor = 'camp', {cursor}")
+        s.press("confirm")
+        assert s.mode == mode
+        _check(s, mode)
+        s.press("focus_right", "focus_down", "cancel")
+        assert s.mode == "camp"
+    assert s.run("return s.run == s.before")
+
+
+# ---- the end of the ladders ----------------------------------------------------------
+
+
+def _climb_to_the_end(s):
+    for _ in range(20):
+        s.win()
+        while s.mode in ("salvage", "equip"):
+            s.press("cancel")
+        assert s.mode == "camp"
+        final = s.run("return s.run.ladder.final")
+        if final:
+            assert list(s.view().battle.panel["items"].values())[0] == "Done!"
+        s.run("s.cursor = 1")
+        s.press("confirm")
+        _check(s, "climb")
+        if final:
+            return
+    raise AssertionError("no end")
+
+
+def test_all_three_ladders_cleared_ends_with_the_champion():
+    s = Screen()
+    for n, rungs in enumerate((4, 7, 10), 1):
+        assert s.run("return s.run.ladder.rungs") == rungs
+        _climb_to_the_end(s)
+        if n < 3:
+            assert s.mode == "cleared"
+            s.press("confirm", "confirm")
+    assert s.mode == "champion"
+    assert s.lines[:2] == ["All 3 ladders are done!", "You are the champion!"]
+    s.press("confirm")
+    assert s.mode == "title"
+    s.press("confirm")
+    cells = list(s.view().battle.panel.cells.values())
+    assert [c.detail for c in cells[:3]] == ["4 fights, ...", "7 fights, ...", "10 fights, ..."]
+
+
+def test_a_reload_keeps_the_ladder_being_climbed():
+    old = Screen()
+    old.win()
+    files = load_game_files("chimera_scrapyard")
+    table = old.lua.table_from
+    # The host carries plain data into a new Lua state; here both share one.
+    new = old.screen.new(table(files.data, recursive=True), table(files.ui, recursive=True))
+    old.screen.restore(new, old.state)
+    assert new.mode == old.mode
+    assert old.screen.view(new).battle.message == old.message
+
+
+# ---- broken parts ---------------------------------------------------------------------
+
+
+def test_a_move_of_a_broken_part_says_broken_and_is_not_highlighted(s):
+    s.run("s.run.player.parts.head.health = 0; s.run.player.parts.right_arm.health = 0")
+    s.press("confirm")
+    focus = s.view().battle.panel.focus
+    chosen = s.run("return list_moves(s.run, 'player')[s.chosen]")
+    assert chosen.usable and chosen.source_slot not in ("head", "right_arm")
+    assert list(s.view().battle.panel.cells.values())[focus - 1].enabled
+    s.run("s.chosen = 1")
+    head = list(s.view().battle.panel.cells.values())[0]
+    assert (head.enabled, head.note, head.detail) == (False, "", "BROKEN (HEAD)")
+    s.press("confirm")
+    assert (s.mode, s.message) == ("list", "That part is broken.")

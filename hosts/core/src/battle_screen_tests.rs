@@ -103,12 +103,13 @@ fn show(session: &Session, mine: &[String], theirs: &[String], phase: &str, heal
                    creature.core_max = 60 + creature.parts.chest.endurance
                    creature.core = math.max(1, creature.core_max * health // 100)
                  end
-                 s.run = begin_fight(new_run(1)).state
+                 s.run = enter_zone(new_run(1), "rust_yard").state
+                 s.entry = new_run(1)
                  dress(s.run.player, mine)
                  dress(s.run.foe, theirs)
-                 s.run.phase, s.rivals = phase, 999
+                 s.run.phase = phase
                  s.mode = ({ fight = "menu", won = "salvage", lost = "lost" })[phase]
-                 if phase == "won" and #fight_status(s.run).salvageable == 0 then s.mode = "won" end
+                 if phase == "won" and #fight_status(s.run).salvageable == 0 then s.mode = "camp" end
                  s.cursor, s.pick, s.inspect, s.queue = 1, 1, nil, {}
                  s.names, s.refusal, s.offer, s.action = {}, nil, nil, nil
                end"#,
@@ -293,6 +294,7 @@ fn the_chosen_target_is_marked_on_the_rival_and_the_core_once_it_is_chosen() {
     // Fight, the first move, then its first target: the rival's head.
     session.handle("confirm").expect("fight");
     session.handle("confirm").expect("move");
+    tweak(&session, "s.aim = 1");
     let view = session.view().expect("view");
     let battle = view.battle.as_ref().expect("battle");
     assert_eq!(battle.theirs.marked.as_ref(), Some(&ids[0]));
@@ -317,7 +319,7 @@ fn the_chosen_target_is_marked_on_the_rival_and_the_core_once_it_is_chosen() {
     };
     assert!(shared::inside(Rect::new(*x - 16, *y - 16, 33, 33), HALVES[1]));
     let said: Vec<&str> = plan.texts.iter().map(|t| t.text.as_str()).collect();
-    assert!(said.contains(&"Core not exposed."), "{said:?}");
+    assert!(said.contains(&"CORE is shut. Break the CHEST!"), "{said:?}");
 }
 
 #[test]
@@ -403,21 +405,35 @@ fn message(session: &Session) -> String {
 }
 
 /// Reads events until the message starts with `wanted`, taking further turns with
-/// the first move on the target `right` steps along if one ends first. A miss is
-/// only a turn lost, so this ends.
+/// the highlighted move on the target `right` steps from the first if one ends
+/// first. A miss is only a turn lost, so this ends.
 fn read_until(session: &Session, right: usize, wanted: &str) {
     for _ in 0..400 {
         let said = message(session);
         if said.starts_with(wanted) {
             return;
         }
-        if said == "What will you do?" {
+        if said == "What will you do?" || said.starts_with("Foe CORE is open") {
             press(session, &["confirm", "confirm"]);
+            tweak(session, "s.aim = 1");
             press(session, &vec!["focus_right"; right]);
         }
         press(session, &["confirm"]);
     }
     panic!("never said {wanted}: {}", message(session));
+}
+
+/// Presses only A, which takes the highlighted choice, until the message is the
+/// one wanted.
+fn only_a(session: &Session, wanted: impl Fn(&str) -> bool) {
+    // Enough for a fight that runs to its turn limit.
+    for _ in 0..1500 {
+        if wanted(&message(session)) {
+            return;
+        }
+        press(session, &["confirm"]);
+    }
+    panic!("stuck at: {}", message(session));
 }
 
 /// A fight in which the rival is one hit from losing, and cannot be missed for long.
@@ -432,7 +448,7 @@ fn a_win_offers_a_part_and_goes_on_to_the_next_rival() {
     let ids = &mixes()[0];
     for choice in ["confirm", "cancel"] {
         nearly_won(&session, ids);
-        read_until(&session, 1, "YOU WIN.");
+        read_until(&session, 1, "YOU WIN!");
         // The end is read out standing apart: you in triumph, the rival beaten.
         let view = session.view().expect("view");
         let battle = view.battle.expect("battle");
@@ -443,27 +459,102 @@ fn a_win_offers_a_part_and_goes_on_to_the_next_rival() {
         assert_eq!(battle.mine.clip.as_deref(), Some("victory"));
         assert_eq!(battle.theirs.clip.as_deref(), Some("faint"));
         press(&session, &["confirm"]);
-        assert_eq!(message(&session), "Skill unlocked: Reboot.");
+        assert_eq!(message(&session), "YOU WIN! Take a part?");
         press(&session, &["confirm"]);
-        assert_eq!(message(&session), "YOU WIN. Take a part?");
-        press(&session, &["confirm"]);
-        assert!(message(&session).starts_with("Fit the "), "{}", message(&session));
+        assert!(message(&session).starts_with("New: "), "{}", message(&session));
         press(&session, &[choice]);
+        assert_eq!(message(&session), "Fight 1 of 4 won!");
+        tweak(&session, "s.cursor = 1");
+        press(&session, &["confirm"]);
         let view = session.view().expect("view");
-        assert_eq!(view.battle.expect("battle").theirs.owner, "RIVAL 1000");
+        assert_eq!(view.battle.expect("battle").theirs.owner, "Fight 2 of 4");
     }
 }
 
 #[test]
-fn a_loss_starts_a_new_run() {
+fn a_loss_offers_to_try_again() {
     let session = session();
     let ids = &mixes()[0];
     show(&session, ids, ids, "fight", 100);
     tweak(&session, "s.run.player.core = 1; s.run.foe.core = 999; s.run.foe.core_max = 999");
-    read_until(&session, 0, "YOU LOSE.");
+    read_until(&session, 0, "Good try!");
     press(&session, &["confirm", "confirm"]);
     let view = session.view().expect("view");
-    assert_eq!(view.battle.expect("battle").theirs.owner, "RIVAL 1");
+    assert_eq!(view.battle.expect("battle").theirs.owner, "Fight 1 of 4");
+    assert_eq!(message(&session), "What will you do?");
+}
+
+/// Every screen outside a fight, walked by its buttons from the title, as the
+/// host would show it.
+#[test]
+fn every_screen_between_fights_fits() {
+    let (session, sprites) = (session(), shared::sprites());
+    let at = |what: &str| check(&session, &sprites, what);
+    at("title");
+    press(&session, &["focus_right", "confirm"]);
+    for page in 0..3 {
+        at(&format!("how to play {page}"));
+        press(&session, &["confirm"]);
+    }
+    press(&session, &["focus_left", "confirm"]);
+    assert!(session.view().expect("view").tick, "the ladders ask for time");
+    for intent in ["focus_right", "focus_down", "focus_left", "focus_up"] {
+        at(&format!("ladders before {intent}"));
+        press(&session, &[intent]);
+    }
+    for _ in 0..200 {
+        if !session.view().expect("view").tick {
+            break;
+        }
+        press(&session, &["tick"]);
+    }
+    assert!(!session.view().expect("view").tick, "the chances are worked out");
+    for intent in ["focus_right", "focus_down", "focus_left", "focus_up"] {
+        at(&format!("ladders after {intent}"));
+        press(&session, &[intent]);
+    }
+    // Each ladder to its end, winning every fight.
+    for (zone, rungs) in [(1, 4), (2, 7), (3, 10)] {
+        tweak(&session, &format!("s.pick = {zone}"));
+        press(&session, &["confirm"]);
+        for rung in 1..=rungs {
+            assert_eq!(message(&session), "What will you do?", "{zone} {rung}");
+            tweak(
+                &session,
+                "s.run.foe.core = 1; s.run.player.core = 999999; s.run.player.core_max = 999999
+                 for _, part in pairs(s.run.player.parts) do part.health = part.max_health end",
+            );
+            only_a(&session, |said| said.starts_with("YOU WIN! Take") || said.ends_with(" won!"));
+            if message(&session).starts_with("YOU WIN! Take") {
+                at(&format!("salvage {zone} {rung}"));
+                press(&session, &["confirm"]);
+                at(&format!("new part {zone} {rung}"));
+                press(&session, &["cancel"]);
+            }
+            assert_eq!(message(&session), format!("Fight {rung} of {rungs} won!"));
+            at(&format!("camp {zone} {rung}"));
+            tweak(&session, "s.run.player.parts.head.health = 1; s.cursor = 2");
+            press(&session, &["confirm"]);
+            at(&format!("fix {zone} {rung}"));
+            press(&session, &["cancel"]);
+            tweak(&session, "s.cursor = 3");
+            press(&session, &["confirm"]);
+            at(&format!("swap {zone} {rung}"));
+            press(&session, &["cancel"]);
+            tweak(&session, "s.cursor = 1");
+            press(&session, &["confirm"]);
+            at(&format!("after {zone} {rung}"));
+        }
+        if zone < 3 {
+            assert_eq!(message(&session), "LADDER DONE!");
+            press(&session, &["confirm"]);
+        }
+    }
+    assert_eq!(message(&session), "YOU DID IT!");
+    press(&session, &["confirm", "confirm", "confirm"]);
+    tweak(&session, "s.run.player.core = 1; s.run.foe.core = 999; s.run.foe.core_max = 999");
+    only_a(&session, |said| said.starts_with("Good try! You got"));
+    at("lost");
 }
 
 /// Writes one frame of each state of the battle screen for the visual check, to
@@ -515,7 +606,7 @@ fn review_frames() {
     fresh();
     tweak(&session, "s.run.foe.parts.head.health = 1");
     press(&session, &["confirm", "confirm"]);
-    read_until(&session, 0, "Foe HEAD is destroyed!");
+    read_until(&session, 0, "Foe HEAD broke!");
     save("11-event-destroyed", None);
     fresh();
     press(&session, &["focus_right", "confirm"]);
@@ -539,7 +630,7 @@ fn review_frames() {
     save("16-inspect-theirs-mirrored", None);
     nearly_won(&session, mine);
     tweak(&session, "s.run.player.core, s.run.player.core_max = 61, 100");
-    read_until(&session, 1, "YOU WIN.");
+    read_until(&session, 1, "YOU WIN!");
     save("17-win", None);
     press(&session, &["confirm", "confirm"]);
     save("18-salvage", None);
@@ -547,7 +638,7 @@ fn review_frames() {
     save("19-equip", None);
     show(&session, theirs, mine, "fight", 100);
     tweak(&session, "s.run.player.core = 1");
-    read_until(&session, 0, "YOU LOSE.");
+    read_until(&session, 0, "Good try!");
     save("20-lose", None);
     fresh();
     save("21-quit-menu", Some(0));

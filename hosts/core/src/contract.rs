@@ -202,6 +202,9 @@ pub struct View {
     pub figure: Option<Figure>,
     /// Present for a screen of two creatures, which replaces the rest.
     pub battle: Option<Battle>,
+    /// The screen has work it can do a piece at a time: it asks to be sent
+    /// `tick` while no button is waiting.
+    pub tick: bool,
 }
 
 /// One line saying how the last turn went.
@@ -283,6 +286,7 @@ impl Session {
             notice: t.get("notice")?,
             actions: strings(&t, "actions")?,
             focus: t.get("focus")?,
+            tick: t.get::<Option<bool>>("tick")?.unwrap_or(false),
         })
     }
 

@@ -109,9 +109,11 @@ pub fn play(
         host.draw(canvas, None);
         let drawn = started.elapsed().as_micros();
         times.record(drawn, front.present(canvas)?);
-        // Wait for something that changes the screen.
+        // Wait for something that changes the screen. A screen with work to do
+        // is not waited on: it is given a tick whenever no press is waiting.
         loop {
-            match front.next(wait)? {
+            let busy = host.wants_tick();
+            match front.next(if busy { Some(Duration::ZERO) } else { wait })? {
                 Event::Pressed(intent) => {
                     if !host.apply(intent)? {
                         println!("quit");
@@ -121,6 +123,10 @@ pub fn play(
                 }
                 Event::Idle => {
                     if host.poll() {
+                        break;
+                    }
+                    if busy {
+                        host.tick()?;
                         break;
                     }
                 }
