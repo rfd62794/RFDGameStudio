@@ -1,0 +1,81 @@
+# Studio music: sound effects as data (Size M)
+
+**Status: approved by the owner (Robert, 2026-11-29 overnight, verbatim: "I want Sound and
+Music converted to YAML/Data Files as well, to make everything reusable and easy-to-edit" —
+relayed by claude-laptop mail #822733).**
+Builder: **Devin**. One run, one branch. Does NOT touch `hosts/` or any Scrapyard screen —
+laptop owns that chain overnight (#822727).
+
+**Base:** `feat/studio-music` at `297a11ea` (the reusable music system; it may merge to main
+while you work — do NOT rebase onto main, stay on the music branch base).
+**Branch:** `directive/studio-music-sfx-yaml`. Push `git push origin HEAD:directive/studio-music-sfx-yaml`.
+
+**Read first:** `AGENTS.md`, `studio/music/README.md`, `studio/music/synth.py`,
+`studio/music/__main__.py`, `studio/music/songs/*.yaml`, `tests/test_studio_music.py`,
+`ts/src/engine/shared/sfx/types.ts`, `ts/src/engine/shared/sfx/events.ts`,
+`ts/src/engine/shared/sfx/engine.ts`, `ts/src/engine/shared/sfx/index.ts`, and every
+`ts/src/games/*/utils/sound*.ts` / `dissonance/utils/playSfx.ts` that registers custom events
+(`grep -rn "sfx.register\|playSfx\|soundEffects" ts/src/games/`). `docs/AFFECTED_TESTS.md` if present.
+
+## 1. What to build
+
+### Part 1 — sound effects as YAML inside `studio/music`
+
+Extend the music package so a sound effect is data, not code:
+
+- A YAML schema for SFX events mirroring `ts/src/engine/shared/sfx/types.ts` exactly:
+  an event is an ordered list of notes; a note is a tone (`type` oscillator, `from` Hz,
+  optional `to` Hz sweep, `at` delay s, `dur` s, `vol` 0..1, optional `attack` s) or a
+  noise burst (`kind: noise`, `at`, `dur`, `vol`, `attack`, optional `filterType`,
+  `filterFreq`, `filterQ`). Same field names, same optionality — the YAML must round-trip
+  to the TS shapes without translation loss.
+- A renderer reusing `synth.py`'s DSP path to write a WAV per event (or per file of events —
+  pick the shape that keeps `__main__.py` simple and document it in the README).
+- Deterministic: identical YAML → byte-identical WAV.
+- Tests: schema parse, WAV header/format validity, determinism, one tone and one noise
+  event rendering non-silence.
+
+### Part 2 — web SFX tables move to YAML with a generated TS file
+
+- Move the built-in registry in `ts/src/engine/shared/sfx/events.ts` and every per-game
+  custom event definition that uses the shared engine into YAML data files (suggested home:
+  `studio/music/sfx/` for shared events and a per-game or shared `sfx/` area for game ones —
+  keep it boring and consistent).
+- Generate a TypeScript file from that YAML (checked into the repo, e.g. a `generated.ts`
+  next to `events.ts` or a small `ts/src/engine/shared/sfx/data/` module). `events.ts`
+  re-exports/wraps the generated data so `sfx.play('hit')` and every existing call site
+  keep working unchanged — additive API, no signature changes.
+- A test asserting the generated values equal today's literals (the pre-move event defs).
+  **No change to how anything sounds** — this is a pure data move; if a value would change,
+  STOP and report it instead of "fixing" it.
+- The generator itself is a small script (Python next to `studio/music`, or the repo's
+  existing codegen convention if one exists — check first) plus its own test that regeneration
+  is a no-op on the committed output.
+
+### Part 3 — Scrapyard starter YAML
+
+Starter SFX YAML for Chimera Scrapyard using the Part 1 format: `select`, `back`, `hit`,
+`break`, `win`, `lose`. Plain cartoon-silly sounds (short, bright, forgiving — match the
+tone of the existing `CLICK`/`HIT`/`WIN`/`LOSE` events, tuned for a kid-facing handheld).
+These are data only — no wiring into the game (the screen chain is frozen tonight).
+
+## 2. Rules that hold
+
+1. **Data first.** All numbers live in YAML; generated/compiled artifacts are regenerated,
+   never hand-edited. `--check`-style drift guards wherever the repo already has that pattern.
+2. **No sound changes.** Part 2 is a move, not a remix. Parts 1 and 3 add new data only.
+3. **Never touch:** `hosts/`, any Scrapyard screen/UI, `engine/` battle logic, Dissonance
+   behavior, `ts/tools/miyoo-art`, anything that changes runtime audio output.
+4. **Tests are targeted, never the whole suite** (owner rule: heavy jobs off this laptop
+   until 06:00): run `tests/test_studio_music.py` + the new tests, the sfx-related vitest
+   files you touched, and the equality/drift tests. The pre-push hook does the rest.
+   0 failed, nothing newly skipped.
+5. **Kid-friendly:** names plain and cartoon-silly; no franchise names.
+6. **Non-interactive run:** a tool call that needs confirmation ends the run. No install,
+   download or fetch. Read nothing outside the worktree. Commit only on the slice branch;
+   no merge, no deploy, no history rewrite.
+
+## 3. Verification and reporting
+
+Final line of every report: head sha, files, test counts (pytest + vitest separately),
+whether generated-TS equality test passes, anything not met.
