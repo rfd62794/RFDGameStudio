@@ -5,14 +5,16 @@ Surveyed by a research agent. Re-checked separately: the scene manager mismatch 
 renderer files in section 8. Other statements have not been independently re-checked.
 Paths without a prefix are relative to `archive/rpgCore/`; paths starting `studio:` are relative to the repository root.
 
-## 0. Read with the two history reports (added later on 2026-11-30)
+## 0. Read with the four history reports (added later on 2026-11-30)
 
 This map covers the final snapshot only. The full history in the original repository changes the picture:
 
 - [rpgcore-history-2026-11-30.md](rpgcore-history-2026-11-30.md): the origin as an LLM-driven text RPG, a dated timeline, every project including deleted ones, and corrections to this map.
 - [rpgcore-rendering-2026-11-30.md](rpgcore-rendering-2026-11-30.md): every rendering method found, how they relate, and what is worth reusing.
+- [rpgcore-worldgen-2026-11-30.md](rpgcore-worldgen-2026-11-30.md): the layered world generation, layer by layer, determinism, and a data sketch for the studio.
+- [rpgcore-systems-2026-11-30.md](rpgcore-systems-2026-11-30.md): a sweep of the other systems, with a coverage checklist of what is still unread.
 
-Corrections: the story starts on 2026-02-05 with the text RPG, not with the "DGT Platform" SDK. `src/dgt_engine/` is unreached by demos but holds the renamed original core. "Tiny Farm" images were tracked earlier in history (no licence file found). The garden scene reads a `pipeline` attribute that nothing assigns in `src/shared/` or the app, so by static reading its first draw fails. Spot-checked by search: that attribute, and one saved-log count in the history report; other history findings are one reviewer's static reading.
+Corrections: the story starts on 2026-02-05 with the text RPG, not with the "DGT Platform" SDK. `src/dgt_engine/` is unreached by demos but holds the renamed original core. "Tiny Farm" images were tracked earlier in history (no licence file found). The garden scene reads a `pipeline` attribute that nothing assigns in `src/shared/` or the app, so by static reading its first draw fails. Spot-checked by search: that attribute, one saved-log count in the history report, the doubled save method in the systems report, and the studio seed lines named in the world generation report; other findings are one reviewer's static reading.
 
 ## 1. What it is
 
