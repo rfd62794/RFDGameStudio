@@ -41,15 +41,18 @@ Head sha, test result lines, files changed, golden frames that differ (with reas
 
 | Field | Value |
 |---|---|
-| Status | In progress |
+| Status | Review |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-arrows-and-lists-directive |
 | Base branch | directive/scrapyard-pocket-play |
 | Base commit | 72bd00ffcc5220fb96eccafb57d5bcc1b508bdeb |
+| Head commit | 15e8b131940815b3b027e0e544ee16df3fab8c4f |
+| Head remote | rfd62794/rfdgamestudio |
 
 **Status log**
 - 2026-11-30 03:53 · devin-overseer (delegated) · Draft → Queued — overnight chain step 3: arrows/page-count/vertical-lists per design section 5, based on saves result (pocket-play@72bd00ff). Queued for approve+dispatch.; under delegate.envelope
 - 2026-11-30 03:56 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base directive/scrapyard-pocket-play carries hosts/miyoo screens+goldens, SAVE v1, and the directive itself is on main; handheld work not on main yet (same class as prior base-branched approvals). Overnight chain step 3; sandbox needs declared (4 Exec grants, agent reports golden diffs for controller regen).; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 - 2026-11-30 03:56 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-arrows-and-lists-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8NTQ7WWKBKAMH3SARG68EQ9
 - 2026-11-30 04:05 · dispatcher · launched pid=19240; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-arrows-and-lists-directive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (4 declared need(s), repo-scoped only))
+- 2026-11-30 05:07 · devin · In progress → Review — Done. Head 15e8b131. Arrow/page-count hints added to the chimera_scrapyard.lua view model per design doc section 5: paged grids (moves/skills list) get page/pages + can_left/can_right, lit only when a page lies that way; long lists (targets, salvage, fix, swap) get can_up/can_down, lit only when more rows lie that way; fix marks hurt parts sideways and spares up/down; howto pages count 1/3 and point sideways only; the gallery view counts its 30 part pages and lights all four wrap directions; speech (talk) and turn read-out (events) get can_down while a next page exists, and focus_down is now wired into both handlers so the arrow's direction does something. Field contract documented in a comment above lines(). Renderer untouched: hosts/core reads a fixed field set and ignores extras, so all new fields are view-model only. Files changed: hosts/miyoo/screens/chimera_scrapyard.lua, tests/test_miyoo_scrapyard_screen.py (11 new tests: page count/edge arrows on the moves grid, page turn past the side, no arrows on single-page views (skills grid, equip, camp buttons), arrows + row scroll on the targets list, one-row lists light nothing, salvage/fix axes, howto paging sideways only, gallery page count + wrap arrows, speech down-arrow + focus_down advancing, events read-out arrow). Verification: uv run pytest -q tests/test_miyoo_scrapyard_screen.py -> 129 passed. cargo test in hosts/miyoo -> all pass: keys 2, approval 2 (1 ignored packaging gate), golden 4 (frames_match_the_goldens + battle_frames_match_the_goldens both ok), headless 11, scrapyard 10, sprites 6. cargo test --offline --manifest-path hosts/pc/Cargo.toml -> 20 + 4 + 2 pass incl. creature_frames_match_the_device_goldens + battle_frames_match_the_device_goldens. Golden diffs: NONE - zero frames differ on either host, as expected since rendering reads only the old fields and the scenario script's focus_down presses don't reach talk/events. Pre-push hook: full affected suites green (Python suite + 2987 TS tests + build test). [origin] spent: devin 62 min est. n/a
 <!-- queue:end -->
