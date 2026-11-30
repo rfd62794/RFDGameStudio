@@ -202,6 +202,9 @@ pub struct View {
     pub figure: Option<Figure>,
     /// Present for a screen of two creatures, which replaces the rest.
     pub battle: Option<Battle>,
+    /// The look the screen is drawn with: `pocket` for boxed text and a pixel
+    /// cursor; absent or nil keeps the plain one. Any other name is an error.
+    pub skin: Skin,
 }
 
 /// One line saying how the last turn went.
@@ -214,6 +217,16 @@ pub struct Outcome {
 pub enum Verdict {
     Win,
     Loss,
+}
+
+/// Which look a view is drawn in.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Skin {
+    /// The flat bars and fills the host has always had.
+    #[default]
+    Plain,
+    /// Edged boxes and a pixel cursor, like a pocket console's.
+    Pocket,
 }
 
 /// A paper-doll figure: which part pictures, what each is called, in which pose.
@@ -273,9 +286,15 @@ impl Session {
         let drawn = t.get::<Option<Table>>("figure")?;
         let result = t.get::<Option<Table>>("result")?;
         let battle = t.get::<Option<Table>>("battle")?;
+        let skin = match t.get::<Option<String>>("skin")?.as_deref() {
+            None => Skin::Plain,
+            Some("pocket") => Skin::Pocket,
+            Some(other) => return Err(format!("unknown skin {other}").into()),
+        };
         Ok(View {
             figure: drawn.as_ref().map(figure).transpose()?,
             battle: battle.as_ref().map(battle_view::battle).transpose()?,
+            skin,
             result: result.as_ref().map(outcome).transpose()?,
             title: t.get("title")?,
             status: t.get("status")?,

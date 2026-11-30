@@ -54,6 +54,8 @@ then look at every changed PNG before committing it. A device tool can run the s
 
 The spacing plan is a set of constants in `../core/src/layout.rs`: a title bar with power, endurance and record; the creature in the middle on a 256 x 320 canvas; each part's name in a column beside it, with a thin line to the part; one result line; two actions side by side; a footer of hints. A test lays out every chimera in every pose with the longest strings and fails if a text box overlaps another or the figure, if anything leaves the screen, or if a line ends anywhere but on its own part.
 
+A view can set `skin` to `pocket` to be drawn like a pocket console's: the message and menu panels become edged boxes, the focused action is highlighted with a pixel cursor beside it, and the quit menu and the plain screen's notice and actions are drawn the same way. Absent or nil keeps the plain look; any other name is refused as a contract error.
+
 ## The figure
 
 The rolled chimera is drawn from the layers in `sprites/` (how they are made, which part gets which art, the visual check and their licence: `sprites/README.md`). The screen script chooses the parts and the pose; the host only composites. A new chimera appears part by part, then settles into a pose: beaten when the player wins, triumphant when the player loses. Moving the focus returns it to standing. The animation always ends, so a settled screen is still.
