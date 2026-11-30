@@ -43,7 +43,8 @@ rework (`directive/scrapyard-4b-set-balance`). If 4b is not on the base, STOP an
 ## 1. The slices (in this order)
 
 **Slice selection (the SAME directive is re-dispatched for each next slice):** the slice for this run
-is the LOWEST-numbered slice below whose branch `directive/scrapyard-rq-<n>-*` does not yet exist on
+is the FIRST slice in this RUN ORDER: 1, 2, 3, 10, 11, 4, 5, 6, 7, 8, 9 (slices 10 and 11 were added later
+and run right after slice 3), whose branch `directive/scrapyard-rq-<n>-*` does not yet exist on
 the remote AND whose result is not yet on the base (`integration/scrapyard-demo`). Run exactly that
 one, then stop. If every slice is done, write "all slices done" and stop. If a slice branch exists but
 is not on the base, the overseer is still reviewing it: STOP and say which one.
@@ -106,6 +107,22 @@ Mail the signature before you start.
 `docs/directives/Scrapyard_Demo_8_Path_And_Run_Directive.md`. Saves extend the laptop's autosave
 envelope and file layout (the laptop mails it when it lands): do not build a second save path.
 STOP and ask if the layout is not yet on your base.
+
+**10. `rq-10-collection-record`: one lasting collection record per device.** A plain table that only
+grows and unions across runs and saves: parts DISCOVERED (faced or collected; collected = starred),
+characters met, areas open and cleared. Percentage discovered (secrets counted apart and shown as "?").
+Calls: `record_get(state)`, `record_merge(a, b)` (pure, commutative, idempotent), `list_characters(state)`,
+`area_states(state)` (areas unlock in order), `unlock_check(state)`. Aligned to the save envelope: the
+record is a field the save keeps (no second save path). Design source: the laptop's
+`docs/design/Scrapyard_Front_Menu_and_Collection_Design.md` (branch `docs/scrapyard-title`; read it once
+it is pushed, STOP and say so if it is not on your base). Tests: merge laws (union, idempotent,
+commutative), percentage, secrets hidden, areas in order, determinism.
+
+**11. `rq-11-secret-ladders`: secret ladders from data triggers.** Data-driven unlocks: a full brand set
+collected, a ladder cleared wearing a full set, all ladders cleared, a percentage reached. They reward
+secret characters and alternate skin packs (looks only, no rule effect). Secret entries are hidden as "?"
+until earned. Within the caps; no new battle rule. Tests: each trigger, hidden until earned, never counted
+in the visible percentage.
 
 ## 2. What NOT to do
 
