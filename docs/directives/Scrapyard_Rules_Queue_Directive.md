@@ -122,12 +122,14 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
-| Branch | - |
+| Branch | directive/rfdgamestudio-scrapyard-rules-queue-directive |
 | Base branch | integration/scrapyard-demo |
+| Base commit | a509c0480b65fd39249b4b7d24c0846a9d1d0b61 |
 
 **Status log**
 - 2026-11-29 21:50 · devin-overseer (delegated) · none → Queued — devin-overseer: landed from docs/scrapyard-rules-queue (cherry-pick 6a439724); Robert-approved via #822388/#822552; HOLD at Queued until hometower mails 'integration has 4b', then approve with base_branch=integration/scrapyard-demo; under delegate.envelope
 - 2026-11-29 21:57 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing findings are false positives: directive's declared base is integration/scrapyard-demo, where every cited path exists (verified on origin/integration/scrapyard-demo @a509c048); docs/AFFECTED_TESTS.md is cited conditionally ('if present') and lands with the tools/affected-tests merge. 4b prerequisite confirmed landed per hometower #822630.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
+- 2026-11-29 21:57 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; base origin/integration/scrapyard-demo (local integration/scrapyard-demo differs); lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8N664W925C2S3VHQKW2MJCM
 <!-- queue:end -->
