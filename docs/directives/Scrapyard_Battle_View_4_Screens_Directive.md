@@ -1,4 +1,4 @@
-# Scrapyard battle view 4: card, wide fight, impact and the controller figure on screen (Size M)
+# Scrapyard battle view 4: card, wide fight, impact and the foreground figure on screen (Size M)
 
 <!-- queue:start -->
 ## Queue
@@ -16,7 +16,7 @@
 <!-- queue:end -->
 
 **Depends on:** directives `Scrapyard_Battle_View_1` (art), `2` (rules) and `3` (host) merged, and no
-other builder in `hosts/miyoo`. If `fight_card` is not in `games/chimera_scrapyard/logic.lua`, or the
+other builder in `hosts/miyoo`. Runs before demo directives 3 and 7. If `fight_card` is not in `games/chimera_scrapyard/logic.lua`, or the
 host has no `shot` field in `hosts/core/src/battle_view.rs`, STOP and write why. If the screen already
 has a tutorial layer (demo directive 3 landed first), STOP and report.
 **Read first:** `AGENTS.md`, `docs/superpowers/specs/2026-11-29-scrapyard-battle-view-design.md`
@@ -27,8 +27,8 @@ has a tutorial layer (demo directive 3 landed first), STOP and report.
 ## 1. Why this exists
 
 The art, the numbers and the host support exist after directives 1 to 3; the game still shows the old
-screen. The owner chose the wide view, a card before each fight and impact frames, with a controller
-figure whose state follows the story.
+screen. The owner chose the wide view, a card before each fight and impact frames, with a foreground
+figure whose state follows story flags.
 
 ## 2. Scope
 
@@ -55,12 +55,11 @@ battle_view:
     hurt: hit
     won: triumph
     lost: down
-  controller:
+  foreground:
     states:                    # the last row whose flags are all set wins
-      - {id: solid,    requires: [],       frames: [controller-solid]}
-      - {id: clue,     requires: [clue_1], frames: [controller-solid-clue-1]}
-      - {id: unstable, requires: [act_2],  frames: [controller-unstable-0, controller-unstable-1, controller-unstable-2]}
-      - {id: absent,   requires: [act_3],  frames: []}
+      - {id: a, requires: [],             frames: [foreground-a]}
+      - {id: b, requires: [act1_done],    frames: [foreground-a, foreground-b-thin, foreground-b-gap]}
+      - {id: c, requires: [handler_gone], frames: []}
 ```
 
 The screen reads these from the `ui` it is given; no stance or picture name is written in the script. A
@@ -93,13 +92,19 @@ is sent with `shot = "impact"`, `impact = {by, from, to, amount = "-N", glancing
 move's source slot, or `core` for Ram and attacking skills; the attacker keeps its attack stance and the
 defender takes `impact_defender`. It adds no press and no message.
 
-### 3.5 Controller
+### 3.5 Foreground figure and flags
 
-The screen keeps `s.flags` (set of flag names, empty by default) and `s.told` (messages shown this
-run). The controller row is the last whose `requires` are all in `s.flags`; with frames, send
-`controller = frames[(s.told % #frames) + 1]`; with none, send nothing. Only wide shots send it.
-Nothing here sets a flag: the later story screen directive will. No story text, no new trigger, no rule
-read. A new run keeps the flags it was given.
+The screen keeps `s.flags` (set of flag names) and `s.told` (messages shown this run) as part of the
+run: a new run starts with no flags and a count of 0. The names the story uses are `act1_done`,
+`act2_done`, `handler_gone` and `answer_seen`; the screen keeps any name it is given and only the table
+decides what is shown. The row used is the last whose `requires` are all in `s.flags`; with frames, send
+`foreground = frames[(s.told % #frames) + 1]`; with none, send nothing. Only wide shots send it. The
+picture changes only on a press; no timer. Nothing here sets a flag: the later story screen directive
+will. Nothing is saved yet; the run save (demo directive 9) must write `flags` and `told` with the run.
+No story text, no new trigger, no rule read.
+
+The screen sends only stances listed for the shot's size in `hosts/miyoo/sprites/battle/used.json`
+(`s55` wide, `s75` card and impact).
 
 ### 3.6 Keeping state, goldens
 
@@ -149,10 +154,12 @@ New tests in `tests/test_miyoo_scrapyard_screen.py` (names are the criteria belo
 - [ ] Impact on first damage <!-- test: tests/test_miyoo_scrapyard_screen.py::test_the_first_damage_of_an_attack_is_the_impact_shot -->
 - [ ] No impact on self damage <!-- test: tests/test_miyoo_scrapyard_screen.py::test_self_inflicted_core_damage_is_never_an_impact -->
 - [ ] Miss and end stances <!-- test: tests/test_miyoo_scrapyard_screen.py::test_a_miss_ducks_and_the_loser_goes_down -->
-- [ ] Solid with no flags <!-- test: tests/test_miyoo_scrapyard_screen.py::test_no_story_flags_gives_the_solid_controller -->
-- [ ] State follows flags <!-- test: tests/test_miyoo_scrapyard_screen.py::test_controller_state_follows_story_flags -->
-- [ ] Frame changes only on a press <!-- test: tests/test_miyoo_scrapyard_screen.py::test_unstable_controller_changes_frame_only_on_a_press -->
-- [ ] Absent sends no figure <!-- test: tests/test_miyoo_scrapyard_screen.py::test_absent_controller_sends_no_figure -->
+- [ ] State A with no flags <!-- test: tests/test_miyoo_scrapyard_screen.py::test_no_story_flags_gives_foreground_state_a -->
+- [ ] State follows flags <!-- test: tests/test_miyoo_scrapyard_screen.py::test_foreground_state_follows_story_flags -->
+- [ ] Frame changes only on a press <!-- test: tests/test_miyoo_scrapyard_screen.py::test_foreground_frame_changes_only_on_a_press -->
+- [ ] State C sends no figure <!-- test: tests/test_miyoo_scrapyard_screen.py::test_foreground_state_c_sends_no_figure -->
+- [ ] Flags belong to the run and survive a reload <!-- test: tests/test_miyoo_scrapyard_screen.py::test_flags_belong_to_the_run -->
+- [ ] Only packaged stances are sent <!-- test: tests/test_miyoo_scrapyard_screen.py::test_every_sent_stance_is_packaged -->
 - [ ] Golden frames updated, viewed and listed; Chimera Wilds frames unchanged
 
 ## Report

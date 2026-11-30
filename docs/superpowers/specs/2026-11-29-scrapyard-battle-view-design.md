@@ -8,52 +8,44 @@ This changes how a fight looks. It adds no battle rule. It extends sections 8.5 
 
 ## 1. Intent
 
-Owner, November 29, 2026, after reviewing mockups:
+Owner, November 29, 2026, after reviewing mockups (quotation shortened):
 
-> "I love C, D, and E, from the mock-ups, smaller main view, image of Human Controller in view. But I
-> have to decide if you're a human, or the Cyborg, fighting for the Rebellion."
+> "I love C, D, and E, from the mock-ups, smaller main view, [a figure] in view."
 
 | Mockup | Settled as |
 |---|---|
-| C, wide shot | The main fight view: fighters at about 55%, wide low shot, a handler with a remote in the foreground |
+| C, wide shot | The main fight view: fighters at about 55%, wide low shot, a figure holding a remote in the foreground |
 | D, comparison card | Shown before each fight |
 | E, impact frame | Shown on hits, punched in at about 75% |
 
 Earlier owner requests that apply: multiple size variants of every sprite, and more stances.
 
-Later owner direction, the same day, relayed by the controller. It is direction for the design, **not
-approved story text**; the story logic is still being agreed:
-
-- "you start as the human and learn you're the cyborg".
-- The controller in view is a memory, or a synthetic memory. In Act 1 you believe you are the human
-  controlling the bot. The story has three acts.
-- The foreground figure therefore has three states, chosen by story state: solid (Act 1), unstable or
-  flickering (Act 2), and absent (Act 3, when the view belongs to the fighter).
-
-No story line, name or event is written by this work.
+The foreground figure has three states, **A, B and C**, chosen by story flags. What they mean belongs to
+the story draft and is deliberately not repeated here. No story line, name or event is written by this
+work. The decisions taken on these designs are in section 14.
 
 ## 2. Goals and non-goals
 
 | # | Goal | How we know |
 |---|---|---|
-| B1 | The fight plays in the wide view with the controller figure in the foreground | host frames, screen tests |
+| B1 | The fight plays in the wide view with the foreground figure | host frames, screen tests |
 | B2 | Every fight opens on a comparison card whose numbers are the rules' own | rules test pins the numbers |
 | B3 | A landed hit is shown punched in, the striking limb brought up to the foe and a burst on the struck part | host layout test, golden frames |
 | B4 | Every part has every fighting stance at three sizes | art test on the sprite layouts |
-| B5 | Parts stay readable at 55% | size rules, contact sheets, the controller's eye |
+| B5 | Parts stay readable at 55% | size rules, contact sheets, the visual check |
 | B6 | Memory and drawing stay inside stated budgets | PC counts in tests; device figures from the log |
-| B7 | The controller figure changes by data and story flags, never by new code per state | screen tests |
+| B7 | The foreground figure changes by data and story flags, never by new code per state | screen tests |
 
 Non-goals: new battle rules, moves or events; story beats, triggers or text; animation between
-stances; timers that drive the game; sound; browser screens; brand part art (demo directive 6); a view
-from behind the fighter; any change to Chimera Wilds.
+stances; timers that drive the game; sound; browser screens; brand part art (demo directive 6); any
+other camera; any change to Chimera Wilds.
 
 ## 3. Constraints
 
 - Art is shapes and maths drawn by code. No AI-generated image, nothing imported or traced. No
   franchise, film or game name in any file, comment, test, commit or report.
 - ADR-025: rules never import a host; a host holds no game rule. The screen chooses stance, shot and
-  controller art; the host composites. Rules, art, host and screen are separate directives.
+  foreground picture; the host composites. Rules, art, host and screen are separate directives.
 - Miyoo: 640x480, software drawn, 8x8 font at double size, an 8 pixel safe margin. The game moves on
   button presses.
 - Public repository: no secrets, private names, device addresses or machine paths.
@@ -85,11 +77,11 @@ heavy-cross stances need redrawing. Its times are PC timings scaled, **not devic
 | Question | Options | Pick and reason |
 |---|---|---|
 | Smaller fighters | (a) scale the full sprites on the device; (b) render each size from the vector art | **(b)**: line width and detail can differ by size; no scaling cost per frame |
-| Background | (a) blended layers each frame; (b) one baked file per background and controller figure; (c) opaque background plus figure layer, composed when the figure changes, copied row by row each frame | **(c)**: costs one copy per frame; the figure stays a data swap without a full picture per variant |
+| Background | (a) blended layers each frame; (b) one baked file per background and foreground state; (c) opaque background plus figure layer, composed when the figure changes, copied row by row each frame | **(c)**: costs one copy per frame; the figure stays a data swap without a full picture per variant |
 | Loading | (a) decode everything at start; (b) decode what the two fighters wear, when the card opens | **(b)**: held memory does not grow with the part library |
 | Who picks shot and stance | (a) the host reads events; (b) the screen sends them | **(b)**: the host holds no game rule |
 | Card numbers | (a) sums over part stats, as mocked; (b) computed in the screen; (c) a pure rules function | **(c)**: (a) shows numbers the rules never use; (b) copies rules into a screen |
-| Flicker | (a) a running animation; (b) a short timed burst on entry; (c) a new frame on each press, with art that reads as broken when still | **(c)** proposed: no timer, deterministic, testable |
+| State B motion | (a) a running animation; (b) a short timed burst on entry; (c) a new frame on each press, with art that reads as broken when still | **(c)**, decided: no timer, deterministic, testable |
 
 ## 6. Screens
 
@@ -112,7 +104,7 @@ must move one reports it.
       /|    |\_|__    |   [        What will you do?         ] 392
      / |    |  [__]   |   [ Fight ]  [ Skill ]  [ Inspect ]    436
  472 ------------------------------------------------------------
-       controller figure          compact panel: x 260 to 632
+       foreground figure          compact panel: x 260 to 632
 ```
 
 The compact panel is used for three buttons, and for a one-line panel of at most 23 characters. Its
@@ -167,7 +159,7 @@ source `direct`. Recoil and a skill's cost are never an impact. The attacker sta
 (mirrored when it is the rival); the defender is placed so the struck part is just past the fist, foot,
 head or chest that hit it. Only the sideways position moves: stance heights are fixed, so a kick aimed
 at a head leaves a gap in height. A code-drawn burst marks the struck part, smaller for a glancing
-blow. No controller figure in this frame. It lasts until the next press, so no press is added.
+blow. No foreground figure in this frame. It lasts until the next press, so no press is added.
 
 ### 6.4 Unchanged
 
@@ -220,46 +212,45 @@ Detail is lost at 55%, so the design does not rely on it:
 4. The punch-in to 75% shows the moment that matters.
 5. Inspect shows either machine at full size at any time in a fight.
 
-## 8. The controller figure
+## 8. The foreground figure
 
 One code-drawn figure seen from behind, holding a remote, in the lower left of the wide shot. It never
-shares a pixel with a fighter in any stance (art test).
+shares a pixel with a fighter in any packaged stance (art test).
 
-| State | Story state | Art |
+| State | Flags | Art |
 |---|---|---|
-| solid | default (Act 1) | one frame; extra "clue" rows may name a frame with one small changed detail |
-| unstable | flag `act_2` | three frames: slices offset and missing, outline broken |
-| absent | flag `act_3` | none; the same wide shot without the figure |
+| A | neither flag below | one picture |
+| B | `act1_done`, without `handler_gone` | three pictures taken in turn, one per press: state A, a thin version, a near gap |
+| C | `handler_gone` | none; the same wide shot without the figure |
 
-Data, in `ui.yaml` (flag and file names are neutral on purpose):
+Data, in `ui.yaml`:
 
 ```yaml
 battle_view:
-  controller:
+  foreground:
     states:   # the last row whose flags are all set wins
-      - {id: solid,    requires: [],       frames: [controller-solid]}
-      - {id: clue,     requires: [clue_1], frames: [controller-solid-clue-1]}
-      - {id: unstable, requires: [act_2],  frames: [controller-unstable-0, controller-unstable-1, controller-unstable-2]}
-      - {id: absent,   requires: [act_3],  frames: []}
+      - {id: a, requires: [],             frames: [foreground-a]}
+      - {id: b, requires: [act1_done],    frames: [foreground-a, foreground-b-thin, foreground-b-gap]}
+      - {id: c, requires: [handler_gone], frames: []}
 ```
 
-The unstable frame is chosen by a count of messages shown, so it changes on a press and replays the
-same. A revealed or other later figure is another row and another picture; none is drawn now.
+The state B picture is chosen by a count of messages shown, so it changes on a press, never on a timer,
+and replays the same. Any further picture is another row of data; no other figure is drawn.
 
-**Story hooks.** The story design (section 15 of the demo design on branch
-`docs/scrapyard-story-and-library`, and demo directive 11; both Draft, not on this base) chooses beats
-on the triggers `run_start`, `ladder_chosen`, `rung_reached`, `before_final_foe`, `set_completed`,
-`win`, `loss`, and a beat sets flags. This view only reads flag names from the screen's `flags` table,
-empty today, so the figure is solid. A later story screen directive fills it from the story state. No
-trigger is added; which beat sets `clue_1`, `act_2` or `act_3` is the story owner's choice. Rules and
-the demo bot never read these flags.
+**Story flags.** The flags are the ones named in the story draft (section 15 of the demo design on
+branch `docs/scrapyard-story-and-library`, and demo directive 11; both Draft, not on this base):
+`act1_done`, `act2_done`, `handler_gone`, `answer_seen`. The story advances by them; this view reads only
+`act1_done` and `handler_gone`. The flags are saved with the run: the screen keeps them with its run
+state, a new run starts with none, and the run save (demo directive 9, not built) must write them. Today
+nothing sets them, so the figure is in state A. A later story screen directive fills them from the story
+state. No trigger is added. Rules and the demo bot never read these flags.
 
-**Conflict to record.** Section 15.1 of the story design says the planet has "No people. Every speaker
-is a machine or a log", and directive 11 repeats it ("Speakers are machines or logs: no person"). A
-human controller in view, and the human crowd in the mockups, do not fit that wording as it stands. The
-owner's later direction offers one reading (the figure is a memory, so no person need be present), but
-that is not agreed. Until it is: the figure is built as above and gives no speech; the watchers around
-the ring are drawn as machines (proposal); neither document is edited by this work.
+**People.** No people are placed in the world's art: the watchers around the ring are machines, and the
+foreground figure is a layer of the picture, not a creature in the game. It gives no speech here.
+
+**Left to the story screen directive.** The story draft also lets one beat choose the figure's state
+while it is shown, and asks for extra props and a lighting change in state C. Neither is built here:
+this view reads flags only, and state C is the same view without the figure (decision 4).
 
 ## 9. The comparison card against the real rules
 
@@ -293,18 +284,19 @@ All "estimate" figures come from pixel counts made by the spike on a PC. All lim
 
 | Item | Estimate | Limit |
 |---|---|---|
-| New part files, 12 parts x 10 stances x 3 sizes, plus 30 shadows | 390 files | |
-| All new part layers decoded at once | 9.4 MB | 12 MiB |
-| Held part layers in a fight: 12 worn x 10 stances at `s55` and `s75` | 4.4 MB | 6 MiB |
+| Generated, kept in the repository: 12 parts x 10 stances x 3 sizes, plus 30 shadows | 390 files | |
+| Packaged: 12 parts x (9 stances at `s55` + 6 at `s75`), plus 15 shadows | 195 files | |
+| All generated part layers decoded at once (PC only) | 9.4 MB | 12 MiB |
+| Held part layers in a fight: 12 worn x the 15 packaged pictures | 3.2 MB | 4.5 MiB |
 | Existing full-size art, loaded as today | about 2.3 MB | |
 | Full-screen pictures held (wide clean, wide composed, pit, card) | 4.9 MB | |
-| Controller layers | under 1 MB | |
-| Everything decoded and held in a fight | about 12.5 MB | 16 MiB |
-| New files on disk | about 5 MB (guess from today's 0.8 MB for 39) | 8 MB |
+| Foreground layers | under 1 MB | |
+| Everything decoded and held in a fight | about 11.3 MB | 16 MiB |
+| New files in the package, on disk | about 2.5 MB (guess from today's 0.8 MB for 39) | 5 MB |
 | Process resident memory on the device | unknown | 48 MB |
 
-With the 30 parts of demo directive 4 drawn, the new files rise to about 930 and 23 MB if all were
-decoded; held part layers in a fight do not rise. The existing full-size art would, since it is all
+With the 30 parts of demo directive 4 drawn, the generated files rise to about 930 and 23 MB if all were
+decoded, and the packaged ones to 465; held part layers in a fight do not rise. The existing full-size art would, since it is all
 loaded at start; measure then.
 
 ### 10.2 Drawing
@@ -319,7 +311,7 @@ measured). The spike estimated the current battle screen at 32 ms and a solid-ba
 | Card | 110,000 | 24,000 | 40,000 |
 | Impact | 120,000, plus 45,000 burst | 28,000 | 40,000 |
 
-Loading when a card opens: 500 ms at most on the device (unknown; 240 small pictures to decode).
+Loading when a card opens: 500 ms at most on the device (unknown; 180 small pictures to decode).
 
 ### 10.3 How it is measured
 
@@ -334,18 +326,26 @@ deterministic. On the device, by the controller after merge, recorded under `doc
    and `battle_mem held_bytes rss_kb` (added by directive 3).
 3. A figure over a limit is reported, not hidden by raising the limit.
 
-## 11. Art gate
+## 11. Art gate and packaging
 
 - Every new file is under `hosts/miyoo/sprites/battle/` with the same provenance record
   (`method: code`, `ai_image_model: false`).
-- The approval test walks subfolders and keys by relative path. `-Package` refuses any unlisted or
-  changed file.
-- Contact sheets per size (every part in every stance), whole bodies per stance, one sheet of
-  backgrounds and controller frames, and still previews of the three shots.
-- Only the controller writes `approved.json`, one size at a time, after looking.
+- The art code can draw every stance at every size. `battle/used.json` lists the stances the game uses
+  at each size, and only those are packaged and loaded:
+
+| Size | Used stances |
+|---|---|
+| `s55` | guard, jab, cross, kick, ram, duck, hit, down, triumph |
+| `s75` | guard, jab, cross, kick, ram, struck |
+| `s100` | none (inspect keeps today's art) |
+
+- Approval is by contact sheet, one per size and one for the scene pictures, not picture by picture. A
+  sheet shows every packaged picture of its group and carries a digest of those files. Only the
+  controller writes the digest into `approved.json`, after looking. `-Package` refuses a group whose
+  files no longer give the approved digest. Today's per-file approval of the full-size art is unchanged.
 - Judged by eye: parts readable at 55%; knocked down reads as lying on the floor; the cross reads as a
-  punch; the kick as a kick; unstable frames read as unstable when still.
-- Golden frames: one set for the three shots and three controller states (directive 3), and the
+  punch; the kick as a kick; the state B pictures read as broken up when still.
+- Golden frames: one set for the three shots and three foreground states (directive 3), and the
   scenario frames of the whole fight (directive 4).
 
 ## 12. Directives and order
@@ -357,37 +357,37 @@ deterministic. On the device, by the controller after merge, recorded under `doc
 | 3 | `Scrapyard_Battle_View_3_Host_Directive.md` | host | 1, approved art |
 | 4 | `Scrapyard_Battle_View_4_Screens_Directive.md` | screen, data | 1, 2, 3 |
 
-1 and 2 may run together. Never two builders in `hosts/miyoo` or `hosts/core` at once, so demo
-directives 3, 6, 7 and 9 do not run beside 1, 3 or 4. Proposed order: this view before demo directives
-3 and 7, so the tutorial box and the zone screens are laid out once. Before dispatch this branch (and
-the local spike branch directive 1 reads) must be visible to the builder.
+All four run **before demo directives 3 and 7** (decision 6), so the tutorial box and the zone screens are
+laid out once. 1 and 2 may run together. Never two builders in `hosts/miyoo` or `hosts/core` at once, so
+demo directives 3, 6, 7 and 9 do not run beside 1, 3 or 4. Before dispatch this branch (and the local
+spike branch directive 1 reads) must be visible to the builder.
 
 ## 13. Risks
 
 | Risk | Handling |
 |---|---|
 | Device time and memory are estimates | limits in section 10; controller measures; fall back by dropping watchers or surface detail |
-| 390 pictures to look at, about 930 after brand art | sheets by size and stance; approve per size |
+| A poor picture slips through a crowded sheet | sheets at screen size, labelled, one per size; a rejected stance goes back with the reason |
 | Brand parts have no art, so many zone foes are incomplete | demo directive 6 first for zone play; it must register parts where the new generator finds them |
 | 55% loses detail | section 7.3; the owner judges on the device |
 | A hit on a part far above or below the striking limb reads as a miss | burst on the struck part; add height variants only if the owner sees it |
 | Redrawn stances may still read poorly | visual gate; a rejected stance goes back with the reason |
-| Overlay and zone screens assume today's layout | order in section 12 |
+| Demo directives 3 and 7 assume today's layout | they run after these (section 12); their text is not yet updated |
 | Mockups and spike exist on one machine only | the numbers needed to build are copied into the directives |
-| Story wording changes | the view knows only flag names and picture names, all data |
-| The repository is public and shows the direction in section 1 | owner decides whether that is acceptable before this is pushed |
+| Story flags or wording change | the view knows only flag names and picture names, all data |
+| The repository is public and the story direction must not go out | nothing is pushed; an earlier local commit of these documents holds wording since removed, so the branch history must be cleaned before any push; two flag names are still story identifiers |
+| The run save does not exist yet, so flags are lost when the app closes | demo directive 9 must save them |
 
-## 14. Open questions for the owner
+## 14. Decisions
 
-1. The "no people, every speaker is a machine or a log" wording against the controller figure
-   (section 8): amend it, or keep it and treat the figure as a memory? Are machine watchers right?
-2. Which story moments start Act 2 and Act 3, and show a clue? Should those flags be saved between
-   launches (demo directive 9)?
-3. Flicker only on a press (proposed), or also a short timed flicker when the wide shot opens?
-4. Act 3 "the view belongs to the fighter": the wide shot without the figure (proposed), or a new view
-   from the fighter, which needs back-view art not planned here? Is a separate revealed figure still
-   wanted anywhere, now that Act 3 shows none?
-5. Are the card rows CORE, BODY, TOP HIT, SPEED, AIM accepted in place of the mocked five?
-6. Order against demo directives 3 and 7 (section 12)?
-7. Full-size fighting stances are drawn but no screen shows them. Keep them (proposed, from the size
-   variants request) or drop a third of the pictures?
+The owner approved all recommendations on November 29, 2026 (relayed by the controller).
+
+| # | Decision | How to reverse |
+|---|---|---|
+| 1 | No people on the planet: the watchers are machines, and the foreground figure is a picture layer, not a person in the world | redraw the watchers in the scene art and approve its sheet again; the figure is data |
+| 2 | The story advances by `act1_done`, `act2_done`, `handler_gone`, `answer_seen`, saved with the run; this view reads the first and third | change the `requires` lists in `ui.yaml`; to keep flags across runs, move them from the run state to the profile in the save |
+| 3 | State B changes picture on each press; no timers | add a host-timed burst that ends, like the figure reveal; the pictures stay |
+| 4 | State C is the same view without the figure; no other figure is drawn | add a picture and a row in `ui.yaml`; a different camera would need new art and a new shot |
+| 5 | Card rows CORE, BODY, TOP HIT, SPEED, AIM, from a pure rules function | change the row list in the screen and `fight_card`; the host draws any rows |
+| 6 | These four directives run before demo directives 3 and 7 | run demo 3 or 7 first and reconcile the layout constants in whichever runs second |
+| 7 | Every stance can be generated at every size; only used stances are packaged; approval is by contact sheet per size | add a stance to `used.json` to package it (its sheet needs approval again); to approve file by file, list battle files in the per-file map |

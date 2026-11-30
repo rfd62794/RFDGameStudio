@@ -1,4 +1,4 @@
-# Scrapyard battle view 1: sized fighters, stances, arena and controller figure, drawn by code (Size L)
+# Scrapyard battle view 1: sized fighters, stances, arena and foreground figure, drawn by code (Size L)
 
 <!-- queue:start -->
 ## Queue
@@ -14,7 +14,8 @@
 - 2026-11-29 · claude-laptop · none → Draft — written after the owner's mockup review; not queued
 <!-- queue:end -->
 
-**Depends on:** nothing merged. No other builder in `hosts/miyoo` (demo directive 6 in particular).
+**Depends on:** nothing merged. Runs before demo directives 3 and 7. No other builder in `hosts/miyoo`
+(demo directive 6 in particular).
 **Read first:** `AGENTS.md`, `docs/superpowers/specs/2026-11-29-scrapyard-battle-view-design.md`
 (sections 3, 6, 7, 8, 10, 11), `hosts/miyoo/sprites/README.md`, `ts/tools/miyoo-sprites.ts`,
 `ts/tools/miyoo-art/`, `hosts/miyoo/tools/rasterize/src/main.rs`, `hosts/miyoo/scripts/sprites.ps1`,
@@ -30,13 +31,14 @@ compositor, or keep the spike folder. If that ref does not exist, STOP and write
 
 The owner chose a wide fight view with fighters at about 55%, a comparison card, and impact frames at
 about 75%, and earlier asked for several sizes of every sprite and more stances. Today there is one
-size and three poses (`idle`, `beaten`, `triumph`), one draw order, and no background picture. The
+size and three poses (`idle`, `beaten`, `triumph`), one draw order, and no background picture. Every
+stance can be generated at every size, but only the stances the game uses go to the device. The
 spike showed the sizes and stances work from the vector art, that the canvas must be wider, and that
 its `down` and `cross` stances need redrawing.
 
 ## 2. Scope
 
-1. `ts/tools/miyoo-art/` (new files for stances, size rules, arena, controller figure, burst)
+1. `ts/tools/miyoo-art/` (new files for stances, size rules, arena, foreground figure, burst)
 2. `ts/tools/miyoo-battle-sprites.ts` <!-- new: ts/tools/miyoo-battle-sprites.ts -->
 3. `hosts/miyoo/tools/rasterize/` and `hosts/miyoo/scripts/sprites.ps1`
 4. Generated files under `hosts/miyoo/sprites/battle/` <!-- new: hosts/miyoo/sprites/battle -->
@@ -55,9 +57,17 @@ hosts/miyoo/sprites/battle/s55/    layout.json, <part>-<stance>.png, shadow-<sta
 hosts/miyoo/sprites/battle/s75/    the same
 hosts/miyoo/sprites/battle/s100/   the same
 hosts/miyoo/sprites/battle/scene/  layout.json, backdrop-wide.png, backdrop-pit.png,
-                                   controller-solid.png, controller-solid-clue-1.png,
-                                   controller-unstable-0.png, -1.png, -2.png,
+                                   foreground-a.png, foreground-b-thin.png, foreground-b-gap.png,
                                    burst-hit.png, burst-glance.png
+hosts/miyoo/sprites/battle/used.json
+```
+
+`used.json` is generated from one table in the art code and lists what the game uses:
+
+```json
+{"s55": ["guard", "jab", "cross", "kick", "ram", "duck", "hit", "down", "triumph"],
+ "s75": ["guard", "jab", "cross", "kick", "ram", "struck"],
+ "s100": []}
 ```
 
 Size `layout.json`: `canvas {width,height}`, `origin [x,y]` (the floor point inside the canvas),
@@ -129,37 +139,45 @@ and `backdrop-pit` (closer, floor line at y 398) are opaque 640x480 pictures wit
 sky, flat mesas, scrap heaps, a crane, ring posts, ropes, spotlights. **The watchers are machines**
 (boxed or domed heads, visors, antennae), never people. No words in any picture.
 
-Controller figure, 640x480 coordinates, lower left, seen from behind, holding a two-stick remote:
-`solid`; `clue-1` is `solid` with one small changed shape (a thin seam line at the neck);
-`unstable-0..2` are made from the same shapes by code, with horizontal slices shifted and some missing
-and a broken outline, three visibly different frames that each read as unstable when still. File and
-code names say `controller`; no story words.
+Foreground figure, 640x480 coordinates, lower left, seen from behind, holding a two-stick remote,
+about one eighth of the screen: `foreground-a`; `foreground-b-thin` and `foreground-b-gap` are made from
+the same shapes by code: the first with horizontal slices shifted and some missing and a broken outline,
+the second with only a few slivers left. Each reads clearly as broken up when still. File and code names
+say `foreground`; no story words anywhere.
 
-Constraints, tested: no controller pixel that is solid (alpha 128 or more) coincides with a solid
-fighter pixel, for every part and stance at `s55` placed with its origin at (300, 362) and, mirrored,
-at (480, 362). `solid` keeps at least 3,000 solid pixels above y 388. All wide-shot fighter pixels lie
-between y 52 and 369. Card placement (`s75` `guard`, origin (98, 356) and mirrored (542, 356)) keeps
-every solid pixel on screen. Bursts are at most 210 x 210 pixels and 45,000 pixels in area.
+Constraints, tested: no foreground pixel that is solid (alpha 128 or more) coincides with a solid fighter
+pixel, for every part and every `s55` stance in `used.json`, placed with its origin at (300, 362) and,
+mirrored, at (480, 362). `foreground-a` keeps at least 3,000 solid pixels above y 388. All those fighter
+pixels lie between y 52 and 369. Card placement (`s75` `guard`, origin (98, 356) and mirrored (542, 356))
+keeps every solid pixel on screen. Bursts are at most 210 x 210 pixels and 45,000 pixels in area.
 
 ### 3.5 Gate, packaging, sheets
 
 - `sprites.ps1` builds both sets; `-Check` compares every file in every subfolder.
-- `approval.rs` walks subfolders, keys each file by its path relative to `sprites/` with `/`, and
-  keeps its three existing behaviours (not listed, changed, listed but missing).
-- `build.ps1 -Package` copies `sprites/battle/` into the package.
-- Sheets: `battle-s55.png`, `battle-s75.png`, `battle-s100.png` (every part in every stance,
-  labelled), `battle-bodies.png` (the starter body and one body of the other parts in every stance, at
-  all three sizes), `battle-scene.png`, and still previews `shot-wide.png`, `shot-card.png`,
-  `shot-impact.png` composed from the layers. `checksums.json` lists every file by relative path.
+- Approval of the new art is by contact sheet, not picture by picture. A group is `s55`, `s75` or
+  `scene`. Its files are `used.json`, the group's `layout.json`, and its pictures: for a size, every part
+  and shadow picture of a stance listed in `used.json`; for `scene`, every scene picture. The group digest
+  is the SHA-256 of the lines `<path relative to sprites/ with "/"> <file SHA-256>`, one per file, sorted
+  by path, each ending in a newline. `s100` lists no stance and needs no approval.
+- `approved.json` keeps its per-file `sprites` map for today's art, unchanged in meaning, and gains a
+  `sheets` map from group to digest. `approval.rs` fails for a group that is not listed, whose digest
+  differs, or whose listed picture is missing; it keeps its present checks for the per-file map.
+- `build.ps1 -Package` copies only `used.json`, `scene/`, and for each size with a listed stance its
+  `layout.json` and listed pictures. A test compares that file set with the three groups.
+- Sheets, one per group, at screen size and labelled: `battle-s55.png` and `battle-s75.png` (every part in
+  every used stance of that size, with the starter body and one body of the other parts whole in each),
+  `battle-scene.png` (backgrounds, foreground pictures, bursts, and still previews of the three shots).
+  `battle-s100.png` is written for reference only. `checksums.json` gains the `sheets` digests, and each
+  sheet has its digest written on it.
 
 ### 3.6 Budgets (tested in Python from the picture sizes)
 
-Sum of width x height of the six cropped part layers of two figures, worst stance pair, starter body
-against `head_iron chest_light arm_basic arm_pile leg_basic leg_sprint`: `s55` at most 70,000; `s75`
-guard pair at most 110,000; `s75` any attack stance with `struck` at most 120,000. Decoded bytes
-(width x height x 4): all parts, all stances, `s55` plus `s75`, at most 6 MiB for 12 parts; all three
-sizes at most 12 MiB; the `battle/` folder on disk at most 8 MB. If a limit is exceeded, report the
-figures and STOP; do not raise it.
+Sum of width x height of the six cropped part layers of two figures, worst pair among the stances used at
+that size, starter body against `head_iron chest_light arm_basic arm_pile leg_basic leg_sprint`: `s55`
+at most 70,000; `s75` guard pair at most 110,000; `s75` any attack stance with `struck` at most 120,000.
+Decoded bytes (width x height x 4), 12 parts: the used stances of `s55` plus `s75` at most 4.5 MiB; every
+generated part layer of all three sizes at most 12 MiB. The files that would be packaged from `battle/`
+take at most 5 MB on disk. If a limit is exceeded, report the figures and STOP; do not raise it.
 
 ## 4. What NOT to do
 
@@ -199,13 +217,14 @@ the new files.
 
 - [ ] Every registered part has all ten stances at all three sizes <!-- test: tests/test_scrapyard_battle_art.py::test_every_part_has_every_stance_at_every_size -->
 - [ ] Scene files exist with provenance <!-- test: tests/test_scrapyard_battle_art.py::test_scene_files_are_listed_with_code_provenance -->
+- [ ] `used.json` names only generated stances <!-- test: tests/test_scrapyard_battle_art.py::test_used_stances_are_listed_and_generated -->
 - [ ] Pixel, byte and disk budgets hold <!-- test: tests/test_scrapyard_battle_art.py::test_sprite_budgets -->
 - [ ] Overlap, bounds and anchor tests pass in `battle_sprites.rs`
-- [ ] Approval gate covers subfolders; legacy files unchanged; rebuild check clean
+- [ ] Sheet approval gate and packaging of used stances only; legacy files unchanged; rebuild check clean
 - [ ] Sheets and `checksums.json` written
 
 ## Report
 
 Sheet file names; the measured pixel, byte and disk figures beside each limit; which stances look weak
-by your own eye; anything you moved from the stated geometry. Controller afterwards: look at the
-sheets, record approvals size by size in `approved.json`, then merge.
+by your own eye; anything you moved from the stated geometry. Controller afterwards: look at the three
+sheets, record each approved digest in the `sheets` map of `approved.json`, then merge.

@@ -15,7 +15,8 @@
 - 2026-11-29 · claude-laptop · none → Draft — written after the owner's mockup review; not queued
 <!-- queue:end -->
 
-**Depends on:** `Scrapyard_Battle_View_1_Art_Directive.md` merged with its approvals. The base must
+**Depends on:** `Scrapyard_Battle_View_1_Art_Directive.md` merged with its sheet approvals. Runs before
+demo directives 3 and 7. The base must
 hold it. No other builder in `hosts/core` or `hosts/miyoo`. If `hosts/miyoo/sprites/battle/` is
 missing, STOP and write why. If `hosts/core/src/` already draws a tutorial box (demo directive 3
 landed first), STOP and report: the two layouts must be reconciled first.
@@ -49,7 +50,7 @@ battle = {
   mine, theirs,                                 -- as today; figure.pose names a stance;
                                                 -- core.short is the header text
   message, panel,                               -- as today
-  controller = "<scene layer name>" or nil,     -- wide only
+  foreground = "<scene layer name>" or nil,     -- wide only
   impact = { by = "mine"|"theirs", from = slot|"core", to = slot|"core",
              amount = "-12", glancing = bool }, -- impact only
   card   = { title, rows = { {label, mine, theirs, mine_share, theirs_share, lead} },
@@ -58,7 +59,7 @@ battle = {
 ```
 
 The screen supplies every word, number, share and choice. The host learns no rule, event, stance
-meaning or story word.
+meaning, flag or story word.
 
 ### 3.2 Layout constants
 
@@ -85,21 +86,23 @@ every size.
 
 ### 3.3 Pictures and memory
 
-- Read the layouts at load. Decode battle part pictures on demand. When a view with `shot` names
-  worn parts, hold every stance at `s55` and `s75` for those twelve and drop other parts.
+- Read `used.json`, then the layouts of the sizes it uses. Only listed stances are ever loaded, on
+  the PC as on the device. Decode battle part pictures on demand. When a view with `shot` names worn
+  parts, hold every listed stance of `s55` and `s75` for those twelve and drop other parts.
 - Background: one opaque picture copied row by row (`copy_from_slice` or equal), no blending per frame.
-  The wide picture with the controller layer is composed only when the controller name changes.
+  The wide picture with the foreground layer is composed only when the foreground name changes.
 - The existing full-size art loads and draws as today.
 - Log `battle_load files N bytes B ms T` after a load, and `battle_mem held_bytes B rss_kb K` (rss from
   the process status on Linux; `-` elsewhere). `bytes` count decoded pictures.
-- A part with no battle picture is reported and left out, as today. A `shot` with no battle folder, or
+- A part with no battle picture, or a stance not listed for that size, is reported and left out, as
+  today for a missing picture. A `shot` with no battle folder, or
   an unknown scene layer, is an error shown the way other view errors are.
 - Dev reload rebuilds the picture store.
 
 ### 3.4 Frames
 
 Golden frames from fixed views built in the tests, one each: wide compact, wide full panel, wide with
-an unstable frame, wide with no controller, card, impact by each side, glancing impact. The new test
+`foreground-b-thin`, wide with no foreground, card, impact by each side, glancing impact. The new test
 rewrites them only when the environment variable `UPDATE_GOLDEN` is `1`, as
 `hosts/miyoo/tests/golden.rs` does; unset it before the verification run, and list the frames in the
 report.
@@ -127,12 +130,12 @@ Expected: 0 failed; the last prints nothing. On the base the author saw `hosts/c
 1 ignored and `hosts/miyoo` pass. The build needs Docker; if the image or a crate is missing and would
 download, STOP and report.
 
-Tests required, for every shot and every stance of the starter and one other body, on both sides, with
-the longest strings: all text is on screen and no text overlaps other text; in the wide shot no fighter
+Tests required, for every shot and every stance listed for its size, of the starter and one other body,
+on both sides, with the longest strings: all text is on screen and no text overlaps other text; in the wide shot no fighter
 pixel falls in the header or a panel; negative origins clip without panic; stance draw order is
 followed, mirrored too; background pixels equal the source where nothing is drawn; composing happens
-once per controller change; held decoded bytes for a fight are at most 16 MiB and held battle part
-layers at most 6 MiB; blended fighter pixels per shot are within design 10.2; in the impact shot the
+once per foreground change; held decoded bytes for a fight are at most 16 MiB and held battle part
+layers at most 4.5 MiB; a stance outside `used.json` is never loaded; blended fighter pixels per shot are within design 10.2; in the impact shot the
 sideways distance from strike to target is 18 pixels (to rounding) for every `from` and `to` that the
 position limits do not stop, and the stopped ones are listed in the test output.
 

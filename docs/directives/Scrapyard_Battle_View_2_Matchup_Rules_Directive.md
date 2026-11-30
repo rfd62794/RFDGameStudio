@@ -14,15 +14,16 @@
 - 2026-11-29 · claude-laptop · none → Draft — written after the owner's mockup review; not queued
 <!-- queue:end -->
 
-**Depends on:** nothing. Never together with another directive that edits
-`games/chimera_scrapyard/logic.lua`.
+**Depends on:** nothing. Runs before demo directives 3 and 7. Never together with another directive
+that edits `games/chimera_scrapyard/logic.lua`.
 **Read first:** `AGENTS.md`, `docs/superpowers/specs/2026-11-29-scrapyard-battle-view-design.md`
 (section 9), `games/chimera_scrapyard/logic.lua`, `zones.lua`, `systems.yaml`,
 `tests/test_chimera_scrapyard.py`.
 
 ## 1. Why this exists
 
-The owner wants a comparison card before each fight. The mockup summed part stats the rules never use:
+The owner wants a comparison card before each fight, with the rows CORE, BODY, TOP HIT, SPEED and AIM
+coming from a rules function. The mockup summed part stats the rules never use:
 part `power` plays no part in a fight, only a standing head's accuracy and the standing legs' speed
 count, and a hit's power is the move's, changed by set bonus, variant and ladder rung. Speed, aim and
 that boosted power are not exposed, and a screen may not work them out (ADR-025).
