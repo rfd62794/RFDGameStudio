@@ -131,11 +131,12 @@ Head sha, test result lines, files changed, regenerated frames, and anything not
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | - |
-| Base branch | - |
+| Base branch | docs/scrapyard-save |
 
 **Status log**
 - 2026-11-30 00:13 · robert-claude-laptop · none → Queued
+- 2026-11-30 00:14 · robert-claude-laptop · Queued → Approved — lint override: All cited and verification paths exist on the base branch docs/scrapyard-save (checked with git cat-file); the handheld work is not on main yet
 <!-- queue:end -->
