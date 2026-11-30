@@ -283,7 +283,7 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 
 | Field | Value |
 |---|---|
-| Status | Blocked |
+| Status | Queued |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-rules-queue-directive |
 | Base branch | integration/scrapyard-demo |
@@ -299,4 +299,5 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 - 2026-11-29 23:20 · devin-overseer (delegated) · Blocked → Queued — requeue for slice 2 rq-2-basic-attacks: slice 1 integrated @8b042079 (hometower #822714); agent must use `slots` field not a new one; base integration/scrapyard-demo now @8b042079; run order 1,2,3,10,11,[12 hold],13,4-9; under delegate.requeue
 - 2026-11-29 23:20 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing findings are false positives for a base-branched directive: declared base integration/scrapyard-demo @8b042079 carries every cited path (verified on origin); design docs live on docs/scrapyard-title landing on the base per laptop/hometower plan; docs/AFFECTED_TESTS.md cited conditionally. Slice 1 integrated; requeue for slice 2 per hometower #822714.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 - 2026-11-29 23:21 · dispatcher · Approved → Blocked — stale check failed: rev-list origin/directive/rfdgamestudio-scrapyard-rules-queue-directive..integration/scrapyard-demo: fatal: ambiguous argument 'origin/directive/rfdgamestudio-scrapyard-rules-queue-directive..integration/scrapyard-demo': unknown revision or path not in the working tree. Use '--'
+- 2026-11-30 00:20 · devin-overseer (delegated) · Blocked → Queued — requeue attempt 2 for slice 2 rq-2-basic-attacks: prior approve failed stale-check on unfetched refs (fixed); directive re-spec'd to 16 slices @1474bf2e - agent reads run order 1,2,3,10,11,12,14,15,16,13,4-9 and picks slice 2; base integration/scrapyard-demo @8b042079; under delegate.requeue
 <!-- queue:end -->
