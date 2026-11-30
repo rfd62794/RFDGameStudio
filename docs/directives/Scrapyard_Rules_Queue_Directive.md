@@ -110,3 +110,17 @@ TypeScript or art change. No second save path. No cap change. No whole-suite run
 
 After each slice: the targeted tests in rule 5, then mail the head. Final line of every report: head
 sha, files, test counts, balance key lines, reused list, anything not met.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-11-29 21:50 · devin-overseer (delegated) · none → Queued — devin-overseer: landed from docs/scrapyard-rules-queue (cherry-pick 6a439724); Robert-approved via #822388/#822552; HOLD at Queued until hometower mails 'integration has 4b', then approve with base_branch=integration/scrapyard-demo; under delegate.envelope
+<!-- queue:end -->
