@@ -1654,3 +1654,171 @@ def test_the_frozen_samples_read_and_walk_to_the_current_version():
             env = s.run(f"return Framework.json.decode([==[{text}]==])")
             assert env["version"] == 1
             assert s.run(f"return (SCRAPYARD_SAVE.unpack_{kind}([==[{text}]==]))") is True
+
+
+# ---- menus that show there is more (design section 5) -------------------------------
+
+
+def _move_cells(s):
+    """The moves grid's cell titles, in the order shown."""
+    return [c.title for c in s.view().battle.panel.cells.values()]
+
+
+def test_a_paged_grid_counts_its_pages_and_lights_only_the_way_a_page_lies(s):
+    count = s.run("return #list_moves(s.run, 'player')")
+    assert count > 4, "the moves list needs a second page"
+    pages = (count - 1) // 4 + 1
+    s.run("s.mode, s.list, s.chosen = 'list', 'moves', 1")
+    panel = s.view().battle.panel
+    assert (panel.page, panel.pages) == (1, pages)
+    assert panel.can_left is False and panel.can_right is True
+    s.run(f"s.chosen = {count}")
+    panel = s.view().battle.panel
+    assert panel.page == pages and panel.can_left is True and panel.can_right is False
+
+
+def test_moving_past_a_grids_side_turns_the_page_and_back(s):
+    s.run("s.mode, s.list, s.chosen = 'list', 'moves', 4")
+    first = _move_cells(s)
+    s.press("focus_right")
+    assert s.run("return s.chosen") == 5
+    panel = s.view().battle.panel
+    assert panel.page == 2 and panel.focus == 1 and _move_cells(s) != first
+    s.press("focus_left")
+    panel = s.view().battle.panel
+    assert panel.page == 1 and _move_cells(s) == first
+    # Nothing lies past the last cell: no arrow, and the cursor stays put.
+    count = s.run("return #list_moves(s.run, 'player')")
+    s.run(f"s.chosen = {count}")
+    s.press("focus_right")
+    assert s.run("return s.chosen") == count
+    assert s.view().battle.panel.can_right is False
+
+
+def test_a_single_page_view_shows_no_arrows_and_no_count(s):
+    s.run("s.mode, s.list, s.chosen = 'list', 'skills', 1")
+    assert s.run("return #list_skills(s.run)") <= 4, "the skills fit one page"
+    panel = s.view().battle.panel
+    assert panel.page is None and panel.pages is None
+    assert panel.can_left is None and panel.can_right is None
+    # The equip choice is two cells of one page: no arrows either.
+    s.run("s.run.phase = 'won'; s.mode, s.pick = 'salvage', 2")
+    s.press("confirm")
+    assert s.mode == "equip"
+    panel = s.view().battle.panel
+    assert panel.can_left is None and panel.can_right is None
+    assert panel.can_up is None and panel.can_down is None
+    assert panel.page is None
+    # Nor a row of buttons.
+    s.run("s.mode, s.cursor = 'camp', 1")
+    assert s.view().battle.panel.can_left is None
+
+
+def test_a_long_list_shows_arrows_above_and_below_and_moves_a_row(s):
+    s.open_action("Rake")
+    panel = s.view().battle.panel
+    assert panel.kind == "lines"
+    assert panel.can_up is True and panel.can_down is True
+    first = s.lines[0]
+    s.press("focus_down")
+    assert s.lines[0] != first
+    s.press("focus_up")
+    assert s.lines[0] == first
+
+
+def test_a_list_of_one_row_lights_no_arrow():
+    s = _camp()  # one spare in the bag, the swap list a single row
+    s.run("s.mode, s.spare = 'swap', 1")
+    panel = s.view().battle.panel
+    assert panel.can_up is False and panel.can_down is False
+
+
+def test_the_salvage_list_marks_more_parts_lying_either_way(s):
+    s.run("s.run.phase = 'won'; s.run.foe.parts.head.health = 0; s.mode, s.pick = 'salvage', 1")
+    assert s.run("return #fight_status(s.run).salvageable") > 1
+    panel = s.view().battle.panel
+    assert panel.can_up is True and panel.can_down is True
+
+
+def test_fix_marks_each_of_its_lists_on_its_own_axis():
+    s = _camp()  # one spare in the bag
+    s.run(
+        "for _, p in pairs(s.run.player.parts) do p.health = p.max_health end;"
+        " s.run.player.parts.head.health = 5; s.mode, s.hurt, s.spend = 'fix', 1, 1"
+    )
+    panel = s.view().battle.panel
+    assert panel.can_left is False and panel.can_right is False  # one hurt part
+    assert panel.can_up is False and panel.can_down is False  # one spare
+    s.run(
+        "s.run.player.parts.chest.health = 5;"
+        " s.run.bag.items[2] = { id = 'other_spare', name = 'Other', slot = 'chest',"
+        "   health = 9999, max_health = 9999 }"
+    )
+    panel = s.view().battle.panel
+    assert panel.can_left is True and panel.can_right is True
+    assert panel.can_up is True and panel.can_down is True
+
+
+def test_the_help_pages_count_and_point_sideways(runtime_name):
+    s = Screen(runtime_name, at="title")
+    s.press("confirm", "confirm")  # PRESS START, New game: the first-run help
+    assert s.mode == "howto"
+    panel = s.view().battle.panel
+    assert (panel.page, panel.pages) == (1, 3)
+    assert panel.can_left is False and panel.can_right is True
+    # The pages are sideways only: no rows lie above or below.
+    assert panel.can_up is None and panel.can_down is None
+    s.press("focus_right")
+    panel = s.view().battle.panel
+    assert panel.page == 2 and panel.can_left is True and panel.can_right is True
+    s.press("focus_right")
+    panel = s.view().battle.panel
+    assert panel.page == 3 and panel.can_left is True and panel.can_right is False
+    s.press("focus_right")
+    assert s.run("return s.page") == 3
+    # Up and down do nothing on a sideways-paged view.
+    s.press("focus_up", "focus_down")
+    assert s.run("return s.page") == 3
+
+
+def test_the_gallery_counts_its_pages_and_shows_arrows(runtime_name):
+    s = Screen(runtime_name, at="title")
+    s.press("confirm", "focus_down", "confirm")
+    assert s.mode == "gallery"
+    view = s.view()
+    assert (view.page, view.pages) == (1, 30)
+    assert view.can_left and view.can_right
+    assert view.can_up and view.can_down
+
+
+def test_speech_marks_a_next_page_with_a_down_arrow(runtime_name):
+    s = Screen(runtime_name, at="title")
+    for _ in range(10):
+        if s.mode == "talk":
+            break
+        s.press("confirm")
+    assert s.mode == "talk"
+    assert s.view().battle.panel.can_down is True
+    # The arrow's own direction goes on to the next page.
+    s.press("focus_down")
+    assert s.mode == "talk"
+    assert s.view().battle.panel.can_down is False
+    s.press("confirm")  # the last page plays on
+    assert s.mode == "menu"
+
+
+def test_a_turn_read_out_marks_each_next_page(s):
+    s.run(
+        """local real = take_turn
+        take_turn = function(run) take_turn = real; return { state = run, events = {
+          { type = 'miss', side = 'player' },
+          { type = 'miss', side = 'foe' } } } end"""
+    )
+    s.open_action("Rake")
+    s.press("confirm")
+    assert s.mode == "events"
+    assert s.view().battle.panel.can_down is True
+    s.press("focus_down")
+    assert s.view().battle.panel.can_down is False
+    s.press("confirm")
+    assert s.mode == "menu"

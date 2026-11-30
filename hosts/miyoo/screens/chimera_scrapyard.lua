@@ -1177,14 +1177,15 @@ function handlers.targets(s, intent)
 end
 
 function handlers.talk(s, intent)
-  if intent == "confirm" or intent == "cancel" then
+  -- The down arrow's way goes on to the next page, as A does.
+  if intent == "confirm" or intent == "cancel" or intent == "focus_down" then
     s.at = s.at + 1
     if s.at > #s.talk then s.mode, s.cursor = s.after, 1 end
   end
 end
 
 function handlers.events(s, intent)
-  if intent == "confirm" or intent == "cancel" then
+  if intent == "confirm" or intent == "cancel" or intent == "focus_down" then
     s.at = s.at + 1
     if s.at > #s.queue then
       settle(s)
@@ -1649,9 +1650,20 @@ local function grid(s)
       enabled = action.usable and true or false,
     }
   end
-  return { kind = "grid", cells = cells, focus = s.chosen - first }, offered
+  local panel = { kind = "grid", cells = cells, focus = s.chosen - first }
+  local pages = (#offered + PAGE - 1) // PAGE
+  if pages > 1 then
+    panel.page, panel.pages = first // PAGE + 1, pages
+    panel.can_left, panel.can_right = panel.page > 1, panel.page < pages
+  end
+  return panel, offered
 end
 
+-- The arrows and the page count of a menu that shows there is more: `page` and
+-- `pages` are the `1/2` count, `can_left`/`can_right` the arrows on the edges
+-- of a sideways-paged view, `can_up`/`can_down` those of a list whose rows lie
+-- that way. An arrow is lit only while pressing that way reaches more, so a
+-- view of one page or a list of one row lights nothing.
 local function lines(...)
   local items = {}
   for i = 1, select("#", ...) do
@@ -1666,7 +1678,8 @@ local function buttons(items, focus)
 end
 
 local function aiming(s)
-  local row = list_targets(s.run, s.action.id)[s.aim]
+  local rows = list_targets(s.run, s.action.id)
+  local row = rows[s.aim]
   local side = aimed_side(s, row)
   local state = status(s.run, side)
   local first, second, third
@@ -1701,7 +1714,9 @@ local function aiming(s)
   end
   local fourth = tags(state, side)
     or (side == "foe" and tags(status(s.run, "player"), "player") or nil)
-  return s.refusal or "Pick a part. B: back", lines(first, second, third, fourth)
+  local panel = lines(first, second, third, fourth)
+  panel.can_up, panel.can_down = #rows > 1, #rows > 1
+  return s.refusal or "Pick a part. B: back", panel
 end
 
 local MESSAGES = {}
@@ -1709,7 +1724,10 @@ local MESSAGES = {}
 function MESSAGES.howto(s)
   local page = HOWTO[s.page]
   local last = s.page == #HOWTO and "A: done   B: back" or "A: next   B: back"
-  return page[1], lines(page[2], page[3], page[4], last)
+  local panel = lines(page[2], page[3], page[4], last)
+  panel.page, panel.pages = s.page, #HOWTO
+  panel.can_left, panel.can_right = s.page > 1, s.page < #HOWTO
+  return page[1], panel
 end
 
 function MESSAGES.ladders(s)
@@ -1781,22 +1799,29 @@ local function told(said, press)
 end
 
 function MESSAGES.talk(s)
-  return told(s.talk[s.at], "Press A")
+  local message, panel, who = told(s.talk[s.at], "Press A")
+  -- The little down arrow where Press A is means a next page.
+  panel.can_down = s.at < #s.talk
+  return message, panel, who
 end
 
 function MESSAGES.events(s)
   local said = s.queue[s.at]
-  return told(said, string.format("Press A  (%d of %d)", s.at, #s.queue))
+  local message, panel, who = told(said, string.format("Press A  (%d of %d)", s.at, #s.queue))
+  panel.can_down = s.at < #s.queue
+  return message, panel, who
 end
 
 function MESSAGES.salvage(s)
-  local slot = salvageable(s)[s.pick]
-  local part = status(s.run, "foe").parts[slot]
-  return s.refusal or "YOU WIN! Take a part?", lines(
+  local slots = salvageable(s)
+  local part = status(s.run, "foe").parts[slots[s.pick]]
+  local panel = lines(
     "< " .. part.name .. " >",
-    string.format("%s  %s", SHORT[slot], health_of(part)),
-    "Moves: " .. moves_of(s, "foe", slot),
+    string.format("%s  %s", SHORT[slots[s.pick]], health_of(part)),
+    "Moves: " .. moves_of(s, "foe", slots[s.pick]),
     "A: take it   B: no thanks")
+  panel.can_up, panel.can_down = #slots > 1, #slots > 1
+  return s.refusal or "YOU WIN! Take a part?", panel
 end
 
 function MESSAGES.equip(s)
@@ -1820,27 +1845,35 @@ function MESSAGES.camp(s)
 end
 
 function MESSAGES.fix(s)
-  local slot = hurt_slots(s)[s.hurt].slot
+  local hurt, held = hurt_slots(s), spares(s)
+  local slot = hurt[s.hurt].slot
   local part = status(s.run, "player").parts[slot]
-  local spare = spares(s)[s.spend]
+  local spare = held[s.spend]
   local tried = repair(s.run, spare.id, slot)
   local after = refusal_of(tried)
     or string.format("Health %d to %d", part.health, tried.events[1].health)
-  return s.refusal or "Fix a part?", lines(
+  local panel = lines(
     string.format("< %s %s >", SHORT[slot], part.name),
     after,
     "Uses up: " .. spare.name,
     "A: fix  B: back  Up/Down: spare")
+  -- The hurt parts sit side to side, the spare parts up and down.
+  panel.can_left, panel.can_right = #hurt > 1, #hurt > 1
+  panel.can_up, panel.can_down = #held > 1, #held > 1
+  return s.refusal or "Fix a part?", panel
 end
 
 function MESSAGES.swap(s)
-  local spare = spares(s)[s.spare]
+  local held = spares(s)
+  local spare = held[s.spare]
   local mine = status(s.run, "player").parts[spare.slot]
-  return s.refusal or "Use a spare part?", lines(
+  local panel = lines(
     "< " .. spare.name .. " >",
     string.format("%s  new %s", SHORT[spare.slot], health_of(spare)),
     string.format("Yours: %s", health_of(mine)),
     "A: use it   B: back")
+  panel.can_up, panel.can_down = #held > 1, #held > 1
+  return s.refusal or "Use a spare part?", panel
 end
 
 function MESSAGES.lost(s)
@@ -1983,7 +2016,7 @@ local function gallery_view(s)
   else
     actions, parts, names = { "Not found yet." }, {}, { "???" }
   end
-  return {
+  local view = {
     title = family.word .. " " .. SHORT[part.slot],
     status = string.format("Found %d/%d", seen, #s.gallery),
     footer = "L/R: part  U/D: family  B: back",
@@ -1995,6 +2028,11 @@ local function gallery_view(s)
       pose = "idle", view = "front", mirror = false, broken = {},
     },
   }
+  -- The book is a paged view one part to a page, its families its other axis.
+  view.can_left, view.can_right = #s.gallery > 1, #s.gallery > 1
+  view.can_up, view.can_down = #s.families > 1, #s.families > 1
+  if #s.gallery > 1 then view.page, view.pages = s.page, #s.gallery end
+  return view
 end
 
 local function plain_view(s)
