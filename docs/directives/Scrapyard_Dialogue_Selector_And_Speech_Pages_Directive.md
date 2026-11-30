@@ -108,7 +108,7 @@ instructed (your base `directive/scrapyard-pocket-play` does not have it).
 
 | Field | Value |
 |---|---|
-| Status | Blocked |
+| Status | Queued |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 |
 | Base branch | directive/scrapyard-pocket-play |
@@ -121,4 +121,5 @@ instructed (your base `directive/scrapyard-pocket-play` does not have it).
 - 2026-11-30 13:06 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8PT66K283JV42AD6VS34RBT
 - 2026-11-30 13:16 · dispatcher · launched pid=22268; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
 - 2026-11-30 15:59 · agentflow-tick · In progress → Blocked — process gone while the directive still reads In progress; the worktree holds uncommitted files; resume cap reached (2/2); wip/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622@ebf4991 pushed
+- 2026-11-30 18:40 · devin-laptop-overseer (delegated) · Blocked → Queued — devin-laptop-overseer · requeue after default-deny kill: run launched with no ## Sandbox needs (accept-edits), every pytest/generator/cargo exec rejected; process died at model rate limit mid-implementation. Directive amended @0199e866 with narrow grants (uv run pytest/python, cargo test/build, git status) + cargo-test mapped equivalent for docker build.ps1 + owner-approval note (dialogue yaml merged @d5724ca8). Work preserved: wip/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622@ebf4991 + uncommitted worktree files.; under delegate.envelope; under delegate.requeue
 <!-- queue:end -->
