@@ -85,15 +85,18 @@ whether generated-TS equality test passes, anything not met.
 
 | Field | Value |
 |---|---|
-| Status | In progress |
+| Status | Review |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-studio-music-sfx-yaml-directive |
 | Base branch | feat/studio-music |
 | Base commit | 297a11eabd1b5566b04654b45a60ebb1b7ba2420 |
+| Head commit | 82127777cc2654b257b78e72c05871fac7a54c17 |
+| Head remote | rfd62794/rfdgamestudio |
 
 **Status log**
 - 2026-11-29 23:34 · devin-overseer (delegated) · none → Queued — new directive landed on main 3579d24d; owner-approved via laptop mail #822733 (Robert verbatim sfx/music->YAML); base feat/studio-music@297a11ea per laptop; hosts/+Scrapyard screen frozen tonight (#822727) - directive forbids both; under delegate.envelope
 - 2026-11-29 23:35 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base feat/studio-music@297a11ea carries studio/music/* and ts/src/engine/shared/sfx/*; neither exists on main yet (music PR #308 pending merge). Same false-positive class as the rules-queue directive.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 - 2026-11-29 23:35 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-studio-music-sfx-yaml-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8NBSE8PAV57EN49YCYD7NPT
 - 2026-11-29 23:44 · dispatcher · launched pid=14604; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-studio-music-sfx-yaml-directive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
+- 2026-11-30 00:12 · devin · In progress → Review — Done. head 82127777cc26 on directive/rfdgamestudio-studio-music-sfx-yaml-directive (base feat/studio-music@297a11ea, not rebased). 16 files: studio/music/sfx.py (schema mirroring types.ts + deterministic WAV renderer + python -m studio.music.sfx CLI, one wav per event), studio/music/sfx_ts.py (yaml->ts generator + --check), studio/music/sfx/{shared,slither_rogue,scrapcrawl,chimera_wilds,chimera_scrapyard}.yaml, ts/src/engine/shared/sfx/events.generated.ts (regenerated, committed), events.ts re-exports it, index.ts re-exports the module, 3 game sound.ts register from generated tables, tests/test_studio_music_sfx.py + ts/tests/test_sfx_yaml_data.ts, README updated. Generated-TS equality test PASSES (toEqual vs pre-move literals for all 4 wired namespaces; codegen no-op test passes). Targeted runs: pytest test_studio_music.py+test_studio_music_sfx.py 31/31; vitest sfx files 46/46; npx tsc clean. Pre-push hook ran FULL suite: pytest 1222 passed/12 skipped/38 deselected, vitest 2994 passed/30 skipped, build test 16/16. No sound changes; hosts/, Scrapyard screens, engine battle logic, dissonance behavior untouched. Not met: nothing. [origin] spent: devin 28 min est. n/a
 <!-- queue:end -->
