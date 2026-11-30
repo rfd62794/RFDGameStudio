@@ -42,15 +42,15 @@ function wear(a: Point, b: Point): string {
   return patch(along(a, b, 0.5)) + gouge([along(a, b, 0.72, -7), along(a, b, 0.8, 1), along(a, b, 0.76, 7)]);
 }
 
-type Extra = () => string;
+export type Extra = () => string;
 const nothing: Extra = () => '';
 
-function headPart(brand: Brand, palette: Palette, extra: Extra = nothing): HeadPart {
+export function headPart(brand: Brand, palette: Palette, extra: Extra = nothing): HeadPart {
   const surface = SURFACES[brand];
   return { slot: 'head', brand, palette, surface, draw: () => head(brand, palette) + extra() };
 }
 
-function chestPart(brand: Brand, palette: Palette, extra: Extra = nothing): ChestPart {
+export function chestPart(brand: Brand, palette: Palette, extra: Extra = nothing): ChestPart {
   return {
     slot: 'chest',
     brand,
@@ -60,7 +60,7 @@ function chestPart(brand: Brand, palette: Palette, extra: Extra = nothing): Ches
   };
 }
 
-function armPart(
+export function armPart(
   slot: ArmPart['slot'], brand: Brand, palette: Palette, change?: ArmChange,
 ): ArmPart {
   const side = slot === 'left_arm' ? -1 : 1;
@@ -68,7 +68,7 @@ function armPart(
   return { slot, brand, palette, surface, draw: (j) => arm(brand, palette, side, j, change) };
 }
 
-function legPart(
+export function legPart(
   slot: LegPart['slot'], brand: Brand, palette: Palette, change?: LegChange,
 ): LegPart {
   const side = slot === 'left_leg' ? -1 : 1;

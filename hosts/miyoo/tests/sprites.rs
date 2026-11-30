@@ -23,15 +23,20 @@ fn layout() -> Yaml {
     yaml(&host().join("sprites/layout.json"))
 }
 
-/// The game's parts as `(id, slot)`.
-fn parts() -> Vec<(String, String)> {
-    let data = yaml(&host().join("../../games/chimera_wilds/data.yaml"));
+/// The parts of both games that use these sprites, as `(id, slot)`.
+fn parts() -> BTreeSet<(String, String)> {
     let text = |node: &Yaml| node.as_str().expect("text").to_string();
-    data["parts"]
-        .as_vec()
-        .expect("parts")
+    ["chimera_wilds", "chimera_scrapyard"]
         .iter()
-        .map(|part| (text(&part["id"]), text(&part["slot"])))
+        .flat_map(|game| {
+            let data = yaml(&host().join(format!("../../games/{game}/data.yaml")));
+            data["parts"]
+                .as_vec()
+                .expect("parts")
+                .iter()
+                .map(|part| (text(&part["id"]), text(&part["slot"])))
+                .collect::<Vec<_>>()
+        })
         .collect()
 }
 

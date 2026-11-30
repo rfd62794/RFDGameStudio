@@ -1,6 +1,6 @@
 /**
- * Writes one SVG per Chimera Wilds part and pose for the Miyoo host, from the
- * code-drawn art in `miyoo-art/`. Each file holds the whole canvas with only
+ * Writes one SVG per Chimera Wilds part, Chimera Scrapyard brand part and pose
+ * for the Miyoo host, from the code-drawn art in `miyoo-art/`. Each file holds the whole canvas with only
  * that part drawn, so layers stack into one figure. `jobs.json` tells the
  * rasteriser what each file is, its pivot and anchors, and where the part's name
  * goes.
@@ -13,6 +13,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { BRAND_PARTS } from './miyoo-art/brand-parts';
 import { PARTS } from './miyoo-art/parts';
 import {
   CANVAS, DRAW_ORDER, GROUND, LEFT_COLUMN, MARGIN, POSES, REVEAL_ORDER, place, type Pose,
@@ -54,7 +55,7 @@ function main(out: string): void {
   mkdirSync(out, { recursive: true });
   const jobs: Job[] = [];
   for (const [name, pose] of Object.entries(POSES)) {
-    for (const [id, part] of Object.entries(PARTS)) {
+    for (const [id, part] of Object.entries({ ...PARTS, ...BRAND_PARTS })) {
       const { content, anchors, pivot } = place(part, pose);
       const file = `${id}-${name}`;
       writeFileSync(join(out, `${file}.svg`), document(gradient(part.palette) + content));

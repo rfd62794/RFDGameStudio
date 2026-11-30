@@ -6,14 +6,13 @@ layout positions), so a sheet shows the pixels the screen will show.
     uv run --no-project --with pillow==11.3.0 python hosts/miyoo/scripts/contact_sheet.py OUT
         [--sprites DIR] [--before DIR]
 
-Writes to OUT: parts.png (every part in every pose), bodies.png (every chimera
-standing, and a selection in the other poses), checksums.json (what an approval
+Writes to OUT: parts.png (every part in every pose), bodies.png (each brand's
+whole body and a sample of mixed chimeras), checksums.json (what an approval
 would record) and, with --before, before-after.png.
 """
 
 import argparse
 import hashlib
-import itertools
 import json
 from pathlib import Path
 
@@ -67,9 +66,6 @@ class Sprites:
     def ids_by_slot(self):
         return {slot: sorted(i for i, p in self.parts.items() if p["slot"] == slot) for slot in SLOTS}
 
-    def chimeras(self):
-        return [list(ids) for ids in itertools.product(*(self.ids_by_slot()[s] for s in SLOTS))]
-
 
 def grid(cells, columns, title):
     """`cells` are (label, picture) pairs of one size."""
@@ -94,33 +90,51 @@ def parts_sheet(sprites):
     return grid(cells, 9, "Every part in every pose, at screen size")
 
 
-SHORT = {"basic": "bas", "tactical": "tac", "light": "lgt", "heavy": "hvy", "stomp": "stmp"}
+BRANDS = ("Trueflame", "Icevault", "Quicksilver")
+MIXES = 24
 
 
 def short(ids):
-    """Head, chest, left arm and left leg: the right arm and leg have one choice each."""
-    names = [i.split("_", 1)[1] for i in ids]
-    return " ".join(SHORT.get(names[n], names[n]) for n in (0, 1, 2, 4))
+    """A few letters for each part, in slot order."""
+    return " ".join(
+        i.split("_", 1)[0][:2] if i.startswith(BRANDS) else i.split("_", 1)[1][:4] for i in ids
+    )
+
+
+def mixes(sprites):
+    """A fixed sample of chimeras in which every part is worn."""
+    slots = sprites.ids_by_slot()
+    return [
+        [slots[s][(n + at * (1 + n // 6)) % len(slots[s])] for at, s in enumerate(SLOTS)]
+        for n in range(MIXES)
+    ]
 
 
 def bodies_sheet(sprites):
-    every = sprites.chimeras()
-    cells = [(short(ids), sprites.figure(ids, "idle")) for ids in every]
-    chosen = [every[i] for i in (0, 7, 14, 21, 28, 35)] if len(every) == 36 else every[:6]
+    slots = sprites.ids_by_slot()
+    cells = []
+    for brand in BRANDS:
+        ids = [f"{brand}_{slot}" for slot in SLOTS]
+        if all(i in sprites.parts for i in ids):
+            cells += [(f"{brand} {pose}", sprites.figure(ids, pose)) for pose in POSES]
+    sample = mixes(sprites)
+    missing = {i for ids in slots.values() for i in ids} - {i for ids in sample for i in ids}
+    assert not missing, f"never worn on the sheet: {sorted(missing)}"
+    cells += [(short(ids), sprites.figure(ids, "idle")) for ids in sample]
     for pose in POSES[1:]:
-        cells += [(f"{pose}: {short(ids)}", sprites.figure(ids, pose)) for ids in chosen]
-    return grid(cells, 6, "Every chimera standing, then six of them beaten and in triumph")
+        cells += [(f"{pose}: {short(ids)}", sprites.figure(ids, pose)) for ids in sample[:6]]
+    return grid(cells, 6, "Each brand's whole body, then mixed chimeras")
 
 
 def before_after(before, after):
     rows = []
-    for ids in (after.chimeras()[i] for i in (0, 14, 35)):
+    for ids in mixes(before)[:3]:
         for pose in POSES:
             rows.append((pose, before.figure(ids, pose), after.figure(ids, pose)))
     strip_width = GAP + sum(max(b.width, a.width) * 2 + GAP * 4 for _, b, a in rows[:3])
     strip_height = max(max(b.height, a.height) for _, b, a in rows) + LABEL * 2 + GAP
 
-    ordered = [i for slot in SLOTS for i in after.ids_by_slot()[slot]]
+    ordered = [i for slot in SLOTS for i in before.ids_by_slot()[slot]]
     blocks = []
     for part in ordered:
         old, new = before.crop(part), after.crop(part)
