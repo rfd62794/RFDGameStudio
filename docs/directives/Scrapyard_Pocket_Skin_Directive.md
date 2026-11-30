@@ -119,4 +119,5 @@ Head sha, the test result lines, files changed, the review frame paths, and anyt
 - 2026-11-29 20:58 · robert-claude-laptop · none → Queued
 - 2026-11-29 20:59 · robert-claude-laptop · Queued → Approved
 - 2026-11-29 20:59 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-pocket-skin-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8N2VMKDHMD7K9X1KZRG2DMV
+- 2026-11-29 21:07 · dispatcher · launched pid=22252; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-pocket-skin-directive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (3 declared need(s), repo-scoped only))
 <!-- queue:end -->
