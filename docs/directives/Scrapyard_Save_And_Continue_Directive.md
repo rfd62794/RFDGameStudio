@@ -126,6 +126,28 @@ regenerated the way the existing golden test documents; look at each changed fra
 
 Head sha, test result lines, files changed, regenerated frames, and anything not done.
 
+## Controller review findings — fix before merge (devin-overseer, 2026-11-30)
+
+Independent review of head 99ee19e9 verdict: CHANGES-NEEDED. The feature is sound; these
+data-loss-path items must be fixed on this branch, then re-verify and re-report. Full text
+also lives on `docs/scrapyard-save` @36261dd0 (the copy the fix-run reads).
+
+1. **fsync before rename (MEDIUM).** `hosts/core/src/host.rs` `write_save` uses
+   `fs::write` + `fs::rename` — no `sync_all`. Mirror the design draft: `File::create` →
+   `write_all` → `sync_all()` → drop → `fs::rename`.
+2. **Semantically-broken run save can crash Continue (MEDIUM).** `check_run` in
+   `games/chimera_scrapyard/save/shape.lua` validates only top-level shape; views dereference
+   part slots, `bag.items`, `skills.equipped`, `foe.parts`, `ladder.zone_id` unconditionally.
+   Fix via trial render (`pcall` resume+view on a state copy → `broken.run`) OR stricter
+   `check_run` requiring every dereferenced field. Add a crafted-save test.
+3. **Unreadable save silently skipped (LOW-MEDIUM).** `host.rs` read-error path omits the
+   kind — surface it so the screen's broken-save path runs (`.bad` set-aside).
+4. **Newer-version substring match (LOW).** `shape.lua` matches English reason text —
+   compare `env.version > current` or use a structured flag instead.
+
+NOT required: run-v1 stat blocks (v2 concern, comment only); gallery `???` pixels
+(spec-fidelity Q for laptop); assorted nits listed on the branch copy.
+
 <!-- queue:start -->
 ## Queue
 
