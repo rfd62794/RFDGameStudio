@@ -159,6 +159,12 @@ fn run(args: impl IntoIterator<Item = String>) -> Result<()> {
         "profile {} scale {scale} frame_delay_ms {delay_ms}",
         device.name
     );
+    let mut flags = flags;
+    // Real play keeps the saved texts in the machine's own app-data place; a
+    // headless run or a bench writes nothing unless --saves says where.
+    if flags.saves.is_none() && !flags.headless && flags.bench.is_none() {
+        flags.saves = Some(local_saves());
+    }
     let mut options = flags.options(Defaults {
         screens,
         sprites: root.join(&device.sprites),
@@ -177,6 +183,29 @@ fn run(args: impl IntoIterator<Item = String>) -> Result<()> {
         keys: device.keys,
     };
     app::run(options, &mut pc)
+}
+
+/// Where a PC's saved texts live when no `--saves` flag says otherwise: the
+/// platform's own app-data place for the studio.
+fn local_saves() -> PathBuf {
+    #[cfg(target_os = "windows")]
+    if let Some(appdata) = std::env::var_os("APPDATA") {
+        return PathBuf::from(appdata).join("RFDStudio").join("Saves");
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        if let Some(data) = std::env::var_os("XDG_DATA_HOME") {
+            return PathBuf::from(data).join("rfd-studio").join("saves");
+        }
+        if let Some(home) = std::env::var_os("HOME") {
+            return PathBuf::from(home).join(".local/share/rfd-studio/saves");
+        }
+    }
+    #[cfg(target_os = "macos")]
+    if let Some(home) = std::env::var_os("HOME") {
+        return PathBuf::from(home).join("Library/Application Support/RFDStudio/Saves");
+    }
+    PathBuf::from("saves")
 }
 
 fn main() {

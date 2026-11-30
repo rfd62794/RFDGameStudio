@@ -17,6 +17,10 @@
 //! through errors and writes them on the screen (see `host.rs`). Release
 //! packages do not pass it.
 //!
+//! `--saves DIR` is where the saved texts live: `<DIR>/<game>/<kind>.save` is
+//! read at start and written when its text changes (see `host.rs`). Without
+//! it nothing is read or written.
+//!
 //! A host says where things are when no flag does, and may add flags of its own.
 
 use std::path::PathBuf;
@@ -47,6 +51,8 @@ pub struct Flags {
     pub frames: Option<PathBuf>,
     pub harness: Option<PathBuf>,
     pub bench: Option<u32>,
+    /// Where the saved texts are read and written, under `<saves>/<game>/`.
+    pub saves: Option<PathBuf>,
 }
 
 /// What a host uses where the command line says nothing.
@@ -106,6 +112,7 @@ pub fn parse(
             "--dump" => flags.dump = Some(value(&flag, &mut it)?.into()),
             "--frames" => flags.frames = Some(value(&flag, &mut it)?.into()),
             "--harness" => flags.harness = Some(value(&flag, &mut it)?.into()),
+            "--saves" => flags.saves = Some(value(&flag, &mut it)?.into()),
             "--script" => flags.script = Some(harness::parse_script(&value(&flag, &mut it)?)?),
             "--bench" => flags.bench = Some(value(&flag, &mut it)?.parse()?),
             other => {
@@ -141,6 +148,7 @@ impl Flags {
                 sprites: self.sprites.unwrap_or(defaults.sprites),
                 game: self.game.unwrap_or(defaults.game),
                 seed: seed.unwrap_or(now as i64),
+                saves: self.saves,
             },
             headless: self.headless,
             dev: self.dev,
@@ -303,6 +311,7 @@ pub fn run(options: Options, platform: &mut dyn Platform) -> Result<()> {
         sprites: options.content.sprites.clone(),
         game: options.content.game.clone(),
         seed: options.content.seed,
+        saves: options.content.saves.clone(),
     };
     let mut host = Host::start(content, options.dev)?;
     if let Some(marker) = &options.marker {

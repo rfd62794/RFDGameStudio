@@ -1,9 +1,10 @@
 //! The four-file contract, mirroring `studio/loader.py`: engine primitives, then
 //! declared systems, then the game's logic, all in one Lua state.
 
+use std::collections::BTreeMap;
 use std::error::Error;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use mlua::{Lua, Table, Value};
 use yaml_rust2::{Yaml, YamlLoader};
@@ -65,6 +66,19 @@ fn to_lua(lua: &Lua, node: &Yaml) -> Result<Value> {
 
 /// `root` holds `games/`, `engine/` and `screens/`.
 pub fn load(root: &Path, screens: &Path, game_id: &str, seed: i64) -> Result<Session> {
+    load_saved(root, screens, game_id, seed, None)
+}
+
+/// `load` with the texts of the saved files read at start: `saved` maps a
+/// kind to the text of `<saves>/<game>/<kind>.save`, and the screen's `new`
+/// gets it as its third argument.
+pub fn load_saved(
+    root: &Path,
+    screens: &Path,
+    game_id: &str,
+    seed: i64,
+    saved: Option<&BTreeMap<String, Vec<u8>>>,
+) -> Result<Session> {
     let game = root.join("games").join(game_id);
     let engine = root.join("engine");
     let lua = Lua::new();
@@ -112,13 +126,51 @@ pub fn load(root: &Path, screens: &Path, game_id: &str, seed: i64) -> Result<Ses
         .exec()
         .map_err(|e| locate(&rules, &e.to_string()))?;
 
+    // A `save` folder in the game declares it saves: the framework's own JSON
+    // and save envelope load first, then the game's saved-shape files in name
+    // order, so the screen below them can read and write saved texts.
+    let declared = game.join("save");
+    if declared.is_dir() {
+        let mut files = Vec::new();
+        for path in [
+            engine.join("framework/json.lua"),
+            engine.join("framework/save.lua"),
+        ] {
+            if path.is_file() {
+                files.push(path);
+            }
+        }
+        let mut own: Vec<PathBuf> = fs::read_dir(&declared)?
+            .map(|entry| entry.map(|e| e.path()))
+            .collect::<std::io::Result<_>>()?;
+        own.sort();
+        files.extend(
+            own.into_iter()
+                .filter(|path| path.extension().is_some_and(|ext| ext == "lua")),
+        );
+        for path in files {
+            let name = path
+                .strip_prefix(root)
+                .unwrap_or(&path)
+                .to_string_lossy()
+                .replace('\\', "/");
+            lua.load(read(&path)?).set_name(format!("={name}")).exec()?;
+        }
+    }
+
     let screen_path = screens.join(format!("{game_id}.lua"));
     let screen: Table = lua
         .load(read(&screen_path)?)
         .set_name(format!("=screens/{game_id}.lua"))
         .eval()?;
     let new: mlua::Function = screen.get("new")?;
-    let state: Table = new.call((to_lua(&lua, &data)?, to_lua(&lua, &ui)?))?;
+    let texts = lua.create_table()?;
+    if let Some(saved) = saved {
+        for (kind, text) in saved {
+            texts.set(kind.as_str(), lua.create_string(text)?)?;
+        }
+    }
+    let state: Table = new.call((to_lua(&lua, &data)?, to_lua(&lua, &ui)?, texts))?;
 
     Ok(Session {
         _lua: lua,
@@ -230,6 +282,13 @@ pub struct View {
     /// The pause menu offers `Main menu`, which asks `Lose this game?` and then
     /// sends the screen the intent `home`.
     pub home: bool,
+    /// Saved texts by kind: the screen asks that `<saves>/<game>/<kind>.save`
+    /// hold this text. A kind absent is left alone, so a screen can keep a
+    /// newer save untouched.
+    pub save: BTreeMap<String, Vec<u8>>,
+    /// The kinds whose saved file proved damaged: the host sets each aside as
+    /// `<kind>.save.bad` rather than throwing it away.
+    pub bad: Vec<String>,
 }
 
 /// A menu box on a backdrop screen.
@@ -361,6 +420,19 @@ impl Session {
             Some("pocket") => Skin::Pocket,
             Some(other) => return Err(format!("unknown skin {other}").into()),
         };
+        let mut save = BTreeMap::new();
+        if let Some(kinds) = t.get::<Option<Table>>("save")? {
+            for pair in kinds.pairs::<String, mlua::String>() {
+                let (kind, text) = pair?;
+                save.insert(kind, text.as_bytes().to_vec());
+            }
+        }
+        let bad = match t.get::<Option<Table>>("bad")? {
+            Some(bad) => bad
+                .sequence_values::<String>()
+                .collect::<mlua::Result<_>>()?,
+            None => Vec::new(),
+        };
         Ok(View {
             figure: drawn.as_ref().map(figure).transpose()?,
             battle: battle.as_ref().map(battle_view::battle).transpose()?,
@@ -384,6 +456,8 @@ impl Session {
                 .unwrap_or_default(),
             start: t.get::<Option<bool>>("start")?.unwrap_or(false),
             home: t.get::<Option<bool>>("home")?.unwrap_or(false),
+            save,
+            bad,
         })
     }
 

@@ -251,8 +251,8 @@ local STORY = {
 -- Keeps the line picks of the three kinds apart.
 local KINDS = { hello = 1, beaten = 2, wins = 3 }
 local TITLE_MENU = { "New game", "Continue", "Gallery", "Credits" }
--- The title menu's dim rows, which cannot be picked: there is no saving yet.
-local TITLE_DIM = { 2 }
+-- The question before a saved run is written over.
+local SURE_MENU = { "No, go back", "Yes" }
 local TITLE_PROMPT = "PRESS START"
 -- Where the crowd's bots stand in the yard.
 local CROWD_X = { 270, 390, 505 }
@@ -463,24 +463,117 @@ local function crowd(s)
   end
 end
 
--- Whether row `at` of the title menu is dim and cannot be picked.
-local function dimmed(at)
-  for _, row in ipairs(TITLE_DIM) do
+-- ==== saving ================================================================
+-- These are defined further down; the save helpers before them call them.
+local to_title, to_ladders, settle
+
+-- Whether this screen was loaded with the save shape and the framework's
+-- save support. Without them the game plays exactly as before, only nothing
+-- is ever packed or offered back.
+local SAVING = type(SCRAPYARD_SAVE) == "table"
+  and type(Framework) == "table"
+  and type(Framework.save) == "table"
+
+-- A saved run to go on with: text packed by `keep` or read at the start.
+local function has_run_save(s)
+  return s.save ~= nil and s.save.run ~= nil
+end
+
+-- The title menu's dim rows, which cannot be picked: Continue is dim while
+-- there is no saved run.
+local function dim_list(s)
+  if has_run_save(s) then return {} end
+  return { 2 }
+end
+
+local function dimmed(s, at)
+  for _, row in ipairs(dim_list(s)) do
     if row == at then return true end
   end
   return false
 end
 
-local function to_title(s, page)
+-- The record remembers a part once it has been seen on any robot.
+local function note_parts(s, creature)
+  if not creature then return end
+  for _, part in pairs(creature.parts) do
+    s.record.discovered[part.id] = true
+  end
+end
+
+-- A new robot's parts are found and owned from the start of a run.
+local function note_robot(s)
+  note_parts(s, s.run.player)
+  for _, part in pairs(s.run.player.parts) do
+    s.record.collected[part.id] = true
+  end
+end
+
+-- The foe just met: its parts are found, its name is one met.
+local function note_fight(s)
+  note_parts(s, s.run.foe)
+  local ladder = s.run.ladder
+  if ladder then
+    local who = roster(s, ladder.zone_id)[ladder.rung]
+    if who then s.record.met[who] = true end
+  end
+end
+
+-- Packs what changed, so the view's `save` always holds the run's text and
+-- the record's. A kind that stayed the same reads as the same text and the
+-- host leaves its file alone.
+local function keep(s)
+  if not SAVING then return end
+  -- A save too new to read is never offered back, so its file is left as is.
+  if s.run and not s.newer then
+    s.save.run = SCRAPYARD_SAVE.pack_run(s)
+    if s.broken.run then
+      s.broken.run = nil
+      s.note = "The broken save will be replaced."
+    end
+  end
+  if not s.record_newer then
+    s.save.record = SCRAPYARD_SAVE.pack_record(s.record)
+    if s.broken.record then
+      s.broken.record = nil
+      s.note = "The broken save will be replaced."
+    end
+  end
+end
+
+-- Back into a saved run, where it was: mid-fight, at a rest, on the ladders
+-- or at its end.
+local function resume(s)
+  local ok, saved = SCRAPYARD_SAVE.unpack_run(s.save.run)
+  if not ok then
+    s.save.run = nil
+    s.broken.run = true
+    s.note = "Saved game is broken."
+    to_title(s, 2)
+    return
+  end
+  s.run, s.entry = saved.run, saved.entry
+  s.cleared, s.said, s.last = saved.cleared, saved.said or {}, saved.last or {}
+  s.guided, s.note = true, nil
+  if s.run.phase == "idle" then
+    to_ladders(s)
+  elseif s.run.phase == "fight" then
+    s.mode, s.cursor, s.queue = "menu", 1, {}
+  else
+    settle(s)
+  end
+end
+
+function to_title(s, page)
   s.mode, s.refusal, s.inspect = "title", nil, nil
-  s.cursor = 1
+  s.cursor = has_run_save(s) and 2 or 1
   s.page = page or 1
   if s.page == 1 then crowd(s) end
 end
 
 -- The ladder list, on the first ladder still to climb, with the chances worked
 -- out afresh for the robot as it is now.
-local function to_ladders(s)
+function to_ladders(s)
   s.mode, s.refusal, s.inspect, s.queue = "ladders", nil, nil, {}
   s.pick, s.jobs = 1, {}
   for i = #s.zones, 1, -1 do
@@ -492,6 +585,7 @@ end
 
 local function new_robot(s)
   s.run = new_run(new_seed())
+  note_robot(s)
   to_ladders(s)
 end
 
@@ -500,6 +594,7 @@ local function climb(s, zone)
   if not change(s, enter_zone(s.run, zone)) then return end
   s.mode, s.cursor, s.queue = "menu", 1, {}
   s.names, s.offer, s.action, s.inspect, s.jobs = {}, nil, nil, nil, {}
+  note_fight(s)
   greet(s)
 end
 
@@ -762,10 +857,13 @@ local function best_salvage(s)
 end
 
 -- Where the screen goes once the last event has been read.
-local function settle(s)
+function settle(s)
   s.refusal = nil
   if s.run.phase == "won" then
-    if s.run.ladder and s.run.ladder.final then s.cleared[s.run.ladder.zone_id] = true end
+    if s.run.ladder and s.run.ladder.final then
+      s.cleared[s.run.ladder.zone_id] = true
+      s.record.ladders[s.run.ladder.zone_id] = true
+    end
     if #salvageable(s) > 0 then
       s.mode, s.pick = "salvage", best_salvage(s)
     else
@@ -875,7 +973,7 @@ local handlers = {}
 function handlers.title(s, intent)
   if s.page == 1 then
     if intent == "confirm" or intent == "start" then
-      s.page, s.cursor = 2, 1
+      s.page, s.cursor = 2, has_run_save(s) and 2 or 1
     end
     return
   end
@@ -883,17 +981,23 @@ function handlers.title(s, intent)
     local at = s.cursor
     repeat
       at = turned(at, intent, #TITLE_MENU)
-    until not dimmed(at) or at == s.cursor
+    until not dimmed(s, at) or at == s.cursor
     s.cursor = at
   elseif intent == "confirm" or intent == "start" then
+    s.note = nil
     if s.cursor == 1 then
-      if s.guided then
+      if has_run_save(s) then
+        -- A saved run would be written over; ask first.
+        s.mode, s.cursor = "sure", 1
+      elseif s.guided then
         start_game(s)
       else
         -- The first run of a game is preceded by the help.
         s.guided = true
         s.mode, s.page, s.back = "howto", 1, "new_run"
       end
+    elseif s.cursor == 2 and has_run_save(s) then
+      resume(s)
     elseif s.cursor == 3 then
       s.mode, s.page = "gallery", 1
     elseif s.cursor == 4 then
@@ -901,6 +1005,21 @@ function handlers.title(s, intent)
     end
   elseif intent == "cancel" then
     to_title(s)
+  end
+end
+
+-- "Start over?": No is highlighted first, so a slip keeps the saved run.
+function handlers.sure(s, intent)
+  if STEP[intent] then
+    s.cursor = turned(s.cursor, intent, #SURE_MENU)
+  elseif intent == "confirm" or intent == "start" then
+    if s.cursor == 1 then
+      to_title(s, 2)
+    else
+      start_game(s)
+    end
+  elseif intent == "cancel" then
+    to_title(s, 2)
   end
 end
 
@@ -1077,6 +1196,8 @@ function handlers.salvage(s, intent)
     local slot = slots[s.pick]
     local id = status(s.run, "foe").parts[slot].id
     if not change(s, salvage(s.run, slot)) then return end
+    s.record.collected[id] = true
+    s.record.discovered[id] = true
     for _, spare in ipairs(spares(s)) do
       if spare.id == id then s.offer = spare end
     end
@@ -1182,12 +1303,13 @@ end
 
 -- A reload in dev mode carries these over when `version` is unchanged; change it
 -- when their meaning, or the shape of the rules' run, changes.
-screen.version = 6
+screen.version = 7
 
 local KEPT = {
   "run", "entry", "cleared", "jobs", "mode", "cursor", "queue", "at", "list", "chosen", "action",
   "aim", "refusal", "offer", "pick", "choice", "hurt", "spend", "spare", "page", "back",
   "inspect", "names", "shown", "talk", "after", "said", "last", "crowd", "luck", "guided",
+  "save", "broken", "newer", "note", "record", "record_newer",
 }
 
 function screen.restore(s, old)
@@ -1228,7 +1350,7 @@ local function gallery_of(data)
   return list, groups
 end
 
-function screen.new(data, ui)
+function screen.new(data, ui, saved)
   local title = data.game.name
   if ui.regions and ui.regions.header then
     title = ui.regions.header.bindings.title
@@ -1245,12 +1367,16 @@ function screen.new(data, ui)
     rows[#rows + 1] = part
     by_slot[part.slot] = rows
   end
+  -- Every part the book knows, so a found id it does not know is not counted.
+  local by_id = {}
+  for _, part in ipairs(gallery) do by_id[part.id] = true end
   local s = {
     title = title,
     slots = data.part_slots,
     skill_names = skill_names,
     gallery = gallery,
     families = groups,
+    by_id = by_id,
     demo = demo,
     zones = list_zones(demo),
     cleared = {},
@@ -1261,10 +1387,47 @@ function screen.new(data, ui)
     names = {},
     guided = false,
     by_slot = by_slot,
+    -- The saved texts: `save` is what the host is asked to write, `broken` a
+    -- kind too damaged to read (set aside as <kind>.save.bad), `newer` one
+    -- too new to touch, `note` a line said once on the title.
+    save = {},
+    broken = {},
+    newer = false,
+    record = SAVING and SCRAPYARD_SAVE.new_record()
+      or { discovered = {}, collected = {}, met = {}, ladders = {}, scrap = 0 },
     -- The crowd's own generator, seeded once from the game's seed: it never
     -- draws math.random, so the run's numbers stay where they were.
     luck = SEED % 2147483647,
   }
+  if SAVING and type(saved) == "table" then
+    if type(saved.run) == "string" then
+      local ok, _, newer = SCRAPYARD_SAVE.unpack_run(saved.run)
+      if ok then
+        s.save.run = saved.run
+      elseif newer then
+        s.newer = true
+      else
+        s.broken.run = true
+        s.note = "Saved game is broken."
+      end
+    end
+    if type(saved.record) == "string" then
+      local ok, record, newer = SCRAPYARD_SAVE.unpack_record(saved.record)
+      if ok then
+        s.record = record
+        s.save.record = saved.record
+      elseif newer then
+        -- A newer record is left untouched: its kind is never offered back.
+        s.record_newer = true
+      else
+        s.broken.record = true
+        s.note = s.note or "Saved game is broken."
+      end
+    end
+    if s.save.record == nil and not s.record_newer then
+      s.save.record = SCRAPYARD_SAVE.pack_record(s.record)
+    end
+  end
   to_title(s)
   return s
 end
@@ -1294,6 +1457,7 @@ function screen.handle(s, intent)
   else
     handlers[s.mode](s, intent)
   end
+  keep(s)
 end
 
 -- The event being read, if any.
@@ -1751,28 +1915,63 @@ local function title_view(s)
   if s.page == 1 then
     view.prompt = TITLE_PROMPT
   else
-    view.menu = { items = TITLE_MENU, focus = s.cursor, dim = TITLE_DIM }
+    view.menu = { items = TITLE_MENU, focus = s.cursor, dim = dim_list(s) }
+    if s.note then
+      view.prompt = s.note
+    elseif s.newer then
+      view.prompt = "This save is from a newer game."
+    end
   end
   return view
 end
 
--- One page of the parts book: the part alone with its name, its family and
--- kind above, its numbers below, and how far through the book it is.
+-- "Start over?" over the yard's picture: the question under, No and Yes in
+-- the box's rows.
+local function sure_view(s)
+  return {
+    title = s.title,
+    status = "",
+    footer = "",
+    actions = {},
+    focus = 0,
+    backdrop = "title",
+    crowd = s.crowd,
+    start = true,
+    menu = { items = SURE_MENU, focus = s.cursor, dim = {} },
+    prompt = "Start over?",
+  }
+end
+
+-- One page of the parts book: a part that has been found, with its name, its
+-- family and kind above and its numbers below; one that has not stands in as
+-- the slot's shadow, named ??? and numbered only by how far along the book is.
 local function gallery_view(s)
   local part = s.gallery[s.page]
   local family = s.families[family_at(s, s.page)]
-  return {
-    title = family.word .. " " .. SHORT[part.slot],
-    status = string.format("Tough %d  %d/%d", part.endurance, s.page, #s.gallery),
-    footer = "L/R: part  U/D: family  B: back",
+  local found = s.record.discovered[part.id] == true
+  local seen = 0
+  for id in pairs(s.record.discovered) do
+    if s.by_id[id] then seen = seen + 1 end
+  end
+  local actions, parts, names
+  if found then
     actions = {
       string.format("Health %d Power %d", part.health, part.power),
       string.format("Fast %d Aim %d", part.speed, part.accuracy),
-    },
+    }
+    parts, names = { picture(part.id) }, { part.name }
+  else
+    actions, parts, names = { "Not found yet." }, {}, { "???" }
+  end
+  return {
+    title = family.word .. " " .. SHORT[part.slot],
+    status = string.format("Found %d/%d", seen, #s.gallery),
+    footer = "L/R: part  U/D: family  B: back",
+    actions = actions,
     focus = 0,
     figure = {
-      parts = { picture(part.id) },
-      names = { part.name },
+      parts = parts,
+      names = names,
       pose = "idle", view = "front", mirror = false, broken = {},
     },
   }
@@ -1780,6 +1979,7 @@ end
 
 local function plain_view(s)
   if s.mode == "title" then return title_view(s) end
+  if s.mode == "sure" then return sure_view(s) end
   if s.mode == "gallery" then return gallery_view(s) end
   if s.inspect then return inspect_view(s) end
   local message, panel, who = MESSAGES[s.mode](s)
@@ -1811,6 +2011,13 @@ function screen.view(s)
   -- The two title pages are the only place with no way home to offer.
   if s.mode ~= "title" then view.home = true end
   view.hold = HOLD[s.mode] == true and not s.inspect
+  if SAVING then
+    -- The saved texts: the host writes only the kinds that changed.
+    view.save = s.save
+    local bad = {}
+    for kind in pairs(s.broken) do bad[#bad + 1] = kind end
+    view.bad = bad
+  end
   return view
 end
 

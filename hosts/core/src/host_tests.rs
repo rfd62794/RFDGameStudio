@@ -53,6 +53,7 @@ impl Folder {
             sprites: self.dir.join("sprites"),
             game: "chimera_wilds".into(),
             seed: 2,
+            saves: None,
         };
         Host::start(content, dev).expect("starts")
     }
@@ -319,6 +320,7 @@ fn a_backdrop_the_sprites_do_not_hold_is_an_error_naming_it() {
         sprites: folder.dir.join("sprites"),
         game: "chimera_wilds".into(),
         seed: 2,
+        saves: None,
     };
     let error = Host::start(content, false).err().expect("refused").to_string();
     assert!(error.contains("\"missing\""), "{error}");

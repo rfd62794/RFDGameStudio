@@ -581,7 +581,9 @@ fn every_screen_between_fights_fits() {
         }
     }
     assert_eq!(message(&session), "YOU DID IT!");
-    press(&session, &["confirm", "confirm", "confirm", "confirm"]);
+    // A saved run means Continue is lit; a fresh run asks Start over? first.
+    press(&session, &["confirm", "confirm", "focus_up", "confirm"]);
+    press(&session, &["focus_right", "confirm", "confirm"]);
     tweak(&session, "s.run.player.core = 1; s.run.foe.core = 999; s.run.foe.core_max = 999");
     only_a(&session, |said| said.starts_with("Good try! You got"));
     at("lost");

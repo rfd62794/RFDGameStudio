@@ -102,6 +102,7 @@ fn start(dev: bool) -> Host {
         sprites: miyoo().join("sprites"),
         game: "chimera_wilds".into(),
         seed: 2,
+        saves: None,
     };
     Host::start(content, dev).expect("starts")
 }
@@ -229,6 +230,7 @@ fn counting(name: &str) -> Host {
         sprites: miyoo().join("sprites"),
         game: "chimera_wilds".into(),
         seed: 2,
+        saves: None,
     };
     Host::start(content, false).expect("starts")
 }

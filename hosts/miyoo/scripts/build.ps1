@@ -80,6 +80,12 @@ if ($Package) {
         New-Item -ItemType Directory -Force "$App/content/engine/$part" | Out-Null
         Copy-Item "$Repo/engine/$part/*.lua" "$App/content/engine/$part/"
     }
+    # A game with a save folder saves: the framework's own support files go
+    # with it, which the host loads before its saved-shape files.
+    if (Test-Path "$Repo/games/$Game/save") {
+        New-Item -ItemType Directory -Force "$App/content/engine/framework" | Out-Null
+        Copy-Item "$Repo/engine/framework/json.lua", "$Repo/engine/framework/save.lua" "$App/content/engine/framework/"
+    }
     Copy-Item "$HostDir/screens/$Game.lua" "$App/content/screens/"
     New-Item -ItemType Directory -Force "$App/content/sprites" | Out-Null
     Copy-Item "$HostDir/sprites/*.png", "$HostDir/sprites/layout.json" "$App/content/sprites/"

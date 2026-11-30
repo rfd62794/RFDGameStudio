@@ -10,8 +10,9 @@
 //! an error while playing, is written on the screen and the last good version
 //! keeps running. Without `--dev` the file is never looked at.
 
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use crate::contract::{self, Result, Session, View};
@@ -33,13 +34,62 @@ pub struct Content {
     pub sprites: PathBuf,
     pub game: String,
     pub seed: i64,
+    /// The `--saves` folder; absent, nothing is read or written.
+    pub saves: Option<PathBuf>,
 }
 
 impl Content {
     fn load(&self, seed: i64) -> Result<(Session, Sprites)> {
-        let session = contract::load(&self.root, &self.screens, &self.game, seed)?;
+        let saved = self.saved();
+        let session =
+            contract::load_saved(&self.root, &self.screens, &self.game, seed, Some(&saved))?;
         Ok((session, Sprites::load(&self.sprites)?))
     }
+
+    /// The game's own folder under `--saves`: `<saves>/<game>/`.
+    fn save_dir(&self) -> Option<PathBuf> {
+        self.saves.as_ref().map(|saves| saves.join(&self.game))
+    }
+
+    /// The saved texts by kind, as `<saves>/<game>/<kind>.save` holds them at
+    /// start. A file that cannot be read is said of and skipped.
+    fn saved(&self) -> BTreeMap<String, Vec<u8>> {
+        let mut saved = BTreeMap::new();
+        let Some(dir) = self.save_dir() else {
+            return saved;
+        };
+        let Ok(entries) = fs::read_dir(&dir) else {
+            return saved;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+                continue;
+            };
+            let Some(kind) = name.strip_suffix(".save") else {
+                continue;
+            };
+            match fs::read(&path) {
+                Ok(text) => {
+                    saved.insert(kind.to_string(), text);
+                }
+                Err(error) => println!("save {name} not read: {error}"),
+            }
+        }
+        saved
+    }
+}
+
+/// Writes `text` to `path` as one whole step: a `.tmp` beside it first, then
+/// the rename, so a truncated write is never the file a next start reads.
+fn write_save(path: &Path, text: &[u8]) -> std::io::Result<()> {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    let mut part = path.as_os_str().to_owned();
+    part.push(".tmp");
+    fs::write(&part, text)?;
+    fs::rename(&part, path)
 }
 
 struct Dev {
@@ -63,6 +113,13 @@ pub struct Host {
     /// game?` before the way home is taken.
     pause: Option<Pause>,
     dev: Option<Dev>,
+    /// The text each kind's file is known to hold: what was read at start,
+    /// then what each write put there, so an unchanged kind is never written.
+    written: BTreeMap<String, Vec<u8>>,
+    /// The kinds whose file was set aside as `.bad` already.
+    aside: HashSet<String>,
+    /// The kinds whose file was kept as `.bak` before the first write.
+    backed: HashSet<String>,
 }
 
 /// A view that names a backdrop the sprites do not hold is an error naming it.
@@ -91,14 +148,19 @@ impl Host {
                 failed: None,
             }
         });
-        Ok(Host {
+        let mut host = Host {
+            written: content.saved(),
             content,
             session,
             sprites,
             view,
             pause: None,
             dev,
-        })
+            aside: HashSet::new(),
+            backed: HashSet::new(),
+        };
+        host.store();
+        Ok(host)
     }
 
     /// In dev mode, watches `marker` instead of `reload` in the content folder.
@@ -148,7 +210,60 @@ impl Host {
             .view()
             .and_then(|view| checked(&self.sprites, view))
             .map(|view| self.view = view);
-        self.survive(done)
+        self.survive(done)?;
+        self.store();
+        Ok(())
+    }
+
+    /// Writes the saved texts the view carries: each changed kind's
+    /// `<kind>.save`, a damaged kind's file set aside as `<kind>.save.bad`,
+    /// and the previous file kept as `<kind>.save.bak` before the first write
+    /// of a session. With no `--saves` nothing happens; every failure is said
+    /// of and play goes on.
+    fn store(&mut self) {
+        let Some(dir) = self.content.save_dir() else {
+            return;
+        };
+        for kind in self.view.bad.clone() {
+            if !self.aside.insert(kind.clone()) {
+                continue;
+            }
+            let path = dir.join(format!("{kind}.save"));
+            if !path.exists() {
+                continue;
+            }
+            let mut bad = path.as_os_str().to_owned();
+            bad.push(".bad");
+            let _ = fs::remove_file(&bad);
+            match fs::rename(&path, &bad) {
+                Ok(()) => {
+                    self.written.remove(&kind);
+                }
+                Err(error) => println!("save {kind} not set aside: {error}"),
+            }
+        }
+        for (kind, text) in self.view.save.clone() {
+            if self.written.get(&kind) == Some(&text) {
+                continue;
+            }
+            let path = dir.join(format!("{kind}.save"));
+            if path.exists() && !self.backed.contains(&kind) {
+                let mut bak = path.as_os_str().to_owned();
+                bak.push(".bak");
+                match fs::rename(&path, &bak) {
+                    Ok(()) => {
+                        self.backed.insert(kind.clone());
+                    }
+                    Err(error) => println!("save {kind} backup failed: {error}"),
+                }
+            }
+            match write_save(&path, &text) {
+                Ok(()) => {
+                    self.written.insert(kind, text);
+                }
+                Err(error) => println!("save {kind} not written: {error}"),
+            }
+        }
     }
 
     /// Whether the game asks for time while no button is pressed. Not while the
@@ -218,6 +333,9 @@ impl Host {
             }
             (Some(pause), Intent::Confirm) => {
                 match layout::pause_rows(self.view.home)[pause.focus] {
+                    // Main menu keeps a saved run, so it asks nothing when
+                    // there is one to continue.
+                    "Main menu" if self.written.contains_key("run") => self.home()?,
                     "Main menu" => self.pause = Some(Pause { focus: 0, asking: true }),
                     "Quit" => return Ok(false),
                     _ => self.pause = None,
@@ -305,3 +423,7 @@ impl Host {
 #[cfg(test)]
 #[path = "host_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "save_tests.rs"]
+mod save_tests;

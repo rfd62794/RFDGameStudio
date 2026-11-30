@@ -4,6 +4,7 @@ The engine source, the rules and the screen script share one Lua state, as
 hosts/core/src/contract.rs loads them.
 """
 
+import hashlib
 import importlib
 import random
 from pathlib import Path
@@ -14,7 +15,13 @@ from studio.loader import load_game_files
 
 pytestmark = pytest.mark.chimera_scrapyard
 
-SCREEN = Path(__file__).parent.parent / "hosts" / "miyoo" / "screens" / "chimera_scrapyard.lua"
+REPO = Path(__file__).parent.parent
+SCREEN = REPO / "hosts" / "miyoo" / "screens" / "chimera_scrapyard.lua"
+# The framework files and the game's saved-shape files the host loads for a
+# game that declares saving, in the order hosts/core/src/contract.rs loads them.
+FRAMEWORK = [REPO / "engine" / "framework" / f"{name}.lua" for name in ("json", "save")]
+SAVE_LUA = sorted((REPO / "games" / "chimera_scrapyard" / "save").glob("*.lua"))
+FIXTURES = Path(__file__).parent / "fixtures" / "save" / "scrapyard"
 WIDEST = 39
 PANEL_LINES = 4
 SLOTS = ("head", "chest", "left_arm", "right_arm", "left_leg", "right_leg")
@@ -42,14 +49,19 @@ class Screen:
     """One screen in its own Lua state. It starts in the first fight of the first
     ladder, or with `at="title"` where the game itself starts."""
 
-    def __init__(self, runtime_name="lua54", seed=7, at="fight"):
+    def __init__(self, runtime_name="lua54", seed=7, at="fight", saved=None):
         files = load_game_files("chimera_scrapyard")
         self.lua = _runtime(runtime_name)
         self.lua.execute(f"math.randomseed({seed}); SEED = {seed}")
-        self.lua.execute(files.engine_source + "\n\n" + files.logic)
+        sources = [files.engine_source, files.logic]
+        sources += [path.read_text(encoding="utf-8") for path in FRAMEWORK]
+        sources += [path.read_text(encoding="utf-8") for path in SAVE_LUA]
+        self.lua.execute("\n\n".join(sources))
         self.screen = self.lua.execute(SCREEN.read_text(encoding="utf-8"))
         table = self.lua.table_from
-        self.state = self.screen.new(table(files.data, recursive=True), table(files.ui, recursive=True))
+        self.state = self.screen.new(table(files.data, recursive=True),
+                                     table(files.ui, recursive=True),
+                                     table(saved or {}))
         if at == "fight":
             # PRESS START, New game, the help the first time, the first ladder,
             # then past what is said as the fight opens.
@@ -411,7 +423,7 @@ def test_a_refusal_is_said_once_and_keeps_the_run(s):
 
 
 def test_the_screen_version_moved_with_its_state(s):
-    assert s.screen.version == 6
+    assert s.screen.version == 7
 
 
 # ---- playback: the picture follows the words --------------------------------------
@@ -651,7 +663,8 @@ def test_new_game_shows_the_help_once_then_starts_straight_in():
     # The next New game of this visit skips the help.
     s.press("home")
     assert s.mode == "title" and s.run("return s.page") == 2
-    s.press("confirm")
+    s.press("focus_up", "confirm")  # past Continue to New game: Start over?
+    s.press("focus_right", "confirm")  # Yes
     assert s.mode == "ladders"
 
 
@@ -797,8 +810,14 @@ def _gallery_order():
             for part in sorted(parts, key=lambda p: slots[p["slot"]])]
 
 
+def _found_all(s):
+    """Marks every part in the gallery's catalog as found."""
+    s.run("for id in pairs(s.by_id) do s.record.discovered[id] = true end")
+
+
 def test_gallery_opens_from_the_menu_and_b_returns_to_it(runtime_name):
     s = Screen(runtime_name, at="title")
+    _found_all(s)
     s.press("confirm", "focus_down", "confirm")
     assert s.mode == "gallery"
     view = s.view()
@@ -810,8 +829,25 @@ def test_gallery_opens_from_the_menu_and_b_returns_to_it(runtime_name):
     assert s.mode == "howto"
 
 
+def test_the_gallery_hides_a_part_not_found_yet():
+    s = Screen(at="title")
+    s.press("confirm", "focus_down", "confirm")
+    assert s.mode == "gallery"
+    view = s.view()
+    # An empty record shows only a shadow and a name to find.
+    assert list(view.figure.parts.values()) == []
+    assert list(view.figure.names.values()) == ["???"]
+    assert view.status == "Found 0/30"
+    assert list(view.actions.values()) == ["Not found yet."]
+    _found_all(s)
+    s.run("s.page = 14")
+    view = s.view()
+    assert view.status == "Found 30/30"
+
+
 def test_the_gallery_shows_every_part_once_in_family_and_slot_order():
     s = Screen(at="title")
+    _found_all(s)
     s.press("confirm", "focus_down", "confirm")
     assert s.mode == "gallery"
     wanted = _gallery_order()
@@ -823,7 +859,7 @@ def test_the_gallery_shows_every_part_once_in_family_and_slot_order():
         assert list(view.figure.names.values()) == [part["name"]]
         family = part.get("pool", "scrap").capitalize()
         assert view.title == f"{family} {KIND[part['slot']]}"
-        assert view.status == f"Tough {part['endurance']}  {i}/30"
+        assert view.status == "Found 30/30"
         assert list(view.actions.values()) == [
             f"Health {part['health']} Power {part['power']}",
             f"Fast {part['speed']} Aim {part['accuracy']}",
@@ -968,10 +1004,12 @@ def test_pressing_a_after_losses_never_repeats_into_a_dead_end():
         screen = Screen("lua54", seed, at="title")
         for _ in range(12):
             _press_a(screen)
-            if screen.mode == "cleared":
+            if screen.mode in ("cleared", "champion"):
                 break
             lost += 1
-        assert screen.mode == "cleared", f"seed {seed}"
+        # A champion may Continue back into the finished run: that too is a win,
+        # and stays where the A presses leave it.
+        assert screen.mode in ("cleared", "champion"), f"seed {seed}: {screen.mode}"
     assert lost > 0, "no seed here ever lost"
 
 
@@ -1099,7 +1137,9 @@ def test_all_three_ladders_cleared_ends_with_the_champion():
     assert s.lines[:2] == ["All 3 ladders are done!", "You are the champion!"]
     s.press("confirm")
     assert s.mode == "title"
-    s.press("confirm", "confirm")
+    s.press("confirm")  # page 2: a saved run means Continue is lit
+    s.press("focus_up", "confirm")  # New game asks first: Start over?
+    s.press("focus_right", "confirm")  # Yes
     cells = list(s.view().battle.panel.cells.values())
     assert [c.detail for c in cells[:3]] == ["4 fights, ...", "7 fights, ...", "10 fights, ..."]
 
@@ -1364,3 +1404,216 @@ def test_each_ladder_tells_its_story_once_and_its_opponents_speak(pick, zone, se
     s.run(f"s.mode, s.pick = 'ladders', {pick}")
     s.press("confirm")
     opening(1, first=False)
+
+
+# ---- the save ---------------------------------------------------------------------
+
+
+def _facts(s):
+    """The stand a resumed run must still have."""
+    return s.run(
+        """local ladder = s.run and s.run.ladder
+        return s.run and s.run.phase or '-',
+          s.run and s.run.seed or -1,
+          s.run and s.run.fight_no or -1,
+          s.run and s.run.player.core or -1,
+          s.run and s.run.foe and s.run.foe.core or -1,
+          ladder and (ladder.zone_id .. '/' .. ladder.rung) or '-',
+          (function()
+            local n = 0
+            for _ in pairs(s.cleared) do n = n + 1 end
+            return n
+          end)()"""
+    )
+
+
+def _found(s):
+    """How many of the book's parts the record knows."""
+    return s.run(
+        """local n = 0
+        for id in pairs(s.record.discovered) do
+          if s.by_id[id] then n = n + 1 end
+        end
+        return n"""
+    )
+
+
+def _continued(s):
+    """A new screen given the texts the host would have written, PRESS START and
+    Continue already pressed."""
+    saved = {
+        "run": s.run("return s.save.run"),
+        "record": s.run("return s.save.record"),
+    }
+    again = Screen(seed=99, at="title", saved=saved)
+    again.press("confirm", "confirm")
+    return again
+
+
+def test_continue_lights_up_only_when_a_run_is_saved():
+    s = Screen(at="title")
+    s.press("confirm")
+    assert list(s.view().menu["dim"].values()) == [2]
+    _to_ladders(s)  # a run began and the save holds it
+    assert s.run("return s.save.run") is not None
+    s.press("home")
+    assert s.view().menu.focus == 2
+    assert list(s.view().menu["dim"].values()) == []
+
+
+def test_continue_at_the_ladder_list_opens_the_ladders():
+    s = Screen(at="title")
+    _to_ladders(s)  # a fresh run, no ladder climbed yet
+    facts = _facts(s)
+    again = _continued(s)
+    assert _facts(again) == facts and again.mode == "ladders"
+
+
+def test_continue_takes_a_run_up_where_it_stood():
+    s = Screen()  # mid-fight in the first fight of Rust Yard
+    facts = _facts(s)
+    owner = s.view().battle.theirs.owner
+    again = _continued(s)
+    assert _facts(again) == facts
+    assert again.mode == "menu" and again.view().battle.theirs.owner == owner
+
+
+def test_quitting_at_a_rest_loses_nothing():
+    s = _camp()  # the first fight won, sitting at the camp
+    facts = _facts(s)
+    again = _continued(s)
+    assert _facts(again) == facts and again.mode == "camp"
+
+
+def test_a_loss_and_the_ladders_cleared_are_saved():
+    s = Screen()
+    s.lose()
+    facts = _facts(s)
+    again = _continued(s)
+    assert _facts(again) == facts and again.mode == "lost"
+    again.press("confirm")  # Try again carries the run on
+    again.hear()
+    assert again.mode == "menu"
+    cleared = Screen()
+    _climb_to_the_end(cleared)
+    facts = _facts(cleared)
+    resumed = _continued(cleared)
+    # The run is between fights once more; the cleared mark is kept.
+    assert _facts(resumed) == facts and resumed.mode in ("salvage", "camp")
+    assert resumed.run("return s.cleared.rust_yard") is True
+
+
+def test_new_game_asks_once_before_a_saved_run_is_written_over():
+    s = Screen()
+    s.press("home")  # the run is dropped; the save still stands
+    assert s.view().menu.focus == 2
+    s.press("focus_up", "confirm")  # New game
+    assert s.mode == "sure"
+    assert list(s.view().menu["items"].values()) == ["No, go back", "Yes"]
+    assert s.view().menu.focus == 1  # No first: a slip keeps the run
+    s.press("confirm")
+    assert s.mode == "title" and s.view().menu.focus == 2
+    s.press("confirm")  # Continue: the run comes back
+    assert s.run("return s.run ~= nil")
+    s.press("home")
+    s.press("focus_up", "confirm")  # New game -> Start over?
+    s.press("focus_right", "confirm")  # Yes
+    assert s.mode == "ladders"
+    assert s.run("return s.run.fight_no") == 0
+    assert s.run(
+        """local n = 0
+        for _ in pairs(s.cleared) do n = n + 1 end
+        return n""") == 0
+
+
+BAD_SAVES = [
+    "",
+    "not a save at all",
+    '{"magic":"rfdsave"}',
+    '{"magic":"rfdsave","version":1,"check":0,"payload":"{}"}',
+]
+
+
+@pytest.mark.parametrize("text", BAD_SAVES, ids=["empty", "junk", "hollow", "tampered"])
+def test_a_damaged_save_is_said_and_never_replaced_unasked(text):
+    s = Screen(at="title", saved={"run": text})
+    assert s.run("return s.broken.run") is True
+    s.press("confirm")
+    assert list(s.view().menu["dim"].values()) == [2]  # Continue stays dim
+    assert s.view().prompt == "Saved game is broken."
+    _to_ladders(s)  # a fresh run starts regardless
+    assert s.run("return s.save.run") is not None  # now there is one to write
+
+
+def test_a_damaged_save_is_replaced_once_the_player_plays():
+    s = Screen(at="title", saved={"run": "nonsense"})
+    _to_ladders(s)  # New game, the help, the ladder list: a run now stands
+    assert s.mode == "ladders"
+    assert s.run("return s.broken.run") is None
+    assert s.run("return s.save.run") is not None
+    s.press("home")
+    assert s.view().prompt == "The broken save will be replaced."
+
+
+def test_a_newer_save_is_left_alone_and_continue_stays_dim():
+    old = Screen()
+    text = old.run(
+        """return Framework.save.pack(2, {
+          run = s.run, entry = s.entry, cleared = s.cleared,
+          said = s.said, last = s.last })"""
+    )
+    s = Screen(at="title", saved={"run": text})
+    assert s.run("return s.newer") is True
+    s.press("confirm")
+    assert list(s.view().menu["dim"].values()) == [2]
+    assert s.view().prompt == "This save is from a newer game."
+    _to_ladders(s)  # a fresh run is started and kept
+    assert s.run("return s.save.run") is None  # the newer file is never offered back
+
+
+def test_the_record_survives_a_new_game():
+    s = Screen()  # a run in play: robot and foe are already in the book
+    found = _found(s)
+    assert found > 0
+    record = s.run("return s.save.record")
+    again = Screen(at="title", saved={"record": record})
+    assert _found(again) == found
+    again.press("confirm", "confirm")  # PRESS START, New game: the help
+    assert again.mode == "howto"
+    again.press("cancel")  # past it to the ladders
+    assert again.mode == "ladders"
+    assert _found(again) >= found  # the book only grows
+    again.press("home")  # drop the run
+    again.press("focus_down", "confirm")  # Gallery
+    assert again.view().status == f"Found {_found(again)}/30"
+
+
+def test_a_newer_record_is_kept_and_a_run_still_saves():
+    older = Screen(at="title")
+    text = older.run("return Framework.save.pack(2, SCRAPYARD_SAVE.new_record())")
+    s = Screen(at="title", saved={"record": text})
+    assert s.run("return s.record_newer") is True
+    _to_ladders(s)
+    assert s.run("return s.save.run") is not None
+    assert s.run("return s.save.record") is None  # newer: never offered back
+
+
+# The SHA-256 of every frozen sample: a byte changed in them is a format break.
+FROZEN = {
+    "run": {"v1": "ffc0fc8561f6ac1effdaadb63dfcf26a0d79f6d0b8b9f9070ca7b88b480c22d7"},
+    "record": {"v1": "13625e85567344068998309389566078f25e7938da46695c2a316874f935291d"},
+}
+
+
+def test_the_frozen_samples_read_and_walk_to_the_current_version():
+    s = Screen(at="title")
+    for kind in ("run", "record"):
+        folder = FIXTURES / kind
+        assert folder.is_dir(), kind
+        for sample in sorted(folder.glob("*.save")):
+            text = sample.read_text(encoding="utf-8")
+            digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+            assert digest == FROZEN[kind][sample.stem], sample.name
+            env = s.run(f"return Framework.json.decode([==[{text}]==])")
+            assert env["version"] == 1
+            assert s.run(f"return (SCRAPYARD_SAVE.unpack_{kind}([==[{text}]==]))") is True
