@@ -1,5 +1,11 @@
 # Scrapyard rules queue: parts, skills, sets, frames, bot and saves (Size L, sixteen slices)
 
+> **THIS RUN IS A FIX-RUN FOR SLICE 10 — NOT A NEW SLICE.** Do NOT self-select a slice from the RUN
+> ORDER below. Slice 10 (`rq-10-collection-record`) is already built on this branch at `9d7384bc`
+> and got CHANGES-NEEDED in review (hometower #822770). Your job: apply the five fixes in "Review
+> findings — slice 10" near the bottom of this file, on top of `9d7384bc`, same branch. Then report
+> the new head and stop.
+
 **Status: approved to build by the owner (Robert, 2026-11-29: "I approve all recommendations").**
 Builder: **Devin** (Robert 2026-11-29: "Put more work on Devin"). One slice per run, in order, each
 shipped alone to `integration/scrapyard-demo`. This file holds no story text (the repo is public).
@@ -60,11 +66,12 @@ Characters_and_Dialogue, Combat_Tutorial_and_Exchanges) give detail. All are
 `docs/design/Scrapyard_*_Design.md`. The world map is a DRAFT: counts are for the balance tool to test.
 No story text beyond what those docs already publish.
 
-**RUN ORDER: 1, 2, 3, 10, 11, 12, 14, 15, 16, 13, 4, 5, 6, 7, 8, 9.** Slice 1 is DONE and merged on
-integration (done @8b042079).
+**RUN ORDER: 1, 2, 3, 2b, 10, 11, 12, 14, 15, 16, 13, 4, 5, 6, 7, 8, 9.** Slices 1, 2 and 3 are DONE and merged on
+integration (done @8b042079, @7b896551, @c9710f4e). 2b was added 2026-11-30 after the slice-3 review
+(hometower #822762): signature tuning before slice 12 re-records the baseline.
 
 **Slice selection (the SAME directive is re-dispatched for each next slice):** the slice for this run
-is the FIRST slice in the RUN ORDER above (1, 2, 3, 10, 11, 12, 14, 15, 16, 13, 4, 5, 6, 7, 8, 9), whose branch `directive/scrapyard-rq-<n>-*` does not yet exist on
+is the FIRST slice in the RUN ORDER above (1, 2, 3, 2b, 10, 11, 12, 14, 15, 16, 13, 4, 5, 6, 7, 8, 9), whose branch `directive/scrapyard-rq-<n>-*` does not yet exist on
 the remote AND whose result is not yet on the base (`integration/scrapyard-demo`). Run exactly that
 one, then stop. If every slice is done, write "all slices done" and stop. If a slice branch exists but
 is not on the base, the overseer is still reviewing it: STOP and say which one.
@@ -90,6 +97,15 @@ state in and state out. *Carried nits from the slice-1 review (fix here, with te
 checks duplicate-part ownership (the same part twice only if owned twice); (b) normalise the stale `slot`
 field on a part after a side swap; (c) tighten the "three copies" refusal test so it fails on a wrong
 reason or count, not merely on any refusal.
+
+**2b. `rq-2b-signature-tuning`: move the median turns-per-fight toward 10 to 12.** Data only:
+lower signature `uses` counts or raise signature power in `data.yaml` so fights end sooner. Slice 2
+showed basics only fix the post-exhaustion tail; the median (about 15 turns, aim 10 to 12) needs
+the signatures themselves tuned. Report the balance numbers before and after
+(`python -m studio.balance_check --seed 1 --sample 20` shape as slice 2 used). Constraints: the
+starter risk labels must stay Low/Moderate/High; `test_affordable_builds_stay_under_win_rate_ceilings`
+must still pass (run it); the pinned fixture and foe rungs/strengths stay untouched. Keep it small —
+one knob, honest numbers.
 
 **4. `rq-4-set-skills`: set and combo skills.** Skills carry `requires` (a brand set count, or named
 slot or part combos). A skill is lost the moment a qualifying part breaks. The existing four skills
@@ -278,17 +294,51 @@ TypeScript or art change. No second save path. No cap change. No whole-suite run
 After each slice: the targeted tests in rule 5, then mail the head. Final line of every report: head
 sha, files, test counts, balance key lines, reused list, anything not met.
 
+## Review findings — slice 10 `rq-10-collection-record` CHANGES-NEEDED (2026-11-30, head `9d7384bc`)
+
+Hometower review (#822770): merges cleanly onto `c9710f4e`, no crash/safety blocker; `content
+--check` ok, record+collect_swap tests pass, baseline passes, v1/v2 samples byte-pinned, v1
+walk-forward works, secrets masked `?` and never in the total, pure (no clock/random),
+`engine/`/`hosts/`/`save.lua` untouched, `lua_files` append-only. Five fixes for the fix-run, all on
+the same branch — this run is a FIX-RUN for slice 10, NOT a new slice (do not self-select):
+
+1. **`found` must be IN the record per the spec.** Either keep an ordered `found` list in the
+   record (`record_merge`: union, first-seen order kept) fed from the run's found list, or make
+   `collected` the ordered form of `found` and add `record_from_run(run_state)` that folds a
+   finished/fallen run's found + discovered + collected into the record. State which in the commit
+   and test it end to end (a run that salvages a part → `record_from_run` → part is starred).
+2. **DEEP validation in `shape.lua` `read_record`** (the `:60-80` checks only verify fields are
+   tables): validate the TYPE of every field and element — ids are non-empty strings, counts are
+   non-negative integers, `scrap` is a non-negative integer, arrays have a sane bound, no
+   non-string keys. Reject a crafted or damaged record safely (`load` returns false+reason, never
+   crashes, never silently drops) and KEEP UNKNOWN IDS ASIDE (an `unknown` bucket preserved on
+   write-back), per the earlier data-loss review. Tests: a crafted checksum-valid record with wrong
+   types, an oversize array, a NEWER-than-known version record (set aside, not crash), unknown ids
+   kept.
+3. **Merge-law property tests**: a seeded loop of random small records (incl. empty and unknown
+   ids) proving commutative, idempotent, associative. For `scrap` keep MAX per the idempotence
+   argument but document in `record.lua` and here that max is right for ONE device's wallet rebased
+   across saves and that two-device merging is out of scope — state it. `freed`/`discovered`/
+   `collected` only grow (test).
+4. **Scrap is never fed in-run** — that is slice 14 (Scrap currency): leave it, but add a one-line
+   test/comment that the wallet field round-trips through save v2 and is untouched by
+   `record_merge` of an older record (never lost).
+5. **`freed` is never set in-game** — leave for slice 16 (Arranger casting); note in this directive
+   that slice 16 owns it.
+
+After the fix-run: mail the new head; re-review is short. Keep everything else as is.
+
 <!-- queue:start -->
 ## Queue
 
 | Field | Value |
 |---|---|
-| Status | In progress |
+| Status | Review |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-rules-queue-directive |
 | Base branch | integration/scrapyard-demo |
 | Base commit | a509c0480b65fd39249b4b7d24c0846a9d1d0b61 |
-| Head commit | 7b8965517a8996e937f6f7aca83cfeb25471774f |
+| Head commit | 9d7384bc96088fcaa124a608bdd00fc3deaa5bb0 |
 | Head remote | rfd62794/rfdgamestudio |
 
 **Status log**
@@ -313,4 +363,12 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 - 2026-11-30 03:17 · devin-overseer (delegated) · Blocked → Queued — requeue for slice 3 rq-3-collect-swap-calls on base integration/scrapyard-demo @7b896551 (slice 2 integrated). Run order per 16-slice spec: 1,2 done -> 3 next. Agent self-selects lowest undone slice.; under delegate.requeue
 - 2026-11-30 03:17 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base integration/scrapyard-demo carries games/chimera_scrapyard, engine/, tests/, docs/directives; handheld/host work lives on docs/* branches not main (same class as prior base-branched approvals). Slice 3 of 16.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 - 2026-11-30 03:17 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8NRGEZY1Y1FT5DX4BVKC42N
+- 2026-11-30 03:25 · dispatcher · launched pid=792; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; resynced: merged origin/main into directive/rfdgamestudio-scrapyard-rules-queue-directive (68 commit(s), clean); provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
+- 2026-11-30 04:40 · devin · In progress → Review — Slice rq-3-collect-swap-calls shipped @ cae8f4543e2068204b37e681ed0f06afd4e514d6 on directive/rfdgamestudio-scrapyard-rules-queue-directive (pushed; pre-push hook ran the FULL suite, all green). New calls in games/chimera_scrapyard/logic.lua (additive only): - list_bag(state): one row per bagged copy {id,name,slot,slots,brand,health,max_health,destroyed,accuracy,endurance,power,speed,cost}, bag order. - compare(found,worn): ids or part tables; plain deltas {health,accuracy,endurance,power,speed,cost} (found minus worn); (nil,"unknown part") on unknown. - swap(state,part_id,slot): shares equip's body; events/refusals say "swap"; refuses not-between-fights/not-in-bag/wrong-slot/over-budget. - found_parts(state) + state.found: unique part ids in first-found order; seeded in new_run, grown by salvage; copy returned. Carried nits fixed: basic move ids renamed <part>_<basic-name> (head_basic_bonk, chest_basic_bump, arm_*_swat, leg_*_boot — was doubled "_basic"); new_run opts.owned enforces copy-level ownership ("new_run: part not owned"/"unknown part"; without owned the build spec declares ownership, classic callers unchanged); part.slot normalised to the worn side on build and after side swaps (incoming and replaced); three-copies test tightened to assert exactly "duplicate slot" and that new_run raises it. Reused: equip body refactored into shared swap_parts, plus existing part_cost, allowed_slots, check_build, copy, refuse and inventory helpers (has_item/add_item/remove_item); BASICS.names drives the new ids; lua_files untouched (append-only); data.yaml, content.lua, pinned fixture, tutorial, engine/ untouched. systems.yaml: appended swap/list_bag/compare/found_parts to the run system's functions; description updated. Tests: new tests/test_chimera_scrapyard_collect_swap.py 14/14 (rows+allowed slots, compare deltas+unknown refusal incl. lua53/lua54/default parity, swap refusals, found record, owned enforcement, slot normalisation). test_chimera_scrapyard+basics+lr_limbs 84/84. parts+zones+tutorial 191/191 (parts test invokes scrapyard_content.py --check via subprocess — passed). ts vitest determinism+schemas 14/14 (fengari vs pinned native values match). test_scrapyard_balance.py started once per protocol: 22 passed in 40m11s. Refused/unavailable: `uv run python scripts/scrapyard_content.py --check` refused (script invocation not on the command allowlist) — same --check executed inside test_chimera_scrapyard_parts.py, passed. `uv run agentflow mailbox` -> program not found (same as slice 2). rfd-memory MCP unavailable. [origin] spent: devin 240 min est. n/a
+- 2026-11-30 04:52 · devin-overseer (delegated) · Review → Blocked — slice 3 (rq-3-collect-swap-calls) APPROVED by hometower + merged: integration/scrapyard-demo @c9710f4e (merge of cae8f454 onto 502281fe). Requeueing for rq-2b-signature-tuning - NEW slice added to directive @58af0588 per hometower #822762: data-only signature uses/power tuning to move median turns/fight ~15 toward 10-12; risk labels stay Low/Moderate/High; ceiling test must pass; before slice 12's baseline re-record.; under delegate.envelope
+- 2026-11-30 04:52 · devin-overseer (delegated) · Blocked → Queued — requeue for rq-2b-signature-tuning on base integration/scrapyard-demo @c9710f4e (slice 3 integrated). Directive updated @58af0588: run order now 1,2,3,2b,10,11,12,14,15,16,13,4-9; agent self-selects lowest undone = 2b. Data-only slice: signature uses/power tuning, honest balance numbers, ceiling test must pass.; under delegate.requeue
+- 2026-11-30 04:53 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base integration/scrapyard-demo @c9710f4e carries games/chimera_scrapyard, engine/, tests/, docs/design; handheld work lives on docs/* branches not main (same class as prior base-branched approvals). Slice 2b of the re-spec'd queue.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
+- 2026-11-30 04:53 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8NY0262MBBGW1SBP7B6NY8M
+- 2026-11-30 05:00 · dispatcher · launched pid=19656; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; resynced: merged integration/scrapyard-demo into directive/rfdgamestudio-scrapyard-rules-queue-directive (2 commit(s), clean); provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
+- 2026-11-30 06:31 · devin · In progress → Review — rq-10-collection-record landed @9d7384bc on directive/rfdgamestudio-scrapyard-rules-queue-directive (pushed; pre-push ran the FULL suite - selector exit 10 on the unmapped changed script). Files: games/chimera_scrapyard/record.lua + data/characters.yaml + tests/test_chimera_scrapyard_record.py (new); data.yaml (zone stages, final.character, aliases), zones.lua (foe.character on final rung), systems.yaml (record.lua appended, record system), save/shape.lua (record v2 + v1->v2 crosswalk ladders->cleared), scripts/scrapyard_content.py (data/*.yaml folding + bracketed dict-key fix), fixtures/save/scrapyard/record/v2.save (new frozen sample), zones test lua_files line. Calls: record_get, record_merge (union sets, max counters, freed never reverts), record_progress (percent over ordinary entries, secrets apart, unknown ids kept aside), list_parts/list_characters (secret rows mask as ?; plain parts read Salvage tier), area_states (road order), unlock_check (open/cleared/next). new_run takes opts.record; run marking: build+owned->collected, foe faced->discovered (+met at ladder tops), enter_zone->stage seen+derived open, final win->cleared+next open, salvage/equip/swap->collected. Tests: targeted pytest 287 passed (26 new); ts vitest 14/14; pre-push full pytest 1470 passed 12 skipped, vitest 2994+16 passed; balance test once in background: 22 passed/40min (no balance targets this slice; assess 3 zones x200 ~4.2s; starter win7 baseline unchanged 90/70/50). Reused: zones.lua wrap pattern (base capture + global rebind), inventory id->true sets, save.lua crosswalk, lcg_mix picks, lupa loader convention. Notes: scrap/held/freed are fields only (slices 14/16 fill); the secret row flag is dormant (no row flagged); laptop v1 met names fold via data aliases; content.lua --check passed via parts-test subprocess (direct script run refused as before). [origin] spent: devin 330 min est. n/a
 <!-- queue:end -->
