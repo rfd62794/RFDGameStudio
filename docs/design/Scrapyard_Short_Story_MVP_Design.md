@@ -57,36 +57,80 @@ One row is one text box. "new" marks a line written for this version; the rest a
 | Ending 11 | Handler | I can't see it. / I can't see any of me. | |
 | End | | THE END, credits | You and Wobble |
 
-## 4. Rules
+## 4. The look (approved)
 
-- A press goes to the next box; held A plays on; START skips to the next fight.
-- Fights use today's rules. Foes and their bodies are fixed. Difficulty is gentle: a player pressing A should usually
-  win.
+The owner approved the storyboard's story beats and its look on 2026-11-30: "that needs to become reusable, as it
+feels good". Build it as a **scene and fight kit** that a second game can use by supplying data and pictures: actors,
+backgrounds, name and text boxes, health bars, part tags, move cards, banners, motions, and one colour file. Drawing
+belongs to the host, order and words to data; no game rules in the kit. Shared engine code by default (ADR-014).
+
+Three backgrounds are reused across the story: yard, road, throne.
+
+## 5. Motion
+
+![Moving mock-up](scrapyard_mvp/fight-mockup.gif)
+
+All motion moves whole part pictures; no new drawings.
+
+| Motion | How |
+|---|---|
+| Walk in | Slides from off screen with a small bounce |
+| Talk | Text types out; a press finishes the box, the next press goes on |
+| Fight opens | A FIGHT! banner slides across, then bars and cards appear |
+| Attack | The fighter steps in and the attacking part flies out and back |
+| Hit | White flash, screen shake, burst, number, bar drains with a white trail |
+| Block | Shield and a small number |
+| Part breaks | The part turns grey and throws sparks |
+| Knock out | K.O. banner, the loser takes the beaten pose |
+
+Motion runs on a steady beat from the host (today ticks run as fast as the device draws). Nothing flashes more than
+three times a second. A press skips any motion.
+
+## 6. Fights
+
+![Fight screen](scrapyard_mvp/fight-screen.png)
+
+Turn based, shown like a side-on fighting game: two fighters, one bar each, six small part tags, up to four cards.
+
+| Rule | Detail |
+|---|---|
+| One choice a turn | An attack card or Block. No target list |
+| Height | Every attack is HIGH, MID or LOW, shown on the card |
+| Routing | HIGH strikes the head, then arms; MID the chest; LOW the legs. A height with nothing left routes to MID |
+| Stance | Before you choose, the foe shows the height it guards. A guarded blow lands on an arm for less |
+| Block | Halves the foe's next blow (today's brace) |
+| Core | Opens when the chest breaks; MID blows then strike it. An empty core ends the fight |
+| The bar | The long part is chest armour, the short inner part is the core |
+| Parts | A broken part greys out and its card goes. A plain MID Bump is always there, so no fight can get stuck |
+| Pace | About 5 or 6 turns a fight (to be tuned). Foe stances follow a fixed pattern per foe |
+
+## 7. Other rules
+
+- START skips a scene; held A plays on.
 - A lost fight offers **Try again** at that fight, without replaying its scene.
 - The game saves at each fight and at the end. Continue resumes there. New Game replays every scene.
 - The first fight shows one short hint in place of the help pages.
-- Menu: New Game, Continue, Credits.
+- Menu: New Game, Continue, Credits, **Quit Game**.
 
-## 5. Left out
+## 8. Left out
 
-Ladder list, camp screen (fix and swap), choosing a part after a win, the other two ladders, random foes and events,
-the gallery, the world map, frames, currency, sound, web and mobile. The code stays; the new path does not use it.
+Ladder list, camp screen (fix and swap), choosing a part after a win, choosing a target, the other two ladders,
+random foes and events, the gallery, the world map, frames, currency, sound, web and mobile. The code stays; the new
+path does not use it.
 
-## 6. Build
+## 9. Build
 
 Start from the talk-screen build (branch `directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622`,
 `50d2817a`). Do not merge the integration branch for this: no save joining is needed. Each slice ends in a build that
-plays.
+plays, so work can stop after any of them. Rules and screen stay in separate changes (ADR-025).
 
-| Slice | Work | Done when |
-|---|---|---|
-| 1 Scene screen | A view with a backdrop, up to two full-size figures, a name box and three lines | A scene shows on the handheld |
-| 2 Story path | Scenes as data; New Game to the end in order; save and Continue; Try again | The whole story plays from a clean card |
-| 3 Pictures | Backdrops, controller, bolt, crown, bath, boxes, letter, from the storyboard script; art approval | Matches the storyboard on the device |
-| 4 Polish | Hit flash and shake; fixes from the owner's play | The owner plays it through without a snag |
+| Slice | Work | Done when | Target (estimate) |
+|---|---|---|---|
+| 1 Scenes that move | Scene view: backdrop, two full-size actors, name box, text; walk in; steady beat | A scene plays on the handheld | 2026-12-02 |
+| 2 Story path | Scenes as data, New Game to the end, save, Continue, Try again, Quit Game; today's fight screen | The whole story plays | 2026-12-04 |
+| 3 New fight | Height, routing, stance and Bump in rules; then bars, tags and cards | All three fights use it | 2026-12-08 |
+| 4 Impact | Attack, hit, block, break and knock-out motions; pictures and props; fixes from the owner's play | The owner plays it through without a snag | 2026-12-13 |
 
 Check early: today's backdrop screens have no text box and draw figures at half size; the rules may require all six
 parts (the player starts without a right arm; if so, say so and propose the smallest change); frame time with two
-full-size figures.
-
-Target (estimate): whole story playable 2026-12-03, finished 2026-12-06.
+full-size figures in motion (the last device run averaged about 42 ms a frame).
