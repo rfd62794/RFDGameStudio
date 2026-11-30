@@ -1,7 +1,8 @@
 # Characters, dialogue and clear menus
 
 Plan, 2026-11-29, approved direction. Lines here are first drafts. Story source:
-`docs/design/Scrapyard_Story.md`. A young child plays this: warm, funny, never frightening.
+`docs/design/Scrapyard_Story.md`. For all ages; voice and tone are set by
+`docs/design/Scrapyard_All_Ages_Story_Rework_Design.md`.
 
 ## 1. The thread every character pulls
 

@@ -33,7 +33,8 @@ moves on.
 
 ### Rules
 
-- **Never gone for good.** Every condition can be tried again.
+- **Never gone for good.** Every condition can be tried again. A story loss is the one exception to a
+  character returning; see `Scrapyard_All_Ages_Story_Rework_Design.md`.
 - **Hints come from people.** After you meet an owner, another character tells where to look. Zip
   carries rumours.
 - Progress is shown where it can be counted, such as `2 of 3`.
