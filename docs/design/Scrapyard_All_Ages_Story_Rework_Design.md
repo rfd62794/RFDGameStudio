@@ -100,8 +100,8 @@ After that, every **CONFIRM?** comes with no voice beside it. The conscience is 
 - Hints spoken by a lost character need a second speaker (today: the hint for Shiver's lantern glass).
 - The Handler's lost thing is already the remote, given at the final choice. Section 3 changes what it
   means, so that entry is rewritten with Act 3.
-- Proposed: the loss belongs to the **save**, not the lasting record. A new game meets the original again;
-  the Gallery remembers that you saw the road open. **Open: the owner decides.**
+- Approved: the loss belongs to the **save**, not the lasting record. A new game meets the original again;
+  the Gallery remembers that you saw the road open.
 
 ## 8. Order
 
