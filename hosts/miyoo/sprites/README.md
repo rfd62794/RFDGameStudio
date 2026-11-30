@@ -21,7 +21,7 @@ uv run --no-project --with pillow==11.3.0 python hosts/miyoo/scripts/contact_she
 
 This writes `parts.png` (every part in every pose), `bodies.png` (every chimera) and `checksums.json`. The checker, not the build, copies the checksums of what passed into `approved.json`, which starts empty. `scripts/build.ps1 -Package` runs `tests/approval.rs` first and stops for any file that is not listed or has changed since.
 
-For review only, the six plain brand bodies (none of them is in the game) can be written as layers in the same job format, then rasterised with `tools/rasterize` like the game's:
+For review only, the six plain brand bodies (not themselves parts of either game) can be written as layers in the same job format, then rasterised with `tools/rasterize` like the game's:
 
 ```
 cd ts && npx vite-node tools/miyoo-brand-jobs.ts -- ../hosts/miyoo/out/brand-work
@@ -50,6 +50,17 @@ cd ts && npx vite-node tools/miyoo-brand-jobs.ts -- ../hosts/miyoo/out/brand-wor
 | `leg_basic` | Salvage Leg | Prismworks | Dull crystal, patch and gouge |
 | `leg_sprint` | Sprint Coil | Trueflame | Backward joint with a coil on the shin |
 | `leg_stomp` | Stomp Boot | Icevault | Oversized boot with an orange sole |
+
+The 18 Chimera Scrapyard brand parts (`<Brand>_<slot>`, drawn by `miyoo-art/brand-<brand>.ts`) each have their own picture:
+
+| Slot | Trueflame (fire, forge iron) | Icevault (white ice) | Quicksilver (courier) |
+|---|---|---|---|
+| `head` | One lens under a flame crest | Frost cap and icicles | Fan of swept blades |
+| `chest` | Anvil with a furnace | Ice ribs and shoulder crystals | Crossed straps and fins |
+| `left_arm` | Hammer-face fist | Frozen beam and maul | Three curved talons |
+| `right_arm` | Hammer with an eye | Giant's fist | Sealed letter in a clamp |
+| `left_leg` | Bellows thigh | Icicle knee, snowshoe | Winged wheel |
+| `right_leg` | Anvil foot | Tracked foot with white lugs | Coil spring foot |
 
 ## Poses
 

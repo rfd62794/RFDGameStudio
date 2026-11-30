@@ -108,8 +108,13 @@ const TORSOS: Record<Brand, Torso> = {
   Tidalcapital: tidalcapital,
 };
 
+/** A torso `body` between the bars to the joints and the hip block, so any limb meets it. */
+export function built(t: Palette, body: string, label: Point): { content: string; label: Point } {
+  return { content: frame(t) + body + pelvis(t), label };
+}
+
 /** `extra` is drawn on the torso, under the hip block. */
 export function torso(brand: Brand, t: Palette, extra = ''): { content: string; label: Point } {
   const { draw, label } = TORSOS[brand];
-  return { content: frame(t) + draw(t) + extra + pelvis(t), label };
+  return built(t, draw(t) + extra, label);
 }
