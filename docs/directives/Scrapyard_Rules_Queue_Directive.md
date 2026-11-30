@@ -163,7 +163,7 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 
 | Field | Value |
 |---|---|
-| Status | Review |
+| Status | Blocked |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-rules-queue-directive |
 | Base branch | integration/scrapyard-demo |
@@ -175,4 +175,5 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 - 2026-11-29 21:57 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; base origin/integration/scrapyard-demo (local integration/scrapyard-demo differs); lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8N664W925C2S3VHQKW2MJCM
 - 2026-11-29 22:09 · dispatcher · launched pid=24376; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
 - 2026-11-29 23:18 · devin · In progress → Review — rq-1-lr-limbs done. head 8b042079c5d3dbb513c4c871aec6a98d1c9f71b7, pushed on directive/rfdgamestudio-scrapyard-rules-queue-directive (pre-push hook green: py non-slow suite + 2987 vitest). Remote verified: origin/branch=8b042079 vs origin/integration/scrapyard-demo=a509c048, exactly 1 commit ahead. Refused commands reported per persona: `git push origin HEAD:directive/scrapyard-rq-1-lr-limbs` (slice ref exists locally at same sha; overseer may create remote ref or fast-forward), `uv run python scripts/scrapyard_content.py --check` (covered by parts-test subprocess check, passed), mailbox_send (report carried here). Files: games/chimera_scrapyard/{data.yaml,content.lua,logic.lua,zones.lua}, tests/test_chimera_scrapyard.py, tests/test_chimera_scrapyard_lr_limbs.py (new, 14 tests). Tests: targeted pytest 262 passed 0 failed; ts vitest determinism + data_schemas 14/14; test_scrapyard_balance.py started once in background per rule 5, result pending. Reused: usable_now gating, invalid-event refusal shape, zones-test runtime helper, bag/salvage plumbing. Caps untouched; additive API (equip optional slot arg). review: branch already merged at 8b042079c5d3dbb513c4c871aec6a98d1c9f71b7 spent: devin 69 min est. n/a
+- 2026-11-29 23:19 · devin-overseer (delegated) · Review → Blocked — slice boundary transit: rq-1-lr-limbs delivered @8b042079 and integrated to integration/scrapyard-demo by hometower (#822714 APPROVE); cycling row for slice 2 rq-2-basic-attacks per run order; under delegate.envelope
 <!-- queue:end -->
