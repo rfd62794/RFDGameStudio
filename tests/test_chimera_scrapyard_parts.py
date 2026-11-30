@@ -297,19 +297,24 @@ def test_check_build_reports_set_bonuses_at_2_4_6(c) -> None:
 
 
 def test_set_bonus_changes_attack_damage(c) -> None:
-    # Same seed -> identical foe; two Trueflame legs -> the 2-part power bonus.
-    pct = DATA["set_bonuses"]["brands"]["Trueflame"][0]["power_pct"]
-    assert pct > 0
-    plain = dict(STARTER_IDS)
-    mixed = dict(STARTER_IDS, left_leg="Trueflame_left_leg", right_leg="Trueflame_right_leg")
-    st_plain = c("begin_fight", c("new_run", 5, {"build": plain}))["state"]
-    st_mixed = c("begin_fight", c("new_run", 5, {"build": mixed}))["state"]
-    assert st_plain["foe"]["parts"].keys() == st_mixed["foe"]["parts"].keys()
-    # rake (arm_basic, power 34) exists in both builds
-    ra = next(r for r in c("list_targets", st_plain, "rake") if r["target"] == "left_arm")
-    rb = next(r for r in c("list_targets", st_mixed, "rake") if r["target"] == "left_arm")
-    assert rb["part_damage"] > ra["part_damage"]
-    assert rb["hit_chance"] == ra["hit_chance"]  # the 2-part Trueflame tier grants no accuracy
+    # Same seed -> identical foe. The 2-part tier is 1%, which rounds away on a small move, so
+    # the check is the 4-part tier (3%) against a full body (15%) on one move, Cinder Jab (34).
+    tiers = {t["parts"]: t["power_pct"] for t in DATA["set_bonuses"]["brands"]["Trueflame"]}
+    assert tiers[6] > tiers[4] > tiers[2] > 0
+    full = _brand_build("Trueflame")
+    five = dict(full, head="head_basic")   # five Trueflame parts: the 4-part tier
+    st_full = c("begin_fight", c("new_run", 5, {"build": full}))["state"]
+    st_five = c("begin_fight", c("new_run", 5, {"build": five}))["state"]
+    assert st_full["player"]["set_power_pct"] == tiers[6]
+    assert st_five["player"]["set_power_pct"] == tiers[4]
+    assert st_full["foe"]["parts"].keys() == st_five["foe"]["parts"].keys()
+    ra = next(r for r in c("list_targets", st_five, "cinder_jab") if r["target"] == "left_arm")
+    rb = next(r for r in c("list_targets", st_full, "cinder_jab") if r["target"] == "left_arm")
+    assert rb["part_damage"] - ra["part_damage"] == 34 * (100 + tiers[6]) // 100 - 34 * (100 + tiers[4]) // 100 == 4
+    # and against no set at all: two Trueflame parts add 1% (34 -> 34) but still show in the creature
+    two = dict(STARTER_IDS, left_arm="Trueflame_left_arm", right_arm="Trueflame_right_arm")
+    st_two = c("begin_fight", c("new_run", 5, {"build": two}))["state"]
+    assert st_two["player"]["set_power_pct"] == tiers[2]
 
 
 def test_set_bonus_themes_use_existing_creature_numbers(c) -> None:

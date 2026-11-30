@@ -235,7 +235,7 @@ def test_report_says_wave_2_not_a_failing_zero() -> None:
     entries = bc.myth_theme_entries(_brand_data())
     payload = {"seed": 1, "sample": 0, "ladders": [], "turns": {"fights": 0, "mean": None, "median": None,
                "band": (8, 12), "band_share": None, "target": 10.0},
-               "too_strong": {"cutoff": 1.0, "top_k": 1, "builds": []}, "never_chosen": [], "sets": [],
+               "too_strong": {"cutoff": 1.0, "top_k": 1, "builds": []}, "never_chosen": [], "sets": [], "bonus_caps": [],
                "myth_themes": entries,
                "formula_vs_fights": {"builds": 0, "fights": 0, "spearman": None, "largest_gaps": []}}
     text = bc.render_report(payload)
@@ -268,6 +268,43 @@ def test_ladder_entries_warn_on_a_flat_or_missing_ladder() -> None:
     entries = {e["name"]: e for e in bc.ladder_entries(Fake())}
     assert any("does not rise" in w for w in entries["Low"]["warnings"])
     assert any("0 rungs" in w for w in entries["Mid"]["warnings"])
+
+
+def test_shipped_set_bonuses_are_inside_the_owner_caps() -> None:
+    session = bc.open_session(GAME_DIR)
+    entries = bc.bonus_cap_entries(session.executor.call, bc.load_data(GAME_DIR))
+    assert {e["brand"] for e in entries} == {"(data cap)", "Trueflame", "Icevault", "Quicksilver"}
+    for e in entries:
+        assert e["verdict"] == "PASS", e
+        if e["parts"] is not None:
+            assert e["set_bonus"] <= bf.BONUS["set_max"] + 1e-9
+            assert e["combined"] <= bf.BONUS["combined_max"] + 1e-9
+    full = [e for e in entries if e["parts"] == 6]
+    assert len(full) == 3 and all(e["set_bonus"] > 0.05 for e in full)   # the bonus is really seen
+
+
+def test_raising_the_set_cap_in_data_fails_the_cap_check(tmp_path) -> None:
+    import importlib.util
+    import shutil
+    import yaml
+
+    spec = importlib.util.spec_from_file_location("scrapyard_content", ROOT / "scripts" / "scrapyard_content.py")
+    sc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sc)
+    game = tmp_path / "chimera_scrapyard"
+    shutil.copytree(GAME_DIR, game)
+    data = yaml.safe_load((game / "data.yaml").read_text(encoding="utf-8"))
+    data["set_bonuses"]["cap"] = 50
+    data["set_bonuses"]["brands"]["Trueflame"][-1]["power_pct"] = 45
+    (game / "data.yaml").write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    sc.DATA_YAML = game / "data.yaml"
+    (game / "content.lua").write_text(sc.render(), encoding="utf-8", newline="\n")
+    session = bc.open_session(game)
+    entries = bc.bonus_cap_entries(session.executor.call, bc.load_data(game))
+    failed = [e for e in entries if e["verdict"] == "FAIL"]
+    assert any(e["brand"] == "(data cap)" for e in failed)
+    tf6 = next(e for e in entries if e["brand"] == "Trueflame" and e["parts"] == 6)
+    assert tf6["verdict"] == "FAIL" and tf6["set_bonus"] > bf.BONUS["set_max"]
 
 
 # ---- CLI and real-data report -----------------------------------------------------

@@ -105,25 +105,28 @@ def _runtime_part(part: dict, moves: list) -> dict:
     return p
 
 
-def _equip(call, data: dict, ids, seed: int):
+def _equip(call, data: dict, ids, seed: int, strip_brand: bool = False):
     """new_run + the build's parts in place, then begin_fight (which prepares
     health, uses and core through the public rules)."""
     state = call("new_run", seed)
     by_id = parts_by_id(data)
     moves = data.get("moves", [])
     for slot, pid in zip(slots_of(data), ids):
-        state["player"]["parts"][slot] = _runtime_part(by_id[pid], moves)
+        rp = _runtime_part(by_id[pid], moves)
+        if strip_brand:
+            rp.pop("brand", None)   # no brand, so the game grants no set bonus
+        state["player"]["parts"][slot] = rp
     return call("begin_fight", state)["state"]
 
 
-def probe_stats(call, data: dict, ids) -> tuple[float, float]:
+def probe_stats(call, data: dict, ids, strip_brand: bool = False) -> tuple[float, float]:
     """(avg damage per turn, effective toughness) from list_moves/list_targets.
 
     avg damage = the best expected damage of the strongest usable attack move,
     hit chance included (full hits count 1, glancing hits count 1/2).
     toughness = core_max + sum of part max_health, read back from the fight.
     """
-    st = _equip(call, data, ids, PROBE_SEED)
+    st = _equip(call, data, ids, PROBE_SEED, strip_brand)
     best = 0.0
     for m in call("list_moves", st, "player"):
         if not m.get("usable") or (m.get("power") or 0) <= 0:
@@ -332,6 +335,60 @@ def brand_set_entries(data: dict, scored: list[dict]) -> list[dict]:
     return entries
 
 
+def _scrap_fill(data: dict) -> dict:
+    """slot -> the first brandless part of that slot (the filler for a partial set)."""
+    fill = {}
+    for p in data.get("parts", []):
+        if not p.get("brand") and p.get("slot") not in fill:
+            fill[p["slot"]] = p["id"]
+    return fill
+
+
+def bonus_cap_entries(call, data: dict) -> list[dict]:
+    """The owner caps, checked on the SHIPPED numbers: for every brand tier, build the
+    set (that many brand parts, scrap for the rest), play the probe with and without the
+    game's real set bonus and take the strength gain. FAIL if the gain is above set_max,
+    the gain plus the link bonus above combined_max, or the data's own caps (the power
+    cap, a tier's power_pct) above set_max. Pure measurement; nothing is written."""
+    cfg = bf.BONUS
+    slots = slots_of(data)
+    by_id = parts_by_id(data)
+    fill = _scrap_fill(data)
+    sb = data.get("set_bonuses") or {}
+    limit_pct = cfg["set_max"] * 100
+    out = []
+    if sb.get("cap") is not None:
+        out.append({"brand": "(data cap)", "parts": None, "power_pct": sb["cap"],
+                    "set_bonus": None, "link_bonus": None, "combined": None,
+                    "verdict": "PASS" if sb["cap"] <= limit_pct else "FAIL",
+                    "reason": "" if sb["cap"] <= limit_pct else f"power cap {sb['cap']} above {limit_pct:g}"})
+    for brand in sorted(sb.get("brands") or {}):
+        brand_parts = {p["slot"]: p["id"] for p in data.get("parts", []) if p.get("brand") == brand}
+        for tier in sb["brands"][brand]:
+            n = tier["parts"]
+            ids = tuple(brand_parts.get(s) if i < n and s in brand_parts else fill.get(s)
+                        for i, s in enumerate(slots))
+            if any(i is None for i in ids):
+                continue
+            parts = [by_id[i] for i in ids]
+            real = bf.strength(*probe_stats(call, data, ids))
+            base = bf.strength(*probe_stats(call, data, ids, strip_brand=True))
+            gain = real / base - 1.0 if base else 0.0
+            link = bf.link_bonus(_link_only(parts), cfg)
+            combined = gain + link
+            reasons = []
+            if gain > cfg["set_max"] + 1e-9:
+                reasons.append(f"set bonus {gain * 100:.1f}% above {cfg['set_max'] * 100:g}%")
+            if combined > cfg["combined_max"] + 1e-9:
+                reasons.append(f"combined {combined * 100:.1f}% above {cfg['combined_max'] * 100:g}%")
+            if (tier.get("power_pct") or 0) > limit_pct:
+                reasons.append(f"power {tier['power_pct']} above {limit_pct:g}")
+            out.append({"brand": brand, "parts": n, "power_pct": tier.get("power_pct") or 0,
+                        "set_bonus": gain, "link_bonus": link, "combined": combined,
+                        "verdict": "FAIL" if reasons else "PASS", "reason": "; ".join(reasons)})
+    return out
+
+
 def _data_theme(data: dict, brand: str):
     for key in ("themes", "brands", "set_themes"):
         m = data.get(key)
@@ -462,6 +519,23 @@ def render_report(p: dict) -> str:
         )
     lines.append("")
 
+    lines.append("== Bonus caps ==")
+    lines.append(
+        f"owner caps: set power <={b['set_max'] * 100:g}%, set strength <=+{b['set_max'] * 100:g}%, "
+        f"with link <=+{b['combined_max'] * 100:g}% (measured on the shipped set bonuses)"
+    )
+    for e in p["bonus_caps"]:
+        if e["parts"] is None:
+            lines.append(f"{e['brand']}: {e['power_pct']} {e['verdict']}"
+                         + (f"  {e['reason']}" if e["reason"] else ""))
+            continue
+        lines.append(
+            f"{e['brand']} {e['parts']}: set={e['set_bonus'] * 100:+.1f}% link={e['link_bonus'] * 100:+.1f}% "
+            f"combined={e['combined'] * 100:+.1f}% {e['verdict']}"
+            + (f"  {e['reason']}" if e["reason"] else "")
+        )
+    lines.append("")
+
     lines.append("== Myth themes ==")
     for e in p["myth_themes"]:
         if e["status"] == "wave 2":
@@ -510,6 +584,7 @@ def run_report(seed: int = 1, sample: int = 200, game_dir=None) -> tuple[str, di
         "too_strong": too_strong_builds(scored),
         "never_chosen": never_chosen_parts(scored),
         "sets": brand_set_entries(data, scored),
+        "bonus_caps": bonus_cap_entries(call, data),
         "myth_themes": myth_theme_entries(data),
         "formula_scores": [
             {"ids": list(e["ids"]), "score": e["score"],

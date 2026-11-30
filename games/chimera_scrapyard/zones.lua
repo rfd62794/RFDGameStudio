@@ -15,6 +15,7 @@ local ZONES = CONTENT.zones
 local VARIANTS = CONTENT.variants
 local ZONE_TYPES = CONTENT.zone_types
 local ZRULES = CONTENT.zone_rules
+local FOE_PARTS = CONTENT.foe_parts or {}
 local STAT_KEYS = { "health", "accuracy", "endurance", "power", "speed" }
 
 -- Variant ids and zone pool/variant weights in a stable order (never pairs() order).
@@ -179,6 +180,12 @@ function rung_foe(state, zone_id, rung)
       def = pool.options[(lcg_mix(sbase, 2) // 256) % #pool.options + 1]
     end
     local p = roll_part(def, sbase)
+    -- a brand part's player stats may be retuned; the ladder foe keeps its shipped numbers
+    local ov = FOE_PARTS[def.id]
+    if ov ~= nil then
+      for k, v in pairs(ov) do p[k] = v end
+      p.max_health = p.health
+    end
     local h = (p.health * v.health_pct * scale) // 10000
     if h < 1 then h = 1 end
     p.health, p.max_health = h, h
