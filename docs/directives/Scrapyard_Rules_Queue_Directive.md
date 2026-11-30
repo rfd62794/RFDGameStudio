@@ -331,7 +331,7 @@ After the fix-run: mail the new head; re-review is short. Keep everything else a
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-rules-queue-directive |
 | Base branch | integration/scrapyard-demo |
@@ -378,4 +378,5 @@ After the fix-run: mail the new head; re-review is short. Keep everything else a
 - 2026-11-30 09:01 · devin-overseer (delegated) · Review → Blocked — slice-10 fix-run APPROVED by hometower #823310; integration/scrapyard-demo ff c9710f4e->8dcb87bd. Requeueing for rq-2b-signature-tuning per run order - lowest undone = 2b; directive synced onto branch @fe8ddbe4 incl slice-14 record-hardening carry; under delegate.envelope; under delegate.envelope
 - 2026-11-30 09:01 · devin-overseer (delegated) · Blocked → Queued — requeue for rq-2b-signature-tuning on base integration/scrapyard-demo @8dcb87bd (slice 10 integrated). Run order 1,2,3,2b,10,...: 1,2,3,10 done -> 2b lowest undone. Data-only signature uses/power tuning, median turns/fight ~15 toward 10-12; starter risk labels stay Low/Moderate/High; ceiling test must pass; foe rungs + pinned fixture untouched; starter win7 may move w/ stated reason (slice 12 re-records); under delegate.requeue; under delegate.requeue
 - 2026-11-30 09:01 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base integration/scrapyard-demo @8dcb87bd carries games/chimera_scrapyard + save v3 record; handheld work lives on docs/* branches not main (same class as prior base-branched approvals). Slice 2b signature tuning; slices 1,2,3,10 integrated.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
+- 2026-11-30 09:07 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8PCGN2B14X88G7ZSNEW6CKJ
 <!-- queue:end -->
