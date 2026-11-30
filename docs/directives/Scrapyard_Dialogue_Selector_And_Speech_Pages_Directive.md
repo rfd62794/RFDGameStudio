@@ -90,11 +90,12 @@ rework** — do not merge to `integration/scrapyard-demo`.
 
 | Field | Value |
 |---|---|
-| Status | Draft |
+| Status | Queued |
 | Assigned to | - |
 | Branch | - |
 | Base branch | - |
 
 **Status log**
 - 2026-11-30 13:05 · devin-overseer (delegated) · none → Draft — under delegate.envelope
+- 2026-11-30 13:05 · devin-overseer (delegated) · Draft → Queued — Queued for immediate dispatch per robert-claude-laptop #828805: item 2 of #828388, tonight's Miyoo Chapter-1 build depends on it. Base directive/scrapyard-pocket-play (hosts/miyoo + build.ps1 + the packaged screen live there; integration has no hosts/). dialogue.yaml now merged into integration/scrapyard-demo @d5724ca8 (pending push) - agent carries the 3 yaml/test files on its branch as test data per the directive's own stop rule. Selector merge stays HELD for Robert.; under delegate.envelope
 <!-- queue:end -->
