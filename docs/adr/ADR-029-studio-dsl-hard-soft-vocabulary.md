@@ -45,13 +45,31 @@ Chosen option: **1**.
    may combine words; a combination used often may be named in data.
 2. **Hard words** are a closed, versioned list the code understands: ids, kinds, events, conditions,
    verbs, flags and slots. An unknown hard word is a load error naming the file and line.
-3. **Soft words** are text, names, voices, art picks and numbers inside declared ranges. They are shown
-   or tuned, **never interpreted**.
+3. **Soft values** are text, names, voices, art picks, colours, notes and numbers inside declared
+   ranges. Code may use them as values, checked for type and range, but **never matches on them to
+   decide what happens**.
 4. **When the words cannot say something, a new hard word is added in code.** The language is not made
    more powerful instead.
-5. Every file that uses the language declares `schema: <name>@<major.minor>` and which fields are hard
+5. Every rule and data file under this decision declares `schema: <name>@<major.minor>` and which fields are hard
    and soft. A minor version only adds. Removing or renaming a hard word needs a migration, and saves
    keep their step-by-step crosswalk.
+
+### Data and asset files
+
+The vocabulary reaches further than the rules. Every data file, assets included (parts, palettes,
+shapes, music, sound, stages), follows the same hard and soft split.
+
+| Applies to | Rules | Data and asset files |
+|---|---|---|
+| `schema:` line, hard and soft declared | yes | yes |
+| Unknown hard word refused at load | yes | yes |
+| Layers | yes | yes |
+| `when` / `then` | yes | **no: an asset holds no logic** |
+
+- Hard in an asset: its id, kind, slot and anchor names, animation roles and parameter names.
+- Soft in an asset: colours, sizes within range, notes, wording and picks.
+- Files refer to each other by id. A rule may name an asset; a missing one is a load error.
+- Existing provenance records stay. An existing file gains the `schema:` line when it is next worked on.
 
 ### Layers
 
