@@ -84,6 +84,8 @@ def test_the_check_flag_passes_and_fails_cleanly(tmp_path, monkeypatch, capsys):
         ({"events": {"thud": [{"kind": "noise", "dur": 0.1, "vol": 0.3, "type": "sine"}]}}, "'type'"),
         ({"events": {"ding": [{"type": "sine", "from": 440, "dur": 0.1, "vol": 2}]}}, "vol"),
         ({"events": {"ding": [{"type": "sine", "from": -5, "dur": 0.1, "vol": 0.2}]}}, "positive"),
+        ({"events": {"ding": [{"type": "sine", "from": float("nan"), "dur": 0.1, "vol": 0.2}]}}, "finite"),
+        ({"events": {"ding": [{"type": "sine", "from": 440, "dur": float("inf"), "vol": 0.2}]}}, "finite"),
         ({"events": {"thud": [{"kind": "noise", "dur": 0.1, "vol": 0.3, "filterType": "wobble"}]}}, "wobble"),
         ({"events": {"ding": [{"type": "sine", "from": 440, "dur": 0.1, "vol": 0.2}]}, "bogus": 1}, "bogus"),
         ({"events": {}}, "non-empty"),

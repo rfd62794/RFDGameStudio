@@ -80,6 +80,8 @@ class SfxFile:
 def _num(value: Any, key: str, where: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise SfxError(f"{where}: {key} must be a number")
+    if not math.isfinite(value):
+        raise SfxError(f"{where}: {key} must be finite")
     return float(value)
 
 
