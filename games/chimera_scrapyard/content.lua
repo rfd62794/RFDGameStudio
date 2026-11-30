@@ -533,6 +533,9 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "head",
+      slots = {
+        "head",
+      },
       speed = 5,
     },
     {
@@ -569,6 +572,9 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "head",
+      slots = {
+        "head",
+      },
       speed = 5,
     },
     {
@@ -605,6 +611,9 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "head",
+      slots = {
+        "head",
+      },
       speed = 5,
     },
     {
@@ -639,6 +648,9 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "chest",
+      slots = {
+        "chest",
+      },
       speed = 5,
     },
     {
@@ -675,6 +687,9 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "chest",
+      slots = {
+        "chest",
+      },
       speed = 0,
     },
     {
@@ -711,6 +726,9 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "chest",
+      slots = {
+        "chest",
+      },
       speed = 8,
     },
     {
@@ -745,6 +763,10 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "left_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 3,
     },
     {
@@ -780,6 +802,10 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "right_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 0,
     },
     {
@@ -815,6 +841,10 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "left_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 3,
     },
     {
@@ -849,6 +879,10 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "left_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 30,
     },
     {
@@ -884,6 +918,10 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "right_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 55,
     },
     {
@@ -919,6 +957,10 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "left_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 35,
     },
     {
@@ -935,6 +977,9 @@ SCRAPYARD_CONTENT = {
       power = 8,
       price = 150,
       slot = "head",
+      slots = {
+        "head",
+      },
       speed = 8,
     },
     {
@@ -951,6 +996,9 @@ SCRAPYARD_CONTENT = {
       power = 14,
       price = 210,
       slot = "chest",
+      slots = {
+        "chest",
+      },
       speed = 2,
     },
     {
@@ -967,6 +1015,10 @@ SCRAPYARD_CONTENT = {
       power = 62,
       price = 230,
       slot = "left_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 4,
     },
     {
@@ -983,6 +1035,10 @@ SCRAPYARD_CONTENT = {
       power = 64,
       price = 250,
       slot = "right_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 2,
     },
     {
@@ -999,6 +1055,10 @@ SCRAPYARD_CONTENT = {
       power = 8,
       price = 170,
       slot = "left_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 36,
     },
     {
@@ -1015,6 +1075,10 @@ SCRAPYARD_CONTENT = {
       power = 10,
       price = 190,
       slot = "right_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 46,
     },
     {
@@ -1031,6 +1095,9 @@ SCRAPYARD_CONTENT = {
       power = 4,
       price = 140,
       slot = "head",
+      slots = {
+        "head",
+      },
       speed = 2,
     },
     {
@@ -1047,6 +1114,9 @@ SCRAPYARD_CONTENT = {
       power = 6,
       price = 240,
       slot = "chest",
+      slots = {
+        "chest",
+      },
       speed = 0,
     },
     {
@@ -1063,6 +1133,10 @@ SCRAPYARD_CONTENT = {
       power = 36,
       price = 210,
       slot = "left_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 1,
     },
     {
@@ -1079,6 +1153,10 @@ SCRAPYARD_CONTENT = {
       power = 46,
       price = 230,
       slot = "right_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 1,
     },
     {
@@ -1095,6 +1173,10 @@ SCRAPYARD_CONTENT = {
       power = 4,
       price = 160,
       slot = "left_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 34,
     },
     {
@@ -1111,6 +1193,10 @@ SCRAPYARD_CONTENT = {
       power = 6,
       price = 170,
       slot = "right_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 40,
     },
     {
@@ -1127,6 +1213,9 @@ SCRAPYARD_CONTENT = {
       power = 4,
       price = 160,
       slot = "head",
+      slots = {
+        "head",
+      },
       speed = 10,
     },
     {
@@ -1143,6 +1232,9 @@ SCRAPYARD_CONTENT = {
       power = 6,
       price = 180,
       slot = "chest",
+      slots = {
+        "chest",
+      },
       speed = 18,
     },
     {
@@ -1159,6 +1251,10 @@ SCRAPYARD_CONTENT = {
       power = 40,
       price = 200,
       slot = "left_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 12,
     },
     {
@@ -1175,6 +1271,10 @@ SCRAPYARD_CONTENT = {
       power = 44,
       price = 220,
       slot = "right_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 12,
     },
     {
@@ -1191,6 +1291,10 @@ SCRAPYARD_CONTENT = {
       power = 6,
       price = 190,
       slot = "left_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 36,
     },
     {
@@ -1207,6 +1311,10 @@ SCRAPYARD_CONTENT = {
       power = 8,
       price = 200,
       slot = "right_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 40,
     },
   },

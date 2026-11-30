@@ -377,7 +377,7 @@ local function sim_fight(player, seed, wins, unlocked, e, k, rung)
   while s.phase == "fight" do
     local pick = greedy_pick(s)
     if pick == nil then s.phase = "lost"; break end
-    resolve_turn(s, pick.id, pick.target, find_action(s.player, pick.id), events)
+    resolve_turn(s, pick.id, pick.target, find_action_for_turn(s.player, pick.id, s.turn_no + 1), events)
     events = {}
   end
   return s.phase == "won", s.turn_no, sd, s.result_reason

@@ -16,6 +16,7 @@ parts:
   - id: head_basic
     name: Cracked Skull
     slot: head
+    slots: [head]
     health: 30
     accuracy: 35
     endurance: 8
@@ -29,6 +30,7 @@ parts:
   - id: head_tactical
     name: Tactical Visor
     slot: head
+    slots: [head]
     health: 30
     accuracy: 55
     endurance: 10
@@ -43,6 +45,7 @@ parts:
   - id: head_iron
     name: Iron Dome
     slot: head
+    slots: [head]
     health: 30
     accuracy: 30
     endurance: 20
@@ -57,6 +60,7 @@ parts:
   - id: chest_basic
     name: Ribcage Plating
     slot: chest
+    slots: [chest]
     health: 45
     accuracy: 5
     endurance: 40
@@ -69,6 +73,7 @@ parts:
   - id: chest_heavy
     name: Blast Shield Torso
     slot: chest
+    slots: [chest]
     health: 45
     accuracy: 5
     endurance: 65
@@ -83,6 +88,7 @@ parts:
   - id: chest_light
     name: Carbon Mesh
     slot: chest
+    slots: [chest]
     health: 45
     accuracy: 8
     endurance: 30
@@ -97,6 +103,7 @@ parts:
   - id: arm_basic
     name: Scrap Arm
     slot: left_arm
+    slots: [left_arm, right_arm]
     health: 40
     accuracy: 3
     endurance: 5
@@ -109,6 +116,7 @@ parts:
   - id: arm_pile
     name: Pile Driver
     slot: right_arm
+    slots: [left_arm, right_arm]
     health: 40
     accuracy: 3
     endurance: 5
@@ -122,6 +130,7 @@ parts:
   - id: arm_grab
     name: Grapple Claw
     slot: left_arm
+    slots: [left_arm, right_arm]
     health: 40
     accuracy: 10
     endurance: 5
@@ -135,6 +144,7 @@ parts:
   - id: leg_basic
     name: Salvage Leg
     slot: left_leg
+    slots: [left_leg, right_leg]
     health: 40
     accuracy: 3
     endurance: 5
@@ -147,6 +157,7 @@ parts:
   - id: leg_sprint
     name: Sprint Coil
     slot: right_leg
+    slots: [left_leg, right_leg]
     health: 40
     accuracy: 3
     endurance: 5
@@ -160,6 +171,7 @@ parts:
   - id: leg_stomp
     name: Stomp Boot
     slot: left_leg
+    slots: [left_leg, right_leg]
     health: 40
     accuracy: 3
     endurance: 8
@@ -175,6 +187,7 @@ parts:
   - id: Trueflame_head
     name: Cyclops Visor
     slot: head
+    slots: [head]
     brand: Trueflame
     pool: Trueflame
     material: fire_steel
@@ -190,6 +203,7 @@ parts:
   - id: Trueflame_chest
     name: Anvil Core
     slot: chest
+    slots: [chest]
     brand: Trueflame
     pool: Trueflame
     material: fire_steel
@@ -205,6 +219,7 @@ parts:
   - id: Trueflame_left_arm
     name: Forge Fist
     slot: left_arm
+    slots: [left_arm, right_arm]
     brand: Trueflame
     pool: Trueflame
     material: fire_steel
@@ -220,6 +235,7 @@ parts:
   - id: Trueflame_right_arm
     name: Cyclops Hammer
     slot: right_arm
+    slots: [left_arm, right_arm]
     brand: Trueflame
     pool: Trueflame
     material: fire_steel
@@ -235,6 +251,7 @@ parts:
   - id: Trueflame_left_leg
     name: Bellows Stride
     slot: left_leg
+    slots: [left_leg, right_leg]
     brand: Trueflame
     pool: Trueflame
     material: fire_steel
@@ -250,6 +267,7 @@ parts:
   - id: Trueflame_right_leg
     name: Anvil Kick
     slot: right_leg
+    slots: [left_leg, right_leg]
     brand: Trueflame
     pool: Trueflame
     material: fire_steel
@@ -265,6 +283,7 @@ parts:
   - id: Icevault_head
     name: Rime Helm
     slot: head
+    slots: [head]
     brand: Icevault
     pool: Icevault
     material: glacier_ice
@@ -280,6 +299,7 @@ parts:
   - id: Icevault_chest
     name: Glacier Chest
     slot: chest
+    slots: [chest]
     brand: Icevault
     pool: Icevault
     material: glacier_ice
@@ -295,6 +315,7 @@ parts:
   - id: Icevault_left_arm
     name: Frost Maul
     slot: left_arm
+    slots: [left_arm, right_arm]
     brand: Icevault
     pool: Icevault
     material: glacier_ice
@@ -310,6 +331,7 @@ parts:
   - id: Icevault_right_arm
     name: Jotun Fist
     slot: right_arm
+    slots: [left_arm, right_arm]
     brand: Icevault
     pool: Icevault
     material: glacier_ice
@@ -325,6 +347,7 @@ parts:
   - id: Icevault_left_leg
     name: Frost Stride
     slot: left_leg
+    slots: [left_leg, right_leg]
     brand: Icevault
     pool: Icevault
     material: glacier_ice
@@ -340,6 +363,7 @@ parts:
   - id: Icevault_right_leg
     name: Rime Tread
     slot: right_leg
+    slots: [left_leg, right_leg]
     brand: Icevault
     pool: Icevault
     material: glacier_ice
@@ -355,6 +379,7 @@ parts:
   - id: Quicksilver_head
     name: Herald Crest
     slot: head
+    slots: [head]
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
@@ -370,6 +395,7 @@ parts:
   - id: Quicksilver_chest
     name: Swift Harness
     slot: chest
+    slots: [chest]
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
@@ -385,6 +411,7 @@ parts:
   - id: Quicksilver_left_arm
     name: Swift Talon
     slot: left_arm
+    slots: [left_arm, right_arm]
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
@@ -400,6 +427,7 @@ parts:
   - id: Quicksilver_right_arm
     name: Courier's Arm
     slot: right_arm
+    slots: [left_arm, right_arm]
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
@@ -415,6 +443,7 @@ parts:
   - id: Quicksilver_left_leg
     name: Winged Heel
     slot: left_leg
+    slots: [left_leg, right_leg]
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
@@ -430,6 +459,7 @@ parts:
   - id: Quicksilver_right_leg
     name: Quicksilver Coil
     slot: right_leg
+    slots: [left_leg, right_leg]
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
