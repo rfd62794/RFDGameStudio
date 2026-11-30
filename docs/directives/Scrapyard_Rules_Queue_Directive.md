@@ -293,7 +293,7 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-rules-queue-directive |
 | Base branch | integration/scrapyard-demo |
@@ -328,4 +328,5 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 - 2026-11-30 04:52 · devin-overseer (delegated) · Review → Blocked — slice 3 (rq-3-collect-swap-calls) APPROVED by hometower + merged: integration/scrapyard-demo @c9710f4e (merge of cae8f454 onto 502281fe). Requeueing for rq-2b-signature-tuning - NEW slice added to directive @58af0588 per hometower #822762: data-only signature uses/power tuning to move median turns/fight ~15 toward 10-12; risk labels stay Low/Moderate/High; ceiling test must pass; before slice 12's baseline re-record.; under delegate.envelope
 - 2026-11-30 04:52 · devin-overseer (delegated) · Blocked → Queued — requeue for rq-2b-signature-tuning on base integration/scrapyard-demo @c9710f4e (slice 3 integrated). Directive updated @58af0588: run order now 1,2,3,2b,10,11,12,14,15,16,13,4-9; agent self-selects lowest undone = 2b. Data-only slice: signature uses/power tuning, honest balance numbers, ceiling test must pass.; under delegate.requeue
 - 2026-11-30 04:53 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base integration/scrapyard-demo @c9710f4e carries games/chimera_scrapyard, engine/, tests/, docs/design; handheld work lives on docs/* branches not main (same class as prior base-branched approvals). Slice 2b of the re-spec'd queue.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
+- 2026-11-30 04:53 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8NY0262MBBGW1SBP7B6NY8M
 <!-- queue:end -->
