@@ -72,3 +72,17 @@ on pushes to `main`, `-MergeCheck`, `-Full`, `CHECK_FULL=1`, and whenever the se
 - Exec(uv run pytest)
 - Exec(uv run python scripts/affected_tests.py)
 - Exec(cd ts && npx vitest run)
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Draft |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-11-30 12:38 · devin-overseer (delegated) · none → Draft — Narrow-testing slice 1 per Robert #826903: own-base affected selection + save-fixture map rows. Base main.; under delegate.envelope
+<!-- queue:end -->
