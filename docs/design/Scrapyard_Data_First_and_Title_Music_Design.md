@@ -29,6 +29,13 @@ buttons.** The same core then runs, or can be generated, for the handheld, PC, w
 
 Each moves with the release that first needs to change it; no rewrite on its own.
 
+## Sound and music are data
+
+All sound is editable YAML: songs (`studio/music`, done) and sound effects (tones, sweeps, noise
+bursts), for every Studio game. The shape of the Studio's web effects (`ts/src/engine/shared/sfx/`)
+is the starting point; their TypeScript tables become generated from YAML without changing how they
+sound. Handheld and web read the same files.
+
 ## 3. Title music
 
 - The approved first sketch (`studio/music/songs/scrapyard_first_sketch.yaml`) is the title screen music,
