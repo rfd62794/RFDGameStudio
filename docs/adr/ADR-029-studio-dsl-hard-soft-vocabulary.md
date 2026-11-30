@@ -75,6 +75,9 @@ This ADR decides level 0. It is built so that level 1 can stand on it.
   speed, size and sandbox safety on the slowest supported device.
 - No code or names are copied from GameMaker or any game.
 - ElderIchor's design note of 2026-11-23 describes the same three levels and is an input to that ADR.
+- Owner approved, 2026-11-30: GameMaker's way of working (objects and events) comes first, tried on Lua;
+  the syntax is chosen after speed tests on the handheld. Comparison with other engines and languages:
+  `docs/research/studio-language-standards-2026-11-30.md`.
 
 ### Data and asset files
 
