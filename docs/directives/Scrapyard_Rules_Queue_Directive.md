@@ -122,11 +122,12 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | - |
-| Base branch | - |
+| Base branch | integration/scrapyard-demo |
 
 **Status log**
 - 2026-11-29 21:50 · devin-overseer (delegated) · none → Queued — devin-overseer: landed from docs/scrapyard-rules-queue (cherry-pick 6a439724); Robert-approved via #822388/#822552; HOLD at Queued until hometower mails 'integration has 4b', then approve with base_branch=integration/scrapyard-demo; under delegate.envelope
+- 2026-11-29 21:57 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing findings are false positives: directive's declared base is integration/scrapyard-demo, where every cited path exists (verified on origin/integration/scrapyard-demo @a509c048); docs/AFFECTED_TESTS.md is cited conditionally ('if present') and lands with the tools/affected-tests merge. 4b prerequisite confirmed landed per hometower #822630.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 <!-- queue:end -->
