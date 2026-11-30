@@ -84,3 +84,17 @@ Branch, head sha, test totals, the selector's pool-order proof, how heard ids
 persist (and what happens if the lasting record isn't on the base yet), and
 the yaml-on-branch status. Queue the merge as **held pending Robert's story
 rework** — do not merge to `integration/scrapyard-demo`.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Draft |
+| Assigned to | - |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-11-30 13:05 · devin-overseer (delegated) · none → Draft — under delegate.envelope
+<!-- queue:end -->
