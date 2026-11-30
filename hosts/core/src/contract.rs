@@ -422,7 +422,7 @@ impl Session {
         };
         let mut save = BTreeMap::new();
         if let Some(kinds) = t.get::<Option<Table>>("save")? {
-            for pair in kinds.pairs::<String, mlua::String>() {
+            for pair in kinds.pairs::<String, mlua::LuaString>() {
                 let (kind, text) = pair?;
                 save.insert(kind, text.as_bytes().to_vec());
             }
