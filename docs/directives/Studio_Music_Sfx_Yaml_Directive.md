@@ -85,11 +85,12 @@ whether generated-TS equality test passes, anything not met.
 
 | Field | Value |
 |---|---|
-| Status | Queued |
-| Assigned to | - |
+| Status | Approved |
+| Assigned to | devin |
 | Branch | - |
-| Base branch | - |
+| Base branch | feat/studio-music |
 
 **Status log**
 - 2026-11-29 23:34 · devin-overseer (delegated) · none → Queued — new directive landed on main 3579d24d; owner-approved via laptop mail #822733 (Robert verbatim sfx/music->YAML); base feat/studio-music@297a11ea per laptop; hosts/+Scrapyard screen frozen tonight (#822727) - directive forbids both; under delegate.envelope
+- 2026-11-29 23:35 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base feat/studio-music@297a11ea carries studio/music/* and ts/src/engine/shared/sfx/*; neither exists on main yet (music PR #308 pending merge). Same false-positive class as the rules-queue directive.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 <!-- queue:end -->
