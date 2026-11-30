@@ -331,7 +331,7 @@ After the fix-run: mail the new head; re-review is short. Keep everything else a
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-rules-queue-directive |
 | Base branch | integration/scrapyard-demo |
@@ -380,4 +380,5 @@ After the fix-run: mail the new head; re-review is short. Keep everything else a
 - 2026-11-30 09:01 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base integration/scrapyard-demo @8dcb87bd carries games/chimera_scrapyard + save v3 record; handheld work lives on docs/* branches not main (same class as prior base-branched approvals). Slice 2b signature tuning; slices 1,2,3,10 integrated.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 - 2026-11-30 09:07 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8PCGN2B14X88G7ZSNEW6CKJ
 - 2026-11-30 09:09 · dispatcher · In progress → Approved — dispatch rolled back: flow hard-stopped (stage provision)
+- 2026-11-30 09:14 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8PCXNHP5Y041S8S0DCDVHH1
 <!-- queue:end -->
