@@ -2,7 +2,11 @@
 
 use font8x8::{UnicodeFonts, BASIC_FONTS};
 
-use crate::layout::{wrap, Mark, Plan, Staged, BAR, DIM, FOCUS, TEXT};
+use crate::contract::Skin;
+use crate::layout::{
+    wrap, Mark, Plan, Rect, Staged, BAR, BOX_EDGE, BOX_FILL, BOX_INNER, BOX_OUTER, CELL_FOCUS,
+    CURSOR, CURSOR_SIZE, DIM, FOCUS, TEXT,
+};
 use crate::sprites::Layer;
 
 pub use crate::layout::{HEIGHT, WIDTH};
@@ -162,6 +166,42 @@ impl Canvas {
         }
     }
 
+    /// The fill of a pocket box, drawn under whatever the box holds.
+    fn box_fill(&mut self, area: Rect) {
+        if area.w > 2 * BOX_EDGE && area.h > 2 * BOX_EDGE {
+            self.rect(
+                area.x + BOX_EDGE,
+                area.y + BOX_EDGE,
+                area.w - 2 * BOX_EDGE,
+                area.h - 2 * BOX_EDGE,
+                BOX_FILL,
+            );
+        }
+    }
+
+    /// A pocket box's edges, each corner cut by a 4x4 notch.
+    fn box_edges(&mut self, area: Rect) {
+        let Rect { x, y, w, h } = area;
+        if w < 2 * BOX_EDGE || h < 2 * BOX_EDGE {
+            return;
+        }
+        let (iw, ih) = (w - 2 * BOX_EDGE, h - 2 * BOX_EDGE);
+        for (inset, colour) in [(0, BOX_OUTER), (2, BOX_INNER)] {
+            self.rect(x + BOX_EDGE, y + inset, iw, 2, colour);
+            self.rect(x + BOX_EDGE, y + h - 2 - inset, iw, 2, colour);
+            self.rect(x + inset, y + BOX_EDGE, 2, ih, colour);
+            self.rect(x + w - 2 - inset, y + BOX_EDGE, 2, ih, colour);
+        }
+    }
+
+    /// The pocket cursor: a right-pointing triangle of 2x2 pixel blocks.
+    fn cursor(&mut self, x: usize, y: usize) {
+        for row in 0..CURSOR_SIZE.1 / 2 {
+            let blocks = if row <= CURSOR_SIZE.0 / 4 { row + 1 } else { CURSOR_SIZE.1 / 2 - row };
+            self.rect(x, y + row * 2, blocks * 2, 2, CURSOR);
+        }
+    }
+
     /// What is wrong, over the top of the screen.
     pub fn banner(&mut self, message: &str) {
         let mut lines: Vec<String> = message
@@ -181,8 +221,14 @@ impl Canvas {
 
     pub fn draw(&mut self, plan: &Plan, menu_focus: Option<usize>) {
         self.rect(0, 0, WIDTH, HEIGHT, BG);
+        for area in &plan.boxes {
+            self.box_fill(*area);
+        }
         for (area, colour) in &plan.fills {
             self.rect(area.x, area.y, area.w, area.h, *colour);
+        }
+        for area in &plan.boxes {
+            self.box_edges(*area);
         }
         for staged in &plan.figures {
             self.figure(staged);
@@ -196,6 +242,9 @@ impl Canvas {
             self.rect(x, y, 8, 8, LEADER_EDGE);
             self.rect(x + 2, y + 2, 4, 4, LEADER);
         }
+        for (x, y) in &plan.cursors {
+            self.cursor(*x, *y);
+        }
         for text in &plan.texts {
             self.text(text.x, text.y, text.scale, text.colour, &text.text);
         }
@@ -203,15 +252,29 @@ impl Canvas {
         if let Some(focus) = menu_focus {
             let (x, y, w, h) = MENU;
             self.dim();
-            self.rect(x - 2, y - 2, w + 4, h + 4, DIM);
-            self.rect(x, y, w, h, BAR);
-            self.text(x + 24, y + 16, 2, DIM, "Menu");
-            for (i, label) in ["Resume", "Quit"].iter().enumerate() {
-                let row = y + 52 + i * 36;
-                if focus == i {
-                    self.rect(x + 16, row, w - 32, 30, FOCUS);
+            if plan.skin == Skin::Pocket {
+                self.box_fill(Rect::new(x, y, w, h));
+                self.box_edges(Rect::new(x, y, w, h));
+                self.text(x + 24, y + 16, 2, DIM, "Menu");
+                for (i, label) in ["Resume", "Quit"].iter().enumerate() {
+                    let row = y + 52 + i * 36;
+                    if focus == i {
+                        self.rect(x + 16, row, w - 32, 30, CELL_FOCUS);
+                        self.cursor(x + 18, row + 8);
+                    }
+                    self.text(x + 32, row + 7, 2, TEXT, label);
                 }
-                self.text(x + 32, row + 7, 2, TEXT, label);
+            } else {
+                self.rect(x - 2, y - 2, w + 4, h + 4, DIM);
+                self.rect(x, y, w, h, BAR);
+                self.text(x + 24, y + 16, 2, DIM, "Menu");
+                for (i, label) in ["Resume", "Quit"].iter().enumerate() {
+                    let row = y + 52 + i * 36;
+                    if focus == i {
+                        self.rect(x + 16, row, w - 32, 30, FOCUS);
+                    }
+                    self.text(x + 32, row + 7, 2, TEXT, label);
+                }
             }
         }
     }

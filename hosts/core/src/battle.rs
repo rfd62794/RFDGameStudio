@@ -18,8 +18,10 @@
 //! come from the view.
 
 use crate::battle_view::{Battle, Cell, Combatant, Panel};
+use crate::contract::Skin;
 use crate::layout::{
-    Mark, Plan, Rect, Staged, BAR, BUTTON, DIM, FOCUS, HEIGHT, MARGIN, TEXT, WIDTH,
+    inside_of, intersect, Mark, Plan, Rect, Staged, BAR, BUTTON, CELL_FOCUS, DIM, FOCUS, HEIGHT,
+    MARGIN, TEXT, WIDTH,
 };
 use crate::sprites::Sprites;
 
@@ -152,8 +154,20 @@ fn buttons(plan: &mut Plan, items: &[String], focus: usize) {
         let x = PANEL.x + i * (width + MARGIN);
         let y = PANEL.y + (PANEL.h - BUTTON_HEIGHT) / 2;
         let button = Rect::new(x, y, width, BUTTON_HEIGHT);
-        plan.fills.push((button, if focus == i + 1 { FOCUS } else { BUTTON }));
-        plan.centred(button, TEXT, label);
+        if plan.skin == Skin::Pocket {
+            let label_at = if focus == i + 1 {
+                // The fill covers the button; the box's edges paint over where
+                // it abuts them, and the cursor keeps inside.
+                plan.fills.push((button, CELL_FOCUS));
+                plan.cursor_left_of(intersect(button, inside_of(PANEL)), button)
+            } else {
+                button
+            };
+            plan.inside(label_at, TEXT, label);
+        } else {
+            plan.fills.push((button, if focus == i + 1 { FOCUS } else { BUTTON }));
+            plan.centred(button, TEXT, label);
+        }
     }
 }
 
@@ -164,34 +178,56 @@ fn grid(plan: &mut Plan, cells: &[Cell], focus: usize) {
         let x = PANEL.x + (i % 2) * (width + MARGIN);
         let y = PANEL.y + (i / 2) * (CELL_HEIGHT + CELL_GAP);
         let area = Rect::new(x, y, width, CELL_HEIGHT);
-        plan.fills.push((area, if focus == i + 1 { FOCUS } else { BUTTON }));
+        let focused = focus == i + 1;
+        let pocket = plan.skin == Skin::Pocket;
+        match (pocket, focused) {
+            (true, true) => plan.fills.push((area, CELL_FOCUS)),
+            (false, _) => plan.fills.push((area, if focused { FOCUS } else { BUTTON })),
+            _ => {}
+        }
         let colour = if cell.enabled { TEXT } else { DIM };
         let inside = width - 2 * MARGIN;
         let note_width = cell.note.chars().count() * 16;
         let title_width = inside.saturating_sub(note_width + MARGIN);
-        let title = Rect::new(x + MARGIN, y + CELL_TITLE_Y, title_width, 16);
+        let mut title = Rect::new(x + MARGIN, y + CELL_TITLE_Y, title_width, 16);
+        if focused && pocket {
+            title = plan.cursor_left_of(intersect(area, inside_of(PANEL)), title);
+        }
         plan.left(title, colour, &cell.title);
         let note = Rect::new(x + MARGIN + inside - note_width, title.y, note_width, 16);
         plan.right(note, colour, &cell.note);
-        let detail = if focus == i + 1 { TEXT } else { DIM };
+        let detail = if focused { TEXT } else { DIM };
         plan.left(Rect::new(x + MARGIN, y + CELL_DETAIL_Y, inside, 16), detail, &cell.detail);
     }
 }
 
-pub fn plan<'a>(battle: &Battle, sprites: &'a Sprites) -> Plan<'a> {
-    let mut plan = Plan::default();
+pub fn plan<'a>(battle: &Battle, sprites: &'a Sprites, skin: Skin) -> Plan<'a> {
+    let mut plan = Plan {
+        skin,
+        ..Plan::default()
+    };
     plan.fills.push((HEADER, BAR));
     side(&mut plan, sprites, &battle.mine, 0);
     side(&mut plan, sprites, &battle.theirs, 1);
+    if skin == Skin::Pocket {
+        // The message line is one glyph high: a box around it would shrink the words.
+        plan.boxes.push(PANEL);
+    }
     plan.centred(MESSAGE, TEXT, &battle.message);
     match &battle.panel {
         Panel::Buttons { items, focus } => buttons(&mut plan, items, *focus),
         Panel::Grid { cells, focus } => grid(&mut plan, cells, *focus),
         Panel::Lines(lines) => {
+            let inner = inside_of(PANEL);
             for (i, line) in lines.iter().take(PANEL_LINES).enumerate() {
-                let y = PANEL.y + PANEL_TOP + i * PANEL_LINE;
-                let area = Rect::new(PANEL.x, y, PANEL.w, 16);
-                plan.centred(area, if i == 0 { TEXT } else { DIM }, line);
+                let colour = if i == 0 { TEXT } else { DIM };
+                if skin == Skin::Pocket {
+                    let row = Rect::new(inner.x, inner.y + i * inner.h / PANEL_LINES, inner.w, inner.h / PANEL_LINES);
+                    plan.inside(row, colour, line);
+                } else {
+                    let y = PANEL.y + PANEL_TOP + i * PANEL_LINE;
+                    plan.centred(Rect::new(PANEL.x, y, PANEL.w, 16), colour, line);
+                }
             }
         }
     }

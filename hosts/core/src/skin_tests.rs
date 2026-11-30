@@ -1,0 +1,245 @@
+//! The pocket skin: the plain look is what it was, and `pocket` boxes the
+//! dialogue and marks the focused choice with a pixel cursor.
+
+use mlua::Function;
+
+use crate::battle::PANEL;
+use crate::battle_view::Panel;
+use crate::contract::{self, Session};
+use crate::layout::screen_tests as shared;
+use crate::layout::{
+    self, Rect, BOX_FILL, BOX_INNER, BOX_OUTER, CELL_FOCUS, CURSOR, CURSOR_SIZE, WIDTH,
+};
+use crate::render::Canvas;
+use crate::sprites::Sprites;
+
+fn session(game: &str, seed: i64) -> Session {
+    contract::load(
+        &shared::host().join("../.."),
+        &shared::host().join("screens"),
+        game,
+        seed,
+    )
+    .expect("the game loads")
+}
+
+/// Wraps the screen's `view` so that it sets `view.skin` on what it returns.
+fn skin_on(session: &Session, skin: &str) {
+    let wrap: Function = session
+        ._lua
+        .load(
+            r#"return function(screen, skin)
+                 local real = screen.view
+                 screen.view = function(s)
+                   local v = real(s)
+                   v.skin = skin
+                   return v
+                 end
+               end"#,
+        )
+        .eval()
+        .expect("wrap parses");
+    wrap.call::<()>((session.screen.clone(), skin.to_string()))
+        .expect("wrap runs");
+}
+
+fn frame(session: &Session, sprites: &Sprites, menu: Option<usize>) -> Canvas {
+    let view = session.view().expect("view");
+    let mut canvas = Canvas::new();
+    canvas.draw(&layout::plan(&view, sprites, None), menu);
+    canvas
+}
+
+fn press(session: &Session, intents: &[&str]) {
+    for intent in intents {
+        session.handle(intent).expect("intent");
+    }
+}
+
+/// Presses A from the title until a fight offers its buttons.
+fn to_buttons(session: &Session) {
+    for _ in 0..40 {
+        let view = session.view().expect("view");
+        if matches!(view.battle.as_ref().map(|b| &b.panel), Some(Panel::Buttons { .. })) {
+            return;
+        }
+        press(session, &["confirm"]);
+    }
+    panic!("no fight menu was reached");
+}
+
+#[test]
+fn without_a_skin_the_plain_view_is_pixel_for_pixel_what_it_was() {
+    let (session, sprites) = (session("chimera_wilds", 2), shared::sprites());
+    let golden =
+        std::fs::read(shared::host().join("tests/golden/step-00.png")).expect("golden frame");
+    assert_eq!(frame(&session, &sprites, None).to_png().expect("png"), golden);
+}
+
+#[test]
+fn the_scrapyard_reference_frame_is_what_the_screen_draws() {
+    let (session, sprites) = (session("chimera_scrapyard", 219), shared::sprites());
+    let golden = std::fs::read(shared::host().join("tests/golden_scrapyard/step-00.png"))
+        .expect("golden frame");
+    assert_eq!(frame(&session, &sprites, None).to_png().expect("png"), golden);
+}
+
+#[test]
+fn an_unknown_skin_is_refused_with_its_name() {
+    let session = session("chimera_wilds", 2);
+    skin_on(&session, "velvet");
+    let error = session.view().err().expect("refused").to_string();
+    assert!(error.contains("velvet"), "{error}");
+}
+
+/// The edges, fill and notched corners of each box are as the pocket look says.
+fn check_box(canvas: &Canvas, area: Rect) {
+    let at = |x: usize, y: usize| canvas.pixels[y * WIDTH + x];
+    let (mx, my) = (area.x + area.w / 2, area.y + area.h / 2);
+    assert_eq!(at(mx, area.y), BOX_OUTER, "top edge of {area:?}");
+    assert_eq!(at(mx, area.y + area.h - 1), BOX_OUTER, "bottom edge of {area:?}");
+    assert_eq!(at(area.x, my), BOX_OUTER, "left edge of {area:?}");
+    assert_eq!(at(area.x + area.w - 1, my), BOX_OUTER, "right edge of {area:?}");
+    assert_eq!(at(mx, area.y + 2), BOX_INNER, "inner top of {area:?}");
+    assert_eq!(at(mx, area.y + area.h - 3), BOX_INNER, "inner bottom of {area:?}");
+    assert_eq!(at(area.x + 2, my), BOX_INNER, "inner left of {area:?}");
+    assert_eq!(at(area.x + area.w - 3, my), BOX_INNER, "inner right of {area:?}");
+    assert_eq!(at(mx, my), BOX_FILL, "fill of {area:?}");
+    for (dx, dy) in [(0, 0), (3, 0), (0, 3), (3, 3)] {
+        for (cx, cy) in [(dx, dy), (area.w - 4 + dx, dy), (dx, area.h - 4 + dy)] {
+            let pixel = at(area.x + cx, area.y + cy);
+            assert!(
+                ![BOX_OUTER, BOX_INNER, BOX_FILL].contains(&pixel),
+                "notch of {area:?} at {cx},{cy}"
+            );
+        }
+    }
+}
+
+/// The bounds of the cursor's pixels, or nothing.
+fn cursor_at(canvas: &Canvas) -> Option<(usize, usize, usize, usize)> {
+    let mut found = None;
+    for (i, pixel) in canvas.pixels.iter().enumerate() {
+        if *pixel != CURSOR {
+            continue;
+        }
+        let (x, y) = (i % WIDTH, i / WIDTH);
+        let bounds = found.get_or_insert((x, y, x, y));
+        bounds.0 = bounds.0.min(x);
+        bounds.1 = bounds.1.min(y);
+        bounds.2 = bounds.2.max(x);
+        bounds.3 = bounds.3.max(y);
+    }
+    found
+}
+
+#[test]
+fn pocket_boxes_the_panel_and_marks_the_focus() {
+    let sprites = shared::sprites();
+    let scrap = session("chimera_scrapyard", 219);
+    skin_on(&scrap, "pocket");
+    to_buttons(&scrap);
+    let canvas = frame(&scrap, &sprites, None);
+    check_box(&canvas, PANEL);
+    // One cursor: 16 blocks of 2x2 px, in the first button's row.
+    assert_eq!(canvas.pixels.iter().filter(|p| **p == CURSOR).count(), 64);
+    let (x0, y0, x1, y1) = cursor_at(&canvas).expect("a cursor");
+    assert_eq!((x1 - x0 + 1, y1 - y0 + 1), CURSOR_SIZE);
+    assert!(y0 >= PANEL.y, "cursor at {x0},{y0}");
+
+    press(&scrap, &["focus_down"]);
+    let moved = frame(&scrap, &sprites, None);
+    let after = cursor_at(&moved).expect("a cursor");
+    assert_ne!(after, (x0, y0, x1, y1), "the cursor did not move");
+    assert_eq!(moved.pixels.iter().filter(|p| **p == CURSOR).count(), 64);
+}
+
+/// No text touches a cursor, and every word in a focused cell stays inside it.
+fn check_labels(plan: &layout::Plan, what: &str) {
+    for &(cx, cy) in &plan.cursors {
+        let cursor = Rect::new(cx, cy, CURSOR_SIZE.0, CURSOR_SIZE.1);
+        for text in &plan.texts {
+            assert!(
+                !shared::overlap(cursor, text.rect()),
+                "{what}: {text:?} touches the cursor"
+            );
+        }
+    }
+    for (area, colour) in &plan.fills {
+        if *colour != CELL_FOCUS {
+            continue;
+        }
+        assert_eq!(plan.cursors.len(), 1, "{what}");
+        let (cx, cy) = plan.cursors[0];
+        assert!(cx >= area.x && cx + CURSOR_SIZE.0 <= area.x + area.w, "{what}");
+        assert!(cy >= area.y && cy + CURSOR_SIZE.1 <= area.y + area.h, "{what}");
+        for text in &plan.texts {
+            if shared::overlap(text.rect(), *area) {
+                assert!(shared::inside(text.rect(), *area), "{what}: {text:?} leaves {area:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn the_widest_label_fits_its_cell_without_touching_the_cursor() {
+    let sprites = shared::sprites();
+    let scrap = session("chimera_scrapyard", 219);
+    skin_on(&scrap, "pocket");
+    to_buttons(&scrap);
+    let view = scrap.view().expect("view");
+    check_labels(&layout::plan(&view, &sprites, None), "menu");
+    // The moves grid, every cell of both pages.
+    press(&scrap, &["confirm"]);
+    for step in ["", "focus_right", "focus_down", "focus_down", "focus_right", "focus_up"] {
+        if !step.is_empty() {
+            press(&scrap, &[step]);
+        }
+        let view = scrap.view().expect("view");
+        check_labels(&layout::plan(&view, &sprites, None), &format!("grid {step}"));
+    }
+    // The plain view's actions, widest first.
+    let wilds = session("chimera_wilds", 2);
+    skin_on(&wilds, "pocket");
+    let view = wilds.view().expect("view");
+    check_labels(&layout::plan(&view, &sprites, None), "plain actions");
+    press(&wilds, &["focus_down"]);
+    let view = wilds.view().expect("view");
+    check_labels(&layout::plan(&view, &sprites, None), "plain actions 2");
+}
+
+/// Writes one pocket-skinned frame of each kind of screen for the visual check,
+/// to `out/review/skin/`.
+#[test]
+#[ignore = "writes the review frames: cargo test review -- --ignored"]
+fn review_skin_frames() {
+    let sprites = shared::sprites();
+    let dir = shared::host().join("out/review/skin");
+    if dir.exists() {
+        std::fs::remove_dir_all(&dir).expect("old frames removed");
+    }
+    std::fs::create_dir_all(&dir).expect("folder");
+    let save = |name: &str, session: &Session, menu: Option<usize>| {
+        let png = frame(session, &sprites, menu).to_png().expect("png");
+        std::fs::write(dir.join(format!("{name}.png")), png).expect("frame written");
+    };
+
+    // A title-like plain view: the empty record screen, with its notice.
+    let wilds = session("chimera_wilds", 2);
+    skin_on(&wilds, "pocket");
+    save("01-plain-title", &wilds, None);
+    // A turn played: figure, result and boxed actions.
+    press(&wilds, &["confirm"]);
+    save("02-plain-figure", &wilds, None);
+
+    let scrap = session("chimera_scrapyard", 219);
+    skin_on(&scrap, "pocket");
+    to_buttons(&scrap);
+    save("03-battle-buttons", &scrap, None);
+    press(&scrap, &["confirm"]);
+    save("04-battle-grid", &scrap, None);
+    press(&scrap, &["confirm", "confirm"]);
+    save("05-battle-dialogue", &scrap, None);
+    press(&scrap, &["focus_right", "focus_left"]);
+    save("06-quit-menu", &scrap, Some(0));
+}

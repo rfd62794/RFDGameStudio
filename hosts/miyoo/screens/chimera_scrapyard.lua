@@ -1556,7 +1556,7 @@ local function title_view(s)
   }
 end
 
-function screen.view(s)
+local function plain_view(s)
   if s.mode == "title" then return title_view(s) end
   if s.inspect then return inspect_view(s) end
   local message, panel = MESSAGES[s.mode](s)
@@ -1579,6 +1579,12 @@ function screen.view(s)
       panel = panel,
     },
   }
+end
+
+function screen.view(s)
+  local view = plain_view(s)
+  view.skin = "pocket"
+  return view
 end
 
 return screen

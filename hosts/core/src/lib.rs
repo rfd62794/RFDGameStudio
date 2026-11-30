@@ -16,3 +16,6 @@ pub mod render;
 pub mod runner;
 pub mod sprites;
 pub mod turn;
+
+#[cfg(test)]
+mod skin_tests;

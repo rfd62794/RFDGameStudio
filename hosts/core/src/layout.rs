@@ -15,7 +15,7 @@
 //! layout file says where each part's line ends and how high its name sits.
 
 use crate::battle;
-use crate::contract::{Verdict, View};
+use crate::contract::{Skin, Verdict, View};
 use crate::sprites::{Art, Sprites, Tag};
 
 pub const WIDTH: usize = 640;
@@ -58,6 +58,18 @@ pub const FOCUS: u32 = 0xFFB9_3A32;
 pub const BUTTON: u32 = 0xFF27_3541;
 pub const WIN: u32 = 0xFF2E_7D32;
 pub const LOSS: u32 = 0xFF9E_2B25;
+
+/// The pocket skin's colours: a box's fill, its outer and inner edges, the
+/// focused cell and the cursor beside its label.
+pub const BOX_FILL: u32 = 0xFF1B_2A6B;
+pub const BOX_OUTER: u32 = 0xFFE8_ECEF;
+pub const BOX_INNER: u32 = 0xFF5C_7CFA;
+pub const CELL_FOCUS: u32 = 0xFF2C_46A8;
+pub const CURSOR: u32 = 0xFFE0_3131;
+/// The cursor's size: a right-pointing triangle of 2x2 blocks.
+pub const CURSOR_SIZE: (usize, usize) = (8, 14);
+/// How far a box's edges reach in: the 2 px outer edge and the 2 px inner one.
+pub const BOX_EDGE: usize = 4;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Rect {
@@ -119,13 +131,40 @@ pub enum Mark {
 pub struct Plan<'a> {
     /// Flat areas, painted first, in order.
     pub fills: Vec<(Rect, u32)>,
+    /// Pocket boxes, whose fill goes under the fills and whose edges go over.
+    pub boxes: Vec<Rect>,
+    /// A pocket cursor's top-left pixel, beside the focused label.
+    pub cursors: Vec<(usize, usize)>,
     pub texts: Vec<Text>,
     pub leaders: Vec<Leader>,
     pub figures: Vec<Staged<'a>>,
+    /// The look this plan is drawn in.
+    pub skin: Skin,
 }
 
 fn width_of(text: &str, scale: usize) -> usize {
     text.chars().count() * GLYPH * scale
+}
+
+/// What a pocket box on `area` leaves for what it holds.
+pub fn inside_of(area: Rect) -> Rect {
+    Rect::new(
+        area.x + BOX_EDGE,
+        area.y + BOX_EDGE,
+        area.w.saturating_sub(2 * BOX_EDGE),
+        area.h.saturating_sub(2 * BOX_EDGE),
+    )
+}
+
+/// The part of `a` that is inside `b`.
+pub fn intersect(a: Rect, b: Rect) -> Rect {
+    let (x, y) = (a.x.max(b.x), a.y.max(b.y));
+    Rect::new(
+        x,
+        y,
+        (a.x + a.w).min(b.x + b.w).saturating_sub(x),
+        (a.y + a.h).min(b.y + b.h).saturating_sub(y),
+    )
 }
 
 /// The largest scale at which `text` fits `width`; if none does, as much of it
@@ -207,6 +246,27 @@ impl Plan<'_> {
         self.text(x, y, scale, colour, text);
     }
 
+    /// Text in the middle of `area`, also small enough for its height.
+    pub fn inside(&mut self, area: Rect, colour: u32, text: &str) {
+        let (text, scale) = fit(text, area.w);
+        let scale = scale.min((area.h / GLYPH).max(1));
+        let text: String = text.chars().take(area.w / (GLYPH * scale)).collect();
+        let x = area.x + (area.w - width_of(&text, scale)) / 2;
+        let y = area.y + area.h.saturating_sub(GLYPH * scale) / 2;
+        self.text(x, y, scale, colour, text);
+    }
+
+    /// Puts the pocket cursor at the left inside edge of `at` (inside the box
+    /// that holds `label`), on `label`'s line, and returns what is left of
+    /// `label` beside it.
+    pub fn cursor_left_of(&mut self, at: Rect, label: Rect) -> Rect {
+        let x = at.x + 2;
+        let y = label.y + label.h.saturating_sub(CURSOR_SIZE.1) / 2;
+        self.cursors.push((x, y));
+        let left = x + CURSOR_SIZE.0 + 2;
+        Rect::new(left, label.y, (label.x + label.w).saturating_sub(left), label.h)
+    }
+
     fn title_bar(&mut self, title: &str, status: &str) {
         self.fills.push((TITLE_BAR, BAR));
         let usable = TITLE_BAR.w - 2 * BAR_PADDING;
@@ -269,9 +329,21 @@ impl Plan<'_> {
         for (i, label) in shown {
             let x = ACTION_ROW.x + (i - first) * (width + MARGIN);
             let button = Rect::new(x, ACTION_ROW.y, width, ACTION_ROW.h);
-            let colour = if focus == i + 1 { FOCUS } else { BUTTON };
-            self.fills.push((button, colour));
-            self.centred(button, TEXT, label);
+            if self.skin == Skin::Pocket {
+                self.boxes.push(button);
+                let inner = inside_of(button);
+                let label_at = if focus == i + 1 {
+                    self.fills.push((inner, CELL_FOCUS));
+                    self.cursor_left_of(inner, inner)
+                } else {
+                    inner
+                };
+                self.inside(label_at, TEXT, label);
+            } else {
+                let colour = if focus == i + 1 { FOCUS } else { BUTTON };
+                self.fills.push((button, colour));
+                self.centred(button, TEXT, label);
+            }
         }
     }
 }
@@ -280,9 +352,12 @@ impl Plan<'_> {
 /// while it is still appearing; the result waits until it is whole.
 pub fn plan<'a>(view: &View, sprites: &'a Sprites, shown: Option<usize>) -> Plan<'a> {
     if let Some(sides) = &view.battle {
-        return battle::plan(sides, sprites);
+        return battle::plan(sides, sprites, view.skin);
     }
-    let mut plan = Plan::default();
+    let mut plan = Plan {
+        skin: view.skin,
+        ..Plan::default()
+    };
     plan.title_bar(&view.title, &view.status);
 
     if let Some(figure) = &view.figure {
@@ -302,7 +377,21 @@ pub fn plan<'a>(view: &View, sprites: &'a Sprites, shown: Option<usize>) -> Plan
         plan.figures.push(Staged { at, art, mark: None });
     }
     if let Some(notice) = &view.notice {
-        plan.centred(STAGE, DIM, notice);
+        if view.skin == Skin::Pocket {
+            // A box sized to the text, with at least 12 px of padding, in STAGE.
+            let (text, scale) = fit(notice, STAGE.w - 24);
+            let (w, h) = (width_of(&text, scale) + 24, GLYPH * scale + 24);
+            let area = Rect::new(
+                STAGE.x + (STAGE.w - w) / 2,
+                STAGE.y + (STAGE.h - h) / 2,
+                w,
+                h,
+            );
+            plan.boxes.push(area);
+            plan.inside(inside_of(area), DIM, &text);
+        } else {
+            plan.centred(STAGE, DIM, notice);
+        }
     }
     if let Some(result) = view.result.as_ref().filter(|_| shown.is_none()) {
         let colour = match result.verdict {
