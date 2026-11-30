@@ -51,12 +51,21 @@ class Screen:
         table = self.lua.table_from
         self.state = self.screen.new(table(files.data, recursive=True), table(files.ui, recursive=True))
         if at == "fight":
-            # Play, then the first ladder.
+            # Play, then the first ladder, then past what is said as it opens.
             self.press("confirm", "confirm")
+            self.hear()
 
     @property
     def mode(self):
         return self.run("return s.mode")
+
+    def hear(self):
+        """Presses past what is being said; the lines."""
+        said = []
+        while self.mode == "talk":
+            said.append(self.message)
+            self.press("confirm")
+        return said
 
     def tick(self, most=1000):
         """What the host does while no button is pressed: ticks while asked to."""
@@ -79,7 +88,7 @@ class Screen:
         """Wins the fight in hand and reads to its end."""
         self.run("s.run.foe.core = 1; s.run.player.core = 9999; s.run.player.core_max = 9999")
         for _ in range(500):
-            if self.mode not in ("menu", "list", "targets", "events"):
+            if self.mode not in ("talk", "menu", "list", "targets", "events"):
                 return
             self.press("confirm")
         raise AssertionError(f"never won: {self.mode}")
@@ -165,7 +174,7 @@ def test_the_first_fight_of_a_ladder_opens_on_the_menu(s):
     view = s.view()
     assert view.battle.message == "What will you do?"
     assert view.battle.mine.core.text == "CORE 100/100"
-    assert view.battle.theirs.owner == "Fight 1 of 4"
+    assert view.battle.theirs.owner == "Wobble 1/4"
     assert len(view.battle.theirs.pips) == 6
     assert s.run("return s.run.phase") == "fight"
 
@@ -219,7 +228,9 @@ def test_keeping_your_part_goes_on_to_the_next_fight(s):
     assert (s.mode, s.message) == ("camp", "Fight 1 of 4 won!")
     s.run("s.cursor = 1")
     s.press("confirm")
-    assert s.view().battle.theirs.owner == "Fight 2 of 4"
+    assert s.view().battle.theirs.owner == "Clank 2/4"
+    (hello,) = s.hear()
+    assert hello in _pool("rust_yard", 2, "hello", "Clank")
     assert s.message == "What will you do?"
 
 
@@ -334,7 +345,9 @@ def test_the_end_says_the_turn_limit_and_names_no_skill_you_cannot_pick(s):
     said = s.tell(
         "{ { type = 'fight_over', result = 'won', reason = 'turn_limit', turn = 60, unlocked = { 'reboot' } } }"
     )
-    assert said == ["Time is up. YOU WIN!"]
+    assert said[0] == "Time is up. YOU WIN!"
+    assert said[1] in _pool("rust_yard", 1, "beaten", "Wobble")
+    assert said[2:] == [STORIES["rust_yard"]["after"][1][1]]
 
 
 def test_a_real_last_hit_wins_and_offers_a_part(s):
@@ -346,7 +359,8 @@ def test_a_real_last_hit_wins_and_offers_a_part(s):
         said = s.read_events()
         if s.run("return s.run.phase") == "won":
             break
-    assert said[-1] == "YOU WIN!"
+    assert said[-3] == "YOU WIN!"
+    assert said[-2] in _pool("rust_yard", 1, "beaten", "Wobble")
     assert s.message == "YOU WIN! Take a part?"
 
 
@@ -390,7 +404,7 @@ def test_a_refusal_is_said_once_and_keeps_the_run(s):
 
 
 def test_the_screen_version_moved_with_its_state(s):
-    assert s.screen.version == 4
+    assert s.screen.version == 5
 
 
 # ---- playback: the picture follows the words --------------------------------------
@@ -552,7 +566,7 @@ def test_pseudo_random_play_never_fails_and_reaches_every_screen():
             reached.add(mode(screen.state))
             _check(screen, f"seed {seed} step {step} {intent}")
     assert {
-        "title", "howto", "ladders", "menu", "list", "targets", "events", "salvage", "equip",
+        "title", "howto", "ladders", "talk", "menu", "list", "targets", "events", "salvage", "equip",
         "camp", "fix", "swap", "lost",
     } <= reached
 
@@ -597,7 +611,7 @@ def test_the_ladder_list_shows_three_ladders_and_the_rules_risk():
     assert [c.title for c in cells] == ["Rust Yard", "Cold Storage", "Slag Row", "How to play"]
     assert [c.detail for c in cells[:3]] == ["4 fights, ...", "7 fights, ...", "10 fights, ..."]
     assert s.message == "Checking boss... 0%  A: go"
-    assert s.view().battle.theirs.owner == "Rust Yard boss"
+    assert s.view().battle.theirs.owner == "BOSS Junk Queen"
     s.run("s.before = s.run")
     s.press("tick")
     assert s.message.startswith("Checking boss... ") and s.view().tick
@@ -621,6 +635,8 @@ def test_only_the_ladder_list_asks_for_time():
     s.press("cancel")
     assert s.view().tick
     s.press("confirm")
+    assert s.mode == "talk" and not s.view().tick
+    s.hear()
     assert s.mode == "menu" and not s.view().tick
     s.press("tick")
     assert s.mode == "menu" and s.run("return s.cursor") == 1
@@ -630,7 +646,7 @@ def test_a_ladder_can_be_climbed_before_its_risk_is_known():
     s = Screen(at="title")
     s.press("confirm", "focus_down", "confirm")
     assert s.run("return s.run.ladder.zone_id") == "slag_row"
-    assert s.view().battle.theirs.owner == "Fight 1 of 10"
+    assert s.view().battle.theirs.owner == "Kettle 1/10"
 
 
 def test_parts_without_a_picture_borrow_one_and_keep_their_name():
@@ -686,9 +702,12 @@ def test_a_lost_fight_offers_try_again_first_and_meets_the_same_foes():
     assert s.message == "Good try! You got to fight 1."
     fights = s.run("return s.run.fight_no")
     s.press("confirm")
+    # The opponent says hello again; the story's opening is not repeated.
+    (hello,) = s.hear()
+    assert hello in _pool("rust_yard", 1, "hello", "Wobble")
     assert s.mode == "menu"
     assert list(s.view().battle.theirs.figure.names.values()) == first
-    assert s.view().battle.theirs.owner == "Fight 1 of 4"
+    assert s.view().battle.theirs.owner == "Wobble 1/4"
     # The dice go on: the same buttons need not give the same fight.
     assert s.run("return s.run.fight_no") == fights + 1
     assert s.run("return s.run.player.parts.head.health == s.run.player.parts.head.max_health")
@@ -702,7 +721,7 @@ def test_try_again_gives_back_the_robot_that_began_the_ladder():
     s.press("confirm")
     s.lose()
     s.press("confirm")
-    assert s.view().battle.theirs.owner == "Fight 1 of 4"
+    assert s.view().battle.theirs.owner == "Wobble 1/4"
     assert s.run("return s.run.player.parts.head.health == s.run.player.parts.head.max_health")
     assert s.run("return #(s.run.bag.items or {})") == 0
 
@@ -771,7 +790,7 @@ def test_with_nothing_to_mend_go_is_highlighted_and_refusals_are_said():
     s = _camp(spare=False)
     assert list(s.view().battle.panel["items"].values()) == ["Go!", "Fix", "Swap"]
     assert s.view().battle.panel.focus == 1
-    assert s.view().battle.theirs.owner == "Next: Fight 2 of 4"
+    assert s.view().battle.theirs.owner == "Next: Clank"
     s.press("focus_right", "confirm")
     assert s.message == "No spare parts yet."
     assert s.view().battle.panel.focus == 1
@@ -841,6 +860,7 @@ def _climb_to_the_end(s):
         s.press("confirm")
         _check(s, "climb")
         if final:
+            s.hear()
             return
     raise AssertionError("no end")
 
@@ -889,3 +909,236 @@ def test_a_move_of_a_broken_part_says_broken_and_is_not_highlighted(s):
     assert (head.enabled, head.note, head.detail) == (False, "", "BROKEN (HEAD)")
     s.press("confirm")
     assert (s.mode, s.message) == ("list", "That part is broken.")
+
+
+# ---- opponents, their lines and the ladder stories ------------------------------------
+
+# Each rung's name, theme, whether it belongs to the ladder's story, and own lines.
+FOES = {
+    'rust_yard': [
+        ('Wobble', 'scrap', True,
+         "I'm new here too. Be nice!", 'Oof. Take a part, I have spares.', 'I won? I WON!'),
+        ('Clank', 'scrap', True,
+         'CLANK! That means hello.', 'Clank... that means bye.', 'CLANK! That means yay!'),
+        ('Zip', 'quicksilver', True,
+         'Blink and you miss me!', 'Too slow? Me? No way...', 'Zip! All done!'),
+        ('Junk Queen', 'scrap', True,
+         'My yard, my rules. Come on!', 'You earned the yard, friend.', 'Come back stronger, friend.'),
+    ],
+    'cold_storage': [
+        ('Shiver', 'ice', True,
+         'B-b-brr. Hi there!', "Now I'm c-c-cold AND sad.", 'I warmed up!'),
+        ('Snowplow', 'ice', True,
+         'Beep beep! Coming through!', 'Stuck again. Push me later.', 'All clear!'),
+        ('Skater Sue', 'quicksilver', True,
+         'Watch my spin!', 'Wheee... crash.', 'Ten out of ten!'),
+        ('Icebox', 'ice', False,
+         "Shut the door! It's cold.", 'My door fell off!', 'Chill. Try again.'),
+        ('Mitten', 'ice', True,
+         'I only punch softly. Mostly.', 'You can keep the mitten.', 'Soft punch wins!'),
+        ('Zip', 'quicksilver', False,
+         'Me again! Faster now!', "Okay, you're quick too.", 'Still the fastest!'),
+        ('Frost Giant', 'ice', True,
+         'None climb past me. Try.', 'Warm hands. Go on up.', 'Rest. The cold will keep.'),
+    ],
+    'slag_row': [
+        ('Kettle', 'forge', True,
+         "I'm about to boil!", 'Pffft. All out of steam.', 'Tea time!'),
+        ('Bellows', 'forge', True,
+         'HUFF. PUFF. HELLO.', 'Out... of... puff.', 'HUFF! Hooray!'),
+        ('Tongs', 'forge', True,
+         'Got any parts? Gimme!', 'You pinched the pincher!', 'Mine now!'),
+        ('Skillet', 'forge', False,
+         'Hot pan, coming through!', "I'm toast.", 'Sizzle!'),
+        ('Zip', 'quicksilver', False,
+         'Last race. Ready?', 'You win the race!', 'Zoom zoom!'),
+        ('Sparkler', 'forge', False,
+         "Ooh, shiny! Let's play!", 'Fizz... pop. Bye!', 'Sparkles for me!'),
+        ('Anvil', 'forge', True,
+         'I never move. You will.', 'Huh. I moved.', 'Told you.'),
+        ('Old Ladle', 'forge', True,
+         'Slow down, young one.', "Well. You didn't slow down.", 'Slow wins today.'),
+        ('Twin Coals', 'forge', False,
+         'We are one bot. Twice!', 'We both give up. Twice!', 'Double win!'),
+        ('One-Eye Smith', 'forge', True,
+         'One eye is plenty.', 'Well struck. The forge is yours.', 'Back to the fire with you!'),
+    ],
+}
+# Each theme's other names and shared lines.
+THEMES = {
+    'scrap': {
+        'names': ['Sprocket', 'Rattles', 'Hubcap', 'Springy', 'Old Hinge'],
+        'hello': ['Fresh from the junk pile!', "Mind the rust. It's mine.", 'I rattle, therefore I am.', 'Dibs on your shiny bits!', 'Squeak! Oil me later.', 'I found a friend! Fight me!'],
+        'beaten': ['There goes my best bolt.', 'I was held with tape anyway.', 'Sweep me up gently.', 'Good bonk. Very good bonk.', "I'll rebuild by Tuesday.", 'Keep it. It never fit me.'],
+        'wins': ['Scrap wins! Who knew?', 'My tape held!', 'Rattle rattle, hooray!', "Don't cry. Come again!", 'Luck AND rust.', "I'm telling the whole pile."],
+    },
+    'ice': {
+        'names': ['Sleety Pete', 'Frostbite Fran', 'Brrnard', 'Flake', 'Igloo Hugo'],
+        'hello': ["Wipe your feet. It's slippy.", 'Brr-ing it on!', 'My nose is an icicle.', 'Cool to meet you.', "I've been waiting. Brr.", "Careful, I'm freshly frozen."],
+        'beaten': ["I'm all melty now.", 'That warmed my gears.', 'Slid right into that one.', 'Put me back in the freezer.', "You're hot stuff. Ouch.", 'Snow fair!'],
+        'wins': ['Stay frosty, friend.', 'Ice work, me!', 'Chilled you out!', 'Defrost and try again.', 'Cold hands, happy heart.', 'Slippery win!'],
+    },
+    'forge': {
+        'names': ['Poker', 'Ember Ed', 'Clinker', 'Molten Molly', 'Rivet'],
+        'hello': ['Hot hot hot! Hello!', 'Mind the sparks!', 'I was hammered into shape.', 'Toasty day for a bonk.', 'Stoke the fire! Fight!', 'I smell clean parts.'],
+        'beaten': ['You doused my spark.', 'Bent, not broken. Mostly.', 'Back to the anvil for me.', 'That was a mighty clang.', 'My coals need a nap.', 'Well forged, friend.'],
+        'wins': ['Forged in victory!', 'Sizzling!', 'The anvil sings for me.', 'Too hot to handle!', 'Cool off and come back.', "Clang! That's the winner."],
+    },
+    'quicksilver': {
+        'names': ['Dash', 'Parcel', 'Whoosh'],
+        'hello': ['Message for you: FIGHT!', 'Done yet? We just started.', 'I ran here. All of here.', 'Fast hello! Bye hello!'],
+        'beaten': ['Delivery failed.', 'I tripped on my own speed.', 'Sign here: you won.', 'Slow clap. Very fast.'],
+        'wins': ['Express win!', 'Lapped you!', 'First class bonk.', 'Next day: also me.'],
+    },
+}
+# Each ladder's story: (who, line) at each moment.
+STORIES = {
+    'rust_yard': {
+        'start': ('Wobble', 'My golden bolt is gone!'),
+        'after': {1: ('Wobble', 'Clank saw it. Ask nicely.'), 2: ('Clank', 'CLANK! Queen took it. CLANK!'), 3: ('Zip', 'She keeps it on her crown.')},
+        'before': {4: ('Junk Queen', 'This? It was lying about.')},
+        'done': ('Wobble', "My bolt! You're my hero."),
+    },
+    'cold_storage': {
+        'start': ('Shiver', 'I saw a warm light up there.'),
+        'after': {2: ('Snowplow', 'I tried to plow to it. Stuck.'), 4: ('Sue', 'The Giant sits right on it.'), 5: ('Mitten', 'He gets cold too, you know.')},
+        'before': {7: ('Frost Giant', 'It is the last warm thing.')},
+        'done': ('Frost Giant', 'Sit by it. There is room.'),
+    },
+    'slag_row': {
+        'start': ('Kettle', 'The big fire is going out!'),
+        'after': {2: ('Bellows', "Huff... can't blow alone."), 4: ('Tongs', 'I took the coal. Sorry!'), 6: ('Anvil', 'The Smith trusts no one.'), 8: ('Old Ladle', 'He is tired, not mean.')},
+        'before': {10: ('One-Eye Smith', 'Show me you can tend it.')},
+        'done': ('Kettle', 'We all take turns now!'),
+    },
+}
+KINDS = ("hello", "beaten", "wins")
+
+
+def _pool(zone, rung, kind, who):
+    """Every line the opponent of a rung may say, standing there as `who`."""
+    name, theme, _, *own = FOES[zone][rung - 1]
+    mine = [own[KINDS.index(kind)]] if who == name else []
+    return mine + THEMES[theme][kind]
+
+
+def test_every_name_and_line_fits_its_box():
+    assert {zone: len(rows) for zone, rows in FOES.items()} == {
+        "rust_yard": 4, "cold_storage": 7, "slag_row": 10}
+    lines = [line for rows in FOES.values() for row in rows for line in row[3:]]
+    lines += [line for theme in THEMES.values() for kind in KINDS for line in theme[kind]]
+    for story in STORIES.values():
+        entries = [story["start"], story["done"], *story["after"].values(), *story["before"].values()]
+        lines += [line for _, line in entries]
+        assert all(len(f"- {who}") <= WIDEST for who, _ in entries)
+    assert len(lines) > 100 and all(len(line) <= 36 for line in lines)
+    for rows in FOES.values():
+        for rung, (name, theme, keep, *_) in enumerate(rows, 1):
+            for who in [name] if keep else [name, *THEMES[theme]["names"]]:
+                assert len(f"{who} {rung}/{len(rows)}") <= 19, who
+        assert len(f"BOSS {rows[-1][0]}") <= 19
+
+
+def _roster(s, zone):
+    names = []
+    s.run(f"s.run.ladder = nil")
+    for rung in range(1, len(FOES[zone]) + 1):
+        s.run(f"""s.run.ladder = {{ zone_id = '{zone}', rung = {rung}, rungs = {len(FOES[zone])} }}
+                 s.mode = 'menu'""")
+        names.append(s.view().battle.theirs.owner.rsplit(" ", 1)[0])
+    return names
+
+
+def test_story_characters_keep_their_rungs_and_others_vary_by_run():
+    seen = {}
+    for seed in range(1, 41):
+        s = Screen("lua54", seed)
+        for zone, rows in FOES.items():
+            names = _roster(s, zone)
+            assert len(set(names)) == len(names), names
+            assert names == _roster(s, zone), "the same all run"
+            for rung, (name, (own, theme, keep, *_)) in enumerate(zip(names, rows), 1):
+                if keep:
+                    assert name == own
+                else:
+                    assert name in [own, *THEMES[theme]["names"]]
+                seen.setdefault((zone, rung), set()).add(name)
+    for (zone, rung), names in seen.items():
+        assert (len(names) == 1) == FOES[zone][rung - 1][2], (zone, rung, names)
+
+
+@pytest.mark.parametrize("pick, zone", list(enumerate(["rust_yard", "cold_storage", "slag_row"], 1)))
+@pytest.mark.parametrize("seed", [3, 11])
+def test_each_ladder_tells_its_story_once_and_its_opponents_speak(pick, zone, seed):
+    s = Screen("lua54", seed, at="title")
+    s.press("confirm")
+    s.run(f"s.pick = {pick}")
+    s.press("confirm")
+    story, rows = STORIES[zone], FOES[zone]
+    last = {}
+
+    def pooled(rung, kind, who, line):
+        assert line in _pool(zone, rung, kind, who), (rung, kind, who, line)
+        assert line != last.get(kind), "the same line twice in a row"
+        last[kind] = line
+
+    def opening(rung, first):
+        owner = s.view().battle.theirs.owner
+        who = owner.rsplit(" ", 1)[0]
+        assert owner == f"{who} {rung}/{len(rows)}"
+        heard = []
+        while s.mode == "talk":
+            heard.append((s.message, s.lines))
+            _check(s, f"{zone} {rung} talk")
+            # One press each.
+            s.press("confirm")
+        expected = []
+        if first and rung == 1:
+            expected.append(story["start"])
+        if first and rung in story["before"]:
+            expected.append(story["before"][rung])
+        assert [(lines[0], line) for line, lines in heard[:-1]] == [
+            (f"- {w}", line) for w, line in expected]
+        assert heard[-1][1] == [f"- {who}", "Press A"]
+        pooled(rung, "hello", who, heard[-1][0])
+        return who
+
+    def finish(rung):
+        heard = []
+        while s.mode in ("menu", "list", "targets", "events"):
+            s.press("confirm")
+            if s.mode == "events":
+                heard.append(s.message)
+                _check(s, f"{zone} {rung} end")
+        return heard
+
+    for rung in range(1, len(rows) + 1):
+        who = opening(rung, first=True)
+        if rung == 1:
+            s.run("s.run.player.core = 1; s.run.foe.core = 9999; s.run.foe.core_max = 9999")
+            heard = []
+            while s.mode != "lost":
+                s.press("confirm")
+                heard.append(s.message)
+            pooled(rung, "wins", who, [h for h in heard if h in _pool(zone, rung, "wins", who)][-1])
+            s.press("confirm")
+            who = opening(rung, first=False)
+        s.run("s.run.foe.core = 1; s.run.player.core = 9999; s.run.player.core_max = 9999")
+        s.run("for _, p in pairs(s.run.player.parts) do p.health = p.max_health end")
+        heard = finish(rung)
+        if rung in story["after"]:
+            assert heard[-1] == story["after"][rung][1]
+            heard = heard[:-1]
+        pooled(rung, "beaten", who, heard[-1])
+        while s.mode in ("salvage", "equip"):
+            s.press("cancel")
+        s.run("s.cursor = 1")
+        s.press("confirm")
+    assert (s.message, s.lines[0]) == (story["done"][1], f"- {story['done'][0]}")
+    _check(s, f"{zone} done")
+    s.press("confirm")
+    assert s.mode == "cleared"
+    # Climbed again in the same game, the story says nothing twice.
+    s.run(f"s.mode, s.pick = 'ladders', {pick}")
+    s.press("confirm")
+    opening(1, first=False)

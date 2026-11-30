@@ -108,6 +108,7 @@ fn show(session: &Session, mine: &[String], theirs: &[String], phase: &str, heal
                  dress(s.run.player, mine)
                  dress(s.run.foe, theirs)
                  s.run.phase = phase
+                 s.said, s.last = {}, {}
                  s.mode = ({ fight = "menu", won = "salvage", lost = "lost" })[phase]
                  if phase == "won" and #fight_status(s.run).salvageable == 0 then s.mode = "camp" end
                  s.cursor, s.pick, s.inspect, s.queue = 1, 1, nil, {}
@@ -458,6 +459,9 @@ fn a_win_offers_a_part_and_goes_on_to_the_next_rival() {
         );
         assert_eq!(battle.mine.clip.as_deref(), Some("victory"));
         assert_eq!(battle.theirs.clip.as_deref(), Some("faint"));
+        // The beaten opponent has a word, then the ladder's story.
+        press(&session, &["confirm", "confirm"]);
+        assert_eq!(message(&session), "Clank saw it. Ask nicely.");
         press(&session, &["confirm"]);
         assert_eq!(message(&session), "YOU WIN! Take a part?");
         press(&session, &["confirm"]);
@@ -467,7 +471,7 @@ fn a_win_offers_a_part_and_goes_on_to_the_next_rival() {
         tweak(&session, "s.cursor = 1");
         press(&session, &["confirm"]);
         let view = session.view().expect("view");
-        assert_eq!(view.battle.expect("battle").theirs.owner, "Fight 2 of 4");
+        assert_eq!(view.battle.expect("battle").theirs.owner, "Clank 2/4");
     }
 }
 
@@ -478,9 +482,11 @@ fn a_loss_offers_to_try_again() {
     show(&session, ids, ids, "fight", 100);
     tweak(&session, "s.run.player.core = 1; s.run.foe.core = 999; s.run.foe.core_max = 999");
     read_until(&session, 0, "Good try!");
-    press(&session, &["confirm", "confirm"]);
+    // The winner speaks, then Try again, then its hello.
+    press(&session, &["confirm", "confirm", "confirm"]);
     let view = session.view().expect("view");
-    assert_eq!(view.battle.expect("battle").theirs.owner, "Fight 1 of 4");
+    assert_eq!(view.battle.expect("battle").theirs.owner, "Wobble 1/4");
+    only_a(&session, |said| said == "What will you do?");
     assert_eq!(message(&session), "What will you do?");
 }
 
@@ -518,7 +524,11 @@ fn every_screen_between_fights_fits() {
         tweak(&session, &format!("s.pick = {zone}"));
         press(&session, &["confirm"]);
         for rung in 1..=rungs {
-            assert_eq!(message(&session), "What will you do?", "{zone} {rung}");
+            // What is said as the fight opens fits too.
+            while message(&session) != "What will you do?" {
+                at(&format!("talk {zone} {rung}"));
+                press(&session, &["confirm"]);
+            }
             tweak(
                 &session,
                 "s.run.foe.core = 1; s.run.player.core = 999999; s.run.player.core_max = 999999
@@ -544,6 +554,10 @@ fn every_screen_between_fights_fits() {
             tweak(&session, "s.cursor = 1");
             press(&session, &["confirm"]);
             at(&format!("after {zone} {rung}"));
+        }
+        while !["LADDER DONE!", "YOU DID IT!"].contains(&message(&session).as_str()) {
+            at(&format!("story end {zone}"));
+            press(&session, &["confirm"]);
         }
         if zone < 3 {
             assert_eq!(message(&session), "LADDER DONE!");

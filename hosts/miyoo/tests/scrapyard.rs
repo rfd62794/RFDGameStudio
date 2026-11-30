@@ -29,9 +29,9 @@ fn output(seed: u32, script: &str) -> String {
 }
 
 /// The words of the last view after `script`, pressed in the first fight: after
-/// Play and the first ladder.
+/// Play, the first ladder and the two lines said as it opens.
 fn run(script: &str) -> Vec<String> {
-    said(&format!("confirm,confirm,{script}"))
+    said(&format!("confirm,confirm,confirm,confirm,{script}"))
 }
 
 /// The words of the last view after `script`, pressed from the title.
@@ -56,7 +56,7 @@ fn the_game_starts_on_the_title_and_the_ladders_show_their_risk() {
     assert!(has(&title, "Chimera Scrapyard"), "{title:?}");
     let ladders = said("confirm");
     assert!(starts(&ladders, "Boss: you win "), "{ladders:?}");
-    assert!(has(&ladders, "Rust Yard boss"), "{ladders:?}");
+    assert!(has(&ladders, "BOSS Junk Queen"), "{ladders:?}");
     // The headless run waits while the screen works the chances out.
     let rust = ladders.iter().find(|l| l.starts_with("*Rust Yard |")).expect("a ladder");
     assert!(rust.contains('%') && rust.contains("4 fights, "), "{rust}");
@@ -66,11 +66,21 @@ fn the_game_starts_on_the_title_and_the_ladders_show_their_risk() {
 #[test]
 fn a_fight_opens_on_the_menu_with_both_sides() {
     let view = run("");
-    for line in ["YOU", "Fight 1 of 4", "What will you do?", "*Fight", " Skill", " Look"] {
+    for line in ["YOU", "Wobble 1/4", "What will you do?", "*Fight", " Skill", " Look"] {
         assert!(has(&view, line), "{line}: {view:?}");
     }
     assert_eq!(view.iter().filter(|l| l.starts_with("CORE ")).count(), 2);
     assert_eq!(view.iter().filter(|l| l.starts_with("HD ")).count(), 2);
+}
+
+#[test]
+fn the_story_opens_and_the_opponent_says_hello_before_the_first_move() {
+    let start = said("confirm,confirm");
+    for line in ["Wobble 1/4", "My golden bolt is gone!", "- Wobble", "Press A"] {
+        assert!(has(&start, line), "{line}: {start:?}");
+    }
+    let hello = said("confirm,confirm,confirm");
+    assert!(has(&hello, "- Wobble") && !has(&hello, "My golden bolt is gone!"), "{hello:?}");
 }
 
 #[test]
@@ -146,7 +156,7 @@ fn inspect_shows_one_side_and_l_and_r_change_which() {
     assert!(mine.iter().any(|l| l.ends_with(" 30/30")), "{mine:?}");
     assert_eq!(run("select")[0], "YOU");
     for script in ["select,tab_next", "select,tab_prev"] {
-        assert_eq!(run(script)[0], "Fight 1 of 4");
+        assert_eq!(run(script)[0], "Wobble 1/4");
     }
     let closed = run("select,tab_next,select");
     assert!(has(&closed, "What will you do?"), "{closed:?}");
@@ -173,7 +183,7 @@ fn the_scripted_run_wins_refits_and_meets_the_second_foe() {
         .lines()
         .filter_map(|l| l.strip_prefix("view ").map(str::to_string))
         .collect();
-    assert!(has(&view, "Fight 2 of 4"), "{view:?}");
+    assert!(has(&view, "Clank 2/4"), "{view:?}");
     assert!(has(&view, "What will you do?"), "{view:?}");
 }
 

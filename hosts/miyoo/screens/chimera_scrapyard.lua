@@ -54,6 +54,214 @@ local STAND_IN = {
 }
 -- The rules' risk labels in easy words.
 local RISK = { Low = "Easy", Moderate = "OK", High = "Hard", Deadly = "Tough" }
+-- Words only, from here to the end of the stories: the rules know no names.
+-- The opponents of each ladder, rung by rung. `keep` marks a character of the
+-- ladder's story, who is always there under that name.
+local FOES = {
+  rust_yard = {
+    { name = "Wobble", theme = "scrap", keep = true,
+      hello = "I'm new here too. Be nice!",
+      beaten = "Oof. Take a part, I have spares.",
+      wins = "I won? I WON!" },
+    { name = "Clank", theme = "scrap", keep = true,
+      hello = "CLANK! That means hello.",
+      beaten = "Clank... that means bye.",
+      wins = "CLANK! That means yay!" },
+    { name = "Zip", theme = "quicksilver", keep = true,
+      hello = "Blink and you miss me!",
+      beaten = "Too slow? Me? No way...",
+      wins = "Zip! All done!" },
+    { name = "Junk Queen", theme = "scrap", keep = true,
+      hello = "My yard, my rules. Come on!",
+      beaten = "You earned the yard, friend.",
+      wins = "Come back stronger, friend." },
+  },
+  cold_storage = {
+    { name = "Shiver", theme = "ice", keep = true,
+      hello = "B-b-brr. Hi there!",
+      beaten = "Now I'm c-c-cold AND sad.",
+      wins = "I warmed up!" },
+    { name = "Snowplow", theme = "ice", keep = true,
+      hello = "Beep beep! Coming through!",
+      beaten = "Stuck again. Push me later.",
+      wins = "All clear!" },
+    { name = "Skater Sue", theme = "quicksilver", keep = true,
+      hello = "Watch my spin!",
+      beaten = "Wheee... crash.",
+      wins = "Ten out of ten!" },
+    { name = "Icebox", theme = "ice",
+      hello = "Shut the door! It's cold.",
+      beaten = "My door fell off!",
+      wins = "Chill. Try again." },
+    { name = "Mitten", theme = "ice", keep = true,
+      hello = "I only punch softly. Mostly.",
+      beaten = "You can keep the mitten.",
+      wins = "Soft punch wins!" },
+    { name = "Zip", theme = "quicksilver",
+      hello = "Me again! Faster now!",
+      beaten = "Okay, you're quick too.",
+      wins = "Still the fastest!" },
+    { name = "Frost Giant", theme = "ice", keep = true,
+      hello = "None climb past me. Try.",
+      beaten = "Warm hands. Go on up.",
+      wins = "Rest. The cold will keep." },
+  },
+  slag_row = {
+    { name = "Kettle", theme = "forge", keep = true,
+      hello = "I'm about to boil!",
+      beaten = "Pffft. All out of steam.",
+      wins = "Tea time!" },
+    { name = "Bellows", theme = "forge", keep = true,
+      hello = "HUFF. PUFF. HELLO.",
+      beaten = "Out... of... puff.",
+      wins = "HUFF! Hooray!" },
+    { name = "Tongs", theme = "forge", keep = true,
+      hello = "Got any parts? Gimme!",
+      beaten = "You pinched the pincher!",
+      wins = "Mine now!" },
+    { name = "Skillet", theme = "forge",
+      hello = "Hot pan, coming through!",
+      beaten = "I'm toast.",
+      wins = "Sizzle!" },
+    { name = "Zip", theme = "quicksilver",
+      hello = "Last race. Ready?",
+      beaten = "You win the race!",
+      wins = "Zoom zoom!" },
+    { name = "Sparkler", theme = "forge",
+      hello = "Ooh, shiny! Let's play!",
+      beaten = "Fizz... pop. Bye!",
+      wins = "Sparkles for me!" },
+    { name = "Anvil", theme = "forge", keep = true,
+      hello = "I never move. You will.",
+      beaten = "Huh. I moved.",
+      wins = "Told you." },
+    { name = "Old Ladle", theme = "forge", keep = true,
+      hello = "Slow down, young one.",
+      beaten = "Well. You didn't slow down.",
+      wins = "Slow wins today." },
+    { name = "Twin Coals", theme = "forge",
+      hello = "We are one bot. Twice!",
+      beaten = "We both give up. Twice!",
+      wins = "Double win!" },
+    { name = "One-Eye Smith", theme = "forge", keep = true,
+      hello = "One eye is plenty.",
+      beaten = "Well struck. The forge is yours.",
+      wins = "Back to the fire with you!" },
+  },
+}
+-- Each theme's other names, and lines any of its opponents may say.
+local THEMES = {
+  scrap = {
+    names = {
+      "Sprocket", "Rattles", "Hubcap", "Springy", "Old Hinge",
+    },
+    hello = {
+      "Fresh from the junk pile!", "Mind the rust. It's mine.", "I rattle, therefore I am.",
+      "Dibs on your shiny bits!", "Squeak! Oil me later.", "I found a friend! Fight me!",
+    },
+    beaten = {
+      "There goes my best bolt.", "I was held with tape anyway.", "Sweep me up gently.",
+      "Good bonk. Very good bonk.", "I'll rebuild by Tuesday.", "Keep it. It never fit me.",
+    },
+    wins = {
+      "Scrap wins! Who knew?", "My tape held!", "Rattle rattle, hooray!",
+      "Don't cry. Come again!", "Luck AND rust.", "I'm telling the whole pile.",
+    },
+  },
+  ice = {
+    names = {
+      "Sleety Pete", "Frostbite Fran", "Brrnard", "Flake", "Igloo Hugo",
+    },
+    hello = {
+      "Wipe your feet. It's slippy.", "Brr-ing it on!", "My nose is an icicle.",
+      "Cool to meet you.", "I've been waiting. Brr.", "Careful, I'm freshly frozen.",
+    },
+    beaten = {
+      "I'm all melty now.", "That warmed my gears.", "Slid right into that one.",
+      "Put me back in the freezer.", "You're hot stuff. Ouch.", "Snow fair!",
+    },
+    wins = {
+      "Stay frosty, friend.", "Ice work, me!", "Chilled you out!", "Defrost and try again.",
+      "Cold hands, happy heart.", "Slippery win!",
+    },
+  },
+  forge = {
+    names = {
+      "Poker", "Ember Ed", "Clinker", "Molten Molly", "Rivet",
+    },
+    hello = {
+      "Hot hot hot! Hello!", "Mind the sparks!", "I was hammered into shape.",
+      "Toasty day for a bonk.", "Stoke the fire! Fight!", "I smell clean parts.",
+    },
+    beaten = {
+      "You doused my spark.", "Bent, not broken. Mostly.", "Back to the anvil for me.",
+      "That was a mighty clang.", "My coals need a nap.", "Well forged, friend.",
+    },
+    wins = {
+      "Forged in victory!", "Sizzling!", "The anvil sings for me.", "Too hot to handle!",
+      "Cool off and come back.", "Clang! That's the winner.",
+    },
+  },
+  quicksilver = {
+    names = {
+      "Dash", "Parcel", "Whoosh",
+    },
+    hello = {
+      "Message for you: FIGHT!", "Done yet? We just started.", "I ran here. All of here.",
+      "Fast hello! Bye hello!",
+    },
+    beaten = {
+      "Delivery failed.", "I tripped on my own speed.", "Sign here: you won.",
+      "Slow clap. Very fast.",
+    },
+    wins = {
+      "Express win!", "Lapped you!", "First class bonk.", "Next day: also me.",
+    },
+  },
+}
+-- Each ladder's story: { who, line } at its start, after or before a rung, and
+-- when it is done.
+local STORY = {
+  rust_yard = {
+    start = { "Wobble", "My golden bolt is gone!" },
+    after = {
+      [1] = { "Wobble", "Clank saw it. Ask nicely." },
+      [2] = { "Clank", "CLANK! Queen took it. CLANK!" },
+      [3] = { "Zip", "She keeps it on her crown." },
+    },
+    before = {
+      [4] = { "Junk Queen", "This? It was lying about." },
+    },
+    done = { "Wobble", "My bolt! You're my hero." },
+  },
+  cold_storage = {
+    start = { "Shiver", "I saw a warm light up there." },
+    after = {
+      [2] = { "Snowplow", "I tried to plow to it. Stuck." },
+      [4] = { "Sue", "The Giant sits right on it." },
+      [5] = { "Mitten", "He gets cold too, you know." },
+    },
+    before = {
+      [7] = { "Frost Giant", "It is the last warm thing." },
+    },
+    done = { "Frost Giant", "Sit by it. There is room." },
+  },
+  slag_row = {
+    start = { "Kettle", "The big fire is going out!" },
+    after = {
+      [2] = { "Bellows", "Huff... can't blow alone." },
+      [4] = { "Tongs", "I took the coal. Sorry!" },
+      [6] = { "Anvil", "The Smith trusts no one." },
+      [8] = { "Old Ladle", "He is tired, not mean." },
+    },
+    before = {
+      [10] = { "One-Eye Smith", "Show me you can tend it." },
+    },
+    done = { "Kettle", "We all take turns now!" },
+  },
+}
+-- Keeps the line picks of the three kinds apart.
+local KINDS = { hello = 1, beaten = 2, wins = 3 }
 local TITLE_MENU = { "Play", "How to play" }
 local MENU = { "Fight", "Skill", "Look" }
 local LOST_MENU = { "Try again", "Ladders", "New robot" }
@@ -126,6 +334,95 @@ local function cleared_count(s)
   return n
 end
 
+-- A number from the run's seed, for choices that are only words.
+local function drawn(s, salt, count)
+  return lcg_mix(s.run.seed, salt) // 256 % count + 1
+end
+
+-- The names standing on a ladder in this run: a story character keeps its rung,
+-- any other may be another of its theme, the same all run and none twice.
+local function roster(s, zone)
+  local rows = FOES[zone]
+  if not rows then return {} end
+  local number = 0
+  for i, row in ipairs(s.zones) do
+    if row.id == zone then number = i end
+  end
+  local names, taken = {}, {}
+  for _, foe in ipairs(rows) do
+    if foe.keep then taken[foe.name] = true end
+  end
+  for rung, foe in ipairs(rows) do
+    local name = foe.name
+    if not foe.keep then
+      local choices = { foe.name }
+      for _, other in ipairs(THEMES[foe.theme].names) do choices[#choices + 1] = other end
+      local at = drawn(s, number * 100 + rung, #choices)
+      for _ = 1, #choices do
+        if not taken[choices[at]] then break end
+        at = at % #choices + 1
+      end
+      name = choices[at]
+      taken[name] = true
+    end
+    names[rung] = name
+  end
+  return names
+end
+
+-- What the opponent of a rung says: its own line, if it is the one named for the
+-- rung, or one of its theme's, and never the line said last of that kind.
+local function line_of(s, zone, rung, kind)
+  local foe = FOES[zone] and FOES[zone][rung]
+  if not foe then return nil end
+  local who = roster(s, zone)[rung]
+  local pool = {}
+  if who == foe.name then pool[1] = foe[kind] end
+  for _, line in ipairs(THEMES[foe.theme][kind]) do pool[#pool + 1] = line end
+  local at = drawn(s, s.run.fight_no * 8 + KINDS[kind], #pool)
+  if pool[at] == s.last[kind] then at = at % #pool + 1 end
+  s.last[kind] = pool[at]
+  return { line = pool[at], who = who }
+end
+
+-- A story moment of a ladder, the first time it comes in a game.
+local function moment(s, zone, when, rung)
+  local story = STORY[zone]
+  local entry = story and story[when]
+  if entry and rung then entry = entry[rung] end
+  local key = zone .. " " .. when .. " " .. (rung or "")
+  if not entry or s.said[key] then return nil end
+  s.said[key] = true
+  return { who = entry[1], line = entry[2] }
+end
+
+-- Adds whichever of the lines there are to `list`.
+local function add_said(list, ...)
+  for i = 1, select("#", ...) do
+    local said = select(i, ...)
+    if said then list[#list + 1] = said end
+  end
+end
+
+-- Says each of `talk`, one press each, and then goes on to the mode `after`.
+local function say(s, talk, after)
+  if #talk == 0 then
+    s.mode, s.cursor = after, 1
+  else
+    s.mode, s.talk, s.at, s.after = "talk", talk, 1, after
+  end
+end
+
+-- Opens the fight just begun: the story's moment if one is due, then the
+-- opponent's hello.
+local function greet(s)
+  local zone, rung = s.run.ladder.zone_id, s.run.ladder.rung
+  local talk = {}
+  if rung == 1 then add_said(talk, moment(s, zone, "start")) end
+  add_said(talk, moment(s, zone, "before", rung), line_of(s, zone, rung, "hello"))
+  say(s, talk, "menu")
+end
+
 local function new_seed()
   return math.random(1, 1000000000)
 end
@@ -156,6 +453,7 @@ local function climb(s, zone)
   if not change(s, enter_zone(s.run, zone)) then return end
   s.mode, s.cursor, s.queue = "menu", 1, {}
   s.names, s.offer, s.action, s.inspect, s.jobs = {}, nil, nil, nil, {}
+  greet(s)
 end
 
 -- Puts the robot back as it was when it started the ladder it just lost. The
@@ -479,6 +777,17 @@ local function act(s, target)
   for _, event in ipairs(turn.events) do
     local words = WORDS[event.type]
     if words then s.queue[#s.queue + 1] = { line = words(s, event), event = event } end
+    local ladder = event.type == "fight_over" and s.run.ladder
+    if ladder then
+      local zone, rung = ladder.zone_id, ladder.rung
+      local won = event.result == "won"
+      local after = {}
+      add_said(after, line_of(s, zone, rung, won and "beaten" or "wins"),
+        won and moment(s, zone, "after", rung) or nil)
+      for _, said in ipairs(after) do
+        s.queue[#s.queue + 1] = { line = said.line, who = said.who, event = event }
+      end
+    end
   end
   s.at, s.shown = 1, before
   if #s.queue == 0 then
@@ -504,7 +813,7 @@ function handlers.title(s, intent)
     s.cursor = turned(s.cursor, intent, #TITLE_MENU)
   elseif intent == "confirm" then
     if s.cursor == 1 then
-      s.cleared = {}
+      s.cleared, s.said, s.last = {}, {}, {}
       new_robot(s)
     else
       s.mode, s.page, s.back = "howto", 1, "title"
@@ -617,6 +926,13 @@ function handlers.targets(s, intent)
   end
 end
 
+function handlers.talk(s, intent)
+  if intent == "confirm" or intent == "cancel" then
+    s.at = s.at + 1
+    if s.at > #s.talk then s.mode, s.cursor = s.after, 1 end
+  end
+end
+
 function handlers.events(s, intent)
   if intent == "confirm" or intent == "cancel" then
     s.at = s.at + 1
@@ -669,8 +985,11 @@ end
 
 -- What comes after the last fight of a ladder.
 local function ladder_done(s)
-  s.mode = cleared_count(s) == #s.zones and "champion" or "cleared"
+  local after = cleared_count(s) == #s.zones and "champion" or "cleared"
   s.refusal = nil
+  local talk = {}
+  add_said(talk, moment(s, s.run.ladder.zone_id, "done"))
+  say(s, talk, after)
 end
 
 function handlers.camp(s, intent)
@@ -747,12 +1066,12 @@ end
 
 -- A reload in dev mode carries these over when `version` is unchanged; change it
 -- when their meaning, or the shape of the rules' run, changes.
-screen.version = 4
+screen.version = 5
 
 local KEPT = {
   "run", "entry", "cleared", "jobs", "mode", "cursor", "queue", "at", "list", "chosen", "action",
   "aim", "refusal", "offer", "pick", "choice", "hurt", "spend", "spare", "page", "back",
-  "inspect", "names", "shown",
+  "inspect", "names", "shown", "talk", "after", "said", "last",
 }
 
 function screen.restore(s, old)
@@ -775,6 +1094,8 @@ function screen.new(data, ui)
     demo = demo,
     zones = list_zones(demo),
     cleared = {},
+    said = {},
+    last = {},
     jobs = {},
     queue = {},
     names = {},
@@ -785,7 +1106,7 @@ end
 
 -- The modes in which either robot can be looked at closely.
 local LOOKABLE = {
-  menu = true, list = true, targets = true, events = true, salvage = true, equip = true,
+  talk = true, menu = true, list = true, targets = true, events = true, salvage = true, equip = true,
   camp = true, fix = true, swap = true, lost = true, ladders = true,
 }
 
@@ -833,7 +1154,8 @@ local FOUGHT = { events = true, salvage = true, equip = true, lost = true, clear
 
 -- A side stands until the fight is over and its end has been read out.
 local function pose(s, side)
-  if not FOUGHT[s.mode] or s.run.phase == "fight" then return "idle" end
+  local fought = FOUGHT[s.mode] or (s.mode == "talk" and s.after ~= "menu")
+  if not fought or s.run.phase == "fight" then return "idle" end
   local event = current(s)
   if event and event.type ~= "fight_over" then return "idle" end
   local won = (s.run.phase == "won") == (side == "player")
@@ -899,8 +1221,10 @@ local function status_of(creature)
   return status({ player = creature, foe = creature, turn_no = 0 }, "foe")
 end
 
-local function rung_text(rung, rungs)
-  if rung == rungs then return string.format("BOSS %d of %d", rung, rungs) end
+-- Who stands on a rung: the opponent's name and the rung.
+local function rung_text(s, zone, rung, rungs)
+  local who = roster(s, zone)[rung]
+  if who then return string.format("%s %d/%d", who, rung, rungs) end
   return string.format("Fight %d of %d", rung, rungs)
 end
 
@@ -919,17 +1243,21 @@ local function sides(s)
     local zone = s.zones[s.pick] or s.zones[1]
     mine.state = status(s.run, "player")
     theirs.state = status_of(rung_foe(s.run, zone.id, zone.rungs))
-    theirs.owner = zone.name .. " boss"
+    local boss = roster(s, zone.id)[zone.rungs]
+    theirs.owner = boss and ("BOSS " .. boss) or (zone.name .. " boss")
   else
     mine.state, theirs.state = state_of(s, "player"), state_of(s, "foe")
     mine.stance, theirs.stance = pose(s, "player"), pose(s, "foe")
     mine.clip, theirs.clip = clip(current(s), "player"), clip(current(s), "foe")
     local ladder = s.run.ladder
-    theirs.owner = rung_text(ladder.rung, ladder.rungs)
+    theirs.owner = rung_text(s, ladder.zone_id, ladder.rung, ladder.rungs)
     if AHEAD[s.mode] and not ladder.final then
       theirs.state = status_of(rung_foe(s.run, ladder.zone_id, ladder.rung + 1))
-      theirs.owner = "Next: " .. rung_text(ladder.rung + 1, ladder.rungs)
-      if #theirs.owner > 19 then theirs.owner = rung_text(ladder.rung + 1, ladder.rungs) end
+      local ahead = roster(s, ladder.zone_id)[ladder.rung + 1]
+      theirs.owner = ahead and ("Next: " .. ahead) or ""
+      if not ahead or #theirs.owner > 19 then
+        theirs.owner = rung_text(s, ladder.zone_id, ladder.rung + 1, ladder.rungs)
+      end
       theirs.stance = "idle"
     end
   end
@@ -1088,8 +1416,19 @@ end
 
 MESSAGES.targets = aiming
 
+local function speaker(said)
+  return said.who and ("- " .. said.who) or nil
+end
+
+function MESSAGES.talk(s)
+  local said = s.talk[s.at]
+  return said.line, lines(speaker(said), "Press A")
+end
+
 function MESSAGES.events(s)
-  return s.queue[s.at].line, lines(string.format("Press A  (%d of %d)", s.at, #s.queue))
+  local said = s.queue[s.at]
+  return said.line,
+    lines(speaker(said), string.format("Press A  (%d of %d)", s.at, #s.queue))
 end
 
 function MESSAGES.salvage(s)
