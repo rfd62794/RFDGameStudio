@@ -9,12 +9,14 @@ before any merge. This selector only ever errs toward running MORE:
   * docs-only change                           -> no tests (today's skip)
 Pushes to main and merge verification do not call this at all (they run FULL).
 
-stdlib only, no repo-specific knowledge in this file: the repo's layout lives
-in tests/affected_map.json (see docs/AFFECTED_TESTS.md).
+stdlib only; the repo's layout lives in tests/affected_map.json (see
+docs/AFFECTED_TESTS.md). The only convention the file itself knows is the
+directive queue block under docs/directives/ (the `Branch`/`Base branch`
+rows used for own-base resolution).
 
 Usage:
-    python scripts/affected_tests.py                 # merge-base(origin/main)...HEAD
-    python scripts/affected_tests.py --base REV --head REV
+    python scripts/affected_tests.py                 # own base...HEAD (resolve_base)
+    python scripts/affected_tests.py --base REV --head REV [--branch NAME]
     python scripts/affected_tests.py --working-tree  # also uncommitted + untracked
     python scripts/affected_tests.py --diff A B      # git diff --name-only A B
     python scripts/affected_tests.py --stdin         # paths on stdin
@@ -133,9 +135,134 @@ def repo_root() -> Path:
     return Path(git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
 
 
-def changed_files(root: Path, base: Optional[str], head: str, working_tree: bool) -> List[str]:
+def _head_branch(root: Path, head: str) -> Optional[str]:
+    """The branch `head` names, or None (a sha, a remote ref, detached HEAD)."""
+    try:
+        name = git(root, "rev-parse", "--abbrev-ref", head).strip()
+    except RuntimeError:
+        return None
+    if not name or name == "HEAD" or re.fullmatch(r"[0-9a-f]{4,40}", name):
+        return None
+    try:
+        git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{name}")
+    except RuntimeError:
+        return None
+    return name
+
+
+def _tracking_base(root: Path, branch: str) -> Optional[str]:
+    """branch.<name>.merge when it names a remote-side branch (refs/heads/x)."""
+    try:
+        ref = git(root, "config", f"branch.{branch}.merge").strip()
+    except RuntimeError:
+        return None
+    return ref[len("refs/heads/"):] if ref.startswith("refs/heads/") else None
+
+
+def _queue_declared_base(root: Path, branch: str) -> Optional[str]:
+    """The `Base branch` row of the queue block whose `Branch` row is `branch`,
+    read from docs/directives/*.md as they stand at origin/main."""
+    try:
+        hits = git(root, "grep", "-F", "-l", branch, "origin/main", "--", "docs/directives")
+    except RuntimeError:
+        return None
+    for spec in hits.splitlines():
+        rev, _, path = spec.partition(":")
+        if not rev or not path.endswith(".md"):
+            continue
+        try:
+            text = git(root, "show", f"{rev}:{path}")
+        except RuntimeError:
+            continue
+        qm = re.search(r"<!--\s*queue:start\s*-->(.*?)<!--\s*queue:end\s*-->", text, re.S)
+        block = qm.group(1) if qm else text
+        brow = re.search(r"^\|\s*Branch\s*\|\s*(.*?)\s*\|", block, re.M)
+        if not brow or brow.group(1).strip() != branch:
+            continue
+        baserow = re.search(r"^\|\s*Base branch\s*\|\s*(.*?)\s*\|", block, re.M)
+        if baserow:
+            val = baserow.group(1).strip()
+            if val and not val.startswith("-"):
+                return val
+    return None
+
+
+def _candidate_rev(root: Path, name: str) -> Optional[str]:
+    """The fetched rev a candidate base name resolves to, or None."""
+    name = name.strip()
+    tries = (name,) if name.startswith("origin/") or name.startswith("refs/") \
+        else (f"origin/{name}", name)
+    for rev in tries:
+        try:
+            if git(root, "rev-parse", "--verify", "--quiet", rev).strip():
+                return rev
+        except RuntimeError:
+            continue
+    return None
+
+
+def _verified_base(root: Path, head_sha: str, name: str) -> Optional[str]:
+    """The merge-base with a verified candidate: the name resolves to a fetched
+    rev, `git merge-base head rev` succeeds, and the fork point is not head
+    itself (a head == its candidate carries no diff to select on)."""
+    rev = _candidate_rev(root, name)
+    if rev is None:
+        return None
+    try:
+        base = git(root, "merge-base", head_sha, rev).strip()
+    except RuntimeError:
+        return None
+    return base if base and base != head_sha else None
+
+
+def _commit_ts(root: Path, rev: str) -> int:
+    try:
+        return int(git(root, "show", "-s", "--format=%ct", rev).strip())
+    except (RuntimeError, ValueError):
+        return 0
+
+
+def resolve_base(root: Path, head: str, branch: Optional[str] = None) -> str:
+    """The pushed branch's own base: the merge-base with the newest verified
+    candidate — (a) branch.<name>.merge's tracked remote branch, (b) the queue
+    block's `Base branch` row at origin/main, (c) origin/main, always. A tie
+    prefers a declared candidate (a)/(b) over origin/main. Any failure falls
+    back to merge-base with origin/main (today's default)."""
+    if branch is None:
+        branch = _head_branch(root, head)
+    candidates: List[Tuple[str, bool]] = []
+    if branch:
+        for name in (_tracking_base(root, branch), _queue_declared_base(root, branch)):
+            if name and name not in [n for n, _ in candidates]:
+                candidates.append((name, True))
+    candidates.append(("origin/main", False))
+    try:
+        head_sha = git(root, "rev-parse", "--verify", head).strip()
+    except RuntimeError:
+        head_sha = head
+    best: Optional[Tuple[int, bool, str]] = None
+    for name, declared in candidates:
+        try:
+            base = _verified_base(root, head_sha, name)
+        except Exception:
+            continue
+        if base is None:
+            continue
+        key = (_commit_ts(root, base), declared)
+        if best is None or key > (best[0], best[1]):
+            best = (key[0], key[1], base)
+    if best is not None:
+        return best[2]
+    return git(root, "merge-base", head, "origin/main").strip()
+
+
+def changed_files(root: Path, base: Optional[str], head: str, working_tree: bool,
+                  branch: Optional[str] = None) -> List[str]:
     if base is None:
-        base = git(root, "merge-base", head, "origin/main").strip()
+        try:
+            base = resolve_base(root, head, branch)
+        except Exception:
+            base = git(root, "merge-base", head, "origin/main").strip()
     files = set(git(root, "diff", "--name-only", "--no-renames", f"{base}...{head}").splitlines())
     if working_tree:
         files |= set(git(root, "diff", "--name-only", "--no-renames", "HEAD").splitlines())
@@ -587,8 +714,10 @@ def render(res: Result, explain: bool) -> str:
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--base", help="base rev (default: merge-base with origin/main)")
+    ap.add_argument("--base", help="base rev (default: the branch's own resolved base)")
     ap.add_argument("--head", default="HEAD")
+    ap.add_argument("--branch", help="pushed branch name for base resolution"
+                    " (default: derived from --head)")
     ap.add_argument("--working-tree", action="store_true", help="also include uncommitted + untracked files")
     ap.add_argument("--diff", nargs=2, metavar=("A", "B"), help="use `git diff --name-only A B`")
     ap.add_argument("--stdin", action="store_true", help="read changed paths from stdin")
@@ -604,7 +733,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         elif a.diff:
             files = sorted(norm(x) for x in git(root, "diff", "--name-only", "--no-renames", *a.diff).splitlines() if x.strip())
         else:
-            files = changed_files(root, a.base, a.head, a.working_tree)
+            files = changed_files(root, a.base, a.head, a.working_tree, a.branch)
         cfg, problem = load_map(root, a.map)
         res = select(root, files, cfg, problem, a.full)
     except Exception as e:  # never silently less: callers treat 1 as FULL

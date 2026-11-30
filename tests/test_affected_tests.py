@@ -333,6 +333,128 @@ def test_per_game_vite_config_is_full_and_scanners_configured():
     assert cfg["game_always_tests"]
 
 
+# ---- own-base resolution ----------------------------------------------------
+
+QUEUE_MD = """# x
+<!-- queue:start -->
+## Queue
+| Field | Value |
+|---|---|
+| Branch | directive/queue-demo |
+| Base branch | integration/demo |
+<!-- queue:end -->
+"""
+
+
+def _git(repo, *args):
+    r = subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True)
+    assert r.returncode == 0, (args, r.stderr)
+    return r.stdout.strip()
+
+
+def _write(repo, rel, body):
+    p = repo / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(body, encoding="utf-8")
+
+
+def _commit(repo, msg):
+    _git(repo, "add", "-A")
+    _git(repo, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", msg)
+
+
+@pytest.fixture()
+def branched(tmp_path):
+    """main -> integration/demo -> feature/x: the scrapyard-dialogue case in
+    miniature. origin/* refs are written with update-ref (no network); feature/x
+    tracks the integration ref via branch.<name>.merge; a queue block on main
+    declares the same base for a directive/* branch."""
+    repo = tmp_path
+    for rel, body in FILES.items():
+        _write(repo, rel, body)
+    _write(repo, "docs/directives/queue_demo.md", QUEUE_MD)
+    _git(repo, "init", "-q")
+    _commit(repo, "main")
+    _git(repo, "branch", "-M", "main")
+    _git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    _git(repo, "checkout", "-qb", "integration/demo")
+    _write(repo, "games/integ/logic.lua", "-- integration work\n")
+    _commit(repo, "integration")
+    _git(repo, "update-ref", "refs/remotes/origin/integration/demo", "HEAD")
+    _git(repo, "checkout", "-qb", "feature/x")
+    _write(repo, "games/integ/feature.lua", "-- feature work\n")
+    _commit(repo, "feature")
+    _git(repo, "config", "branch.feature/x.remote", "origin")
+    _git(repo, "config", "branch.feature/x.merge", "refs/heads/integration/demo")
+    return repo
+
+
+def test_tracked_merge_ref_resolves_the_own_base(branched):
+    integ_tip = _git(branched, "rev-parse", "origin/integration/demo")
+    assert at.resolve_base(branched, "feature/x", "feature/x") == integ_tip
+    # the dialogue case: 3 files against the integration base, not 50 against main
+    assert at.changed_files(branched, None, "feature/x", False) == ["games/integ/feature.lua"]
+    wide = at.changed_files(branched, _git(branched, "merge-base", "feature/x", "origin/main"),
+                            "feature/x", False)
+    assert "games/integ/logic.lua" in wide  # against main the whole chain shows
+
+
+def test_head_branch_is_used_when_no_branch_is_passed(branched):
+    assert at.resolve_base(branched, "feature/x") == \
+        _git(branched, "rev-parse", "origin/integration/demo")
+    # HEAD on the branch resolves the same way without a --branch hint
+    assert at.changed_files(branched, None, "HEAD", False) == ["games/integ/feature.lua"]
+
+
+def test_queue_block_base_branch_is_honoured_for_a_directive_branch(branched):
+    _git(branched, "checkout", "-qb", "directive/queue-demo", "origin/integration/demo")
+    _write(branched, "games/integ/queued.lua", "-- queued work\n")
+    _commit(branched, "queued")
+    # no branch.*.merge config: the queue block on origin/main declares the base
+    assert at.resolve_base(branched, "directive/queue-demo", "directive/queue-demo") == \
+        _git(branched, "rev-parse", "origin/integration/demo")
+    assert at.changed_files(branched, None, "directive/queue-demo", False) == \
+        ["games/integ/queued.lua"]
+
+
+def test_unresolvable_and_self_candidates_fall_back_to_main(branched):
+    _git(branched, "config", "branch.feature/x.merge", "refs/heads/does-not-exist")
+    wide = at.changed_files(branched, None, "feature/x", False)
+    assert "games/integ/logic.lua" in wide  # fell back to the main merge-base
+    # a candidate whose merge-base IS head is not a fork point: excluded too
+    _git(branched, "update-ref", "refs/remotes/origin/feature/x", "feature/x")
+    _git(branched, "config", "branch.feature/x.merge", "refs/heads/feature/x")
+    wide = at.changed_files(branched, None, "feature/x", False)
+    assert "games/integ/logic.lua" in wide
+
+
+def test_explicit_base_still_wins(branched):
+    main_base = _git(branched, "merge-base", "feature/x", "origin/main")
+    files = at.changed_files(branched, main_base, "feature/x", False)
+    assert "games/integ/logic.lua" in files  # resolution skipped: diff vs main
+
+
+def test_save_fixture_rows_select_the_named_pytest_files(repo):
+    cfg, problem = at.load_map(REPO, None)
+    assert problem is None
+    rows = [r for r in cfg["rows"] if r["match"] == "tests/fixtures/save/**"]
+    assert len(rows) == 1
+    _add(repo, {
+        "tests/fixtures/save/scrapyard/record/v1.save": "frozen\n",
+        "tests/fixtures/save/scrapyard/run/v1.save": "frozen\n",
+        "tests/test_chimera_scrapyard_record.py": "pass\n",
+        "tests/test_framework_core.py": "pass\n",
+        "tests/test_miyoo_scrapyard_screen.py": "pass\n",
+    })
+    for fixture in ("tests/fixtures/save/scrapyard/record/v1.save",
+                    "tests/fixtures/save/scrapyard/run/v1.save"):
+        r = run(repo, [fixture], extra={"rows": rows})
+        assert r.mode == "selective"
+        assert r.pytest == {"tests/test_chimera_scrapyard_record.py",
+                            "tests/test_framework_core.py",
+                            "tests/test_miyoo_scrapyard_screen.py"}, fixture
+
+
 def test_renames_count_both_paths(tmp_path):
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     subprocess.run(["git", "config", "user.email", "t@t"], cwd=tmp_path, check=True)

@@ -6,8 +6,28 @@ here ever runs fewer tests than it should: when it is unsure, it runs everything
 
 ## How it works
 
-`scripts/affected_tests.py` looks at the files your branch changed
-(`git diff` from where it left `origin/main`) and picks tests:
+`scripts/affected_tests.py` looks at the files your branch changed and picks
+tests. The diff runs from where your branch left **its own base**, resolved in
+this order — not always `origin/main`:
+
+1. `branch.<name>.merge` — the remote branch your branch tracks (e.g.
+   `data/scrapyard-dialogue` tracking `refs/heads/integration/scrapyard-demo`).
+2. The `Base branch` row of the queue block under `docs/directives/` at
+   `origin/main` whose `Branch` row is the pushed branch.
+3. `origin/main`, always a candidate.
+
+A candidate **verifies** when it resolves to a fetched rev (`origin/<name>` or
+the name itself), `git merge-base` with it succeeds, and the fork point is not
+the head itself. Among verified candidates the selector takes the one whose
+merge-base is **newest** — the closest fork point, the tightest honest diff.
+On a tie a declared candidate (1 or 2) beats `origin/main`. Any resolution
+error falls back to `merge-base` with `origin/main`. `--base` and `--diff`
+skip resolution entirely, and a selector failure still makes `check.ps1`
+run FULL — never less.
+
+`scripts/check.ps1 -Affected` passes the pushed branch's name
+(`-AffectedBranch`, fed by `.githooks/pre-push`) so candidates 1 and 2 can
+resolve. Then it picks tests:
 
 - A changed test file runs itself.
 - A changed Python module runs every test that imports it, directly or through
@@ -39,6 +59,7 @@ Failures work as before: any non-zero exit blocks the push, 0 failed, no new ski
     python scripts/affected_tests.py --json         # machine output
     python scripts/affected_tests.py --working-tree # include uncommitted files
     python scripts/affected_tests.py --diff A B     # any two revisions
+    python scripts/affected_tests.py --branch NAME  # resolve base as branch NAME
 
 Exit codes: 0 selective, 10 full, 20 nothing to run, 1 error (treated as full).
 
