@@ -10,7 +10,7 @@ lua_files:
 
 systems:
   - id: run
-    description: "Run setup, foe generation, skill loadout, part management (salvage and equip) and the build budget"
+    description: "Run setup, foe generation, skill loadout, part management (salvage, equip and swap), the bag and found-parts record, and the build budget"
     functions:
       - new_run
       - generate_foe
@@ -18,6 +18,10 @@ systems:
       - set_skills
       - salvage
       - equip
+      - swap
+      - list_bag
+      - compare
+      - found_parts
       - build_cost
       - check_build
   - id: fight

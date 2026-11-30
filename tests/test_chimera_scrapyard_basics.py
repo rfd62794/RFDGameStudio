@@ -73,7 +73,12 @@ def _invalid(res, action):
 
 
 def _basic_of(part_id):
-    return f"{part_id}_basic"
+    """The derived Basic id: <part>_<lowercase basic name> (rq-3: no doubled
+    ``_basic`` on the four starter parts)."""
+    cls = PART_DATA[part_id]["slot"]
+    if cls not in ("head", "chest"):
+        cls = cls[-3:]
+    return f"{part_id}_{BASICS['names'][cls].lower()}"
 
 
 def _expected_basic(part_id):
@@ -93,7 +98,8 @@ def test_basics_block_is_data() -> None:
     assert 1 <= b["power_pct"] < 100
     assert b["weak"]["power"] > 0 and b["weak"]["accuracy"] > 0
     assert set(b["names"]) == {"head", "chest", "arm", "leg"}
-    assert all(isinstance(n, str) and n for n in b["names"].values())
+    # single-word names keep the derived move ids clean (<part>_<name>)
+    assert all(isinstance(n, str) and n.isalpha() for n in b["names"].values())
     # basic ids never collide with move, skill or ram ids
     taken = {m["id"] for m in DATA["moves"]}
     taken |= {s["id"] for s in DATA["skills"]} | {DATA["battle"]["ram"]["id"]}
