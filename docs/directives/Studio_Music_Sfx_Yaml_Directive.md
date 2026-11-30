@@ -85,12 +85,14 @@ whether generated-TS equality test passes, anything not met.
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
-| Branch | - |
+| Branch | directive/rfdgamestudio-studio-music-sfx-yaml-directive |
 | Base branch | feat/studio-music |
+| Base commit | 297a11eabd1b5566b04654b45a60ebb1b7ba2420 |
 
 **Status log**
 - 2026-11-29 23:34 · devin-overseer (delegated) · none → Queued — new directive landed on main 3579d24d; owner-approved via laptop mail #822733 (Robert verbatim sfx/music->YAML); base feat/studio-music@297a11ea per laptop; hosts/+Scrapyard screen frozen tonight (#822727) - directive forbids both; under delegate.envelope
 - 2026-11-29 23:35 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base feat/studio-music@297a11ea carries studio/music/* and ts/src/engine/shared/sfx/*; neither exists on main yet (music PR #308 pending merge). Same false-positive class as the rules-queue directive.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
+- 2026-11-29 23:35 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-studio-music-sfx-yaml-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8NBSE8PAV57EN49YCYD7NPT
 <!-- queue:end -->
