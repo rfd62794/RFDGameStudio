@@ -1,7 +1,7 @@
 """The Miyoo battle screen for Chimera Scrapyard, run on the real rules.
 
 The engine source, the rules and the screen script share one Lua state, as
-hosts/miyoo/src/contract.rs loads them.
+hosts/core/src/contract.rs loads them.
 """
 
 import importlib
