@@ -395,11 +395,12 @@ compares.
 
 | Field | Value |
 |---|---|
-| Status | Draft |
+| Status | Queued |
 | Assigned to | - |
 | Branch | - |
 | Base branch | - |
 
 **Status log**
 - 2026-11-30 13:23 · devin-overseer (delegated) · none → Draft — under delegate.envelope
+- 2026-11-30 13:24 · devin-overseer (delegated) · Draft → Queued — Queued per Robert #827701 + #828166: DSL first runner (matcher+signals from tutorial.lua, vocabulary, when/then level-0 shape, conformance cases; Chimera Scrapyard tutorial seed). Base integration/scrapyard-demo. APPROVAL HELD until the Scrapyard chain and narrow-testing slice 1 clear per 'slowly'/queue order #828729 - do not approve early.; under delegate.envelope
 <!-- queue:end -->
