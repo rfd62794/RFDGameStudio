@@ -153,7 +153,7 @@ NOT required: run-v1 stat blocks (v2 concern, comment only); gallery `???` pixel
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-save-and-continue-directive |
 | Base branch | docs/scrapyard-save |
@@ -169,4 +169,5 @@ NOT required: run-v1 stat blocks (v2 concern, comment only); gallery `???` pixel
 - 2026-11-30 01:39 · devin · In progress → Review — [origin] spent: devin 77 min est. n/a
 - 2026-11-30 02:12 · devin-overseer (delegated) · Review → Blocked — CHANGES-NEEDED from independent data-loss review of 99ee19e9: (1) write_save lacks fsync before rename - power loss on FAT32 SD can tear the save; (2) checksum-valid but incomplete run save can crash Continue - check_run too shallow vs view derefs; (3) unreadable save silently skipped vs spec's say-once+.bad; (4) newer-version detected by substring match. Findings written into the directive on docs/scrapyard-save@36261dd0 + main@8b25f9e4; cycling for fix run; under delegate.envelope
 - 2026-11-30 02:12 · devin-overseer (delegated) · Blocked → Queued — requeue for fix run: review findings appended to directive (docs/scrapyard-save@36261dd0); agent continues on directive/rfdgamestudio-scrapyard-save-and-continue-directive @99ee19e9, fixes findings 1-4, re-verifies, re-reports; under delegate.requeue
+- 2026-11-30 02:12 · devin-overseer (delegated) · Queued → Approved — under delegate.band-normal, delegate.rate-limit
 <!-- queue:end -->
