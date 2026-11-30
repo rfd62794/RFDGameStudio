@@ -74,6 +74,12 @@ def hertz(note: str) -> float:
     return 440.0 * 2 ** ((step + 12 * (int(octave) - 4)) / 12)
 
 
+def _number(value: Any, what: str) -> None:
+    """Refuses anything but a finite int/float - a string parses, then crashes the render."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        raise SongError(f"{what} must be a finite number, got {value!r}")
+
+
 def parse(data: Any) -> Song:
     """Checks song data and returns it as a :class:`Song`."""
     if not isinstance(data, dict):
@@ -94,22 +100,35 @@ def parse(data: Any) -> Song:
             lines=lines,
             score=score,
         )
-    except (KeyError, TypeError, AttributeError, ValueError) as error:
+    except (KeyError, TypeError, AttributeError, ValueError, OverflowError) as error:
         raise SongError(f"song data is incomplete or misshapen: {error}") from error
+    if not (math.isfinite(song.beat) and math.isfinite(song.beats)):
+        raise SongError("beat_seconds and length_beats must be finite")
     if song.rate <= 0 or song.beat <= 0 or song.beats <= 0 or not 0 < song.level <= 32767:
         raise SongError("rate, beat_seconds and length_beats are positive; level is 1 to 32767")
     for name, voice in voices.items():
         if voice.wave not in WAVES:
             raise SongError(f"voice {name!r}: unknown wave {voice.wave!r}")
+        _number(voice.volume, f"voice {name!r} volume")
+        _number(voice.wobble, f"voice {name!r} wobble")
+        if not isinstance(voice.ring, bool):
+            raise SongError(f"voice {name!r}: ring is true or false")
     for part in score:
+        _number(part.at, "score 'at'")
+        if part.at < 0:
+            raise SongError(f"score 'at' is a beat position, not negative: {part.at!r}")
+        if not isinstance(part.voice, str) or not isinstance(part.line, str):
+            raise SongError(f"score names a voice and a line: {part!r}")
+        if part.when is not None and not isinstance(part.when, str):
+            raise SongError(f"score 'when' names a player: {part.when!r}")
         if part.voice not in voices:
             raise SongError(f"score: unknown voice {part.voice!r}")
         if part.line not in lines:
             raise SongError(f"score: unknown line {part.line!r}")
     for name, notes in lines.items():
         for note, length in notes:
-            if length <= 0:
-                raise SongError(f"line {name!r}: a note needs a positive length")
+            if not math.isfinite(length) or length <= 0:
+                raise SongError(f"line {name!r}: a note needs a positive finite length")
     for part in score:
         if voices[part.voice].wave != "noise":
             for note, _ in lines[part.line]:
@@ -119,7 +138,15 @@ def parse(data: Any) -> Song:
 
 
 def load(path: Path | str) -> Song:
-    return parse(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise SongError(f"cannot read song file {path}: {error}") from error
+    try:
+        data = yaml.safe_load(text)
+    except yaml.YAMLError as error:
+        raise SongError(f"song file {path} is not valid YAML: {error}") from error
+    return parse(data)
 
 
 def _wave_at(kind: str, phase: float) -> float:

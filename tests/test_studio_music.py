@@ -76,13 +76,37 @@ def test_notes_have_their_pitch():
         ({"score": [{"at": 0, "line": "a", "voice": "nobody"}]}, "nobody"),
         ({"score": [{"at": 0, "line": "missing", "voice": "low"}]}, "missing"),
         ({"lines": {"a": [["H2", 1]]}, "score": [{"at": 0, "line": "a", "voice": "low"}]}, "H2"),
-        ({"lines": {"a": [["A3", 0]]}, "score": []}, "positive length"),
+        ({"lines": {"a": [["A3", 0]]}, "score": []}, "positive finite"),
+        ({"lines": {"a": [["A3", float("nan")]]}, "score": []}, "positive finite"),
         ({"length_beats": 0}, "positive"),
+        ({"beat_seconds": float("nan")}, "finite"),
+        ({"beat_seconds": float("inf")}, "finite"),
+        ({"rate": 1e999}, "misshapen"),
+        ({"score": [{"at": -1, "line": "a", "voice": "low"}]}, "not negative"),
+        ({"score": [{"at": "soon", "line": "a", "voice": "low"}]}, "finite number"),
+        ({"score": [{"at": float("nan"), "line": "a", "voice": "low"}]}, "finite number"),
+        ({"score": [{"at": 0, "line": "a", "voice": "low", "when": 5}]}, "names a player"),
+        ({"score": [{"at": 0, "line": "a", "voice": ["low"]}]}, "voice and a line"),
+        ({"voices": {"low": {"wave": "triangle", "volume": "loud"}}, "score": []}, "finite number"),
+        ({"voices": {"low": {"wave": "triangle", "volume": 0.3, "ring": "yes"}}, "score": []}, "true or false"),
     ],
 )
 def test_bad_song_data_is_refused_by_name(changes, words):
     with pytest.raises(SongError, match=words):
         parse(tiny(**changes))
+
+
+def test_load_refuses_unreadable_and_malformed_files(tmp_path):
+    with pytest.raises(SongError, match="cannot read"):
+        load(tmp_path / "missing.yaml")
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("voices: [unclosed", encoding="utf-8")
+    with pytest.raises(SongError, match="not valid YAML"):
+        load(bad)
+    binary = tmp_path / "bin.yaml"
+    binary.write_bytes(b"\xff\xfe\x00")
+    with pytest.raises(SongError, match="cannot read"):
+        load(binary)
 
 
 def test_the_command_writes_a_wav_and_refuses_an_unknown_player(tmp_path, capsys):
