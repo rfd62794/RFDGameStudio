@@ -331,12 +331,12 @@ After the fix-run: mail the new head; re-review is short. Keep everything else a
 
 | Field | Value |
 |---|---|
-| Status | In progress |
+| Status | Review |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-rules-queue-directive |
 | Base branch | integration/scrapyard-demo |
 | Base commit | a509c0480b65fd39249b4b7d24c0846a9d1d0b61 |
-| Head commit | 8dcb87bd3f4879ebad0c3495eb1f88746647bb37 |
+| Head commit | 7c93a7f494f784f1c5bd7be89e244fa947ed0706 |
 | Head remote | rfd62794/rfdgamestudio |
 
 **Status log**
@@ -384,4 +384,5 @@ After the fix-run: mail the new head; re-review is short. Keep everything else a
 - 2026-11-30 09:15 · dispatcher · In progress → Approved — dispatch rolled back: flow hard-stopped (stage provision)
 - 2026-11-30 09:20 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8PD8N1KFAXDT6M1C0TXR74H
 - 2026-11-30 09:38 · dispatcher · launched pid=24236; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
+- 2026-11-30 12:48 · devin · In progress → Review — rq-2b-signature-tuning @7c93a7f4 pushed. Flat +10 power on all 15 wave-1 brand signature strikes in data.yaml (largest uniform bump the labels allow): median turns 15.0 -> 13.0 (10-12 unreachable - rust_yard Low wall at +11); win7 90/70/50 -> 79/66/39 labels hold Low/Mod/High, baseline fixture deliberately re-recorded; content.lua regenerated; scrap moves pinned untouched. ALSO fixed a pre-existing shipped-data violation exposed by the pre-push full suite: Quicksilver 6-tier declared power_pct 15 + accuracy 9 measured 17.6% real gain over the 15% owner cap - lowered power_pct to 7 (14.6%/19.6%, verified PASS on pristine-data comparison). Tests: full suite 1485 passed 0 failed + vitest 2994 passed; new tests/test_chimera_scrapyard_signature_tuning.py (5 tests) pins scrap signatures, tuned strike powers, seeded brand-body fights, cross-runtime parity; ceiling test passed; test_scrapyard_balance.py started once in background. [origin] spent: devin 610 min est. n/a
 <!-- queue:end -->

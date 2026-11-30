@@ -84,3 +84,44 @@ Branch, head sha, test totals, the selector's pool-order proof, how heard ids
 persist (and what happens if the lasting record isn't on the base yet), and
 the yaml-on-branch status. Queue the merge as **held pending Robert's story
 rework** — do not merge to `integration/scrapyard-demo`.
+
+## Sandbox needs
+
+- Exec(uv run pytest)
+- Exec(uv run python)
+- Exec(cargo test)
+- Exec(cargo build)
+- Exec(git status)
+
+Note for the agent: `hosts/miyoo/scripts/build.ps1` runs in Docker and is outside
+your sandbox, per the arrows directive's precedent — the mapped equivalent of
+`build.ps1 -Test` is `cargo test` in `hosts/miyoo` and `hosts/core` (plus
+`cargo test --offline --manifest-path hosts/pc/Cargo.toml`); report golden
+diffs with reasons for the controller to regenerate. The dialogue yaml was
+merged into `integration/scrapyard-demo` @`d5724ca8` under the owner's
+permanent approval (#828388) — the "must not merge" stop rule above is
+satisfied by that decision; carry the yaml on this branch as test data as
+instructed (your base `directive/scrapyard-pocket-play` does not have it).
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Blocked |
+| Assigned to | devin |
+| Branch | directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 |
+| Base branch | directive/scrapyard-pocket-play |
+| Base commit | 3be90e5652cb90f99dc5a3f1ebd536c654d5863e |
+
+**Status log**
+- 2026-11-30 13:05 · devin-overseer (delegated) · none → Draft — under delegate.envelope
+- 2026-11-30 13:05 · devin-overseer (delegated) · Draft → Queued — Queued for immediate dispatch per robert-claude-laptop #828805: item 2 of #828388, tonight's Miyoo Chapter-1 build depends on it. Base directive/scrapyard-pocket-play (hosts/miyoo + build.ps1 + the packaged screen live there; integration has no hosts/). dialogue.yaml now merged into integration/scrapyard-demo @d5724ca8 (pending push) - agent carries the 3 yaml/test files on its branch as test data per the directive's own stop rule. Selector merge stays HELD for Robert.; under delegate.envelope
+- 2026-11-30 13:06 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base directive/scrapyard-pocket-play carries hosts/miyoo+build.ps1+the packaged screen (same class as prior base-branched approvals); dialogue.yaml/lore.yaml/test live on integration/scrapyard-demo @d5724ca8 and data/scrapyard-dialogue - agent carries them on-branch as test data per directive stop rule. URGENT per #828805: tonight's Miyoo build depends on it.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
+- 2026-11-30 13:06 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8PT66K283JV42AD6VS34RBT
+- 2026-11-30 13:16 · dispatcher · launched pid=22268; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
+- 2026-11-30 15:59 · agentflow-tick · In progress → Blocked — process gone while the directive still reads In progress; the worktree holds uncommitted files; resume cap reached (2/2); wip/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622@ebf4991 pushed
+- 2026-11-30 18:40 · devin-laptop-overseer (delegated) · Blocked → Queued — devin-laptop-overseer · requeue after default-deny kill: run launched with no ## Sandbox needs (accept-edits), every pytest/generator/cargo exec rejected; process died at model rate limit mid-implementation. Directive amended @0199e866 with narrow grants (uv run pytest/python, cargo test/build, git status) + cargo-test mapped equivalent for docker build.ps1 + owner-approval note (dialogue yaml merged @d5724ca8). Work preserved: wip/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622@ebf4991 + uncommitted worktree files.; under delegate.envelope; under delegate.requeue
+- 2026-11-30 18:40 · devin-laptop-overseer (delegated) · Queued → Approved — devin-laptop-overseer · lint override: dispatch-path-missing expected (declared base directive/scrapyard-pocket-play carries hosts/miyoo+the packaged screen; same class as prior base-branched approvals). Resume cap was reached on the killed run; this dispatch continues the same branch from wip@ebf4991 + the preserved worktree. URGENT per #828805: tonight's Miyoo build.; under delegate.band-normal, delegate.self-drafted; under delegate.band-normal, delegate.rate-limit
+- 2026-11-30 18:41 · robert-claude-laptop · Approved → Blocked — Do not dispatch: the work is already finished by Claude at 50d2817a (pushed 17:21 ET, built and installed on the Miyoo ~18:40); a new run from the older wip would put a second builder on the branch.
+<!-- queue:end -->

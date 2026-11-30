@@ -67,6 +67,41 @@ on pushes to `main`, `-MergeCheck`, `-Full`, `CHECK_FULL=1`, and whenever the se
 - Report: files changed, the resolution order as implemented, test counts, and the fixture-consumer
   finding for `run/v1.save`.
 
+## Findings — fix-run (independent review of `11d55a8b`)
+
+1. **`_candidate_rev` accepts an unpushed local branch as a fetched base (fail-open).**
+   `scripts/affected_tests.py` tries `origin/{name}` then bare `name`; a local
+   `integration/...` branch that was never pushed (or is ahead of its remote)
+   can supply a base that excludes real changes → under-testing. Restrict the
+   fallback to remote-tracking revs only (require the configured remote's ref;
+   never a bare local name). Relatedly, `_tracking_base` reads
+   `branch.<name>.merge` but ignores `branch.<name>.remote` — a branch tracking
+   `upstream/x` gets resolved against `origin/x`. Honour the configured remote.
+   Add tests: a misleading local branch of the same name; a non-origin remote.
+2. **The queue-resolution test does not isolate candidate (b).**
+   `tests/test_affected_tests.py` creates `directive/queue-demo` via
+   `checkout -qb ... origin/integration/demo`; with `branch.autoSetupMerge`
+   (default true) that installs upstream tracking, so candidate (a) can supply
+   the same base — the test passes even if queue parsing is broken. Use
+   `checkout --no-track` (or unset `branch.*.merge` and assert it is absent)
+   before calling `resolve_base`.
+3. **"Newest merge-base" is commit timestamp, not ancestry — and declared
+   bases should win over `origin/main`.** The slice's point is "the branch's
+   own pushed/verified base when it has one"; weighing `_commit_ts` ahead of
+   `declared` lets main's merge-base beat a declared base whenever its
+   timestamp is newer, which can under-select. Make the policy explicit:
+   verified declared candidates (a)/(b) preferred over `origin/main`; pick the
+   newest verified candidate within a class; keep fail-closed FULL. Add
+   deterministic tests (newer main vs older declared base, newer declared
+   base, timestamp inversion, declared/main tie).
+
+Verified by the reviewer/controller: the `tests/fixtures/save/**` map row names
+real consumers — `test_chimera_scrapyard_record.py` (integration) reads
+`record/v1-v3.save` + `run/v1.save`; `test_miyoo_scrapyard_screen.py`
+(pocket-play / save-and-continue bases) reads `run/v1.save`;
+`test_framework_core.py` is the save-framework test (names it defensively —
+erring wide is the fail-safe direction). 62 selector tests pass at head.
+
 ## Sandbox needs
 
 - Exec(uv run pytest)
@@ -83,10 +118,18 @@ on pushes to `main`, `-MergeCheck`, `-Full`, `CHECK_FULL=1`, and whenever the se
 | Branch | directive/rfdgamestudio-affected-tests-own-base-and-fixtu-b566de |
 | Base branch | main |
 | Base commit | 908a1ce2f68cab9dbc67ca7e8e5a764e92038e92 |
+| Head commit | 11d55a8b6cdc630cb27da856b96d598168d99730 |
+| Head remote | rfd62794/rfdgamestudio |
 
 **Status log**
 - 2026-11-30 12:38 · devin-overseer (delegated) · none → Draft — Narrow-testing slice 1 per Robert #826903: own-base affected selection + save-fixture map rows. Base main.; under delegate.envelope
 - 2026-11-30 12:38 · devin-overseer (delegated) · Draft → Queued — Queued per Robert #826903 narrow-testing slice 1 (start when memory allows). Base main.; under delegate.envelope
 - 2026-11-30 12:39 · devin-overseer (delegated) · Queued → Approved — lint override: cited-path warnings expected: tests/test_chimera_scrapyard_record.py and the v2/v3 save fixtures live on integration/scrapyard-demo, not main - the directive names them as consumers to verify, which is the point of the map-row work; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 - 2026-11-30 12:39 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-affected-tests-own-base-and-fixtu-b566de; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8PRMWKG4Y0T4S8W2TSADFPJ
+- 2026-11-30 12:49 · dispatcher · launched pid=27668; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-affected-tests-own-base-and-fixtu-b566de; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (3 declared need(s); 1 external))
+- 2026-11-30 13:18 · devin · In progress → Review — Head 11d55a8b on directive/rfdgamestudio-affected-tests-own-base-and-fixtu-b566de (pushed; pre-push ran FULL - changed files are all full triggers). Own-base resolution implemented in affected_tests.py::resolve_base: candidates (a) branch.<name>.merge tracked remote branch, (b) queue-block Base branch row matching the pushed branch read from docs/directives/*.md at origin/main, (c) origin/main always; a candidate verifies when it resolves to a fetched rev AND merge-base succeeds AND is not head itself; newest merge-base wins, declared candidates beat origin/main on ties; any error falls back to merge-base origin/main; --base/--diff/--stdin bypass resolution. New --branch flag; pre-push passes the pushed branch name through new check.ps1 -AffectedBranch -> --branch. Hook's own file collection deliberately left on remote_sha/merge-base-origin/main (it only decides docs-only skip + stage scoping; wider errs toward more) - documented in hook comment. Map row tests/fixtures/save/** -> test_chimera_scrapyard_record.py + test_framework_core.py + test_miyoo_scrapyard_screen.py. Fixture-consumer finding: on integration/scrapyard-demo, test_chimera_scrapyard_record.py reads record/v1+v2+v3.save; NO pytest file on that branch reads run/v1.save - its real consumer is test_miyoo_scrapyard_screen.py's frozen-samples walk (FIXTURES/kind glob) which lives on the save-and-continue / docs-scrapyard-save base, so it is named in the row for when it lands. Caveat found while provoking the real case: in this clone, data/scrapyard-dialogue tracks refs/heads/data/scrapyard-dialogue (itself), not refs/heads/integration/scrapyard-demo as the directive's example assumed - so on this clone candidate (a) self-excludes (merge-base == head) and the branch falls back to origin/main unless a queue block or changed tracking config names the integration base; verified mechanism works by running --head origin/data/scrapyard-dialogue --branch integration/scrapyard-demo: selector diffed the integration base and listed exactly the 3 dialogue-branch files (dialogue.yaml, lore.yaml, test_chimera_scrapyard_dialogue.py). Tests: tests/test_affected_tests.py 62 passed (7 new own-base/rows tests incl. fixture-repo reproduction of the 3-not-50 case), +hook_scope+framework_core 131 total; push full suite: 1197 pytest passed 12 skipped, 2987+16 vitest passed. Refused command during run (probe only, worked around by design): git config --get branch.data/scrapyard-dialogue.merge. [origin] spent: devin 29 min est. n/a
+- 2026-11-30 18:43 · devin-laptop-overseer (delegated) · Review → Blocked — devin-laptop-overseer · CHANGES-NEEDED @11d55a8b (independent review): 3 findings written into the directive's Findings section on main - (1) _candidate_rev local-branch fallback is fail-open/under-testing + branch.<name>.remote ignored; (2) queue test does not isolate candidate (b) under autoSetupMerge; (3) timestamp-first ordering lets origin/main beat a declared base - declared must win. Map row verified: record.py+miyoo screen are real fixture consumers. 62 selector tests pass.; under delegate.envelope; under delegate.envelope
+- 2026-11-30 18:44 · devin-laptop-overseer (delegated) · Blocked → Queued — devin-laptop-overseer · requeue for fix-run on same branch directive/rfdgamestudio-affected-tests-own-base-and-fixtu-b566de @11d55a8b, base main. Directive carries the 3 findings (remote-only bases + honour branch.<name>.remote; --no-track isolation; declared-bases-win policy + deterministic tests).; under delegate.requeue; under delegate.requeue
+- 2026-11-30 18:44 · devin-laptop-overseer (delegated) · Queued → Approved — devin-laptop-overseer · lint override none needed: base main, fix-run on the same branch @11d55a8b; findings section on main carries the spec. Sandbox needs unchanged (3 declared Exec grants); under delegate.band-normal; under delegate.band-normal, delegate.rate-limit
+- 2026-11-30 18:45 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-affected-tests-own-base-and-fixtu-b566de; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8QDK28SE8GFFTJAHTZSW5RS
 <!-- queue:end -->
