@@ -40,18 +40,6 @@ local PIPS = {
   left_arm = "LA", right_arm = "RA",
   left_leg = "LL", right_leg = "RL",
 }
--- Parts that have no picture yet borrow the picture of a part of the same slot.
-local STAND_IN = {
-  Quicksilver_head = "head_tactical", Quicksilver_chest = "chest_light",
-  Quicksilver_left_arm = "arm_basic", Quicksilver_right_arm = "arm_pile",
-  Quicksilver_left_leg = "leg_basic", Quicksilver_right_leg = "leg_sprint",
-  Icevault_head = "head_iron", Icevault_chest = "chest_heavy",
-  Icevault_left_arm = "arm_grab", Icevault_right_arm = "arm_pile",
-  Icevault_left_leg = "leg_stomp", Icevault_right_leg = "leg_sprint",
-  Trueflame_head = "head_iron", Trueflame_chest = "chest_heavy",
-  Trueflame_left_arm = "arm_grab", Trueflame_right_arm = "arm_pile",
-  Trueflame_left_leg = "leg_stomp", Trueflame_right_leg = "leg_sprint",
-}
 -- The rules' risk labels in easy words.
 local RISK = { Low = "Easy", Moderate = "OK", High = "Hard", Deadly = "Tough" }
 -- Words only, from here to the end of the stories: the rules know no names.
@@ -1163,7 +1151,7 @@ local function pose(s, side)
 end
 
 local function picture(id)
-  return STAND_IN[id] or id
+  return id
 end
 
 -- One side's creature as a figure. The rival is the front art mirrored, so the

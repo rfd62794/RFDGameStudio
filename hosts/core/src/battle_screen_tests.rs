@@ -90,6 +90,9 @@ fn show(session: &Session, mine: &[String], theirs: &[String], phase: &str, heal
                      by_id[part.id] = part
                    end
                  end
+                 for z, r in pairs({ rust_yard = 4, cold_storage = 7, slag_row = 10 }) do
+                   for _, p in pairs(rung_foe({ seed = 1 }, z, r).parts) do by_id[p.id] = p end
+                 end
                  local function dress(creature, ids)
                    for i, id in ipairs(ids) do
                      local part = {}

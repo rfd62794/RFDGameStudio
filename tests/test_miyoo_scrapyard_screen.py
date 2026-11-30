@@ -649,11 +649,11 @@ def test_a_ladder_can_be_climbed_before_its_risk_is_known():
     assert s.view().battle.theirs.owner == "Kettle 1/10"
 
 
-def test_parts_without_a_picture_borrow_one_and_keep_their_name():
+def test_brand_parts_are_drawn_as_themselves_and_keep_their_name():
     s = Screen(at="title")
     s.press("confirm")
     boss = s.view().battle.theirs
-    assert all(not part.startswith("Quicksilver") for part in boss.figure.parts.values())
+    assert any(part.startswith("Quicksilver") for part in boss.figure.parts.values())
     assert "Herald Crest" in boss.figure.names.values()
 
 

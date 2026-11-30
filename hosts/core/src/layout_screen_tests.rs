@@ -250,7 +250,7 @@ pub fn stray_lines(plan: &Plan, figure: &Figure) -> Vec<String> {
                 continue;
             };
             // The chest lies behind a shoulder, which its line may pass over.
-            if part.starts_with("chest") && other == figure.parts[3] {
+            if part.contains("chest") && other == figure.parts[3] {
                 continue;
             }
             problems.push(format!(
