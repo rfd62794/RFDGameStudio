@@ -34,9 +34,11 @@ Head sha, test result lines, files changed, regenerated frames, and anything not
 
 | Field | Value |
 |---|---|
-| Status | Draft |
+| Status | Queued |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-arrows-and-lists-directive |
 | Base branch | directive/scrapyard-pocket-play |
 
+**Status log**
+- 2026-11-30 03:53 · devin-overseer (delegated) · Draft → Queued — overnight chain step 3: arrows/page-count/vertical-lists per design section 5, based on saves result (pocket-play@72bd00ff). Queued for approve+dispatch.; under delegate.envelope
 <!-- queue:end -->
