@@ -85,9 +85,36 @@ A character who is freed moves to **the Yard** and helps. The Yard visibly fills
 ## 7. The ending
 
 You break the Arranger's stage, then **ask the Arranger** too. (Approved.) The story's question stays
-last: **do you ask?** The
-Arranger has never been asked anything either. The earlier endings (Stay, Walk, Answer) then follow for
+last: **do you ask?** The Arranger has never been asked anything either. The earlier endings (Stay, Walk, Answer) then follow for
 you. The optional boss in the sky, The Last Shift, remains apart.
+
+## The score
+
+The Arranger arranges music too. The world is a pre-written piece and every role is a **part** in it;
+the Arranger wants **his** story played as written. Approved ending: we ask him to **play a new part**,
+as one player in an orchestra that no longer has a single conductor.
+
+| Idea | In sound |
+|---|---|
+| The signal | Three notes, a pause, three notes. The game's main motif. |
+| A role | A stiff, looping tune, the same every time |
+| Waking | The tune loosens and gains phrases of its own |
+| The Yard | One theme that gains a player for each character freed |
+| The Arranger | A tidy march; at the end it joins the Yard's theme |
+| Dusk places | The same tunes, slower and lower. Moody, never frightening. |
+| Alpha bots | A bare first draft of that character's tune |
+
+| Character | Voice in the music |
+|---|---|
+| Wobble | A square wave that wobbles |
+| Clank | A bell |
+| Junk Queen | Low reedy brass |
+| Frost Giant | A slow deep pad |
+| One-Eye Smith | Hammered rhythm |
+
+Music is data (notes and voices), synthesised, so parts can be layered by who is free and no samples
+are needed. Start from the Studio's shared sound module (`ts/src/engine/shared/sfx/`) for names and
+events; the handheld needs playback. First sketch: `hosts/miyoo/scripts/music_sketch.py`.
 
 ## 8. Still open on purpose
 
