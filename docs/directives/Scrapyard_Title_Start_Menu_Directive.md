@@ -120,11 +120,12 @@ Head sha, test result lines, files changed, failing golden steps, and anything n
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | - |
-| Base branch | - |
+| Base branch | docs/scrapyard-title |
 
 **Status log**
 - 2026-11-29 22:28 · robert-claude-laptop · none → Queued
+- 2026-11-29 22:29 · robert-claude-laptop · Queued → Approved — lint override: All reported paths exist on the base branch docs/scrapyard-title (each checked with git cat-file); the handheld work is not on main yet
 <!-- queue:end -->
