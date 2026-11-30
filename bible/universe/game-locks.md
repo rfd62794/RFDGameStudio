@@ -10,6 +10,10 @@ last_updated: "2026-11-29"
 One row per game. Built on 2026-11-29 from `bible/games/` and the headers of `games/*/data.yaml`.
 **This table does not read or restate any game's story.** It only points at the file that does.
 
+Every game below is a **Middle**: its own world. The table does not place any game before or after the
+Warp (see `the-warp.md`). In particular, VoidDrift stays one world whose pilot never leaves; it is not placed
+after any warp, and its forbidden questions stay forbidden.
+
 How to read it:
 
 - **Locked canon file:** the one file the game's owner points at when a story question comes up. It

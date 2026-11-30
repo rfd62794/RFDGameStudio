@@ -7,7 +7,7 @@ last_updated: "2026-11-29"
 
 # Shared canon: the four constants
 
-These are the only things the worlds share. Each is a **seed**, not a story. Each game plants its own
+These are the only things the worlds share. Each world is its own Middle of the structure in `README.md` (Pre-Warp, the Warp, Middle, Post-Warp). The constants rhyme from world to world; none states another world's facts. Each is a **seed**, not a story. Each game plants its own
 version and may leave the others out.
 
 ## How to read a constant

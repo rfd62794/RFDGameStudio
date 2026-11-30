@@ -28,10 +28,14 @@ constant (see `shared-canon.md`). It never makes a claim.
    approves that line.
 9. **No backward edits.** Adding an echo to game B never edits game A's locked file.
 10. **Answers stay shut.** Never answer a question a game locked as unanswerable.
+11. **Rhyme, never depend.** Worlds are separate Middles. A world may rhyme with another but never
+    states or depends on another world's facts. No game is placed before or after a Warp unless its
+    own locked canon says so.
+12. **Blanks stay blank.** Pre-Warp and Post-Warp are the owner's to write. Nobody fills them.
 
 ## Echo test (four questions)
 
-Say yes to all four, or do not ship it.
+Say yes to all four, or do not ship it. (An echo that depends on another world's fact fails question 3.)
 
 1. Is it a picture or a short phrase, not a fact?
 2. Would the game still make sense with it cut?

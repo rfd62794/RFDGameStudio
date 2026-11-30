@@ -86,7 +86,7 @@ Edited files: `scripts/scrapyard_content.py` (also emits and checks `story.lua`)
    `game.id: chimera_scrapyard` and its present name; no id, folder, registry or test fixture is
    renamed, and the shown title is never an id. `scrapcrawl` is not touched.
 8. **Content rules for the story file.** `status: proposal` stays until the owner approves the text;
-   this directive does not set `approved`. No other people: speakers are log, core, memory and handler (a picture, not a person). The only names
+   this directive does not set `approved`. No other people: speakers are log, core, memory, handler (a picture), rebel (a signal) and you. The only names
    are the sample's. Nothing is taken from any other work, and no other work is named in any file,
    test, comment or commit message.
 
@@ -175,23 +175,26 @@ Acceptance tests, by name:
 Pull request body: test tails, the beat table (id, trigger, flags), the open questions of design
 section 15.7 still open, anything in the sample that needed shortening.
 
-## 8. Premise update (proposal, November 29, 2026; owner approved the premise)
+## 8. Premise and three acts (proposal, revised November 29, 2026; owner changed the story)
 
 Read design section **15.8 to 15.15** before the work. It adds to the sample file and changes no
-rule. In this directive:
+rule. The reveal is the end of Act 1 (Rust Yard), not late on Slag Row. In this directive:
 
-1. `story.yaml` carries the beats of 15.13 (lines L01 to L34) in addition to the 15.5 sample; `wake`
-   uses L01 and L02. Speakers: `log`, `core`, `memory`, `handler`, `you`. `status: proposal`.
+1. `story.yaml` carries the beats of 15.13 (lines L01 to L44, the three acts) in addition to the 15.5
+   sample; `wake` uses L01 and L02. Speakers: `log`, `core`, `memory`, `handler`, `rebel`, `you`.
+   `status: proposal`.
 2. The triggers of 15.10 use only the seven existing triggers. `beats_new` and `beats_next` need no
    change. The caller passes `ladder`, `rung` and `top` in the context for `win` and `loss`.
-3. `show` may carry `{handler: "clue"}` or `{handler: "revealed"}`; it is data, passed through
+3. `show` may carry `{handler: "solid"}`, `"flicker"` or `"gone"`; it is data, passed through
    untouched. No handler art, screen or host change in this directive (a later Miyoo directive).
-4. Extra tests, by name, in `tests/test_chimera_scrapyard_story.py`:
+4. A flag set by a beat applies only after the whole trigger moment is chosen, so a beat that needs
+   another beat's flag must sit on a different trigger moment. `beats_check` already reports a flag
+   required but never set; the story test below also checks the acts chain.
+5. Extra tests, by name, in `tests/test_chimera_scrapyard_story.py`:
    - `test_one_flashback_per_ladder` (the `crash_*`, `rig_*` and `face_*` beats fire on one rung each)
-   - `test_reveal_needs_face_seen_and_fires_once`
-   - `test_reveal_still_fires_after_skip`
+   - `test_reveal_is_end_of_act_one` (`unmask_*` fire on a Rust Yard win with `top: true`)
+   - `test_acts_chain_through_flags` (`act1_done`, `act2_done`, `handler_gone`, `answer_seen`)
+   - `test_skip_leaves_every_act_flag_set`
    - `test_story_uses_no_trigger_outside_the_seven`
+   - `test_handler_variants_are_only_solid_flicker_gone`
    - `test_story_has_no_name_of_a_person_or_another_work` (a short banned-word list kept in the test)
-5. Ordering note found while writing: `requires` flags set by a beat apply only after the whole
-   trigger list is chosen, so a beat that needs a flag from another beat must use a **different**
-   trigger moment. 15.10 keeps this rule.
