@@ -266,7 +266,8 @@ def test_variants_change_the_foe_as_data_says(c) -> None:
                 for slot in SLOTS:
                     d = PART_DATA[foe["parts"][slot]["id"]]
                     if "range" not in d:
-                        exp = max(1, d["health"] * v["health_pct"] * foe["scale_pct"] // 10000)
+                        base_hp = DATA.get("foe_parts", {}).get(d["id"], {}).get("health", d["health"])
+                        exp = max(1, base_hp * v["health_pct"] * foe["scale_pct"] // 10000)
                         assert foe["parts"][slot]["max_health"] == exp
 
 
@@ -594,3 +595,35 @@ def test_assessing_all_three_zones_time_is_reported(c, capsys) -> None:
     with capsys.disabled():
         print(f"\nassess 3 zones x 200 fights: {best:.2f} s")
     assert best > 0
+
+
+# ---- the shipped ladders do not move (directive 5 baseline) ---------------------------------
+
+
+def test_ladders_and_starter_risk_are_unchanged_from_the_shipped_baseline(c) -> None:
+    """Every rung foe (parts, stats, core, variant bonuses) for three seeds, the rung strengths
+    and the starter's win percent per zone, recorded from the demo 5 build (9a9758da). A balance
+    pass on the player's brand parts or sets must not move them: foe_parts keeps the foes' own
+    numbers."""
+    import json
+
+    base = json.loads((ROOT / "tests" / "fixtures" / "chimera_scrapyard_ladder_baseline.json")
+                      .read_text(encoding="utf-8"))
+    assert base["win7"] == {"rust_yard": 87, "cold_storage": 65, "slag_row": 47}
+    for zid in ZONE_IDS:
+        assert c("ladder_check", zid)["strengths"] == base["strengths"][zid]
+    for key, want in base.items():
+        if "/" not in key:
+            continue
+        seed, zid, rung = key.split("/")
+        f = c("rung_foe", c("new_run", int(seed)), zid, int(rung))
+        got = {
+            "parts": {s: {k: p[k] for k in ("id", "health", "max_health", "accuracy", "endurance",
+                                            "power", "speed")} for s, p in f["parts"].items()},
+            "core_max": f["core_max"], "pb": f["power_bonus_pct"], "sp": f["set_power_pct"],
+            "ab": f["accuracy_bonus"], "ar": f["armor_bonus"], "variant": f["variant"],
+            "scale": f["scale_pct"],
+        }
+        assert got == want, key
+    st = c("new_run", 7)
+    assert {z: c("assess_zone", st, z)["win_percent"] for z in ZONE_IDS} == base["win7"]

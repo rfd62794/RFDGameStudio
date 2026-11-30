@@ -179,7 +179,7 @@ parts:
     pool: Trueflame
     material: fire_steel
     health: 32
-    accuracy: 44
+    accuracy: 51
     endurance: 8
     power: 8
     speed: 8
@@ -259,7 +259,7 @@ parts:
     power: 10
     speed: 46
     price: 190
-    cost: 18
+    cost: 20
     description: "Drops like a dropped hammer, on purpose."
 
   - id: Icevault_head
@@ -269,7 +269,7 @@ parts:
     pool: Icevault
     material: glacier_ice
     health: 36
-    accuracy: 40
+    accuracy: 43
     endurance: 16
     power: 4
     speed: 2
@@ -358,8 +358,8 @@ parts:
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
-    health: 30
-    accuracy: 42
+    health: 39
+    accuracy: 48
     endurance: 6
     power: 4
     speed: 10
@@ -373,7 +373,7 @@ parts:
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
-    health: 40
+    health: 49
     accuracy: 8
     endurance: 36
     power: 6
@@ -388,7 +388,7 @@ parts:
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
-    health: 36
+    health: 45
     accuracy: 6
     endurance: 5
     power: 40
@@ -403,7 +403,7 @@ parts:
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
-    health: 36
+    health: 45
     accuracy: 6
     endurance: 5
     power: 44
@@ -418,7 +418,7 @@ parts:
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
-    health: 36
+    health: 45
     accuracy: 4
     endurance: 5
     power: 6
@@ -433,7 +433,7 @@ parts:
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
-    health: 36
+    health: 45
     accuracy: 4
     endurance: 5
     power: 8
@@ -508,21 +508,36 @@ themes:
   Mirefaith: Hydra
   Tidalcapital: Tiamat
 
+# Set bonuses: 2, 4 or 6 parts of one brand give that brand's best reached tier. A tier may
+# grant power_pct (attacks hit that much harder; all brands' power added, then capped at `cap`),
+# accuracy (points added to every hit chance) and armor (points taken off every hit received).
+# They are the creature's existing power, accuracy_bonus and armor_bonus numbers; no new rule.
+# OWNER CAPS (design spec section 7, approved 2026-11-29): set power never above 15 percent, and
+# the whole set bonus never above +15 percent of build strength (+20 percent with the link bonus);
+# `python -m studio.balance_check` measures this and reports a FAIL if any of it is exceeded.
+# `foe` is what a LADDER foe's brand parts give it, the same for every brand and kept as it was
+# before the player's sets were themed, so a foe's strength does not move when a set is tuned.
 set_bonuses:
   cap: 15
+  foe:
+    cap: 15
+    tiers:
+      - {parts: 2, power_pct: 5}
+      - {parts: 4, power_pct: 10}
+      - {parts: 6, power_pct: 15}
   brands:
     Trueflame:
-      - {parts: 2, power_pct: 5, text: "Two Trueflame parts: the forge sings, attacks hit 5% harder."}
-      - {parts: 4, power_pct: 10, text: "Four Trueflame parts: the forge roars, attacks hit 10% harder."}
-      - {parts: 6, power_pct: 15, text: "A full Trueflame body: the forge becomes the fight, attacks hit 15% harder."}
+      - {parts: 2, power_pct: 1, text: "Two Trueflame parts: the forge sings, attacks hit 1% harder."}
+      - {parts: 4, power_pct: 3, text: "Four Trueflame parts: the forge roars, attacks hit 3% harder."}
+      - {parts: 6, power_pct: 15, accuracy: 5, text: "A full Trueflame body: the forge becomes the fight, attacks hit 15% harder and land 5 points more often."}
     Icevault:
-      - {parts: 2, power_pct: 5, text: "Two Icevault parts: the cold sets in, attacks hit 5% harder."}
-      - {parts: 4, power_pct: 10, text: "Four Icevault parts: the glacier stirs, attacks hit 10% harder."}
-      - {parts: 6, power_pct: 15, text: "A full Icevault body: the vault endures, attacks hit 15% harder."}
+      - {parts: 2, armor: 1, text: "Two Icevault parts: the cold sets in, every hit you take is 1 point lighter."}
+      - {parts: 4, armor: 1, power_pct: 2, text: "Four Icevault parts: the glacier stirs, every hit you take is 1 point lighter and attacks hit 2% harder."}
+      - {parts: 6, armor: 3, power_pct: 10, text: "A full Icevault body: the vault endures, every hit you take is 3 points lighter and attacks hit 10% harder."}
     Quicksilver:
-      - {parts: 2, power_pct: 5, text: "Two Quicksilver parts: the message lands, attacks hit 5% harder."}
-      - {parts: 4, power_pct: 10, text: "Four Quicksilver parts: the courier strikes, attacks hit 10% harder."}
-      - {parts: 6, power_pct: 15, text: "A full Quicksilver body: nothing arrives late, attacks hit 15% harder."}
+      - {parts: 2, accuracy: 1, text: "Two Quicksilver parts: the message lands, your attacks land 1 point more often."}
+      - {parts: 4, accuracy: 2, text: "Four Quicksilver parts: the courier strikes, your attacks land 2 points more often."}
+      - {parts: 6, accuracy: 9, power_pct: 15, text: "A full Quicksilver body: nothing arrives late, your attacks land 9 points more often and hit 15% harder."}
 
 build_budget:
   formula: "cost = base + round(half-up)(health*weights.health + accuracy*weights.accuracy + endurance*weights.endurance + power*weights.power + speed*weights.speed); a part's own cost field overrides the formula"
@@ -587,6 +602,18 @@ variants:
     armor_bonus: 0
     power_pct: 125
     core_pct: 90
+
+# Ladder foes keep the stats these brand parts shipped with (demo 5), whatever the player's
+# copy of the part is tuned to, so the three ladders do not move when a set is balanced.
+foe_parts:
+  Trueflame_head: {accuracy: 44}
+  Icevault_head: {accuracy: 40}
+  Quicksilver_head: {health: 30, accuracy: 42}
+  Quicksilver_chest: {health: 40}
+  Quicksilver_left_arm: {health: 36}
+  Quicksilver_right_arm: {health: 36}
+  Quicksilver_left_leg: {health: 36}
+  Quicksilver_right_leg: {health: 36}
 
 zone_rules:
   assess_fights: 200

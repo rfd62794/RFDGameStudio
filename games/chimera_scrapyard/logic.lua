@@ -180,23 +180,35 @@ local function build_bonuses(counts)
   for brand, count in pairs(counts) do
     local t = best_tier(brand, count)
     if t ~= nil then
-      out[#out + 1] = { brand = brand, parts = count, power_pct = t.power_pct, text = t.text }
+      out[#out + 1] = { brand = brand, parts = count, power_pct = t.power_pct or 0,
+                        accuracy = t.accuracy or 0, armor = t.armor or 0, text = t.text }
     end
   end
   table.sort(out, function(a, b) return a.brand < b.brand end)
   return out
 end
 
--- Total attack-power percent granted by set bonuses, capped by the data cap.
-local function set_power_pct_of_counts(counts)
-  local total = 0
+-- What the set bonuses grant, summed over brands: attack-power percent (capped by the data cap),
+-- accuracy points and armor points. These are the creature's existing power, accuracy_bonus and
+-- armor_bonus numbers (the ones a foe variant uses); no new rule.
+local function set_stats_of_counts(counts)
+  local power, acc, armor = 0, 0, 0
   for brand, count in pairs(counts) do
     local t = best_tier(brand, count)
-    if t ~= nil then total = total + t.power_pct end
+    if t ~= nil then
+      power = power + (t.power_pct or 0)
+      acc = acc + (t.accuracy or 0)
+      armor = armor + (t.armor or 0)
+    end
   end
   local cap = SET_BONUSES.cap or 0
-  if total > cap then total = cap end
-  return total
+  if power > cap then power = cap end
+  return power, acc, armor
+end
+
+-- Puts a creature's set bonuses in place (set_power_pct, accuracy_bonus, armor_bonus).
+local function apply_set_bonuses(c)
+  c.set_power_pct, c.accuracy_bonus, c.armor_bonus = set_stats_of_counts(brand_counts(c.parts))
 end
 
 -- Validates a full six-part build against an optional difficulty cap.
@@ -237,7 +249,7 @@ local function prepare(c)
     p.is_destroyed = false
     p.uses = fresh_uses(p.id)
   end
-  c.set_power_pct = set_power_pct_of_counts(brand_counts(c.parts))
+  apply_set_bonuses(c)
   c.core_max = CORE_BASE + (c.parts.chest.endurance or 0)
   c.core = c.core_max
   c.exposed = false

@@ -30,10 +30,12 @@ GAME_ID = "chimera_scrapyard"
 DEFAULT_GAME_DIR = Path(__file__).parent.parent / "games" / GAME_ID
 
 PROBE_SEED = 1          # fixed reference foe for every strength probe
-FOE_SAMPLES = 48        # generate_foe draws used for the ladder strengths
+ARMOR_REF_HIT = 25      # a typical foe hit: each armor point trims 1/25 of it (toughness model)
 FIGHTS_PER_BUILD = 5    # seeded fights per sampled build
 TOP_BUILDS = 50         # "parts never chosen" looks at the top this many
 LADDER_SIZES = {"Low": 4, "Mid": 7, "High": 10}
+LADDER_ZONES = {"Low": "rust_yard", "Mid": "cold_storage", "High": "slag_row"}
+WAVE_1 = ("Trueflame", "Icevault", "Quicksilver")   # brands built so far; the rest are wave 2
 BRAND_THEMES = {
     "Trueflame": "Greek forge",
     "Icevault": "Norse frost giants",
@@ -95,7 +97,7 @@ def enumerate_builds(data: dict):
 
 def _runtime_part(part: dict, moves: list) -> dict:
     p = {k: v for k, v in part.items()
-         if k not in ("price", "description", "health", "brand", "material", "theme")}
+         if k not in ("price", "description", "health", "material", "theme")}
     p["health"] = part["health"]
     p["max_health"] = part["health"]
     p["is_destroyed"] = False
@@ -103,25 +105,28 @@ def _runtime_part(part: dict, moves: list) -> dict:
     return p
 
 
-def _equip(call, data: dict, ids, seed: int):
+def _equip(call, data: dict, ids, seed: int, strip_brand: bool = False):
     """new_run + the build's parts in place, then begin_fight (which prepares
     health, uses and core through the public rules)."""
     state = call("new_run", seed)
     by_id = parts_by_id(data)
     moves = data.get("moves", [])
     for slot, pid in zip(slots_of(data), ids):
-        state["player"]["parts"][slot] = _runtime_part(by_id[pid], moves)
+        rp = _runtime_part(by_id[pid], moves)
+        if strip_brand:
+            rp.pop("brand", None)   # no brand, so the game grants no set bonus
+        state["player"]["parts"][slot] = rp
     return call("begin_fight", state)["state"]
 
 
-def probe_stats(call, data: dict, ids) -> tuple[float, float]:
+def probe_stats(call, data: dict, ids, strip_brand: bool = False) -> tuple[float, float]:
     """(avg damage per turn, effective toughness) from list_moves/list_targets.
 
     avg damage = the best expected damage of the strongest usable attack move,
     hit chance included (full hits count 1, glancing hits count 1/2).
     toughness = core_max + sum of part max_health, read back from the fight.
     """
-    st = _equip(call, data, ids, PROBE_SEED)
+    st = _equip(call, data, ids, PROBE_SEED, strip_brand)
     best = 0.0
     for m in call("list_moves", st, "player"):
         if not m.get("usable") or (m.get("power") or 0) <= 0:
@@ -137,7 +142,15 @@ def probe_stats(call, data: dict, ids) -> tuple[float, float]:
     toughness = status["core_max"] + sum(
         p["max_health"] for p in st["player"]["parts"].values()
     )
+    # set-bonus armor (the game's own armor_bonus) cuts every hit taken
+    toughness *= 1.0 + (st["player"].get("armor_bonus") or 0) / ARMOR_REF_HIT
     return best, toughness
+
+
+def _link_only(parts: list[dict]) -> list[dict]:
+    """The set bonus is measured from the game itself (probe_stats runs the real
+    set bonuses: power, accuracy, armor), so the formula adds only the link bonus."""
+    return [{k: v for k, v in p.items() if k != "brand"} for p in parts]
 
 
 def score_builds(call, data: dict) -> list[dict]:
@@ -150,7 +163,7 @@ def score_builds(call, data: dict) -> list[dict]:
             **b,
             "avg_damage": avg,
             "toughness": tough,
-            "score": bf.score_build(avg, tough, parts),
+            "score": bf.score_build(avg, tough, _link_only(parts)),
         })
     scored.sort(key=lambda e: (-e["score"], e["ids"]))
     return scored
@@ -159,31 +172,28 @@ def score_builds(call, data: dict) -> list[dict]:
 # ---- ladders -------------------------------------------------------------------
 
 
-def foe_strengths(call, data: dict, seed: int, n: int = FOE_SAMPLES) -> list[float]:
-    by_id = parts_by_id(data)
-    slots = slots_of(data)
-    scores = []
-    for i in range(n):
-        fseed = (seed * 1000003 + i * 7919 + 17) % _MOD
-        foe = call("generate_foe", call("new_run", fseed))
-        ids = tuple(foe["parts"][s]["id"] for s in slots)
-        avg, tough = probe_stats(call, data, ids)
-        scores.append(bf.score_build(avg, tough, [by_id[i] for i in ids]))
-    return sorted(scores)
-
-
-def ladder_entries(foe_scores: list[float]) -> list[dict]:
+def ladder_entries(call) -> list[dict]:
+    """Rung strengths read from the shipped zones: list_zones (zones.lua), whose
+    strengths come from ladder_check, the game's own ladder rule. Low/Mid/High are
+    the three wave-1 zones; strength is a rung's foe scale in percent."""
+    zones = {z["id"]: z for z in call("list_zones", call("new_run", PROBE_SEED))}
     ladders = {}
     entries = []
-    for name in LADDER_SIZES:
-        strengths = bf.rung_strengths(foe_scores, LADDER_SIZES[name])
+    for name, zone_id in LADDER_ZONES.items():
+        z = zones.get(zone_id)
+        strengths = [float(x) for x in (z["strengths"] if z else [])]
+        chk = call("ladder_check", zone_id) if z else {"ok": False, "reason": "no such zone"}
         ladders[name] = strengths
-        entries.append({
+        e = {
             "name": name,
+            "zone": zone_id,
             "rungs": len(strengths),
             "expected": LADDER_SIZES[name],
             "strengths": strengths,
-        })
+        }
+        if not chk.get("ok"):
+            e.setdefault("warnings", []).append(f"{name}: {chk.get('reason', 'ladder invalid')}")
+        entries.append(e)
     for w in bf.ladder_warnings(LADDER_SIZES, ladders):
         for e in entries:
             if w.startswith(e["name"] + ":"):
@@ -325,6 +335,60 @@ def brand_set_entries(data: dict, scored: list[dict]) -> list[dict]:
     return entries
 
 
+def _scrap_fill(data: dict) -> dict:
+    """slot -> the first brandless part of that slot (the filler for a partial set)."""
+    fill = {}
+    for p in data.get("parts", []):
+        if not p.get("brand") and p.get("slot") not in fill:
+            fill[p["slot"]] = p["id"]
+    return fill
+
+
+def bonus_cap_entries(call, data: dict) -> list[dict]:
+    """The owner caps, checked on the SHIPPED numbers: for every brand tier, build the
+    set (that many brand parts, scrap for the rest), play the probe with and without the
+    game's real set bonus and take the strength gain. FAIL if the gain is above set_max,
+    the gain plus the link bonus above combined_max, or the data's own caps (the power
+    cap, a tier's power_pct) above set_max. Pure measurement; nothing is written."""
+    cfg = bf.BONUS
+    slots = slots_of(data)
+    by_id = parts_by_id(data)
+    fill = _scrap_fill(data)
+    sb = data.get("set_bonuses") or {}
+    limit_pct = cfg["set_max"] * 100
+    out = []
+    if sb.get("cap") is not None:
+        out.append({"brand": "(data cap)", "parts": None, "power_pct": sb["cap"],
+                    "set_bonus": None, "link_bonus": None, "combined": None,
+                    "verdict": "PASS" if sb["cap"] <= limit_pct else "FAIL",
+                    "reason": "" if sb["cap"] <= limit_pct else f"power cap {sb['cap']} above {limit_pct:g}"})
+    for brand in sorted(sb.get("brands") or {}):
+        brand_parts = {p["slot"]: p["id"] for p in data.get("parts", []) if p.get("brand") == brand}
+        for tier in sb["brands"][brand]:
+            n = tier["parts"]
+            ids = tuple(brand_parts.get(s) if i < n and s in brand_parts else fill.get(s)
+                        for i, s in enumerate(slots))
+            if any(i is None for i in ids):
+                continue
+            parts = [by_id[i] for i in ids]
+            real = bf.strength(*probe_stats(call, data, ids))
+            base = bf.strength(*probe_stats(call, data, ids, strip_brand=True))
+            gain = real / base - 1.0 if base else 0.0
+            link = bf.link_bonus(_link_only(parts), cfg)
+            combined = gain + link
+            reasons = []
+            if gain > cfg["set_max"] + 1e-9:
+                reasons.append(f"set bonus {gain * 100:.1f}% above {cfg['set_max'] * 100:g}%")
+            if combined > cfg["combined_max"] + 1e-9:
+                reasons.append(f"combined {combined * 100:.1f}% above {cfg['combined_max'] * 100:g}%")
+            if (tier.get("power_pct") or 0) > limit_pct:
+                reasons.append(f"power {tier['power_pct']} above {limit_pct:g}")
+            out.append({"brand": brand, "parts": n, "power_pct": tier.get("power_pct") or 0,
+                        "set_bonus": gain, "link_bonus": link, "combined": combined,
+                        "verdict": "FAIL" if reasons else "PASS", "reason": "; ".join(reasons)})
+    return out
+
+
 def _data_theme(data: dict, brand: str):
     for key in ("themes", "brands", "set_themes"):
         m = data.get(key)
@@ -342,7 +406,9 @@ def myth_theme_entries(data: dict) -> list[dict]:
     for brand, expected_theme in BRAND_THEMES.items():
         parts = [p for p in data.get("parts", []) if p.get("brand") == brand]
         count = len(parts)
-        if count == 0:
+        if count == 0 and brand not in WAVE_1:
+            status = "wave 2"
+        elif count == 0:
             status = "missing"
         elif count < len(slots_of(data)):
             status = "short"
@@ -412,11 +478,11 @@ def render_report(p: dict) -> str:
 
     lines.append("== Ladders ==")
     for e in p["ladders"]:
-        strengths = " -> ".join(_fmt(s, 3) for s in e["strengths"])
+        strengths = " -> ".join(f"{s:g}%" for s in e["strengths"])
         warn = ("  WARN " + "; ".join(e["warnings"])) if e.get("warnings") else ""
         lines.append(
             f"{e['name']}: {e['rungs']} rungs (expected {e['expected']}), "
-            f"foe strength {strengths}{warn}"
+            f"foe scale {strengths}{warn}"
         )
     lines.append("")
 
@@ -453,8 +519,30 @@ def render_report(p: dict) -> str:
         )
     lines.append("")
 
+    lines.append("== Bonus caps ==")
+    lines.append(
+        f"owner caps: set power <={b['set_max'] * 100:g}%, set strength <=+{b['set_max'] * 100:g}%, "
+        f"with link <=+{b['combined_max'] * 100:g}% (measured on the shipped set bonuses)"
+    )
+    for e in p["bonus_caps"]:
+        if e["parts"] is None:
+            lines.append(f"{e['brand']}: {e['power_pct']} {e['verdict']}"
+                         + (f"  {e['reason']}" if e["reason"] else ""))
+            continue
+        lines.append(
+            f"{e['brand']} {e['parts']}: set={e['set_bonus'] * 100:+.1f}% link={e['link_bonus'] * 100:+.1f}% "
+            f"combined={e['combined'] * 100:+.1f}% {e['verdict']}"
+            + (f"  {e['reason']}" if e["reason"] else "")
+        )
+    lines.append("")
+
     lines.append("== Myth themes ==")
     for e in p["myth_themes"]:
+        if e["status"] == "wave 2":
+            lines.append(
+                f"{e['brand']}: wave 2 (not yet built), theme=\"{e['theme']}\" ({e['theme_source']})"
+            )
+            continue
         mark = "" if e["status"] == "ok" else f"  <-- {e['status']}"
         lines.append(
             f"{e['brand']}: {e['parts']}/{e['expected']} parts, theme=\"{e['theme']}\" "
@@ -484,8 +572,7 @@ def run_report(seed: int = 1, sample: int = 200, game_dir=None) -> tuple[str, di
     call = session.executor.call
 
     scored = score_builds(call, data)
-    foe_scores = foe_strengths(call, data, seed)
-    ladders = ladder_entries(foe_scores)
+    ladders = ladder_entries(call)
     results, all_turns = run_fights(call, data, scored, seed, sample)
 
     payload = {
@@ -497,6 +584,7 @@ def run_report(seed: int = 1, sample: int = 200, game_dir=None) -> tuple[str, di
         "too_strong": too_strong_builds(scored),
         "never_chosen": never_chosen_parts(scored),
         "sets": brand_set_entries(data, scored),
+        "bonus_caps": bonus_cap_entries(call, data),
         "myth_themes": myth_theme_entries(data),
         "formula_scores": [
             {"ids": list(e["ids"]), "score": e["score"],
