@@ -452,6 +452,11 @@ fn only_a(session: &Session, wanted: impl Fn(&str) -> bool) {
     panic!("stuck at: {}", message(session));
 }
 
+/// Whether someone is speaking.
+fn spoken(session: &Session) -> bool {
+    session.view().expect("view").battle.is_some_and(|b| b.speaker.is_some())
+}
+
 /// A fight in which the rival is one hit from losing, and cannot be missed for long.
 fn nearly_won(session: &Session, ids: &[String]) {
     show(session, ids, ids, "fight", 100);
@@ -462,7 +467,13 @@ fn nearly_won(session: &Session, ids: &[String]) {
 fn a_win_offers_a_part_and_goes_on_to_the_next_rival() {
     let session = session();
     let ids = &mixes()[0];
-    for choice in ["confirm", "cancel"] {
+    // The first win ever is the Handler's to speak to; the next has the rival's
+    // own word. Each ends with what the rival knows of a lost thing.
+    let spoken_after: [&[&str]; 2] = [
+        &["Good. Take what you need.", "...Did we ask?", "Clank's clapper fell at night."],
+        &["That's all right.", "She waits for post."],
+    ];
+    for (choice, words) in ["confirm", "cancel"].into_iter().zip(spoken_after) {
         nearly_won(&session, ids);
         read_until(&session, 1, "YOU WIN!");
         // The end is read out standing apart: you in triumph, the rival beaten.
@@ -474,14 +485,19 @@ fn a_win_offers_a_part_and_goes_on_to_the_next_rival() {
         );
         assert_eq!(battle.mine.clip.as_deref(), Some("victory"));
         assert_eq!(battle.theirs.clip.as_deref(), Some("faint"));
-        // The beaten opponent has a word, then the ladder's story.
-        press(&session, &["confirm", "confirm"]);
-        assert_eq!(message(&session), "Clank saw it. Ask nicely.");
+        for word in words {
+            press(&session, &["confirm"]);
+            assert_eq!(message(&session), *word);
+        }
         press(&session, &["confirm"]);
         assert_eq!(message(&session), "YOU WIN! Take a part?");
         press(&session, &["confirm"]);
         assert!(message(&session).starts_with("New: "), "{}", message(&session));
         press(&session, &[choice]);
+        // A parting word, where the rival has one for the choice.
+        while spoken(&session) {
+            press(&session, &["confirm"]);
+        }
         assert_eq!(message(&session), "Fight 1 of 4 won!");
         tweak(&session, "s.cursor = 1");
         press(&session, &["confirm"]);
@@ -556,6 +572,10 @@ fn every_screen_between_fights_fits() {
                 press(&session, &["confirm"]);
                 at(&format!("new part {zone} {rung}"));
                 press(&session, &["cancel"]);
+                while spoken(&session) {
+                    at(&format!("parting word {zone} {rung}"));
+                    press(&session, &["confirm"]);
+                }
             }
             assert_eq!(message(&session), format!("Fight {rung} of {rungs} won!"));
             at(&format!("camp {zone} {rung}"));
@@ -739,13 +759,18 @@ fn what_is_said_marks_a_next_page_and_down_reads_it() {
         layout::plan(&view, &sprites, None).arrows,
         [crate::layout::Arrow { at: (313, 468), way: crate::layout::Way::Down }]
     );
-    // Down reads the next page, where no further page is lit.
-    press(&session, &["focus_down"]);
-    let Panel::Lines { more, .. } = &session.view().expect("view").battle.expect("battle").panel
-    else {
-        panic!("no one is talking")
-    };
-    assert!(!more.down);
+    // Down reads each next page, until the last, where no further page is lit.
+    for pages in 1.. {
+        assert!(pages < 20, "the talk never ends");
+        press(&session, &["focus_down"]);
+        let Panel::Lines { more, .. } = &session.view().expect("view").battle.expect("battle").panel
+        else {
+            panic!("no one is talking")
+        };
+        if !more.down {
+            break;
+        }
+    }
     press(&session, &["confirm"]);
     assert_eq!(message(&session), "What will you do?");
 }

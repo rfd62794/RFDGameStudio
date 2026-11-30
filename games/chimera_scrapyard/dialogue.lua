@@ -47,12 +47,18 @@ function dialogue_new(opts)
 end
 
 -- The id a shown name is: "Junk Queen" is junk_queen; a name the file does
--- not cover is nil, and the screen's own words stay.
-function dialogue_who(sel, name)
+-- not cover is nil, and the screen's own words stay. Given a `chapter`, a
+-- person bound to another chapter is not covered there either.
+function dialogue_who(sel, name, chapter)
   local people = sel and sel.data and sel.data.people
   if people == nil or name == nil then return nil end
   for id, person in pairs(people) do
-    if person.name == name then return id end
+    if person.name == name then
+      if chapter ~= nil and person.chapter ~= nil and person.chapter ~= chapter then
+        return nil
+      end
+      return id
+    end
   end
   return nil
 end
@@ -118,7 +124,8 @@ local function theme_pool(sel, ctx)
       local mine = (on == "rare" or on == "late") and piece.ref == ctx.who
       local here = on == "stage" and ctx.area ~= nil and piece.ref == ctx.area
       if mine or here then
-        local row = { mine and piece.ref or nil }
+        -- `false` holds the speaker's place for a piece nobody says.
+        local row = { mine and piece.ref or false }
         for _, line in ipairs(piece.text or {}) do row[#row + 1] = line end
         found[#found + 1] = { id = piece.id, who = mine and piece.ref or nil,
                               kind = "theme", pages = { row } }
@@ -208,13 +215,15 @@ function dialogue_remark(sel, ctx)
   return talk
 end
 
---- Where a lost thing is: the hint written about ctx.about. A hint is heard
---- by whoever is around; when its speaker is gone, `dialogue_pages` remaps it
---- to another voice. Answers the hint talk, or nil.
+--- Where a lost thing is: the next unheard hint written about ctx.about, or
+--- told by ctx.who (at least one of the two). When a hint's speaker is gone,
+--- `dialogue_pages` remaps it to another voice. Answers the hint talk, or nil.
 function dialogue_hint(sel, ctx)
   if sel == nil or sel.data == nil then return nil end
+  if ctx.about == nil and ctx.who == nil then return nil end
   for _, talk in ipairs(sel.data.talks or {}) do
-    if talk.kind == "hint" and talk.about == ctx.about and not sel.heard[talk.id] then
+    if talk.kind == "hint" and (ctx.about == nil or talk.about == ctx.about)
+      and (ctx.who == nil or talk.who == ctx.who) and not sel.heard[talk.id] then
       sel.heard[talk.id] = true
       return talk
     end
@@ -243,7 +252,7 @@ function dialogue_pages(sel, talk, opts)
   opts = opts or {}
   local out = {}
   local function page_of(row)
-    local speaker = row[1]
+    local speaker = row[1] or nil
     if speaker ~= nil and opts.gone and opts.gone[speaker] then
       speaker = voice_for(sel, opts)
     end

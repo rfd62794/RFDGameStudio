@@ -28,13 +28,16 @@ fn output(seed: u32, script: &str) -> String {
     String::from_utf8(out.stdout).expect("utf-8 output")
 }
 
-/// The words of the last view after `script`, pressed in the first fight: after
-/// the title's two pages, the first run's help, the first ladder and the two
-/// lines said as it opens.
+/// The title's two pages, the first run's help and the first ladder.
+const TO_FIRST_LADDER: &str = "confirm,confirm,confirm,confirm,confirm,confirm";
+/// The pages said as the first fight opens: the Handler's two waking pages and
+/// the three of meeting Wobble.
+const OPENING_PAGES: usize = 5;
+
+/// The words of the last view after `script`, pressed in the first fight.
 fn run(script: &str) -> Vec<String> {
-    said(&format!(
-        "confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,{script}"
-    ))
+    let opening = ",confirm".repeat(OPENING_PAGES);
+    said(&format!("{TO_FIRST_LADDER}{opening},{script}"))
 }
 
 /// The words of the last view after `script`, pressed from the title.
@@ -82,13 +85,17 @@ fn a_fight_opens_on_the_menu_with_both_sides() {
 
 #[test]
 fn the_story_opens_and_the_opponent_says_hello_before_the_first_move() {
-    // The menu, the first run's help, the first ladder, then the talk it opens with.
-    let start = said("confirm,confirm,confirm,confirm,confirm,confirm");
-    for line in ["Wobble 1/4", "My golden bolt is gone!", "speaker Wobble", "Press A"] {
+    // The menu, the first run's help, the first ladder, then the talk it opens
+    // with: the words of the packaged talk file, not the screen's own.
+    let start = said(TO_FIRST_LADDER);
+    for line in ["Wobble 1/4", "Easy now. I have the remote.", "speaker Handler", "Press A"] {
         assert!(has(&start, line), "{line}: {start:?}");
     }
-    let hello = said("confirm,confirm,confirm,confirm,confirm,confirm,confirm");
-    assert!(has(&hello, "speaker Wobble") && !has(&hello, "My golden bolt is gone!"), "{hello:?}");
+    let hello = said(&format!("{TO_FIRST_LADDER},confirm,confirm"));
+    for line in ["BOO. I am the Scary One.", "...Have you seen a gold bolt?", "speaker Wobble"] {
+        assert!(has(&hello, line), "{line}: {hello:?}");
+    }
+    assert!(!has(&hello, "My golden bolt is gone!"), "{hello:?}");
 }
 
 #[test]
