@@ -5,10 +5,11 @@ Surveyed by a research agent. Re-checked separately: the scene manager mismatch 
 renderer files in section 8. Other statements have not been independently re-checked.
 Paths without a prefix are relative to `archive/rpgCore/`; paths starting `studio:` are relative to the repository root.
 
-## 0. Read with the four history reports (added later on 2026-11-30)
+## 0. Read with the history reports and the concept library (added later on 2026-11-30)
 
 This map covers the final snapshot only. The full history in the original repository changes the picture:
 
+- [rpgcore-concepts-2026-11-30.md](rpgcore-concepts-2026-11-30.md): the ideas worth keeping, whether or not the code survives.
 - [rpgcore-history-2026-11-30.md](rpgcore-history-2026-11-30.md): the origin as an LLM-driven text RPG, a dated timeline, every project including deleted ones, and corrections to this map.
 - [rpgcore-rendering-2026-11-30.md](rpgcore-rendering-2026-11-30.md): every rendering method found, how they relate, and what is worth reusing.
 - [rpgcore-worldgen-2026-11-30.md](rpgcore-worldgen-2026-11-30.md): the layered world generation, layer by layer, determinism, and a data sketch for the studio.
