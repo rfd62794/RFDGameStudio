@@ -875,6 +875,7 @@ def test_every_refusal_reason_is_reachable_and_leaves_state_alone(c) -> None:
     refused(c("salvage", taken, "left_arm"), taken, "already salvaged")
     refused(c("equip", fight, "arm_basic"), fight, "not between fights")
     refused(c("equip", won, "arm_basic"), won, "not in bag")
+    refused(c("equip", taken, c("fight_status", taken)["bag"][0], "head"), taken, "wrong slot")
     refused(c("set_skills", fight, ["patch"]), fight, "not between fights")
     refused(c("set_skills", won, ["patch", "overclock", "patch"]), won, "too many skills")
     refused(c("set_skills", won, ["nope"]), won, "unknown skill")

@@ -15,6 +15,7 @@ local ZONES = CONTENT.zones
 local VARIANTS = CONTENT.variants
 local ZONE_TYPES = CONTENT.zone_types
 local ZRULES = CONTENT.zone_rules
+local FOE_PARTS = CONTENT.foe_parts or {}
 local STAT_KEYS = { "health", "accuracy", "endurance", "power", "speed" }
 
 -- Variant ids and zone pool/variant weights in a stable order (never pairs() order).
@@ -135,6 +136,22 @@ end
 -- the zone's final brand in the zone's final variant.
 -- Returns: creature { parts, core, core_max, exposed, status, zone_id, rung, final, variant,
 --          scale_pct }  or { error = reason }
+-- A ladder foe's own set power: its brand parts count as they did before sets were themed per
+-- brand (data set_bonuses.foe), so a foe's strength does not move when a player's sets are tuned.
+local function foe_set_power_pct(counts)
+  local f = SET_BONUSES.foe
+  local total = 0
+  for _, count in pairs(counts) do
+    local best = 0
+    for _, t in ipairs(f.tiers) do
+      if count >= t.parts and t.power_pct > best then best = t.power_pct end
+    end
+    total = total + best
+  end
+  if total > f.cap then total = f.cap end
+  return total
+end
+
 function rung_foe(state, zone_id, rung)
   local e = zone_entry(zone_id)
   if e == nil then return { error = "unknown zone" } end
@@ -163,6 +180,12 @@ function rung_foe(state, zone_id, rung)
       def = pool.options[(lcg_mix(sbase, 2) // 256) % #pool.options + 1]
     end
     local p = roll_part(def, sbase)
+    -- a brand part's player stats may be retuned; the ladder foe keeps its shipped numbers
+    local ov = FOE_PARTS[def.id]
+    if ov ~= nil then
+      for k, v in pairs(ov) do p[k] = v end
+      p.max_health = p.health
+    end
     local h = (p.health * v.health_pct * scale) // 10000
     if h < 1 then h = 1 end
     p.health, p.max_health = h, h
@@ -171,6 +194,7 @@ function rung_foe(state, zone_id, rung)
   local foe = prepare({ parts = parts })
   foe.core_max = (foe.core_max * v.core_pct) // 100
   foe.core = foe.core_max
+  foe.set_power_pct = foe_set_power_pct(brand_counts(foe.parts))
   foe.accuracy_bonus = v.accuracy_bonus
   foe.armor_bonus = v.armor_bonus
   foe.power_bonus_pct = (v.power_pct - 100) + (scale - 100)
@@ -236,7 +260,7 @@ local function ready_player(player)
   for _, slot in ipairs(SLOTS) do
     c.parts[slot].uses = fresh_uses(c.parts[slot].id)
   end
-  c.set_power_pct = set_power_pct_of_counts(brand_counts(c.parts))
+  apply_set_bonuses(c)
   c.core_max = CORE_BASE + (c.parts.chest.endurance or 0)
   c.core = c.core_max
   c.exposed = not alive(c.parts.chest)
@@ -353,7 +377,7 @@ local function sim_fight(player, seed, wins, unlocked, e, k, rung)
   while s.phase == "fight" do
     local pick = greedy_pick(s)
     if pick == nil then s.phase = "lost"; break end
-    resolve_turn(s, pick.id, pick.target, find_action(s.player, pick.id), events)
+    resolve_turn(s, pick.id, pick.target, find_action_for_turn(s.player, pick.id, s.turn_no + 1), events)
     events = {}
   end
   return s.phase == "won", s.turn_no, sd, s.result_reason

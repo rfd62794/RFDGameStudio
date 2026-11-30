@@ -34,6 +34,33 @@ SCRAPYARD_CONTENT = {
       speed = 0.13,
     },
   },
+  foe_parts = {
+    Icevault_head = {
+      accuracy = 40,
+    },
+    Quicksilver_chest = {
+      health = 40,
+    },
+    Quicksilver_head = {
+      accuracy = 42,
+      health = 30,
+    },
+    Quicksilver_left_arm = {
+      health = 36,
+    },
+    Quicksilver_left_leg = {
+      health = 36,
+    },
+    Quicksilver_right_arm = {
+      health = 36,
+    },
+    Quicksilver_right_leg = {
+      health = 36,
+    },
+    Trueflame_head = {
+      accuracy = 44,
+    },
+  },
   moves = {
     {
       accuracy = 20,
@@ -506,6 +533,9 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "head",
+      slots = {
+        "head",
+      },
       speed = 5,
     },
     {
@@ -542,6 +572,9 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "head",
+      slots = {
+        "head",
+      },
       speed = 5,
     },
     {
@@ -578,6 +611,9 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "head",
+      slots = {
+        "head",
+      },
       speed = 5,
     },
     {
@@ -612,6 +648,9 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "chest",
+      slots = {
+        "chest",
+      },
       speed = 5,
     },
     {
@@ -648,6 +687,9 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "chest",
+      slots = {
+        "chest",
+      },
       speed = 0,
     },
     {
@@ -684,6 +726,9 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "chest",
+      slots = {
+        "chest",
+      },
       speed = 8,
     },
     {
@@ -718,6 +763,10 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "left_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 3,
     },
     {
@@ -753,6 +802,10 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "right_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 0,
     },
     {
@@ -788,6 +841,10 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "left_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 3,
     },
     {
@@ -822,6 +879,10 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "left_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 30,
     },
     {
@@ -857,6 +918,10 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "right_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 55,
     },
     {
@@ -892,10 +957,14 @@ SCRAPYARD_CONTENT = {
         },
       },
       slot = "left_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 35,
     },
     {
-      accuracy = 44,
+      accuracy = 51,
       brand = "Trueflame",
       cost = 21,
       description = "A single burning lens. It does not blink.",
@@ -908,6 +977,9 @@ SCRAPYARD_CONTENT = {
       power = 8,
       price = 150,
       slot = "head",
+      slots = {
+        "head",
+      },
       speed = 8,
     },
     {
@@ -924,6 +996,9 @@ SCRAPYARD_CONTENT = {
       power = 14,
       price = 210,
       slot = "chest",
+      slots = {
+        "chest",
+      },
       speed = 2,
     },
     {
@@ -940,6 +1015,10 @@ SCRAPYARD_CONTENT = {
       power = 62,
       price = 230,
       slot = "left_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 4,
     },
     {
@@ -956,6 +1035,10 @@ SCRAPYARD_CONTENT = {
       power = 64,
       price = 250,
       slot = "right_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 2,
     },
     {
@@ -972,12 +1055,16 @@ SCRAPYARD_CONTENT = {
       power = 8,
       price = 170,
       slot = "left_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 36,
     },
     {
       accuracy = 3,
       brand = "Trueflame",
-      cost = 18,
+      cost = 20,
       description = "Drops like a dropped hammer, on purpose.",
       endurance = 6,
       health = 42,
@@ -988,10 +1075,14 @@ SCRAPYARD_CONTENT = {
       power = 10,
       price = 190,
       slot = "right_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 46,
     },
     {
-      accuracy = 40,
+      accuracy = 43,
       brand = "Icevault",
       cost = 22,
       description = "Frost-rimed visor. The cold reads the battlefield first.",
@@ -1004,6 +1095,9 @@ SCRAPYARD_CONTENT = {
       power = 4,
       price = 140,
       slot = "head",
+      slots = {
+        "head",
+      },
       speed = 2,
     },
     {
@@ -1020,6 +1114,9 @@ SCRAPYARD_CONTENT = {
       power = 6,
       price = 240,
       slot = "chest",
+      slots = {
+        "chest",
+      },
       speed = 0,
     },
     {
@@ -1036,6 +1133,10 @@ SCRAPYARD_CONTENT = {
       power = 36,
       price = 210,
       slot = "left_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 1,
     },
     {
@@ -1052,6 +1153,10 @@ SCRAPYARD_CONTENT = {
       power = 46,
       price = 230,
       slot = "right_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 1,
     },
     {
@@ -1068,6 +1173,10 @@ SCRAPYARD_CONTENT = {
       power = 4,
       price = 160,
       slot = "left_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 34,
     },
     {
@@ -1084,15 +1193,19 @@ SCRAPYARD_CONTENT = {
       power = 6,
       price = 170,
       slot = "right_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 40,
     },
     {
-      accuracy = 42,
+      accuracy = 48,
       brand = "Quicksilver",
       cost = 20,
       description = "A crest that arrives before the message does.",
       endurance = 6,
-      health = 30,
+      health = 39,
       id = "Quicksilver_head",
       material = "mercury",
       name = "Herald Crest",
@@ -1100,6 +1213,9 @@ SCRAPYARD_CONTENT = {
       power = 4,
       price = 160,
       slot = "head",
+      slots = {
+        "head",
+      },
       speed = 10,
     },
     {
@@ -1108,7 +1224,7 @@ SCRAPYARD_CONTENT = {
       cost = 18,
       description = "Harness, not armour. It expects to be elsewhere.",
       endurance = 36,
-      health = 40,
+      health = 49,
       id = "Quicksilver_chest",
       material = "mercury",
       name = "Swift Harness",
@@ -1116,6 +1232,9 @@ SCRAPYARD_CONTENT = {
       power = 6,
       price = 180,
       slot = "chest",
+      slots = {
+        "chest",
+      },
       speed = 18,
     },
     {
@@ -1124,7 +1243,7 @@ SCRAPYARD_CONTENT = {
       cost = 20,
       description = "Three cuts where you expected one.",
       endurance = 5,
-      health = 36,
+      health = 45,
       id = "Quicksilver_left_arm",
       material = "mercury",
       name = "Swift Talon",
@@ -1132,6 +1251,10 @@ SCRAPYARD_CONTENT = {
       power = 40,
       price = 200,
       slot = "left_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 12,
     },
     {
@@ -1140,7 +1263,7 @@ SCRAPYARD_CONTENT = {
       cost = 26,
       description = "Signed for, delivered, gone.",
       endurance = 5,
-      health = 36,
+      health = 45,
       id = "Quicksilver_right_arm",
       material = "mercury",
       name = "Courier's Arm",
@@ -1148,6 +1271,10 @@ SCRAPYARD_CONTENT = {
       power = 44,
       price = 220,
       slot = "right_arm",
+      slots = {
+        "left_arm",
+        "right_arm",
+      },
       speed = 12,
     },
     {
@@ -1156,7 +1283,7 @@ SCRAPYARD_CONTENT = {
       cost = 17,
       description = "A heel with somewhere to be.",
       endurance = 5,
-      health = 36,
+      health = 45,
       id = "Quicksilver_left_leg",
       material = "mercury",
       name = "Winged Heel",
@@ -1164,6 +1291,10 @@ SCRAPYARD_CONTENT = {
       power = 6,
       price = 190,
       slot = "left_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 36,
     },
     {
@@ -1172,7 +1303,7 @@ SCRAPYARD_CONTENT = {
       cost = 16,
       description = "Coiled mercury. It does not stay wound for long.",
       endurance = 5,
-      health = 36,
+      health = 45,
       id = "Quicksilver_right_leg",
       material = "mercury",
       name = "Quicksilver Coil",
@@ -1180,6 +1311,10 @@ SCRAPYARD_CONTENT = {
       power = 8,
       price = 200,
       slot = "right_leg",
+      slots = {
+        "left_leg",
+        "right_leg",
+      },
       speed = 40,
     },
   },
@@ -1187,57 +1322,78 @@ SCRAPYARD_CONTENT = {
     brands = {
       Icevault = {
         {
+          armor = 1,
           parts = 2,
-          power_pct = 5,
-          text = "Two Icevault parts: the cold sets in, attacks hit 5% harder.",
+          text = "Two Icevault parts: the cold sets in, every hit you take is 1 point lighter.",
         },
         {
+          armor = 1,
           parts = 4,
-          power_pct = 10,
-          text = "Four Icevault parts: the glacier stirs, attacks hit 10% harder.",
+          power_pct = 2,
+          text = "Four Icevault parts: the glacier stirs, every hit you take is 1 point lighter and attacks hit 2% harder.",
         },
         {
+          armor = 3,
           parts = 6,
-          power_pct = 15,
-          text = "A full Icevault body: the vault endures, attacks hit 15% harder.",
+          power_pct = 10,
+          text = "A full Icevault body: the vault endures, every hit you take is 3 points lighter and attacks hit 10% harder.",
         },
       },
       Quicksilver = {
         {
+          accuracy = 1,
           parts = 2,
-          power_pct = 5,
-          text = "Two Quicksilver parts: the message lands, attacks hit 5% harder.",
+          text = "Two Quicksilver parts: the message lands, your attacks land 1 point more often.",
         },
         {
+          accuracy = 2,
           parts = 4,
-          power_pct = 10,
-          text = "Four Quicksilver parts: the courier strikes, attacks hit 10% harder.",
+          text = "Four Quicksilver parts: the courier strikes, your attacks land 2 points more often.",
         },
         {
+          accuracy = 9,
           parts = 6,
           power_pct = 15,
-          text = "A full Quicksilver body: nothing arrives late, attacks hit 15% harder.",
+          text = "A full Quicksilver body: nothing arrives late, your attacks land 9 points more often and hit 15% harder.",
         },
       },
       Trueflame = {
         {
           parts = 2,
-          power_pct = 5,
-          text = "Two Trueflame parts: the forge sings, attacks hit 5% harder.",
+          power_pct = 1,
+          text = "Two Trueflame parts: the forge sings, attacks hit 1% harder.",
         },
         {
           parts = 4,
-          power_pct = 10,
-          text = "Four Trueflame parts: the forge roars, attacks hit 10% harder.",
+          power_pct = 3,
+          text = "Four Trueflame parts: the forge roars, attacks hit 3% harder.",
         },
         {
+          accuracy = 5,
           parts = 6,
           power_pct = 15,
-          text = "A full Trueflame body: the forge becomes the fight, attacks hit 15% harder.",
+          text = "A full Trueflame body: the forge becomes the fight, attacks hit 15% harder and land 5 points more often.",
         },
       },
     },
     cap = 15,
+    foe = {
+      cap = 15,
+      tiers = {
+        {
+          parts = 2,
+          power_pct = 5,
+        },
+        {
+          parts = 4,
+          power_pct = 10,
+        },
+        {
+          parts = 6,
+          power_pct = 15,
+        },
+      },
+    },
   },
   skills = {
     {

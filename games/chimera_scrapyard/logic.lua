@@ -110,7 +110,24 @@ local function part_cost(def)
     + def.speed * w.speed + 0.5)
 end
 
+-- A part's allowed slots (data `slots`; a row without it fits only its own `slot`).
+-- Arms fit left_arm or right_arm, legs either leg slot; heads and chests their one slot.
+local function allowed_slots(def)
+  if type(def.slots) == "table" then return def.slots end
+  return { def.slot }
+end
+
+local function slot_allowed(def, slot)
+  for _, s in ipairs(allowed_slots(def)) do
+    if s == slot then return true end
+  end
+  return false
+end
+
 -- parts may be a list of ids/part tables or a slot -> id/part table map.
+-- A slot is accepted when the part's class allows it; a list entry takes its own
+-- slot, or the other side of its class when that one is already taken. The same
+-- part id may fill both sides of a class: the caller is stating it owns two.
 -- Returns: entries {slot, id, def} in slot order, or nil, reason.
 local function normalize_build(parts)
   if parts == nil then return nil, "missing build" end
@@ -129,8 +146,18 @@ local function normalize_build(parts)
     if type(id) ~= "string" then return nil, "unknown part" end
     local def = part_def(id)
     if def == nil then return nil, "unknown part" end
-    local slot = e.slot or def.slot
-    if def.slot ~= slot then return nil, "wrong slot" end
+    local slot = e.slot
+    if slot == nil then
+      slot = def.slot
+      if by_slot[slot] ~= nil then
+        slot = nil
+        for _, s in ipairs(allowed_slots(def)) do
+          if by_slot[s] == nil then slot = s; break end
+        end
+        if slot == nil then return nil, "duplicate slot" end
+      end
+    end
+    if not slot_allowed(def, slot) then return nil, "wrong slot" end
     if by_slot[slot] ~= nil then return nil, "duplicate slot" end
     by_slot[slot] = { slot = slot, id = id, def = def }
   end
@@ -180,23 +207,35 @@ local function build_bonuses(counts)
   for brand, count in pairs(counts) do
     local t = best_tier(brand, count)
     if t ~= nil then
-      out[#out + 1] = { brand = brand, parts = count, power_pct = t.power_pct, text = t.text }
+      out[#out + 1] = { brand = brand, parts = count, power_pct = t.power_pct or 0,
+                        accuracy = t.accuracy or 0, armor = t.armor or 0, text = t.text }
     end
   end
   table.sort(out, function(a, b) return a.brand < b.brand end)
   return out
 end
 
--- Total attack-power percent granted by set bonuses, capped by the data cap.
-local function set_power_pct_of_counts(counts)
-  local total = 0
+-- What the set bonuses grant, summed over brands: attack-power percent (capped by the data cap),
+-- accuracy points and armor points. These are the creature's existing power, accuracy_bonus and
+-- armor_bonus numbers (the ones a foe variant uses); no new rule.
+local function set_stats_of_counts(counts)
+  local power, acc, armor = 0, 0, 0
   for brand, count in pairs(counts) do
     local t = best_tier(brand, count)
-    if t ~= nil then total = total + t.power_pct end
+    if t ~= nil then
+      power = power + (t.power_pct or 0)
+      acc = acc + (t.accuracy or 0)
+      armor = armor + (t.armor or 0)
+    end
   end
   local cap = SET_BONUSES.cap or 0
-  if total > cap then total = cap end
-  return total
+  if power > cap then power = cap end
+  return power, acc, armor
+end
+
+-- Puts a creature's set bonuses in place (set_power_pct, accuracy_bonus, armor_bonus).
+local function apply_set_bonuses(c)
+  c.set_power_pct, c.accuracy_bonus, c.armor_bonus = set_stats_of_counts(brand_counts(c.parts))
 end
 
 -- Validates a full six-part build against an optional difficulty cap.
@@ -237,7 +276,7 @@ local function prepare(c)
     p.is_destroyed = false
     p.uses = fresh_uses(p.id)
   end
-  c.set_power_pct = set_power_pct_of_counts(brand_counts(c.parts))
+  apply_set_bonuses(c)
   c.core_max = CORE_BASE + (c.parts.chest.endurance or 0)
   c.core = c.core_max
   c.exposed = false
@@ -422,10 +461,6 @@ local function find_skill(c, id)
   return nil
 end
 
-local function find_action(c, id)
-  return find_move(c, id) or find_skill(c, id)
-end
-
 local function damaged_and_standing(part)
   return alive(part) and part.health < part.max_health
 end
@@ -473,6 +508,23 @@ local function usable_now(c, act, turn)
   if act.kind == "repair" and not any_damaged(c) then return false, "nothing to repair" end
   if act.kind == "restore" and c.core >= c.core_max then return false, "core at full health" end
   return true, nil
+end
+
+-- The action for `id` on the copy that can act this turn. Two worn copies of one
+-- part share a move id (the same part on both sides of its class); the first
+-- usable copy in slot order wins, so a move follows the side it can still be
+-- used from. When none can act, the first row comes back so callers can report
+-- its reason. Skills are unique; their rows come from find_skill.
+local function find_action_for_turn(c, id, turn)
+  local first = nil
+  for _, a in ipairs(creature_moves(c)) do
+    if a.id == id then
+      if first == nil then first = a end
+      local ok = usable_now(c, a, turn)
+      if ok then return a end
+    end
+  end
+  return first or find_skill(c, id)
 end
 
 -- What an attack does to one target of `opp`. `power_pct` is 100 unless boosted.
@@ -644,12 +696,12 @@ function list_targets(state, move_id)
     return { { target = "core", hit_chance = 0, glance_chance = 0, part_damage = 0, core_damage = 0,
                allowed = false, reason = "no fight in progress" } }
   end
-  local act = find_action(state.player, move_id)
+  local turn = state.turn_no + 1
+  local act = find_action_for_turn(state.player, move_id, turn)
   if act == nil then
     return { { target = "core", hit_chance = 0, glance_chance = 0, part_damage = 0, core_damage = 0,
                allowed = false, reason = "unknown action" } }
   end
-  local turn = state.turn_no + 1
   local rows = target_rows(state.player, state.foe, act, turn)
   local ok, reason = usable_now(state.player, act, turn)
   if not ok then
@@ -831,7 +883,7 @@ end
 -- Runs one chosen action. `seed` feeds the hit roll, `seed2` any side roll (stagger).
 local function execute(s, side, choice, seed, seed2, turn, events)
   local me, opp = side_of(s, side), side_of(s, other(side))
-  local act = find_action(me, choice.id)
+  local act = find_action_for_turn(me, choice.id, turn)
   local ok, reason = true, nil
   if act == nil then ok, reason = false, "unknown action" else ok, reason = usable_now(me, act, turn) end
   local target = choice.target
@@ -944,7 +996,7 @@ local function resolve_turn(s, action_id, target, act, events)
   local foe_pick = foe_choice(s, lcg_mix(base, 2))
   s.turn_no = turn
   local pl = { side = "player", choice = { id = action_id, target = target }, act = act }
-  local fo = { side = "foe", choice = foe_pick, act = find_action(s.foe, foe_pick.id) }
+  local fo = { side = "foe", choice = foe_pick, act = find_action_for_turn(s.foe, foe_pick.id, turn) }
   pl.priority = priority_of(s.player, pl.act, turn)
   fo.priority = priority_of(s.foe, fo.act, turn)
   pl.speed, fo.speed = leg_speed(s.player), leg_speed(s.foe)
@@ -998,7 +1050,7 @@ end
 function take_turn(state, action_id, target)
   if state.phase ~= "fight" then return refuse(state, action_id, "no fight in progress") end
   local turn = state.turn_no + 1
-  local act = find_action(state.player, action_id)
+  local act = find_action_for_turn(state.player, action_id, turn)
   if act == nil then return refuse(state, action_id, "unknown action") end
   local ok, reason = usable_now(state.player, act, turn)
   if not ok then return refuse(state, action_id, reason) end
@@ -1053,11 +1105,14 @@ function salvage(state, slot)
   return { state = s, events = { { type = "salvage", slot = slot, id = part.id } } }
 end
 
--- Swap a bagged part into its slot between fights; the replaced part goes to the bag
--- and keeps its damage. A run started with a difficulty refuses a swap that would
--- put the build over that difficulty's budget ("over budget").
+-- Swap a bagged part into a slot between fights; the replaced part goes to the bag
+-- and keeps its damage. `slot` (optional) names the side to wear it on: any slot
+-- the part's class allows, else the part's own slot. Wearing the same part on the
+-- other side takes a second copy out of the bag. A run started with a difficulty
+-- refuses a swap that would put the build over that difficulty's budget
+-- ("over budget").
 -- Returns: { state, events } — a refusal returns the same state and one "invalid" event.
-function equip(state, part_id)
+function equip(state, part_id, slot)
   if state.phase ~= "idle" and state.phase ~= "won" then
     return refuse(state, "equip", "not between fights")
   end
@@ -1066,10 +1121,19 @@ function equip(state, part_id)
   for _, it in ipairs(state.bag.items) do
     if it.id == part_id then incoming = copy(it); break end
   end
+  local target = slot
+  if target == nil or target == "" then target = incoming.slot end
+  local def = part_def(part_id)
+  local allowed = def ~= nil and allowed_slots(def) or { incoming.slot }
+  local fits = false
+  for _, s in ipairs(allowed) do
+    if s == target then fits = true end
+  end
+  if not fits then return refuse(state, "equip", "wrong slot") end
   if state.difficulty ~= nil then
     local ids = {}
-    for _, slot in ipairs(SLOTS) do ids[slot] = state.player.parts[slot].id end
-    ids[incoming.slot] = incoming.id
+    for _, s in ipairs(SLOTS) do ids[s] = state.player.parts[s].id end
+    ids[target] = incoming.id
     local cost = build_cost(ids)
     local cap = BUDGET.caps[state.difficulty]
     if cap ~= nil and cost ~= nil and cost > cap then
@@ -1078,8 +1142,8 @@ function equip(state, part_id)
   end
   local s = copy(state)
   local bag = remove_item(s.bag, part_id)
-  local old = s.player.parts[incoming.slot]
-  s.player.parts[incoming.slot] = incoming
+  local old = s.player.parts[target]
+  s.player.parts[target] = incoming
   s.bag = add_item(bag, old)
-  return { state = s, events = { { type = "equip", slot = incoming.slot, id = incoming.id, replaced = old.id } } }
+  return { state = s, events = { { type = "equip", slot = target, id = incoming.id, replaced = old.id } } }
 end
