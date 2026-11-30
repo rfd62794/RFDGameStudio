@@ -293,12 +293,12 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 
 | Field | Value |
 |---|---|
-| Status | In progress |
+| Status | Review |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-rules-queue-directive |
 | Base branch | integration/scrapyard-demo |
 | Base commit | a509c0480b65fd39249b4b7d24c0846a9d1d0b61 |
-| Head commit | cae8f4543e2068204b37e681ed0f06afd4e514d6 |
+| Head commit | 9d7384bc96088fcaa124a608bdd00fc3deaa5bb0 |
 | Head remote | rfd62794/rfdgamestudio |
 
 **Status log**
@@ -330,4 +330,5 @@ sha, files, test counts, balance key lines, reused list, anything not met.
 - 2026-11-30 04:53 · devin-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base integration/scrapyard-demo @c9710f4e carries games/chimera_scrapyard, engine/, tests/, docs/design; handheld work lives on docs/* branches not main (same class as prior base-branched approvals). Slice 2b of the re-spec'd queue.; under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 - 2026-11-30 04:53 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; lane=default; model=swe-2-high; perm=accept-edits; persona=steady-builder; agent_id=01M8NY0262MBBGW1SBP7B6NY8M
 - 2026-11-30 05:00 · dispatcher · launched pid=19656; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-rules-queue-directive; resynced: merged integration/scrapyard-demo into directive/rfdgamestudio-scrapyard-rules-queue-directive (2 commit(s), clean); provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
+- 2026-11-30 06:31 · devin · In progress → Review — rq-10-collection-record landed @9d7384bc on directive/rfdgamestudio-scrapyard-rules-queue-directive (pushed; pre-push ran the FULL suite - selector exit 10 on the unmapped changed script). Files: games/chimera_scrapyard/record.lua + data/characters.yaml + tests/test_chimera_scrapyard_record.py (new); data.yaml (zone stages, final.character, aliases), zones.lua (foe.character on final rung), systems.yaml (record.lua appended, record system), save/shape.lua (record v2 + v1->v2 crosswalk ladders->cleared), scripts/scrapyard_content.py (data/*.yaml folding + bracketed dict-key fix), fixtures/save/scrapyard/record/v2.save (new frozen sample), zones test lua_files line. Calls: record_get, record_merge (union sets, max counters, freed never reverts), record_progress (percent over ordinary entries, secrets apart, unknown ids kept aside), list_parts/list_characters (secret rows mask as ?; plain parts read Salvage tier), area_states (road order), unlock_check (open/cleared/next). new_run takes opts.record; run marking: build+owned->collected, foe faced->discovered (+met at ladder tops), enter_zone->stage seen+derived open, final win->cleared+next open, salvage/equip/swap->collected. Tests: targeted pytest 287 passed (26 new); ts vitest 14/14; pre-push full pytest 1470 passed 12 skipped, vitest 2994+16 passed; balance test once in background: 22 passed/40min (no balance targets this slice; assess 3 zones x200 ~4.2s; starter win7 baseline unchanged 90/70/50). Reused: zones.lua wrap pattern (base capture + global rebind), inventory id->true sets, save.lua crosswalk, lcg_mix picks, lupa loader convention. Notes: scrap/held/freed are fields only (slices 14/16 fill); the secret row flag is dormant (no row flagged); laptop v1 met names fold via data aliases; content.lua --check passed via parts-test subprocess (direct script run refused as before). [origin] spent: devin 330 min est. n/a
 <!-- queue:end -->
