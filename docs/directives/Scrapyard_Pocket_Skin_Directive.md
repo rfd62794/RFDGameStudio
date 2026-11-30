@@ -109,12 +109,14 @@ Head sha, the test result lines, files changed, the review frame paths, and anyt
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
-| Branch | - |
+| Branch | directive/rfdgamestudio-scrapyard-pocket-skin-directive |
 | Base branch | docs/scrapyard-gba-g1 |
+| Base commit | 9713e2581cfabb086145e7cb9de42c348a3144ca |
 
 **Status log**
 - 2026-11-29 20:58 · robert-claude-laptop · none → Queued
 - 2026-11-29 20:59 · robert-claude-laptop · Queued → Approved
+- 2026-11-29 20:59 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-pocket-skin-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8N2VMKDHMD7K9X1KZRG2DMV
 <!-- queue:end -->
