@@ -156,4 +156,5 @@ holds as the limit of what may differ from the base.
 - 2026-12-01 09:25 · robert-claude-laptop · Blocked → Queued — Fix run for the two review findings (see the Fix run section).
 - 2026-12-01 09:26 · robert-claude-laptop · Queued → Approved — lint override: Cited paths exist on the directive branch (design doc, scenes.yaml and the three new files); they are not on main.
 - 2026-12-01 09:26 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-stage-fight-rules-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8RZZNSGFSRDAZPYRV5HGS0K
+- 2026-12-01 09:33 · dispatcher · launched pid=35264; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-stage-fight-rules-directive; provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (6 declared need(s), repo-scoped only))
 <!-- queue:end -->
