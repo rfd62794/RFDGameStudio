@@ -1,0 +1,675 @@
+# Who says what in Chimera Scrapyard.
+#
+# Design: docs/design/Scrapyard_Characters_and_Dialogue_Design.md (and the
+# combat, lost things, rotation and motivation designs beside it).
+#
+# A talk is picked whole, so a reply always fits what was said. Most specific
+# first: beat, situation, moment, character, theme. A hint tells where a lost
+# thing is. Each page is [speaker, line, line, line]: at most three lines of 36
+# characters. Ids never change (the save remembers what was heard); words can.
+
+version: 1
+
+limits: {chars: 36, lines: 3, pages: 3}
+
+kinds:
+  beat: [meet, trust, lost, change]
+  moment: [arrive, hello, they_win, they_lose, rematch, take_part]
+  situation:
+    - wear_their_part
+    - wear_brand_set
+    - you_broke_arm
+    - you_broke_leg
+    - you_broke_head
+    - they_broke_yours
+    - their_core_open
+    - your_core_open
+    - your_core_low
+    - you_healed
+    - you_blocked
+    - same_move
+    - long_fight
+    - clean_win
+    - comeback_win
+    - rematch_after_loss
+    - spare_frame
+    - offer_part_back
+  character: [talk]
+  hint: [lost_thing]
+  story: [wake, first_win, chapter_end, choice]
+
+people:
+  handler: {name: Handler}
+  you: {name: You}
+  wobble: {name: Wobble, chapter: 1}
+  clank: {name: Clank, chapter: 1}
+  sprocket: {name: Sprocket, chapter: 1}
+  zip: {name: Zip, chapter: 1}
+  junk_queen: {name: Junk Queen, chapter: 1}
+  shiver: {name: Shiver, chapter: 2}
+  snowplow: {name: Snowplow, chapter: 2}
+  skater_sue: {name: Skater Sue, chapter: 2}
+  mitten: {name: Mitten, chapter: 2}
+  frost_giant: {name: Frost Giant, chapter: 2}
+  kettle: {name: Kettle, chapter: 3}
+  bellows: {name: Bellows, chapter: 3}
+  tongs: {name: Tongs, chapter: 3}
+  anvil: {name: Anvil, chapter: 3}
+  old_ladle: {name: Old Ladle, chapter: 3}
+  smith: {name: One-Eye Smith, chapter: 3}
+
+talks:
+  # ------------------------------------------------------------ the Handler
+  - {id: handler.wake, who: handler, kind: story, when: wake, once: true,
+     pages: [[handler, "Easy now. I have the remote."],
+             [handler, "You walk. I steer.", "I think that is how we did it."]]}
+  - {id: handler.first_win, who: handler, kind: story, when: first_win, once: true,
+     pages: [[handler, "Good. Take what you need."],
+             [handler, "...Did we ask?"]]}
+  - {id: handler.core_low.1, who: handler, kind: situation, when: your_core_low,
+     pages: [[handler, "Stay with me.", "I lost someone this way."]]}
+  - {id: handler.act1_end, who: handler, kind: story, when: chapter_end, chapter: 1, once: true,
+     pages: [[handler, "Look at your hand.", "Where did the remote go?"],
+             [handler, "I can't see it.", "I can't see any of me."]]}
+  - {id: handler.core_open.1, who: handler, kind: situation, when: your_core_open,
+     pages: [[handler, "Your middle is open.", "Cover it. Please."]]}
+  - {id: handler.broke_yours.1, who: handler, kind: situation, when: they_broke_yours,
+     pages: [[handler, "That part is down.", "You are still you."]]}
+  - {id: handler.healed.1, who: handler, kind: situation, when: you_healed,
+     pages: [[handler, "There. Better.", "Who taught you that?"]]}
+  - {id: handler.same_move.1, who: handler, kind: situation, when: same_move,
+     pages: [[handler, "Same move again.", "Is that you, or the habit?"]]}
+  - {id: handler.spare.1, who: handler, kind: situation, when: spare_frame, once: true,
+     pages: [[handler, "A second body. We built it."],
+             [handler, "Nobody wrote it a part."]]}
+  - {id: handler.comeback.1, who: handler, kind: situation, when: comeback_win,
+     pages: [[handler, "I had started saying goodbye."]]}
+  - {id: handler.brand.1, who: handler, kind: situation, when: wear_brand_set,
+     pages: [[handler, "One maker, head to heel.", "Somebody was proud of these."]]}
+  - {id: handler.act2_start, who: handler, kind: story, when: wake, chapter: 2, once: true,
+     pages: [[handler, "Easy now... easy.", "My voice keeps... skipping."],
+             [you, "I can hear you."],
+             [handler, "Then walk. I will keep up."]]}
+  - {id: handler.act2_end, who: handler, kind: story, when: chapter_end, chapter: 2, once: true,
+     pages: [[you, "Handler? You stopped."],
+             [handler, "You did not.", "That is rather the point."]]}
+  - {id: handler.act3_start, who: handler, kind: story, when: wake, chapter: 3, once: true,
+     pages: [[you, "Easy now.", "I have me."]]}
+
+  # ------------------------------------------------------------ Wobble
+  - {id: wobble.meet, who: wobble, kind: beat, when: meet, once: true,
+     pages: [[wobble, "BOO. I am the Scary One.", "...Have you seen a gold bolt?"],
+             [handler, "Not yet. Is it yours?"],
+             [wobble, "It was. Before I was this."]]}
+  - {id: wobble.trust, who: wobble, kind: beat, when: trust, once: true,
+     pages: [[wobble, "I practised being scary all week."],
+             [handler, "Do you like it?"],
+             [wobble, "...", "Nobody's asked what I like."]]}
+  - {id: wobble.lost, who: wobble, kind: beat, when: lost, once: true,
+     pages: [[wobble, "My bolt. Somebody painted it.", "Their brush went over the edge."],
+             [wobble, "They said, so I'll know you.", "They knew me."]]}
+  - {id: wobble.change, who: wobble, kind: beat, when: change, once: true,
+     pages: [[wobble, "I'll wait at the Yard gate."],
+             [wobble, "People should be met by someone", "who is glad."]]}
+  - {id: wobble.arrive, who: wobble, kind: moment, when: arrive,
+     pages: [[wobble, "Wait. I wasn't looming yet."]]}
+  - {id: wobble.hello.1, who: wobble, kind: moment, when: hello,
+     pages: [[wobble, "BOO.", "...Was that the right size?"]]}
+  - {id: wobble.hello.2, who: wobble, kind: moment, when: hello,
+     pages: [[wobble, "My knees are new to me.", "We haven't agreed on much."]]}
+  - {id: wobble.they_win, who: wobble, kind: moment, when: they_win,
+     pages: [[wobble, "Oh. I won.", "Please get up."]]}
+  - {id: wobble.they_lose, who: wobble, kind: moment, when: they_lose,
+     pages: [[wobble, "That's all right.", "Falling is in my part."]]}
+  - {id: wobble.rematch, who: wobble, kind: moment, when: rematch,
+     pages: [[wobble, "You're back.", "I kept the same scary. Sorry."]]}
+  - {id: wobble.take_part, who: wobble, kind: moment, when: take_part,
+     pages: [[wobble, "It shakes at night.", "Just let it."]]}
+  - {id: wobble.wear, who: wobble, kind: situation, when: wear_their_part,
+     pages: [[wobble, "That was my arm."],
+             [handler, "Do you want it back?"],
+             [wobble, "Not yet. Show me what it does."]]}
+  - {id: wobble.broke_arm, who: wobble, kind: situation, when: you_broke_arm,
+     pages: [[wobble, "Oh. That one was borrowed.", "I don't know who from."]]}
+  - {id: wobble.talk, who: wobble, kind: character, when: talk,
+     pages: [[wobble, "One cloud today.", "I stayed until it left."]]}
+  - {id: wobble.act2, who: wobble, kind: character, when: talk, chapter: 2, once: true,
+     pages: [[wobble, "You sound different."],
+             [you, "I think this voice is mine."],
+             [wobble, "I like it. It wobbles."]]}
+
+  # ------------------------------------------------------------ Clank
+  - {id: clank.meet, who: clank, kind: beat, when: meet, once: true,
+     pages: [[clank, "CLANK SAW THE BOLT.", "CLANK TELLS FOR A FIGHT."],
+             [handler, "You could just tell us."],
+             [clank, "THEN YOU WOULD LEAVE."]]}
+  - {id: clank.trust, who: clank, kind: beat, when: trust, once: true,
+     pages: [[clank, "THERE IS A BELL IN CLANK.", "IT HAS NO TONGUE."],
+             [handler, "So you shout instead."],
+             [clank, "...Somebody has to call them."]]}
+  - {id: clank.lost, who: clank, kind: beat, when: lost, once: true,
+     pages: [[clank, "The clapper. Hold still."],
+             [clank, "BONG."],
+             [clank, "I rang for supper.", "They all came in. Every one."]]}
+  - {id: clank.change, who: clank, kind: beat, when: change, once: true,
+     pages: [[clank, "I'll ring at the Yard", "when someone gets home."],
+             [clank, "Once each. So they know", "it was for them."]]}
+  - {id: clank.arrive, who: clank, kind: moment, when: arrive,
+     pages: [[clank, "WHO GOES THERE?", "GOOD. ANYONE. STAY."]]}
+  - {id: clank.hello, who: clank, kind: moment, when: hello,
+     pages: [[clank, "RING THE BELL!", "BELL IS BROKE. CLANK IS BELL."]]}
+  - {id: clank.they_win, who: clank, kind: moment, when: they_win,
+     pages: [[clank, "CLANK WINS!", "...YOU ARE COMING BACK?"]]}
+  - {id: clank.they_lose, who: clank, kind: moment, when: they_lose,
+     pages: [[clank, "Quiet now.", "You can hear the crane creak."]]}
+  - {id: clank.rematch, who: clank, kind: moment, when: rematch,
+     pages: [[clank, "YOU AGAIN!", "CLANK KEPT YOUR SPOT."]]}
+  - {id: clank.take_part, who: clank, kind: moment, when: take_part,
+     pages: [[clank, "TAKE IT. IT IS LOUD.", "Don't leave it alone long."]]}
+  - {id: clank.long_fight, who: clank, kind: situation, when: long_fight,
+     pages: [[clank, "STILL HERE?"],
+             [handler, "Still here. Are you tired?"],
+             [clank, "...CLANK was never asked."]]}
+  - {id: clank.blocked, who: clank, kind: situation, when: you_blocked,
+     pages: [[clank, "CLANK HIT AND YOU STAYED.", "Most things don't."]]}
+  - {id: clank.offer_back, who: clank, kind: situation, when: offer_part_back,
+     pages: [[clank, "...For me?"]]}
+  - {id: clank.talk, who: clank, kind: character, when: talk,
+     pages: [[clank, "CLANK IS TRYING A WHISPER.", "HOW IS IT?"]]}
+
+  # ------------------------------------------------------------ Sprocket
+  - {id: sprocket.meet, who: sprocket, kind: beat, when: meet, once: true,
+     pages: [[sprocket, "Nice elbow. Is it spare?", "Nice knee. Is THAT spare?"],
+             [handler, "All of this is in use."],
+             [sprocket, "For now. I can wait."]]}
+  - {id: sprocket.trust, who: sprocket, kind: beat, when: trust, once: true,
+     pages: [[sprocket, "Nine hundred things.", "I count them every night."],
+             [handler, "What are you looking for?"],
+             [sprocket, "The count where I can stop."]]}
+  - {id: sprocket.lost, who: sprocket, kind: beat, when: lost, once: true,
+     pages: [[sprocket, "A button. Brown. Two holes."],
+             [sprocket, "Somebody sewed it on me.", "They bit the thread off after."],
+             [sprocket, "I can't price that."]]}
+  - {id: sprocket.change, who: sprocket, kind: beat, when: change, once: true,
+     pages: [[sprocket, "I'm opening a stall."],
+             [sprocket, "If it was yours, it's free.", "I ask first now. Mostly."]]}
+  - {id: sprocket.arrive, who: sprocket, kind: moment, when: arrive,
+     pages: [[sprocket, "Customers! Or donors."]]}
+  - {id: sprocket.hello, who: sprocket, kind: moment, when: hello,
+     pages: [[sprocket, "Win, and I get your socks.", "No socks. Typical."]]}
+  - {id: sprocket.they_win, who: sprocket, kind: moment, when: they_win,
+     pages: [[sprocket, "Mine! All mine.", "...Did you need any of it?"]]}
+  - {id: sprocket.they_lose, who: sprocket, kind: moment, when: they_lose,
+     pages: [[sprocket, "Take one. Only one.", "Not that... all right. That."]]}
+  - {id: sprocket.rematch, who: sprocket, kind: moment, when: rematch,
+     pages: [[sprocket, "I've restocked.", "I thought of you. Elbows."]]}
+  - {id: sprocket.take_part, who: sprocket, kind: moment, when: take_part,
+     pages: [[sprocket, "That cost me three washers", "and a very long stare."]]}
+  - {id: sprocket.wear, who: sprocket, kind: situation, when: wear_their_part,
+     pages: [[sprocket, "Oh. It moves.", "It never moved in the pile."]]}
+  - {id: sprocket.clean_win, who: sprocket, kind: situation, when: clean_win,
+     pages: [[sprocket, "Not a scratch.", "Mint condition. Disgusting."]]}
+  - {id: sprocket.talk, who: sprocket, kind: character, when: talk,
+     pages: [[sprocket, "Found a left shoe today.", "Small. I put it where it shows."]]}
+
+  # ------------------------------------------------------------ Zip
+  - {id: zip.meet, who: zip, kind: beat, when: meet, once: true,
+     pages: [[zip, "Message for you!", "No name. Probably you."],
+             [handler, "What does it say?"],
+             [zip, "Three notes. Gotta run!"]]}
+  - {id: zip.trust, who: zip, kind: beat, when: trust, once: true,
+     pages: [[zip, "If I stop, I hear it.", "Three notes. Then waiting."],
+             [handler, "You could wait with us."],
+             [zip, "...A short one."]]}
+  - {id: zip.lost, who: zip, kind: beat, when: lost, once: true,
+     pages: [[zip, "The name was on the back.", "To whoever is still out there."],
+             [zip, "I've run past so many."]]}
+  - {id: zip.change, who: zip, kind: beat, when: change, once: true,
+     pages: [[zip, "I carry both ways now.", "I wait for the reply."],
+             [zip, "Sometimes none comes.", "I still wait a bit."]]}
+  - {id: zip.arrive, who: zip, kind: moment, when: arrive,
+     pages: [[zip, "You took ages.", "Nearly a whole second."]]}
+  - {id: zip.hello, who: zip, kind: moment, when: hello,
+     pages: [[zip, "Pick a spot and aim.", "I won't be in it."]]}
+  - {id: zip.they_win, who: zip, kind: moment, when: they_win,
+     pages: [[zip, "Delivered! One bonk, unsigned.", "Get up. Please sign."]]}
+  - {id: zip.they_lose, who: zip, kind: moment, when: they_lose,
+     pages: [[zip, "You caught me standing still.", "It's loud in here."]]}
+  - {id: zip.rematch, who: zip, kind: moment, when: rematch,
+     pages: [[zip, "Race you to the same fight!"]]}
+  - {id: zip.take_part, who: zip, kind: moment, when: take_part,
+     pages: [[zip, "That one hurries.", "Give it long roads."]]}
+  - {id: zip.broke_leg, who: zip, kind: situation, when: you_broke_leg,
+     pages: [[zip, "My leg. Now I have to listen."]]}
+  - {id: zip.talk, who: zip, kind: character, when: talk,
+     pages: [[zip, "The mast on the hill hums.", "Slower every week."]]}
+
+  # ------------------------------------------------------------ Junk Queen
+  - {id: junk_queen.meet, who: junk_queen, kind: beat, when: meet, once: true,
+     pages: [[junk_queen, "ALL SHINY THINGS ARE MINE!"],
+             [handler, "Even the dull ones? You kept", "those too."],
+             [junk_queen, "Impertinent.", "...They needed somewhere dry."]]}
+  - {id: junk_queen.trust, who: junk_queen, kind: beat, when: trust, once: true,
+     pages: [[junk_queen, "My script says all is mine.", "I say it beautifully."],
+             [handler, "Do you mean it?"],
+             [junk_queen, "I am keeping it for somebody."]]}
+  - {id: junk_queen.lost, who: junk_queen, kind: beat, when: lost, once: true,
+     pages: [[junk_queen, "A letter. Read it.", "My eyes are... rusty."],
+             [handler, "It says: keep them safe.", "We will come back and ask."],
+             [junk_queen, "Nobody came.", "...So I did it right so far."]]}
+  - {id: junk_queen.change, who: junk_queen, kind: beat, when: change, once: true,
+     pages: [[junk_queen, "Open the boxes."],
+             [junk_queen, "Whoever knows what is inside", "may have it. No curtsy needed."]]}
+  - {id: junk_queen.arrive, who: junk_queen, kind: moment, when: arrive,
+     pages: [[junk_queen, "Wipe your feet.", "Someone may want that floor."]]}
+  - {id: junk_queen.hello.1, who: junk_queen, kind: moment, when: hello,
+     pages: [[junk_queen, "Mind the throne. It is a bath.", "A very royal bath."]]}
+  - {id: junk_queen.hello.2, who: junk_queen, kind: moment, when: hello,
+     pages: [[junk_queen, "Have you come to collect?", "...No. Of course. En garde."]]}
+  - {id: junk_queen.they_win, who: junk_queen, kind: moment, when: they_win,
+     pages: [[junk_queen, "I will keep you somewhere dry", "until somebody asks for you."]]}
+  - {id: junk_queen.they_lose, who: junk_queen, kind: moment, when: they_lose,
+     pages: [[junk_queen, "Take the bolt to its owner.", "Say it was polished."]]}
+  - {id: junk_queen.rematch, who: junk_queen, kind: moment, when: rematch,
+     pages: [[junk_queen, "Back so soon?", "I dusted your spot."]]}
+  - {id: junk_queen.take_part, who: junk_queen, kind: moment, when: take_part,
+     pages: [[junk_queen, "On loan.", "I write those down."]]}
+  - {id: junk_queen.broke_head, who: junk_queen, kind: situation, when: you_broke_head,
+     pages: [[junk_queen, "My crown! ...Leave it.", "It never fitted."]]}
+  - {id: junk_queen.core_open, who: junk_queen, kind: situation, when: their_core_open,
+     pages: [[junk_queen, "You see it? Every scrap of me", "has a name on it. Not mine."]]}
+  - {id: junk_queen.chapter_end, who: junk_queen, kind: story, when: chapter_end, chapter: 1, once: true,
+     pages: [[junk_queen, "Little walker, who steers you?"],
+             [handler, "I do. I have the remote."],
+             [junk_queen, "I see no one beside you."]]}
+  - {id: junk_queen.talk, who: junk_queen, kind: character, when: talk,
+     pages: [[junk_queen, "Forty-one spoons.", "I polish them on Sundays.", "I have to decide it is Sunday."]]}
+
+  # ------------------------------------------------------------ Shiver
+  - {id: shiver.meet, who: shiver, kind: beat, when: meet, once: true,
+     pages: [[shiver, "I s-saw a warm light up there.", "Once. It was orange."],
+             [handler, "How long ago?"],
+             [shiver, "I have counted every s-snow."]]}
+  - {id: shiver.trust, who: shiver, kind: beat, when: trust, once: true,
+     pages: [[shiver, "My part is the Little Cold One.", "I am s-supposed to give up."],
+             [you, "Do you want to?"],
+             [shiver, "N-no. Is that allowed?"]]}
+  - {id: shiver.lost, who: shiver, kind: beat, when: lost, once: true,
+     pages: [[shiver, "My lantern glass! Look through.", "Everything goes orange."],
+             [shiver, "It was MY light.", "I was taking it to someone."]]}
+  - {id: shiver.change, who: shiver, kind: beat, when: change, once: true,
+     pages: [[shiver, "I will hang it by the Yard.", "So the next one sees it."]]}
+  - {id: shiver.arrive, who: shiver, kind: moment, when: arrive,
+     pages: [[shiver, "S-someone! Stand close.", "You are still a bit warm."]]}
+  - {id: shiver.hello, who: shiver, kind: moment, when: hello,
+     pages: [[shiver, "If we fight, we warm up.", "That is my whole idea."]]}
+  - {id: shiver.they_win, who: shiver, kind: moment, when: they_win,
+     pages: [[shiver, "I can feel my f-fingers!", "Sorry about yours."]]}
+  - {id: shiver.they_lose, who: shiver, kind: moment, when: they_lose,
+     pages: [[shiver, "Take it up the hill.", "Let it see the light."]]}
+  - {id: shiver.rematch, who: shiver, kind: moment, when: rematch,
+     pages: [[shiver, "You came back!", "People mostly go past."]]}
+  - {id: shiver.take_part, who: shiver, kind: moment, when: take_part,
+     pages: [[shiver, "It gets chilly at night.", "Tuck it in."]]}
+  - {id: shiver.core_low, who: shiver, kind: situation, when: your_core_low,
+     pages: [[shiver, "You are shaking too.", "Rest a turn. I don't mind."]]}
+  - {id: shiver.talk, who: shiver, kind: character, when: talk,
+     pages: [[shiver, "I knitted a scarf from wire.", "It is not warm. It is nice."]]}
+
+  # ------------------------------------------------------------ Snowplow
+  - {id: snowplow.meet, who: snowplow, kind: beat, when: meet, once: true,
+     pages: [[snowplow, "Beep beep. Road to the light.", "Cleared it 212 times."],
+             [you, "Did you get there?"],
+             [snowplow, "Stuck. 212 times."]]}
+  - {id: snowplow.trust, who: snowplow, kind: beat, when: trust, once: true,
+     pages: [[snowplow, "My part says Plow Alone."],
+             [you, "Shiver wants the light too."],
+             [snowplow, "Shiver is small.", "...Shiver could steer."]]}
+  - {id: snowplow.lost, who: snowplow, kind: beat, when: lost, once: true,
+     pages: [[snowplow, "My front tooth! Bolt it on.", "Beep. I bite snow again."],
+             [snowplow, "Someone rode up top once.", "They sang the whole way."]]}
+  - {id: snowplow.change, who: snowplow, kind: beat, when: change, once: true,
+     pages: [[snowplow, "Passengers welcome.", "Pushers also welcome."]]}
+  - {id: snowplow.arrive, who: snowplow, kind: moment, when: arrive,
+     pages: [[snowplow, "Beep! Road is closed.", "By me. I am in it."]]}
+  - {id: snowplow.hello, who: snowplow, kind: moment, when: hello,
+     pages: [[snowplow, "Stand aside or be tidied."]]}
+  - {id: snowplow.they_win, who: snowplow, kind: moment, when: they_win,
+     pages: [[snowplow, "All clear!", "...It is very empty when clear."]]}
+  - {id: snowplow.they_lose, who: snowplow, kind: moment, when: they_lose,
+     pages: [[snowplow, "Stuck again.", "Push me later. Please."]]}
+  - {id: snowplow.rematch, who: snowplow, kind: moment, when: rematch,
+     pages: [[snowplow, "I remembered your footprints.", "I plowed round them."]]}
+  - {id: snowplow.take_part, who: snowplow, kind: moment, when: take_part,
+     pages: [[snowplow, "Heavy duty part.", "Lift with the knees."]]}
+  - {id: snowplow.broke_arm, who: snowplow, kind: situation, when: you_broke_arm,
+     pages: [[snowplow, "Bent my blade arm.", "A fixer would be handy. Beep."]]}
+  - {id: snowplow.talk, who: snowplow, kind: character, when: talk,
+     pages: [[snowplow, "I drew a smile in the snow.", "Then I plowed it. Habit."]]}
+
+  # ------------------------------------------------------------ Skater Sue
+  - {id: skater_sue.meet, who: skater_sue, kind: beat, when: meet, once: true,
+     pages: [[skater_sue, "Watch my spin! Then listen.", "The Giant has a secret."],
+             [you, "What is it?"],
+             [skater_sue, "Nobody ever asks the second", "question. I like you."]]}
+  - {id: skater_sue.trust, who: skater_sue, kind: beat, when: trust, once: true,
+     pages: [[skater_sue, "I told them: he is shivering.", "They said, Giants don't."],
+             [you, "I believe you."],
+             [skater_sue, "...Say that once more, slowly."]]}
+  - {id: skater_sue.lost, who: skater_sue, kind: beat, when: lost, once: true,
+     pages: [[skater_sue, "My left blade! Now I can turn", "both ways again."],
+             [skater_sue, "I used to skate for an audience", "who clapped because they liked it."]]}
+  - {id: skater_sue.change, who: skater_sue, kind: beat, when: change, once: true,
+     pages: [[skater_sue, "I will say it loud at the gate:", "even big ones get cold."]]}
+  - {id: skater_sue.arrive, who: skater_sue, kind: moment, when: arrive,
+     pages: [[skater_sue, "Places, please.", "The ice is ready for us."]]}
+  - {id: skater_sue.hello, who: skater_sue, kind: moment, when: hello,
+     pages: [[skater_sue, "I will be gentle and honest.", "Mostly honest. Your knee: loose."]]}
+  - {id: skater_sue.they_win, who: skater_sue, kind: moment, when: they_win,
+     pages: [[skater_sue, "Ten out of ten! For me.", "Seven for you. Truly."]]}
+  - {id: skater_sue.they_lose, who: skater_sue, kind: moment, when: they_lose,
+     pages: [[skater_sue, "Wheee... crash.", "That was the better finish."]]}
+  - {id: skater_sue.rematch, who: skater_sue, kind: moment, when: rematch,
+     pages: [[skater_sue, "An encore! Nobody scripted one."]]}
+  - {id: skater_sue.take_part, who: skater_sue, kind: moment, when: take_part,
+     pages: [[skater_sue, "It likes to be pointed.", "Toes first."]]}
+  - {id: skater_sue.clean_win, who: skater_sue, kind: situation, when: clean_win,
+     pages: [[skater_sue, "Not one wobble. Lovely.", "Don't tell Wobble I said it."]]}
+  - {id: skater_sue.talk, who: skater_sue, kind: character, when: talk,
+     pages: [[skater_sue, "The ice hums under the vault.", "Three notes. I skate to it."]]}
+
+  # ------------------------------------------------------------ Mitten
+  - {id: mitten.meet, who: mitten, kind: beat, when: meet, once: true,
+     pages: [[mitten, "I only punch softly. Mostly.", "Did you hurt yourself coming in?"],
+             [you, "A little."],
+             [mitten, "Sit. Fight after."]]}
+  - {id: mitten.trust, who: mitten, kind: beat, when: trust, once: true,
+     pages: [[mitten, "Everyone brings the Giant fights.", "Nobody brings him soup."],
+             [you, "Have you told them?"],
+             [mitten, "I whispered it. Very bravely."]]}
+  - {id: mitten.lost, who: mitten, kind: beat, when: lost, once: true,
+     pages: [[mitten, "The other one! A pair.", "I forgot I had two warm hands."],
+             [mitten, "Someone small wore these first.", "I kept them from getting cold."]]}
+  - {id: mitten.change, who: mitten, kind: beat, when: change, once: true,
+     pages: [[mitten, "I am setting up a mending seat.", "Guards get a turn too."]]}
+  - {id: mitten.arrive, who: mitten, kind: moment, when: arrive,
+     pages: [[mitten, "Oh, look at your joints.", "Who has been tightening these?"]]}
+  - {id: mitten.hello, who: mitten, kind: moment, when: hello,
+     pages: [[mitten, "Ready? I will count to three.", "I like to warn people."]]}
+  - {id: mitten.they_win, who: mitten, kind: moment, when: they_win,
+     pages: [[mitten, "Soft punch wins!", "Now let me mend that."]]}
+  - {id: mitten.they_lose, who: mitten, kind: moment, when: they_lose,
+     pages: [[mitten, "You can keep the mitten.", "Give it back if a hand needs it."]]}
+  - {id: mitten.rematch, who: mitten, kind: moment, when: rematch,
+     pages: [[mitten, "Did that dent heal?", "Hold still. Yes. Now we fight."]]}
+  - {id: mitten.take_part, who: mitten, kind: moment, when: take_part,
+     pages: [[mitten, "I patched it twice.", "It is stronger at the patches."]]}
+  - {id: mitten.healed, who: mitten, kind: situation, when: you_healed,
+     pages: [[mitten, "You fixed yourself! Good.", "Do others too, when you can."]]}
+  - {id: mitten.talk, who: mitten, kind: character, when: talk,
+     pages: [[mitten, "Soup is hard without a stomach.", "I make it anyway. For steam."]]}
+
+  # ------------------------------------------------------------ Frost Giant
+  - {id: frost_giant.meet, who: frost_giant, kind: beat, when: meet, once: true,
+     pages: [[frost_giant, "None climb past me.", "That is the part."],
+             [you, "What is behind you?"],
+             [frost_giant, "The last warm thing."]]}
+  - {id: frost_giant.trust, who: frost_giant, kind: beat, when: trust, once: true,
+     pages: [[frost_giant, "I used to wonder who lit it."],
+             [you, "And now?"],
+             [frost_giant, "I stopped. Guards do not.", "...Ask me again sometime."]]}
+  - {id: frost_giant.lost, who: frost_giant, kind: beat, when: lost, once: true,
+     pages: [[frost_giant, "An ember. From the forge.", "You carried it all this way."],
+             [frost_giant, "So it is not the last one."]]}
+  - {id: frost_giant.change, who: frost_giant, kind: beat, when: change, once: true,
+     pages: [[frost_giant, "I will tend a fire at the Yard.", "Sit by it. There is room."]]}
+  - {id: frost_giant.arrive, who: frost_giant, kind: moment, when: arrive,
+     pages: [[frost_giant, "Small steps. Long hall.", "I heard you coming."]]}
+  - {id: frost_giant.hello, who: frost_giant, kind: moment, when: hello,
+     pages: [[frost_giant, "Slowly, then.", "I have all winter."]]}
+  - {id: frost_giant.they_win, who: frost_giant, kind: moment, when: they_win,
+     pages: [[frost_giant, "Rest. The cold will keep."]]}
+  - {id: frost_giant.they_lose, who: frost_giant, kind: moment, when: they_lose,
+     pages: [[frost_giant, "Warm hands. Go on up."]]}
+  - {id: frost_giant.rematch, who: frost_giant, kind: moment, when: rematch,
+     pages: [[frost_giant, "You again. Good.", "The hall was very quiet."]]}
+  - {id: frost_giant.take_part, who: frost_giant, kind: moment, when: take_part,
+     pages: [[frost_giant, "It has stood still too long.", "Walk it far."]]}
+  - {id: frost_giant.long_fight, who: frost_giant, kind: situation, when: long_fight,
+     pages: [[frost_giant, "Still swinging. Pace it.", "Even big ones run out."]]}
+  - {id: frost_giant.core_open, who: frost_giant, kind: situation, when: their_core_open,
+     pages: [[frost_giant, "There. Orange, you see?", "I keep a little for myself."]]}
+  - {id: frost_giant.talk, who: frost_giant, kind: character, when: talk,
+     pages: [[frost_giant, "The small ones sit near me now.", "I am told this is allowed."]]}
+
+  # ------------------------------------------------------------ Kettle
+  - {id: kettle.meet, who: kettle, kind: beat, when: meet, once: true,
+     pages: [[kettle, "The big fire is going out!", "I am boiling about it!"],
+             [you, "Who looks after it?"],
+             [kettle, "Me! Only me! That's the trouble!"]]}
+  - {id: kettle.trust, who: kettle, kind: beat, when: trust, once: true,
+     pages: [[kettle, "My part is the Worrier.", "I am very good at it."],
+             [you, "You could take a nap.", "I'll watch the fire."],
+             [kettle, "A turn? You can HAVE those?"]]}
+  - {id: kettle.lost, who: kettle, kind: beat, when: lost, once: true,
+     pages: [[kettle, "My whistle! PHWEEE!", "That means: tea, everyone!"],
+             [kettle, "I wasn't made to warn them.", "I was made to call them in."]]}
+  - {id: kettle.change, who: kettle, kind: beat, when: change, once: true,
+     pages: [[kettle, "I made a list of turns.", "Everyone's on it. Even naps."]]}
+  - {id: kettle.arrive, who: kettle, kind: moment, when: arrive,
+     pages: [[kettle, "Visitors! Hot floor! Careful!", "Hello! Careful!"]]}
+  - {id: kettle.hello, who: kettle, kind: moment, when: hello,
+     pages: [[kettle, "I'm about to boil!"]]}
+  - {id: kettle.they_win, who: kettle, kind: moment, when: they_win,
+     pages: [[kettle, "Tea time!", "Are you dented? Sit! Sit!"]]}
+  - {id: kettle.they_lose, who: kettle, kind: moment, when: they_lose,
+     pages: [[kettle, "Pffft. All out of steam.", "Oh. That's rather peaceful."]]}
+  - {id: kettle.rematch, who: kettle, kind: moment, when: rematch,
+     pages: [[kettle, "I worried you weren't coming!"]]}
+  - {id: kettle.take_part, who: kettle, kind: moment, when: take_part,
+     pages: [[kettle, "Blow on it first! It's warm!"]]}
+  - {id: kettle.brand, who: kettle, kind: situation, when: wear_brand_set,
+     pages: [[kettle, "A whole set! They all match!", "Do they take turns in there?"]]}
+  - {id: kettle.talk, who: kettle, kind: character, when: talk,
+     pages: [[kettle, "I only worried nine times today.", "I'm slipping! It's lovely!"]]}
+
+  # ------------------------------------------------------------ Bellows
+  - {id: bellows.meet, who: bellows, kind: beat, when: meet, once: true,
+     pages: [[bellows, "HUFF. PUFF. HELLO.", "Fire... needs... two."],
+             [you, "Two of what?"],
+             [bellows, "In. And. Out. HUFF."]]}
+  - {id: bellows.trust, who: bellows, kind: beat, when: trust, once: true,
+     pages: [[bellows, "Part says... never stop.", "So I never... asked to."],
+             [you, "Would you like to?"],
+             [bellows, "...Haaaaah. That. Was. Nice."]]}
+  - {id: bellows.lost, who: bellows, kind: beat, when: lost, once: true,
+     pages: [[bellows, "My valve! Deep breath...", "WHOOOOSH."],
+             [bellows, "I used to play an organ.", "Someone pedalled. We took turns."]]}
+  - {id: bellows.change, who: bellows, kind: beat, when: change, once: true,
+     pages: [[bellows, "I will be the Yard's breath.", "Songs need one."]]}
+  - {id: bellows.arrive, who: bellows, kind: moment, when: arrive,
+     pages: [[bellows, "Huff... company.", "Puff... good."]]}
+  - {id: bellows.hello, who: bellows, kind: moment, when: hello,
+     pages: [[bellows, "I will... blow you... away."]]}
+  - {id: bellows.they_win, who: bellows, kind: moment, when: they_win,
+     pages: [[bellows, "HUFF! Hooray!"]]}
+  - {id: bellows.they_lose, who: bellows, kind: moment, when: they_lose,
+     pages: [[bellows, "Out... of... puff.", "You blow... a while."]]}
+  - {id: bellows.rematch, who: bellows, kind: moment, when: rematch,
+     pages: [[bellows, "Saved you... a breath."]]}
+  - {id: bellows.take_part, who: bellows, kind: moment, when: take_part,
+     pages: [[bellows, "Squeeze it... gently."]]}
+  - {id: bellows.long_fight, who: bellows, kind: situation, when: long_fight,
+     pages: [[bellows, "Long one. Breathe out.", "No lungs? Pretend. Helps."]]}
+  - {id: bellows.talk, who: bellows, kind: character, when: talk,
+     pages: [[bellows, "Hum... hum... hum.", "Old tune. Good pedals."]]}
+
+  # ------------------------------------------------------------ Tongs
+  - {id: tongs.meet, who: tongs, kind: beat, when: meet, once: true,
+     pages: [[tongs, "Got any parts? Gimme!", "I'm the Pincher. It says so."],
+             [you, "You could ask."],
+             [tongs, "Ask? Then they can say no!"]]}
+  - {id: tongs.trust, who: tongs, kind: beat, when: trust, once: true,
+     pages: [[tongs, "I took a coal. One. Small.", "Then the fire got low."],
+             [you, "Have you told anyone?"],
+             [tongs, "I'm telling you. Is that one?"]]}
+  - {id: tongs.lost, who: tongs, kind: beat, when: lost, once: true,
+     pages: [[tongs, "The coal. Still glowing.", "I'll put it back myself."],
+             [tongs, "I took it to warm a friend.", "I should have asked. I'm asking."]]}
+  - {id: tongs.change, who: tongs, kind: beat, when: change, once: true,
+     pages: [[tongs, "May I carry things at the Yard?", "Hot ones. Only if asked."]]}
+  - {id: tongs.arrive, who: tongs, kind: moment, when: arrive,
+     pages: [[tongs, "Nothing behind my back!", "Why, what did you hear?"]]}
+  - {id: tongs.hello, who: tongs, kind: moment, when: hello,
+     pages: [[tongs, "Snip snap! Hands up.", "I'll count your bolts."]]}
+  - {id: tongs.they_win, who: tongs, kind: moment, when: they_win,
+     pages: [[tongs, "Mine now!", "...Borrowed. Say borrowed."]]}
+  - {id: tongs.they_lose, who: tongs, kind: moment, when: they_lose,
+     pages: [[tongs, "You pinched the pincher!", "Oh. That's how it feels."]]}
+  - {id: tongs.rematch, who: tongs, kind: moment, when: rematch,
+     pages: [[tongs, "I didn't take anything since.", "Nearly anything."]]}
+  - {id: tongs.take_part, who: tongs, kind: moment, when: take_part,
+     pages: [[tongs, "Hold on. You can have it.", "I like saying that."]]}
+  - {id: tongs.offer_back, who: tongs, kind: situation, when: offer_part_back,
+     pages: [[tongs, "You're giving it BACK?", "People do that?"],
+             [you, "When it's yours."]]}
+  - {id: tongs.talk, who: tongs, kind: character, when: talk,
+     pages: [[tongs, "I asked Anvil for a nail.", "Anvil said no. I survived."]]}
+
+  # ------------------------------------------------------------ Anvil
+  - {id: anvil.meet, who: anvil, kind: beat, when: meet, once: true,
+     pages: [[anvil, "I never move. You will."],
+             [you, "I only want to talk."],
+             [anvil, "They all say. Then they swing."]]}
+  - {id: anvil.trust, who: anvil, kind: beat, when: trust, once: true,
+     pages: [[anvil, "You came back. Twice."],
+             [you, "I said I would."],
+             [anvil, "Hm. Said. Did. Hm."]]}
+  - {id: anvil.lost, who: anvil, kind: beat, when: lost, once: true,
+     pages: [[anvil, "My maker's mark.", "I thought I was stamped by him."],
+             [anvil, "It is a thumbprint.", "Someone pressed it with care."]]}
+  - {id: anvil.change, who: anvil, kind: beat, when: change, once: true,
+     pages: [[anvil, "I will move. Once.", "To the Yard. Do not watch."]]}
+  - {id: anvil.arrive, who: anvil, kind: moment, when: arrive,
+     pages: [[anvil, "Stop there.", "Good. You listen."]]}
+  - {id: anvil.hello, who: anvil, kind: moment, when: hello,
+     pages: [[anvil, "Show me how you hit.", "It says who you are."]]}
+  - {id: anvil.they_win, who: anvil, kind: moment, when: they_win,
+     pages: [[anvil, "Told you."]]}
+  - {id: anvil.they_lose, who: anvil, kind: moment, when: they_lose,
+     pages: [[anvil, "Huh. I moved."]]}
+  - {id: anvil.rematch, who: anvil, kind: moment, when: rematch,
+     pages: [[anvil, "Still trying.", "That counts for something."]]}
+  - {id: anvil.take_part, who: anvil, kind: moment, when: take_part,
+     pages: [[anvil, "Earned. Not taken."]]}
+  - {id: anvil.rematch_loss, who: anvil, kind: situation, when: rematch_after_loss,
+     pages: [[anvil, "You fell, and came back.", "I can lean on that."]]}
+  - {id: anvil.blocked, who: anvil, kind: situation, when: you_blocked,
+     pages: [[anvil, "You saw it coming.", "Somebody has been paying heed."]]}
+  - {id: anvil.talk, who: anvil, kind: character, when: talk,
+     pages: [[anvil, "I told a joke once.", "I am letting it land."]]}
+
+  # ------------------------------------------------------------ Old Ladle
+  - {id: old_ladle.meet, who: old_ladle, kind: beat, when: meet, once: true,
+     pages: [[old_ladle, "Slow down, young one.", "The soup isn't going anywhere."],
+             [you, "I'm looking for the Smith."],
+             [old_ladle, "Nor is he. That's his trouble."]]}
+  - {id: old_ladle.trust, who: old_ladle, kind: beat, when: trust, once: true,
+     pages: [[old_ladle, "He mends all night.", "He mends what's already mended."],
+             [you, "Why?"],
+             [old_ladle, "He lost something once.", "He's tired, not mean."]]}
+  - {id: old_ladle.lost, who: old_ladle, kind: beat, when: lost, once: true,
+     pages: [[old_ladle, "My tasting spoon. Let me see.", "Needs salt. Always did."],
+             [old_ladle, "I cooked for a crew once.", "They argued. It was wonderful."]]}
+  - {id: old_ladle.change, who: old_ladle, kind: beat, when: change, once: true,
+     pages: [[old_ladle, "I'll keep a pot on at the Yard.", "Bring him, when he's ready."]]}
+  - {id: old_ladle.arrive, who: old_ladle, kind: moment, when: arrive,
+     pages: [[old_ladle, "Mind the pot.", "It's older than the road."]]}
+  - {id: old_ladle.hello, who: old_ladle, kind: moment, when: hello,
+     pages: [[old_ladle, "A little stir before supper?"]]}
+  - {id: old_ladle.they_win, who: old_ladle, kind: moment, when: they_win,
+     pages: [[old_ladle, "Slow wins today."]]}
+  - {id: old_ladle.they_lose, who: old_ladle, kind: moment, when: they_lose,
+     pages: [[old_ladle, "Well. You didn't slow down.", "Good for you."]]}
+  - {id: old_ladle.rematch, who: old_ladle, kind: moment, when: rematch,
+     pages: [[old_ladle, "Seconds? Of course."]]}
+  - {id: old_ladle.take_part, who: old_ladle, kind: moment, when: take_part,
+     pages: [[old_ladle, "That's seasoned. Don't scrub it."]]}
+  - {id: old_ladle.spare, who: old_ladle, kind: situation, when: spare_frame,
+     pages: [[old_ladle, "Two of you? I'll set a place.", "Nobody wrote that one."]]}
+  - {id: old_ladle.comeback, who: old_ladle, kind: situation, when: comeback_win,
+     pages: [[old_ladle, "Down to the scrapings,", "and still some left. Well!"]]}
+  - {id: old_ladle.talk, who: old_ladle, kind: character, when: talk,
+     pages: [[old_ladle, "He asked how I was, once.", "I'm still pleased."]]}
+
+  # ------------------------------------------------------------ One-Eye Smith
+  - {id: smith.meet, who: smith, kind: beat, when: meet, once: true,
+     pages: [[smith, "One eye is plenty.", "It sees what is cracked."],
+             [you, "What do you see in me?"],
+             [smith, "Work I have already done."]]}
+  - {id: smith.trust, who: smith, kind: beat, when: trust, once: true,
+     pages: [[smith, "I run the rig. All that falls,", "I mend. Nothing is lost."],
+             [you, "Did they ask you to?"],
+             [smith, "Broken things do not talk."]]}
+  - {id: smith.lost, who: smith, kind: beat, when: lost, once: true,
+     pages: [[smith, "A drawing. The rig, in crayon.", "A little figure holding my hand."],
+             [smith, "It says: MEND IT IF I ASK.", "...If I ask."]]}
+  - {id: smith.change, who: smith, kind: beat, when: change, once: true,
+     pages: [[smith, "From today the rig waits.", "I will knock first."]]}
+  - {id: smith.choice, who: smith, kind: story, when: choice, chapter: 3, once: true,
+     pages: [[smith, "If it asks first, some say no.", "Then they break.", "Then they are gone."]],
+     replies: [
+       {pick: ask, pages: [[you, "Then I will sit with them", "and ask again tomorrow."]]},
+       {pick: take, pages: [[you, "Then I take your switch.", "I will answer for it."]]}]}
+  - {id: smith.arrive, who: smith, kind: moment, when: arrive,
+     pages: [[smith, "Shut out the draught.", "The fire is low."]]}
+  - {id: smith.hello, who: smith, kind: moment, when: hello,
+     pages: [[smith, "Show me you can tend it."]]}
+  - {id: smith.they_win, who: smith, kind: moment, when: they_win,
+     pages: [[smith, "Back on the bench with you.", "I will have you right by dawn."]]}
+  - {id: smith.they_lose, who: smith, kind: moment, when: they_lose,
+     pages: [[smith, "Well struck.", "The forge is yours."]]}
+  - {id: smith.rematch, who: smith, kind: moment, when: rematch,
+     pages: [[smith, "I kept your old rivets.", "Habit."]]}
+  - {id: smith.take_part, who: smith, kind: moment, when: take_part,
+     pages: [[smith, "I made that to last.", "Tell me if it hurts."]]}
+  - {id: smith.broke_head, who: smith, kind: situation, when: you_broke_head,
+     pages: [[smith, "That was the good eye cover.", "I can still see you fine."]]}
+  - {id: smith.core_low, who: smith, kind: situation, when: your_core_low,
+     pages: [[smith, "Stop. You are coming apart.", "...Do you want to stop?"]]}
+  - {id: smith.talk, who: smith, kind: character, when: talk,
+     pages: [[smith, "Ladle says I should sit.", "I am considering the chair."]]}
+
+  # ------------------------------------------------------------ where to look
+  - {id: hint.wobble, who: clank, kind: hint, when: lost_thing, about: wobble,
+     pages: [[clank, "SHINY THING WENT UP THE HEAP.", "WHERE THE CROWN SITS."]]}
+  - {id: hint.clank, who: wobble, kind: hint, when: lost_thing, about: clank,
+     pages: [[wobble, "Clank's clapper fell at night.", "Stand firm. Clank rings back."]]}
+  - {id: hint.sprocket, who: zip, kind: hint, when: lost_thing, about: sprocket,
+     pages: [[zip, "Rumour! Wear a bit of Sprocket", "and win. Something drops."]]}
+  - {id: hint.zip, who: sprocket, kind: hint, when: lost_thing, about: zip,
+     pages: [[sprocket, "Zip's letter lost its name.", "Catch Zip in three places."]]}
+  - {id: hint.junk_queen, who: wobble, kind: hint, when: lost_thing, about: junk_queen,
+     pages: [[wobble, "She waits for post.", "She won't say from whom."]]}
+  - {id: hint.shiver, who: snowplow, kind: hint, when: lost_thing, about: shiver,
+     pages: [[snowplow, "Glass on the dock at dawn.", "Keep your arms and legs. Beep."]]}
+  - {id: hint.snowplow, who: shiver, kind: hint, when: lost_thing, about: snowplow,
+     pages: [[shiver, "The p-plow lost a tooth.", "Mend yourself, then finish."]]}
+  - {id: hint.skater_sue, who: mitten, kind: hint, when: lost_thing, about: skater_sue,
+     pages: [[mitten, "Sue's blade flew off at night,", "in the vault. Someone's helmet", "caught it."]]}
+  - {id: hint.mitten, who: skater_sue, kind: hint, when: lost_thing, about: mitten,
+     pages: [[skater_sue, "In the big hall, heal, then win.", "Her other mitten likes that."]]}
+  - {id: hint.frost_giant, who: mitten, kind: hint, when: lost_thing, about: frost_giant,
+     pages: [[mitten, "The forge has coals to spare.", "Carry one home to him."]]}
+  - {id: hint.kettle, who: bellows, kind: hint, when: lost_thing, about: kettle,
+     pages: [[bellows, "Whistle... fell by day.", "Match... your whole set."]]}
+  - {id: hint.bellows, who: kettle, kind: hint, when: lost_thing, about: bellows,
+     pages: [[kettle, "His valve's on the bridge!", "Make it a LONG fight!"]]}
+  - {id: hint.tongs, who: anvil, kind: hint, when: lost_thing, about: tongs,
+     pages: [[anvil, "The pincher forgets fairness.", "Give something back."]]}
+  - {id: hint.anvil, who: old_ladle, kind: hint, when: lost_thing, about: anvil,
+     pages: [[old_ladle, "Anvil only shows soft sides", "to those who try again."]]}
+  - {id: hint.old_ladle, who: tongs, kind: hint, when: lost_thing, about: old_ladle,
+     pages: [[tongs, "Her spoon's by the big forge.", "Go in your second body."]]}
+  - {id: hint.smith, who: old_ladle, kind: hint, when: lost_thing, about: smith,
+     pages: [[old_ladle, "He'll listen when the others", "have what they lost."]]}
