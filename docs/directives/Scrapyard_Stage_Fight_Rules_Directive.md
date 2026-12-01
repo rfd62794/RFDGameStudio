@@ -138,12 +138,12 @@ holds as the limit of what may differ from the base.
 
 | Field | Value |
 |---|---|
-| Status | In progress |
+| Status | Review |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-stage-fight-rules-directive |
 | Base branch | base/scrapyard-stage-fight |
 | Base commit | a96aff0b88b5e6c8d94925ac135e07525003c90e |
-| Head commit | 234edbc85d966c92f8d07e0c3049463b76abb50a |
+| Head commit | ceb1ce98ec23293f30714546c07dd77918f95259 |
 | Head remote | rfd62794/rfdgamestudio |
 
 **Status log**
@@ -157,4 +157,5 @@ holds as the limit of what may differ from the base.
 - 2026-12-01 09:26 · robert-claude-laptop · Queued → Approved — lint override: Cited paths exist on the directive branch (design doc, scenes.yaml and the three new files); they are not on main.
 - 2026-12-01 09:26 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-stage-fight-rules-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8RZZNSGFSRDAZPYRV5HGS0K
 - 2026-12-01 09:33 · dispatcher · launched pid=35264; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-stage-fight-rules-directive; provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (6 declared need(s), repo-scoped only))
+- 2026-12-01 10:18 · devin · In progress → Review — Fix run done. Head ceb1ce98, pushed. Test: uv run pytest -q tests/test_chimera_scrapyard_stage_fight.py -> 30 passed in 0.35s (0 failed, 0 skipped). Both fixes verified by new tests that failed first: (1) take_card re-checks usable_now as each card resolves - foe falls back to Bump (card event shows bump, no use spent on the lost pattern card), player's card is lost with an action_lost event {side, card, reason}, no use spent, nothing else changes; covered both sides incl. Shore Up when the chest broke first. (2) block priority 0 -> 2 in stage_fight.yaml, tested vs winged_heel (priority 1): card order [block, winged_heel], blow halved. Plain-strategy turns: clank 5, zip 7, queen 6 (all in 4-8). Numbers chosen beyond the design: none - every change is the fix text itself. Wiring note for later: a lost player card emits action_lost and NO card event; a foe mid-turn fallback emits a card event with id bump and no extra event. [origin] spent: devin 94 min est. n/a
 <!-- queue:end -->
