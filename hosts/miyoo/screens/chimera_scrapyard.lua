@@ -298,6 +298,9 @@ end
 local STORY_NAMES = { clank = "Clank", zip = "Zip", queen = "Junk Queen" }
 -- A part's picture id; defined further down, the crowd's bots need it first.
 local picture
+-- Whether a part the story says is not there is never shown; defined further
+-- down, the action list needs it first.
+local hidden_part
 local MENU = { "Fight", "Skill", "Look" }
 -- Where holding A plays on: the story, talk and the fight. Never where a
 -- choice matters.
@@ -809,7 +812,15 @@ end
 -- The actions on offer in the list that is open.
 local function actions(s)
   if s.list == "skills" then return list_skills(s.run) end
-  return list_moves(s.run, "player")
+  local moves = list_moves(s.run, "player")
+  if not hidden_part(s, "player", "right_arm") then return moves end
+  -- Moves of the arm that is not there are not offered at all: a robot with no
+  -- right arm has no Piston Slam, broken or otherwise.
+  local out = {}
+  for _, move in ipairs(moves) do
+    if move.source_slot ~= "right_arm" then out[#out + 1] = move end
+  end
+  return out
 end
 
 local function uses(action)
@@ -1944,10 +1955,12 @@ function picture(id)
   return id
 end
 
--- A part the story says is not there is never drawn: the right arm the run
+-- A part the story says is not there is never shown: the right arm the run
 -- starts without, until Clank's is taken. Its broken stand-in is a placeholder
--- the rules keep in the slot, not a part the robot wears.
-local function hidden_part(s, side, slot)
+-- the rules keep in the slot, not a part the robot wears — so nothing of it is
+-- drawn, listed or counted while it is missing. Only this stand-in is hidden:
+-- a part really broken in a fight still says so.
+hidden_part = function(s, side, slot)
   local story = s.run and s.run.story
   return side == "player" and slot == "right_arm"
     and story ~= nil and story.right_arm_missing == true
@@ -1981,11 +1994,13 @@ local function combatant(s, side, from)
   local state = from.state
   local pips = {}
   for _, slot in ipairs(s.slots) do
-    local part = state.parts[slot]
-    pips[#pips + 1] = {
-      slot = slot, label = PIPS[slot],
-      share = part.destroyed and 0 or share(part.health, part.max_health),
-    }
+    if not hidden_part(s, side, slot) then
+      local part = state.parts[slot]
+      pips[#pips + 1] = {
+        slot = slot, label = PIPS[slot],
+        share = part.destroyed and 0 or share(part.health, part.max_health),
+      }
+    end
   end
   -- The host knows a part by the id of its picture.
   local marked = from.marked

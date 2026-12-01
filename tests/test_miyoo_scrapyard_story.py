@@ -188,6 +188,17 @@ def test_the_missing_right_arm_is_never_drawn_but_clanks_own_is():
     theirs = s.view().battle.theirs.figure
     assert "arm_pile" in list(theirs.parts.values())
     assert len(list(theirs.parts.values())) == len(SLOTS)
+    # No pip counts the arm that is not there; Clank's six all show.
+    assert [pip.label for pip in s.view().battle.mine.pips.values()] == ["HD", "CH", "LA", "LL", "RL"]
+    assert [pip.label for pip in s.view().battle.theirs.pips.values()] == ["HD", "CH", "LA", "RA", "LL", "RL"]
+    # The fight list offers nothing of the missing arm: no Piston Slam row,
+    # broken or otherwise.
+    s.press("confirm")
+    assert s.mode == "list"
+    cells = list(s.view().battle.panel.cells.values())
+    assert all("Piston Slam" != c.title for c in cells)
+    assert all("BROKEN" not in (c.detail or "") for c in cells)
+    s.press("cancel")
     # Looked at closely, no arm and no pile driver health is listed either,
     # and the health that is listed sits by its own part's name.
     s.press("select")
@@ -208,6 +219,12 @@ def test_beating_clank_draws_the_taken_arm_from_the_next_fight_on():
     ids = list(s.view().battle.mine.figure.parts.values())
     assert "arm_pile" in ids
     assert len(ids) == len(SLOTS)
+    # The pip and the move come back with the arm.
+    assert [pip.label for pip in s.view().battle.mine.pips.values()] == ["HD", "CH", "LA", "RA", "LL", "RL"]
+    s.press("confirm")
+    cells = list(s.view().battle.panel.cells.values())
+    assert any(c.title == "Piston Slam" for c in cells)
+    s.press("cancel")
     s.press("select")
     names = list(s.view().figure.names.values())
     assert len(names) == len(SLOTS)
