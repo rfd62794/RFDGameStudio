@@ -1,0 +1,107 @@
+# Web host
+
+Step 1 of ADR-035: prove the shared native host can run as a WebAssembly/WASI
+module and draw the same pixels as the PC host. The adapter is intentionally
+thin: it starts `host-core` with the repository's own game, screen and sprite
+folders. It holds no game rules and no copies of game files.
+
+This step is headless. The playable canvas page, live reload and save transfer
+are later steps of `docs/directives/Scrapyard_Web_Harness_Directive.md`.
+
+## What the container builds
+
+`hosts/web/Dockerfile` pins:
+
+- base image `rust:1.90.0-bookworm@sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5d6f2db16d1d8a7e58f`;
+- Rust 1.90.0 with target `wasm32-wasip1`;
+- WASI SDK 34.0, archive SHA-256 `b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4`;
+- Node.js 22.14.0, archive SHA-256 `69b09dba5c8dcb05c4e4273a4340db1005abeafe3927efda2bc5b249e80437ec`.
+
+It builds two things:
+
+- `web-host.wasm`: the WASI adapter in `hosts/web/src/main.rs` over
+  `hosts/core`;
+- `pc-host`: the real PC host source built in the same container, used as the
+  native comparison oracle. The PC host is Windows-first; because Linux minifb
+  refuses to compile without a window-system feature even for a headless run,
+  the Dockerfile patches a container-local copy to select minifb's `x11`
+  feature. `hosts/pc` itself is not changed, and the headless proof never opens
+  a window. `pc-linux.Cargo.lock` pins that exact oracle build.
+
+The WASI build uses the same WASI SDK linker/sysroot choices as mlua's wasm
+setup plus `-Ctarget-feature=+exception-handling`: Lua's error handling needs
+Wasm exceptions, and without the target feature Rust 1.90's LLVM backend cannot
+select the exception cleanup instructions.
+
+No game data, rules, screen script or sprite is copied into the image. At run
+time the repository is mounted read-only at `/repo`, and a scratch folder is
+mounted at `/work` for frames.
+
+## Build and prove
+
+From the worktree root in PowerShell:
+
+```powershell
+mkdir .devin-scratch\web-proof -Force | Out-Null
+docker build -f hosts/web/Dockerfile -t rfdstudio-web-harness hosts
+docker run --rm `
+  -v "${PWD}:/repo:ro" `
+  -v "${PWD}/.devin-scratch/web-proof:/work" `
+  rfdstudio-web-harness
+```
+
+The default proof is seed `7`, script `confirm,confirm`. Pass another seed and
+script after the image name if needed:
+
+```powershell
+docker run --rm -v "${PWD}:/repo:ro" -v "${PWD}/.devin-scratch/web-proof:/work" rfdstudio-web-harness 11 confirm,focus_down,confirm
+```
+
+A passing proof ends with:
+
+```text
+web proof: 3 frames pixel-identical for seed 7, script confirm,confirm
+```
+
+`scripts/prove.js` decodes every PNG itself (PNG chunks, zlib inflate and all
+five row filters) and compares dimensions plus every RGB byte; it does not
+compare only file hashes. The frames remain under
+`.devin-scratch/web-proof/proof/{pc,web}` for inspection.
+
+To run only the WASI module inside the image:
+
+```powershell
+docker run --rm -v "${PWD}:/repo:ro" -v "${PWD}/.devin-scratch/web-proof:/work" `
+  --entrypoint node rfdstudio-web-harness `
+  /opt/rfd-web/run-wasi.js /opt/rfd-web/web-host.wasm `
+  --root /repo --game chimera_scrapyard --headless --seed 7 --script confirm,confirm --frames /work/manual-web
+```
+
+## Files
+
+- `Dockerfile` - pinned build/proof container.
+- `Cargo.toml`, `Cargo.lock`, `src/main.rs` - the WASI adapter crate.
+- `pc-linux.Cargo.lock` - pins the container-local Linux build of the PC oracle.
+- `scripts/run-wasi.js` - Node WASI launcher; preopens `/repo` and `/work`.
+- `scripts/prove.js` - PC-versus-WASI frame comparison.
+
+## Third-party pieces
+
+| Piece | Version | Licence | Origin |
+|---|---|---|---|
+| Rust toolchain/container | 1.90.0, pinned image digest above | MIT OR Apache-2.0 | https://github.com/rust-lang/docker-rust |
+| WASI SDK | 34.0, pinned SHA-256 above | Apache-2.0; wasi-libc portions Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/WebAssembly/wasi-sdk |
+| Node.js | 22.14.0, pinned SHA-256 above | MIT | https://nodejs.org/ |
+| `mlua`/`mlua-sys`/`lua-src` | locked transitively through `host-core` | MIT | https://github.com/mlua-rs/mlua |
+| `x11-dl` | 2.21.0, PC oracle only | MIT | https://github.com/AltF02/x11-rs |
+
+Nothing is copied into this repository from those projects; the container
+downloads the pinned toolchain archives at build time.
+
+## Step-1 boundary
+
+The WASI module is a normal preview1 command module running under Node's WASI
+host. It proves compilation, filesystem access, Lua execution, rendering and
+pixel equality. It is not yet the browser adapter: browser instantiation,
+canvas presentation, keyboard/touch input, persistent browser saves and live
+reload are deliberately left to steps 2 and 3.

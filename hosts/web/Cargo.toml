@@ -1,0 +1,21 @@
+# The browser/WASI adapter over the shared native host (ADR-035). The crate is
+# deliberately thin: game files, rules, screens and sprites stay in their own
+# folders and are read through the WASI filesystem.
+[package]
+name = "web-host"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+host-core = { path = "../core" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+# Keeps this crate out of any parent workspace.
+[workspace]
