@@ -410,7 +410,9 @@ function story_fight(state, foe_id)
   end
   s.foe.core_max = math.max(1, (s.foe.core_max * tune.core_pct) // 100)
   s.foe.core = s.foe.core_max
-  s.foe.power_bonus_pct = tune.power_pct - 100
+  -- the set bonus a fixed foe's own brand gives it is inside the tuning: the
+  -- hits it lands are power_pct of the move's power, not that and the set on top
+  s.foe.power_bonus_pct = tune.power_pct - 100 - (s.foe.set_power_pct or 0)
   s.foe.story_id = foe_id
   s.fight_no = state.fight_no + 1
   s.turn_no = 0

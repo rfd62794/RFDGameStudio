@@ -217,7 +217,9 @@ def test_story_fight_uses_the_fixed_foe_part_lists(c) -> None:
             assert part["max_health"] == max(1, PART_DATA[part["id"]]["health"] * health_pct // 100)
         core = BATTLE["core_base"] + PART_DATA[build["chest"]]["endurance"]
         assert fight["foe"]["core"] == fight["foe"]["core_max"] == max(1, core * core_pct // 100)
-        assert fight["foe"]["power_bonus_pct"] == power_pct - 100
+        # The foe's own brand set bonus is inside the tuning: the net lift on
+        # the moves it lands is power_pct of their power, not more.
+        assert fight["foe"]["power_bonus_pct"] + fight["foe"]["set_power_pct"] == power_pct - 100
         arm = fight["player"]["parts"]["right_arm"]
         assert arm["health"] == 0 and arm["is_destroyed"] is True
         assert state["phase"] == "idle" and "foe" not in state
