@@ -1,14 +1,14 @@
 # Pinned inputs for the step-1 proof (ADR-035): the exact base-image digest,
-# Rust 1.90.0, WASI SDK 34.0 and Node 22.14.0. Build from the repository root:
+# Rust 1.90.0, WASI SDK 34.0 and Node 24.22.3. Build from the repository root:
 #   docker build -f hosts/web/Dockerfile -t rfdstudio-web-harness hosts
 FROM rust:1.90.0-bookworm@sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5d6f2db16d1d8a7e58f
 
 ARG WASI_SDK_VERSION=34
 ARG WASI_SDK_ARCHIVE=wasi-sdk-34.0-x86_64-linux.tar.gz
 ARG WASI_SDK_SHA256=b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4
-ARG NODE_VERSION=v22.14.0
-ARG NODE_ARCHIVE=node-v22.14.0-linux-x64.tar.xz
-ARG NODE_SHA256=69b09dba5c8dcb05c4e4273a4340db1005abeafe3927efda2bc5b249e80437ec
+ARG NODE_VERSION=v24.22.3
+ARG NODE_ARCHIVE=node-v24.22.3-linux-x64.tar.xz
+ARG NODE_SHA256=4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb
 
 SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 

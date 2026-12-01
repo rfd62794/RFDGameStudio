@@ -15,7 +15,7 @@ are later steps of `docs/directives/Scrapyard_Web_Harness_Directive.md`.
 - base image `rust:1.90.0-bookworm@sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5d6f2db16d1d8a7e58f`;
 - Rust 1.90.0 with target `wasm32-wasip1`;
 - WASI SDK 34.0, archive SHA-256 `b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4`;
-- Node.js 22.14.0, archive SHA-256 `69b09dba5c8dcb05c4e4273a4340db1005abeafe3927efda2bc5b249e80437ec`.
+- Node.js 24.22.3, archive SHA-256 `4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb`. Node 24.15+ supports the modern WebAssembly exception opcodes the WASI build emits; Node 22.14.0 rejected the module with `Invalid opcode 0x1f`.
 
 It builds two things:
 
@@ -91,7 +91,7 @@ docker run --rm -v "${PWD}:/repo:ro" -v "${PWD}/.devin-scratch/web-proof:/work" 
 |---|---|---|---|
 | Rust toolchain/container | 1.90.0, pinned image digest above | MIT OR Apache-2.0 | https://github.com/rust-lang/docker-rust |
 | WASI SDK | 34.0, pinned SHA-256 above | Apache-2.0; wasi-libc portions Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/WebAssembly/wasi-sdk |
-| Node.js | 22.14.0, pinned SHA-256 above | MIT | https://nodejs.org/ |
+| Node.js | 24.22.3, pinned SHA-256 above | MIT | https://nodejs.org/ |
 | `mlua`/`mlua-sys`/`lua-src` | locked transitively through `host-core` | MIT | https://github.com/mlua-rs/mlua |
 | `x11-dl` | 2.21.0, PC oracle only | MIT | https://github.com/AltF02/x11-rs |
 
