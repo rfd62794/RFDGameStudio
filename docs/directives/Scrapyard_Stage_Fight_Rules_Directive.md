@@ -123,11 +123,12 @@ does not give, and anything the later wiring step must know.
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | - |
-| Base branch | - |
+| Base branch | base/scrapyard-stage-fight |
 
 **Status log**
 - 2026-12-01 08:05 · robert-claude-laptop · none → Queued
+- 2026-12-01 08:06 · robert-claude-laptop · Queued → Approved — lint override: Cited paths checked: the design doc and scenes.yaml exist on base/scrapyard-stage-fight (from e16ba345), not on main; stage_fight.yaml and its test are new files this run creates.
 <!-- queue:end -->
