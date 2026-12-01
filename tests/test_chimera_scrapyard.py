@@ -199,12 +199,25 @@ def test_story_fight_uses_the_fixed_foe_part_lists(c) -> None:
         "zip": {slot: f"Quicksilver_{slot}" for slot in SLOTS},
         "queen": {slot: f"Trueflame_{slot}" for slot in SLOTS},
     }
+    tuning = {
+        "clank": (45, 45, 50),
+        "zip": (65, 60, 65),
+        "queen": (60, 50, 60),
+    }
     for foe_id, build in expected.items():
         result = c("story_fight", state, foe_id)
         fight = result["state"]
         assert result["events"] == [{"type": "fight_begin", "fight_no": 1, "story_foe": foe_id}]
         assert fight["phase"] == "fight" and fight["foe"]["story_id"] == foe_id
         assert {slot: fight["foe"]["parts"][slot]["id"] for slot in SLOTS} == build
+        health_pct, power_pct, core_pct = tuning[foe_id]
+        for slot in SLOTS:
+            part = fight["foe"]["parts"][slot]
+            assert part["health"] == part["max_health"]
+            assert part["max_health"] == max(1, PART_DATA[part["id"]]["health"] * health_pct // 100)
+        core = BATTLE["core_base"] + PART_DATA[build["chest"]]["endurance"]
+        assert fight["foe"]["core"] == fight["foe"]["core_max"] == max(1, core * core_pct // 100)
+        assert fight["foe"]["power_bonus_pct"] == power_pct - 100
         arm = fight["player"]["parts"]["right_arm"]
         assert arm["health"] == 0 and arm["is_destroyed"] is True
         assert state["phase"] == "idle" and "foe" not in state

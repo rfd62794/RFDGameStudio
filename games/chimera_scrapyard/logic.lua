@@ -350,6 +350,12 @@ local STORY_FOES = {
   },
 }
 
+local STORY_TUNING = {
+  clank = { health_pct = 45, power_pct = 45, core_pct = 50 },
+  zip = { health_pct = 65, power_pct = 60, core_pct = 65 },
+  queen = { health_pct = 60, power_pct = 50, core_pct = 60 },
+}
+
 function story_run(seed)
   local state = new_run(seed, { build = STORY_PLAYER_IDS })
   state.story = { right_arm_missing = true }
@@ -396,6 +402,15 @@ function story_fight(state, foe_id)
   if build == nil then return refuse(state, "story_fight", "unknown story foe") end
   local s = copy(state)
   s.foe = story_creature(build)
+  local tune = STORY_TUNING[foe_id]
+  for _, slot in ipairs(SLOTS) do
+    local part = s.foe.parts[slot]
+    part.health = math.max(1, (part.max_health * tune.health_pct) // 100)
+    part.max_health = part.health
+  end
+  s.foe.core_max = math.max(1, (s.foe.core_max * tune.core_pct) // 100)
+  s.foe.core = s.foe.core_max
+  s.foe.power_bonus_pct = tune.power_pct - 100
   s.foe.story_id = foe_id
   s.fight_no = state.fight_no + 1
   s.turn_no = 0
