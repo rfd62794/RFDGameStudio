@@ -14,16 +14,16 @@ informed: Agents working in RFDGameStudio and ElderIchor
 demos in under RFDGameStudio, in his words: "Not like that, more of a slow conversion into it." Of the
 recommendations that followed: "yes, I approve all recommendations".
 
-**Related:** ADR-025, ADR-029, ADR-031, ADR-032, ADR-033.
+**Related:** ADR-025, ADR-027, ADR-029, ADR-031, ADR-032, ADR-033.
 
-**Adds to:** ADR-025, which left open how ElderIchor consumes studio packages, and ADR-033, which sets the
-three stages. Their text stays as it is (ADR-017).
+**Adds to:** ADR-033, which sets the three stages, and ADR-027, which lets a private consumer keep a locked
+generated copy of a studio piece. Their text stays as it is (ADR-017).
 
 ## Context and Problem Statement
 
 The studio is the one home for shared work (ADR-025), and every older project is to be brought in
-(ADR-033). Nothing says what causes a project to move, or how a repository that stays separate uses a piece
-the studio owns. A large move would stop current work, and a copy with no rule would drift.
+(ADR-033). Nothing says what causes a project to move. ADR-027 allows a separate repository to keep a locked
+copy of a studio piece, and leaves the shape of that copy open. A large move would stop current work.
 
 ## Decision Drivers
 
@@ -35,7 +35,7 @@ the studio owns. A large move would stop current work, and a copy with no rule w
 
 ## Considered Options
 
-1. **Slow conversion, with a pinned copy** for a repository that stays separate.
+1. **Slow conversion, with ADR-027's locked copy** for a repository that stays separate.
 2. **A planned migration**, moving shared pieces in batches.
 3. **One merged repository.**
 
@@ -59,16 +59,15 @@ in its own repository, in the same format; the public list holds nothing about i
 
 ### 2. How a separate repository uses a studio piece
 
-It takes a **pinned copy**:
+It takes ADR-027's **locked generated copy**. This ADR gives that copy its shape:
 
 - A pin file with a `schema:` line names one studio commit and the pieces taken from it.
 - One command copies exactly those files from that commit into one vendor folder and records a checksum for
   each.
 - A test in the consuming repository fails when a copied file differs or is missing.
-- The copy is never edited. A change is made in the studio first, then the pin is moved in its own change.
+- A change is made in the studio first, then the pin is moved in its own change.
 
-An unedited copy tied to a commit and checked this way counts as importing under ADR-025, "One owner, no
-copies". The command and its test are built with the first piece that needs them, not before.
+The command and its test are built with the first piece that needs them, not before.
 
 ### 3. Crossing into the studio
 
@@ -77,7 +76,8 @@ crosses; derived, third-party or unknown code does not. No repository changes vi
 
 ## Order of work
 
-1. Merge ADR-031, ADR-032 and ADR-033 once they pass the merge checks.
+1. Merge ADR-027 with the kit's crossing record, then ADR-031, ADR-032 and ADR-033, once they pass the merge
+   checks.
 2. Bring the handheld host to the main branch after the current Chimera Scrapyard story build passes its
    checks.
 3. The next job on ElderIchor or a demo picks the first shared piece. The order approved for extraction
@@ -94,4 +94,4 @@ crosses; derived, third-party or unknown code does not. No repository changes vi
 ## Confirmation
 
 A change that converts a piece names the work it was part of and the second project that needs the piece.
-In a consuming repository, the pinned-copy test passes.
+In a consuming repository, the locked-copy test passes.
