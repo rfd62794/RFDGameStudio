@@ -326,6 +326,39 @@ function new_run(seed, opts)
   return state
 end
 
+local STORY_PLAYER_IDS = {
+  head = "head_basic", chest = "chest_basic",
+  left_arm = "arm_basic", right_arm = "arm_pile",
+  left_leg = "leg_basic", right_leg = "leg_sprint",
+}
+
+local STORY_FOES = {
+  clank = {
+    head = "head_iron", chest = "chest_heavy",
+    left_arm = "arm_grab", right_arm = "arm_pile",
+    left_leg = "leg_stomp", right_leg = "leg_sprint",
+  },
+  zip = {
+    head = "Quicksilver_head", chest = "Quicksilver_chest",
+    left_arm = "Quicksilver_left_arm", right_arm = "Quicksilver_right_arm",
+    left_leg = "Quicksilver_left_leg", right_leg = "Quicksilver_right_leg",
+  },
+  queen = {
+    head = "Trueflame_head", chest = "Trueflame_chest",
+    left_arm = "Trueflame_left_arm", right_arm = "Trueflame_right_arm",
+    left_leg = "Trueflame_left_leg", right_leg = "Trueflame_right_leg",
+  },
+}
+
+function story_run(seed)
+  local state = new_run(seed, { build = STORY_PLAYER_IDS })
+  state.story = { right_arm_missing = true }
+  local arm = state.player.parts.right_arm
+  arm.health = 0
+  arm.is_destroyed = true
+  return state
+end
+
 -- A random opponent, one part per slot. Depends on state.seed and state.fight_no
 -- (the fight about to start is fight_no + 1) and never changes the state.
 -- Returns: creature { parts, core, core_max, exposed, status }
@@ -344,6 +377,51 @@ end
 
 local function refuse(state, action, reason)
   return { state = state, events = { { type = "invalid", action = action, reason = reason } } }
+end
+
+local function story_creature(build)
+  local parts = {}
+  for _, slot in ipairs(SLOTS) do
+    parts[slot] = make_part(part_def(build[slot]))
+  end
+  return prepare({ parts = parts })
+end
+
+function story_fight(state, foe_id)
+  if state.phase ~= "idle" and state.phase ~= "won" then
+    if state.phase == "fight" then return refuse(state, "story_fight", "fight in progress") end
+    return refuse(state, "story_fight", "run is over")
+  end
+  local build = STORY_FOES[foe_id]
+  if build == nil then return refuse(state, "story_fight", "unknown story foe") end
+  local s = copy(state)
+  s.foe = story_creature(build)
+  s.foe.story_id = foe_id
+  s.fight_no = state.fight_no + 1
+  s.turn_no = 0
+  s.turn_limit = TURN_LIMIT
+  s.phase = "fight"
+  s.salvaged = false
+  s.salvaged_slot = nil
+  s.result_reason = nil
+  s.ladder = nil
+  prepare(s.player)
+  if s.story and s.story.right_arm_missing then
+    local arm = s.player.parts.right_arm
+    arm.health = 0
+    arm.is_destroyed = true
+  end
+  return { state = s, events = { { type = "fight_begin", fight_no = s.fight_no, story_foe = foe_id } } }
+end
+
+function story_take_part(state, part_id)
+  if state.phase ~= "won" then return refuse(state, "story_take_part", "no win to take from") end
+  local def = part_def(part_id)
+  if def == nil then return refuse(state, "story_take_part", "unknown part") end
+  local s = copy(state)
+  s.player.parts[def.slot] = make_part(def)
+  if s.story and def.slot == "right_arm" then s.story.right_arm_missing = false end
+  return { state = s, events = { { type = "story_part", slot = def.slot, id = def.id } } }
 end
 
 -- Start the next fight from an idle run or after a win: repairs the player and adds a foe.

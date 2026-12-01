@@ -177,6 +177,68 @@ def test_logic_part_table_matches_data(session) -> None:
     assert seen == scrap_ids
 
 
+def test_story_run_has_a_full_build_with_the_right_arm_destroyed(c) -> None:
+    state = c("story_run", 9)
+    assert state["phase"] == "idle"
+    assert set(state["player"]["parts"]) == set(SLOTS)
+    arm = state["player"]["parts"]["right_arm"]
+    assert arm["id"] == "arm_pile"
+    assert arm["health"] == 0 and arm["max_health"] == PART_DATA["arm_pile"]["health"]
+    assert arm["is_destroyed"] is True
+    assert state["story"]["right_arm_missing"] is True
+
+
+def test_story_fight_uses_the_fixed_foe_part_lists(c) -> None:
+    state = c("story_run", 9)
+    expected = {
+        "clank": {
+            "head": "head_iron", "chest": "chest_heavy",
+            "left_arm": "arm_grab", "right_arm": "arm_pile",
+            "left_leg": "leg_stomp", "right_leg": "leg_sprint",
+        },
+        "zip": {slot: f"Quicksilver_{slot}" for slot in SLOTS},
+        "queen": {slot: f"Trueflame_{slot}" for slot in SLOTS},
+    }
+    for foe_id, build in expected.items():
+        result = c("story_fight", state, foe_id)
+        fight = result["state"]
+        assert result["events"] == [{"type": "fight_begin", "fight_no": 1, "story_foe": foe_id}]
+        assert fight["phase"] == "fight" and fight["foe"]["story_id"] == foe_id
+        assert {slot: fight["foe"]["parts"][slot]["id"] for slot in SLOTS} == build
+        arm = fight["player"]["parts"]["right_arm"]
+        assert arm["health"] == 0 and arm["is_destroyed"] is True
+        assert state["phase"] == "idle" and "foe" not in state
+
+
+def test_story_take_part_gives_a_whole_arm_that_later_fights_keep(c) -> None:
+    fight = c("story_fight", c("story_run", 9), "clank")["state"]
+    refused = c("story_take_part", fight, "arm_pile")
+    assert refused["events"][0]["type"] == "invalid"
+    fight["phase"] = "won"
+    taken = c("story_take_part", fight, "arm_pile")
+    state = taken["state"]
+    arm = state["player"]["parts"]["right_arm"]
+    assert taken["events"] == [{"type": "story_part", "slot": "right_arm", "id": "arm_pile"}]
+    assert arm["id"] == "arm_pile"
+    assert arm["health"] == arm["max_health"] and arm["is_destroyed"] is False
+    assert state["story"]["right_arm_missing"] is False
+    assert fight["player"]["parts"]["right_arm"]["health"] == 0
+    assert fight["player"]["parts"]["right_arm"]["is_destroyed"] is True
+    next_fight = c("story_fight", state, "zip")["state"]
+    arm = next_fight["player"]["parts"]["right_arm"]
+    assert arm["id"] == "arm_pile"
+    assert arm["health"] == arm["max_health"] and arm["is_destroyed"] is False
+
+
+def test_story_fight_refuses_an_unknown_foe_or_a_fight_in_progress(c) -> None:
+    state = c("story_run", 9)
+    bad = c("story_fight", state, "nobody")
+    assert bad["events"] == [{"type": "invalid", "action": "story_fight", "reason": "unknown story foe"}]
+    fight = c("story_fight", state, "clank")["state"]
+    again = c("story_fight", fight, "clank")
+    assert again["events"] == [{"type": "invalid", "action": "story_fight", "reason": "fight in progress"}]
+
+
 def test_every_part_has_one_or_two_moves_and_ids_are_unique() -> None:
     per_part = Counter(m["part"] for m in DATA["moves"])
     assert set(per_part) == set(PART_DATA)
@@ -868,6 +930,9 @@ def test_every_refusal_reason_is_reachable_and_leaves_state_alone(c) -> None:
     lost = dict(fight, phase="lost")
     refused(c("begin_fight", lost), lost, "run is over")
     won = _won_state(c)
+    refused(c("story_fight", idle, "nobody"), idle, "unknown story foe")
+    refused(c("story_take_part", fight, "arm_pile"), fight, "no win to take from")
+    refused(c("story_take_part", won, "nope"), won, "unknown part")
     refused(c("salvage", fight, "left_arm"), fight, "no win to salvage from")
     refused(c("salvage", won, "head"), won, "part destroyed")
     refused(c("salvage", won, "nope"), won, "invalid slot")
