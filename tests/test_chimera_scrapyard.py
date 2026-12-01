@@ -245,6 +245,46 @@ def test_story_take_part_gives_a_whole_arm_that_later_fights_keep(c) -> None:
     assert arm["health"] == arm["max_health"] and arm["is_destroyed"] is False
 
 
+def test_a_fixed_foes_hits_land_at_exactly_the_tuned_power(c) -> None:
+    """Real take_turn events: Zip's and Queen's hits are their move's power at
+    exactly the tuned net power_pct — the brand set bonus is inside the tuning,
+    never added on top of it."""
+    move_power = {m["id"]: m["power"] for m in DATA["moves"]}
+    for foe_id, power_pct in (("zip", 60), ("queen", 50)):
+        fight = c("story_fight", c("story_run", 9), foe_id)["state"]
+        set_pct = fight["foe"]["set_power_pct"]
+        assert set_pct > 0  # else the exact check below could not tell the two apart
+        action, target = _greedy(c, fight)
+        armor_bonus = fight["player"].get("armor_bonus") or 0
+        found = False
+        for seed in range(1, 800):
+            if found:
+                break
+            res = c("take_turn", dict(fight, seed=seed), action, target)
+            foe_move = None
+            for e in res["events"]:
+                if e["type"] == "move" and e["side"] == "foe":
+                    foe_move = e["id"]
+                if e["type"] == "part_damage" and e["side"] == "foe":
+                    break  # the foe is hurt now: a broken arm would halve its power
+                if not (e["type"] == "part_damage" and e["side"] == "player" and foe_move
+                        and not e.get("glancing") and e["slot"] != "core" and e["health"] > 0):
+                    continue
+                armor = fight["player"]["parts"][e["slot"]]["endurance"] // 4 + armor_bonus
+                power = max(1, move_power[foe_move] * power_pct // 100)
+                expected = max(1, power - min(power, armor))
+                # the pre-fix reading: the set bonus stacked on the tuning
+                wrong = max(1, move_power[foe_move] * (power_pct + set_pct) // 100)
+                wrong = max(1, wrong - min(wrong, armor))
+                if expected == wrong:
+                    break  # a rounding coincidence: this hit cannot tell the two apart
+                assert e["amount"] == expected
+                assert e["amount"] != wrong
+                found = True
+                break
+        assert found, f"{foe_id} never landed a clean hit that tells the two apart"
+
+
 def test_story_fight_refuses_an_unknown_foe_or_a_fight_in_progress(c) -> None:
     state = c("story_run", 9)
     bad = c("story_fight", state, "nobody")
