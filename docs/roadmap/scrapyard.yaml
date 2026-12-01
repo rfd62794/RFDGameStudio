@@ -1,0 +1,309 @@
+# Chimera Scrapyard long-term roadmap: the single source.
+# Edit this file, then run:  uv run python docs/roadmap/roadmap.py check
+# and:                       uv run python docs/roadmap/roadmap.py render
+#
+# horizon: now | next | later | someday      (list order is play order)
+# approval: approved (owner stated it) | paused (approved, then set aside)
+#           | wish (owner wants it, no plan or date approved) | proposed
+# size: slices (1 slice = one build task), an estimate
+# priority: must | should | could
+# status: done | doing | next | later | parked
+# chain: "now" milestones sharing a chain count as one
+#
+# Owner-stated: the milestones marked approved, their dates, the wishes, the cut lines.
+# Proposed: every size, priority, status guess and needs link, the split into items,
+# and the order of everything after the short story.
+
+title: "Chimera Scrapyard: long-term roadmap"
+updated: 2026-11-30
+
+sources:
+  owner: "Owner decisions, 2026-11-30 evening"
+  ideas: "Tool ideas, 2026-11-30 evening (not approved)"
+  short_story: Scrapyard_Short_Story_MVP_Design.md
+  scene_screen: ../directives/Scrapyard_Scene_Screen_Directive.md (main branch)
+  scene_tools: ../directives/Studio_Scene_Kit_Tools_Directive.md (main branch)
+  speed_tools: ../directives/Studio_Scene_Kit_Speed_Tools_Directive.md (main branch)
+  full_game: Scrapyard_Full_Game_Roadmap_Design.md
+  world_map: Scrapyard_World_Map_Design.md
+  motivation: Scrapyard_Motivation_and_Meta_Design.md
+  characters: Scrapyard_Characters_and_Dialogue_Design.md
+  events: Scrapyard_Events_and_Hidden_Places_Design.md
+  lost_things: Scrapyard_Lost_Things_and_Reuse_Design.md
+  rotation: Scrapyard_Runs_Rotation_and_Lore_Design.md
+  saves: Scrapyard_Saves_Areas_and_Frames_Design.md
+  scrap: Scrapyard_Scrap_and_Brand_Families_Design.md
+  front_menu: Scrapyard_Front_Menu_and_Collection_Design.md
+  combat: Scrapyard_Combat_Tutorial_and_Exchanges_Design.md
+  data_first: Scrapyard_Data_First_and_Title_Music_Design.md
+  bodies: Scrapyard_Bodies_Catalogues_and_Web_Map_Design.md
+  all_ages: Scrapyard_All_Ages_Story_Rework_Design.md
+
+# Limits every milestone must live within.
+constraints:
+  - "Handheld free memory is only about 25-30 MB: load full-screen pictures a few at a time."
+
+milestones:
+  # ---- Tonight: one chain, each step playable ----
+  - id: tonight-a
+    title: "A: picture story"
+    you_can: "You can watch the whole story as full-screen pictures."
+    horizon: now
+    chain: tonight
+    approval: approved
+    target: 2026-11-30
+    target_is: approved
+    items:
+      - {id: a-script, title: "Story script, look and backdrop pictures approved", size: 1, priority: must, status: done, source: short_story}
+      - {id: a-pictures, title: "Whole story as full-screen pictures, no fights", size: 1, priority: must, status: doing, needs: [a-script], source: owner}
+
+  - id: tonight-b
+    title: "B: three fights"
+    you_can: "You can play the story with three fights and retry a loss."
+    horizon: now
+    chain: tonight
+    approval: approved
+    target: 2026-11-30
+    target_is: approved
+    items:
+      - {id: b-fights, title: "Clank, Zip and Junk Queen on today's fight screen", size: 1, priority: must, status: next, needs: [a-pictures], source: owner}
+      - {id: b-retry, title: "Try Again after a lost fight", size: 1, priority: must, status: next, needs: [b-fights], source: owner}
+
+  - id: tonight-c
+    title: "C: continue"
+    you_can: "You can stop, Continue later, and see characters walk in."
+    horizon: now
+    chain: tonight
+    approval: approved
+    target: 2026-12-01
+    target_is: approved
+    target_note: "by morning, only if B goes cleanly"
+    items:
+      - {id: c-continue, title: "Continue from where you stopped", size: 1, priority: must, status: next, needs: [b-fights], source: owner}
+      - {id: c-walkins, title: "Short walk-ins", size: 1, priority: should, status: next, needs: [a-pictures], source: owner}
+
+  # ---- The rest of the short story ----
+  - id: short-motion
+    title: "Moving scenes"
+    you_can: "You can watch moving scenes and see the controller fade."
+    horizon: next
+    approval: approved
+    target: 2026-12-02
+    target_is: approved
+    items:
+      - {id: m-player, title: "Scene player: full-size actors, text box, steady beat", size: 1, priority: must, status: next, needs: [a-pictures], source: scene_screen}
+      - {id: m-effects, title: "Walk in, fall, typed text, hold A, START skips", size: 1, priority: must, status: next, needs: [m-player], source: short_story}
+      - {id: m-reveal, title: "Controller fades to your own metal hand", size: 1, priority: must, status: next, needs: [m-player], source: owner}
+      - {id: m-quit, title: "Quit Game on the main menu", size: 1, priority: must, status: next, source: owner}
+
+  - id: short-path
+    title: "Moving story path"
+    you_can: "You can play the whole story with moving scenes and saves."
+    horizon: next
+    approval: approved
+    target: 2026-12-04
+    target_is: approved
+    items:
+      - {id: s-data, title: "Scenes from data, New Game to the end", size: 1, priority: must, status: next, needs: [m-effects, b-fights], source: short_story}
+      - {id: s-save, title: "Save at each fight and the end; New Game replays", size: 1, priority: must, status: next, needs: [s-data, c-continue, b-retry], source: short_story}
+      - {id: s-hint, title: "One short hint in the first fight", size: 1, priority: should, status: next, needs: [b-fights], source: short_story}
+
+  - id: short-fight
+    title: "Side-on fight"
+    you_can: "You can fight side-on: pick a height, read a stance, block."
+    horizon: next
+    approval: approved
+    target: 2026-12-08
+    target_is: approved
+    items:
+      - {id: f-rules, title: "Rules: heights, foe stance, Block, Bump, armour then core", size: 2, priority: must, status: next, needs: [b-fights], source: short_story}
+      - {id: f-screen, title: "Side-on screen: two fighters, health bars, part tags", size: 1, priority: must, status: next, needs: [f-rules, m-player], source: short_story}
+      - {id: f-cards, title: "Eight small cards: High, Mid, Low, Defend", size: 1, priority: must, status: next, needs: [f-screen], source: owner}
+      - {id: f-kit, title: "Reusable scene and fight kit: data and pictures in", size: 1, priority: must, status: next, needs: [f-screen], source: owner}
+      - {id: f-tune, title: "Tune to 5 or 6 turns; fixed stance patterns", size: 1, priority: should, status: next, needs: [f-rules], source: short_story}
+
+  - id: short-done
+    title: "Short story done"
+    you_can: "You can play the finished short story without a snag."
+    horizon: next
+    approval: approved
+    target: 2026-12-13
+    target_is: approved
+    items:
+      - {id: i-motion, title: "Attack, hit, block, part break and K.O. motions", size: 2, priority: must, status: next, needs: [f-screen], source: short_story}
+      - {id: i-props, title: "Remaining pictures and props", size: 1, priority: should, status: next, needs: [s-data], source: short_story}
+      - {id: i-play, title: "Fixes from the owner's play-through", size: 1, priority: must, status: next, needs: [i-motion, s-save, f-cards], source: short_story}
+
+  - id: studio-tools
+    title: "Faster story tools"
+    you_can: "You can jump to any scene or fight and see changes fast."
+    horizon: next
+    approval: approved
+    note: "No date. Part 1 is queued for after tonight, part 2 after part 1; they run beside the story work."
+    items:
+      - {id: k-part1, title: "Kit part 1: art and motions as YAML; storyboard, GIF and real-frame previews; art export", size: 1, priority: should, status: next, source: scene_tools}
+      - {id: k-part2, title: "Kit part 2: live sync, one-command install, script and picture-memory check, fight bot", size: 1, priority: should, status: next, needs: [k-part1], source: speed_tools}
+      - {id: k-jump, title: "Jump to a scene or fight, after tonight's screen build", size: 1, priority: should, status: next, needs: [b-fights], source: owner}
+
+  # ---- Full game (8 to 10 hours): paused, kept as far milestones ----
+  - id: full-one-game
+    title: "One game"
+    you_can: "You can play one build with every rule and keep your save."
+    horizon: later
+    approval: paused
+    items:
+      - {id: g-save, title: "One save upgrade path, proven on a copied save", size: 1, priority: must, status: later, needs: [s-save], source: saves}
+      - {id: g-merge, title: "Join the newer rules and the screen on one branch", size: 2, priority: must, status: later, needs: [i-play], source: full_game}
+      - {id: g-text, title: "Act 2 and 3 talk added, loss talks off; talk fixes", size: 1, priority: should, status: later, needs: [g-merge], source: full_game}
+      - {id: g-split, title: "Split the big screen script into text, menu and page parts", size: 1, priority: should, status: later, needs: [g-merge], source: full_game}
+
+  - id: full-feel
+    title: "It feels right"
+    you_can: "You can hear music, pause, and suspend anywhere."
+    horizon: later
+    approval: paused
+    items:
+      - {id: h-sound, title: "Handheld sound: playback proof, effects from data", size: 2, priority: must, status: later, source: data_first}
+      - {id: h-music, title: "Title and story music from data files", size: 2, priority: must, status: later, needs: [h-sound], source: data_first}
+      - {id: h-slots, title: "Settings, pause, 3 save slots, suspend", size: 2, priority: must, status: later, needs: [g-save], source: full_game}
+      - {id: h-grid, title: "Pixel grid and fighter size, decided before bulk art", size: 1, priority: must, status: later, source: full_game}
+      - {id: h-feedback, title: "Hits measured on device; battle motion full, short or off", size: 2, priority: must, status: later, needs: [i-motion], source: combat}
+      - {id: h-checks, title: "Handheld feel checks pass", size: 1, priority: must, status: later, needs: [h-sound, h-slots, h-feedback], source: full_game}
+
+  - id: full-road
+    title: "One road"
+    you_can: "You can travel one finished road on a map."
+    horizon: later
+    approval: paused
+    items:
+      - {id: r-map, title: "Branching web map from data, with a checker", size: 2, priority: must, status: later, needs: [g-merge], source: bodies}
+      - {id: r-camp, title: "Salvage, equip and mend between fights", size: 1, priority: must, status: later, needs: [g-merge], source: full_game}
+      - {id: r-art, title: "Backgrounds and portraits drawn by code and approved", size: 2, priority: must, status: later, needs: [h-grid], source: front_menu}
+      - {id: r-events, title: "Events between fights: ask or take", size: 2, priority: should, status: later, needs: [r-map], source: events}
+      - {id: r-hidden, title: "First hidden place", size: 1, priority: should, status: later, needs: [r-map], source: events}
+      - {id: r-teach, title: "First-hour teaching: short, skippable prompts", size: 1, priority: should, status: later, needs: [r-map], source: combat}
+      - {id: r-measure, title: "First-hour checks pass; measure cost, then re-date", size: 1, priority: must, status: later, needs: [r-map, r-camp, r-art], source: full_game}
+
+  - id: full-act1
+    title: "Act 1 release"
+    you_can: "You can play about 3 hours of Act 1 on handheld and PC."
+    horizon: later
+    approval: paused
+    items:
+      - {id: act1-story, title: "Story state and dialogue chooser from data", size: 1, priority: must, status: later, needs: [g-merge], source: characters}
+      - {id: act1-gallery, title: "Gallery: parts, characters, lore, progress", size: 1, priority: must, status: later, needs: [g-save], source: front_menu}
+      - {id: act1-pack, title: "Second road, play bot, release checklist, builds", size: 1, priority: must, status: later, needs: [r-measure, act1-story], source: full_game}
+      - {id: act1-cast, title: "Rotating cast and rumours", size: 1, priority: should, status: later, needs: [act1-story, r-map], source: rotation}
+      - {id: act1-lost, title: "Lost things and bodies: give back or keep", size: 1, priority: should, status: later, needs: [act1-story], source: lost_things}
+      - {id: act1-yard, title: "The home Yard grows as bots are freed", size: 1, priority: could, status: later, needs: [act1-story], source: motivation}
+
+  - id: full-act2
+    title: "Act 2"
+    you_can: "You can play about 6 hours, carrying your Act 1 save on."
+    horizon: someday
+    approval: paused
+    items:
+      - {id: act2-roads, title: "Two more roads and their areas", size: 2, priority: must, status: later, needs: [act1-pack], source: world_map}
+      - {id: act2-loss, title: "The one story loss, kept in the save", size: 1, priority: must, status: later, needs: [act1-story], source: all_ages}
+      - {id: act2-frames, title: "Workshop, a frame you build, and a spare", size: 1, priority: should, status: later, needs: [g-save], source: saves}
+      - {id: act2-scrap, title: "Scrap currency, maker habits, unique parts", size: 1, priority: could, status: later, needs: [g-save], source: scrap}
+
+  - id: full-act3
+    title: "Finale"
+    you_can: "You can reach a first ending after 8 to 10 hours."
+    horizon: someday
+    approval: paused
+    items:
+      - {id: act3-roads, title: "Fifth road and the last areas", size: 1, priority: must, status: later, needs: [act2-roads], source: full_game}
+      - {id: act3-finale, title: "Ask the Arranger to play a new part; 3 endings", size: 2, priority: must, status: later, needs: [act3-roads, act2-loss], source: motivation}
+      - {id: act3-dusk, title: "Dusk places and Alpha bots", size: 1, priority: could, status: later, needs: [r-hidden], source: events}
+
+  - id: full-complete
+    title: "Complete"
+    you_can: "You can keep playing after the ending and collect it all."
+    horizon: someday
+    approval: paused
+    items:
+      - {id: full-after, title: "After-game: bring a friend back, optional sky boss", size: 2, priority: should, status: later, needs: [act3-finale], source: all_ages}
+      - {id: full-gallery, title: "Full gallery and lore, about 100 entries", size: 2, priority: should, status: later, needs: [act1-gallery, act3-finale], source: full_game}
+      - {id: full-layers, title: "Yard theme gains a layer per freed character", size: 1, priority: could, status: later, needs: [h-music, act1-yard], source: motivation}
+
+  # ---- Long-held wishes ----
+  - id: web
+    title: "Web and touch"
+    you_can: "You can play in a browser on PC, phone or tablet."
+    horizon: someday
+    approval: wish
+    items:
+      - {id: web-player, title: "Web player from the same data and rules", size: 2, priority: must, status: later, needs: [g-merge], source: data_first}
+      - {id: web-touch, title: "Touch controls, screen scaling, phone speed", size: 2, priority: must, status: later, needs: [web-player], source: front_menu}
+
+  - id: second-game
+    title: "Second game"
+    you_can: "You can play a tiny second game made from the same parts."
+    horizon: someday
+    approval: wish
+    items:
+      - {id: two-data, title: "Move remaining words and tuning into data files", size: 1, priority: must, status: later, needs: [g-merge], source: data_first}
+      - {id: two-game, title: "Tiny second game on the kit, no engine changes", size: 2, priority: must, status: later, needs: [two-data, f-kit], source: full_game}
+
+  - id: tool-ideas
+    title: "Tool ideas"
+    you_can: "You can flag moments in play and start stories with less code."
+    horizon: someday
+    approval: proposed
+    note: "Ideas only. None is approved."
+    items:
+      - {id: idea-flag, title: "Playtest flag button on the handheld", size: 1, priority: could, status: later, source: ideas}
+      - {id: idea-review, title: "Review sheet of changed scenes", size: 1, priority: could, status: later, needs: [k-part1], source: ideas}
+      - {id: idea-chars, title: "Character builder", size: 2, priority: could, status: later, needs: [k-part1], source: ideas}
+      - {id: idea-starter, title: "New-story starter", size: 1, priority: could, status: later, needs: [f-kit], source: ideas}
+      - {id: idea-editor, title: "Browser editor", size: 3, priority: could, status: later, needs: [k-part1], source: ideas}
+
+  - id: shared-story
+    title: "Shared universe"
+    you_can: "You can find hints that link this world to other stories."
+    horizon: someday
+    approval: wish
+    items:
+      - {id: multi-lore, title: "Buried hints of other Studio worlds, never stated", size: 1, priority: could, status: later, needs: [act1-gallery], source: rotation}
+      - {id: multi-cast, title: "A cast that can cross between games", size: 2, priority: could, status: later, needs: [two-game], source: owner}
+
+  - id: fighter
+    title: "2D fighter dream"
+    you_can: "You can fight in real time as a 2D fighter."
+    horizon: someday
+    approval: wish
+    items:
+      - {id: dream-fighter, title: "Real-time prototype; moves still come from parts", size: 5, priority: could, status: later, needs: [i-motion], source: combat}
+
+  - id: ball-game
+    title: "Ball game rebuild"
+    you_can: "You can play the studio's older ball game, rebuilt."
+    horizon: someday
+    approval: wish
+    items:
+      - {id: ball-rebuild, title: "Rebuild it on the shared collection, parts and engine", size: 5, priority: could, status: later, needs: [two-game], source: front_menu}
+
+# Cut from the top first. Inside any milestone: could, then should; must stays.
+cut_order:
+  - "Stop after any milestone: each one ends in something playable"
+  - "Full game: hidden areas (6 down to 3)"
+  - "Full game: gallery entries (100 down to 80)"
+  - "Full game: enemy entries"
+  - "Web and mobile (stay after completion)"
+  - "Frames and Scrap depth"
+never_cut: [save safety, sound, hit feedback, the three acts, an ending]
+
+# Dropped or replaced. Kept here so they do not creep back.
+retired:
+  - {id: stage-dates, title: "Full-game stage dates", reason: "Estimates for a roadmap now paused; re-date when it resumes."}
+  - {id: long-finish, title: "Finish line of about 24 hours", reason: "Owner set 8 to 10 hours; longer is only a possible expansion."}
+  - {id: demo-zones, title: "Zone and splitting-path demo plan (2026-11-29)", reason: "Replaced by ladders, then the web map and the short story."}
+  - {id: small-maps, title: "Ladder list; 9 areas of 36 or 39 fights", reason: "Replaced by the branching web map: 5 roads, 21 areas."}
+  - {id: switch-ending, title: "Switch ending", reason: "Owner chose asking the Arranger to play a new part."}
+  - {id: old-handler, title: "Older story and Handler drafts", reason: "The all-ages rework wins; rewrite older text to match."}
+  - {id: twist-panel, title: "Storyboard twist panel", reason: "Replaced by the controller fading to your own hand."}
+  - {id: long-fights, title: "Fights of about 10 or 13 turns", reason: "Proposed: the 5 to 6 turn side-on fight leads; re-measure for the full game."}
+  - {id: paged-moves, title: "Paged move grid and target list in fights", reason: "The new fight is one choice from eight cards."}
+  - {id: help-first, title: "How-to pages at first New Game", reason: "The short story uses one hint in the first fight."}

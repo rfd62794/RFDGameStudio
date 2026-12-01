@@ -1,5 +1,7 @@
 # Chimera Scrapyard: the short story (MVP)
 
+**Current plan:** [the long-term roadmap](Scrapyard_Long_Term_Roadmap.md) (generated from `docs/roadmap/scrapyard.yaml`).
+
 2026-11-30. Owner direction: boil it down; the biggest need is **visual scenes that show the player**, an opening set
 of story beats, and a scene between each fight. It can be very pre-scripted. Approved: "I approve all
 recommendations". This file replaces the long roadmap as the current goal; that roadmap is paused, not deleted.

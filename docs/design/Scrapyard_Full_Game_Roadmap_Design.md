@@ -1,5 +1,7 @@
 # Chimera Scrapyard: roadmap, finish line and timeline
 
+**Current plan:** [the long-term roadmap](Scrapyard_Long_Term_Roadmap.md) (generated from `docs/roadmap/scrapyard.yaml`).
+
 **Paused 2026-11-30.** The owner chose a short story first: `Scrapyard_Short_Story_MVP_Design.md`.
 
 Draft 2, 2026-11-30. Owner direction: a complete game of about **8 to 10 hours** that feels like a genuine Game Boy
