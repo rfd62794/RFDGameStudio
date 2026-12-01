@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 from PIL import Image, ImageDraw
 
-from .art import controller, load_art, load_theme, render_backdrop, render_prop
+from .art import load_art, load_theme, render_backdrop, render_prop
 from .figures import FigureError, bot, load_layout, place
 from .fonts import bold
 from .text import talk, title_card
@@ -119,17 +119,26 @@ class SceneRenderer:
         at = entry.get("at", "center")
         if at not in POSITIONS:
             raise SceneError(f"prop {name!r} uses unknown position {at!r}")
-        if name == "controller" and at == "held":
-            x, y = POSITIONS[at]
-            controller(ImageDraw.Draw(img), x, y, 1.25, True, self.theme.get("ink", "#1a0e22"))
+        if name not in self.art.get("props", {}):
+            raise SceneError(f"unknown prop {name!r} in {self.art_path}")
+        spec = self.art["props"][name]
+        staged = spec.get("stage", {}).get(at)
+        if staged is not None:
+            img.alpha_composite(render_prop(staged, self.groups, self.theme))
             return
         img.alpha_composite(self.prop(name))
 
+    def effect_config(self, name, inline=None):
+        config = dict(self.art.get("effects", {}).get(name, {}) or {})
+        if isinstance(inline, dict):
+            config.update(inline)
+        return config
+
+    def effect_prop(self, name, inline=None):
+        return self.effect_config(name, inline).get("prop")
+
     def flex_props(self, effect):
-        if isinstance(effect, dict) and effect.get("props"):
-            return list(effect["props"])
-        names = [name for name in ("hand_lit", "hand_lit_curled") if name in self.art.get("props", {})]
-        return names
+        return list(self.effect_config("flex", effect).get("props", []))
 
     def render_box(self, data, step, box, stage, x_offsets=None):
         backdrop_name = box.get("backdrop") or step.get("backdrop") or "yard"
@@ -139,8 +148,9 @@ class SceneRenderer:
         self.apply_effect(actors, effect)
         working_stage = list(stage)
         if "flex" in effect:
-            prop = effect["flex"].get("prop", "controller") if isinstance(effect.get("flex"), dict) else "controller"
-            working_stage = [entry for entry in working_stage if entry.get("prop") != prop]
+            prop = self.effect_prop("flex", effect.get("flex"))
+            if prop:
+                working_stage = [entry for entry in working_stage if entry.get("prop") != prop]
         for entry in working_stage:
             if "who" in entry:
                 self._actor(img, actors, entry, x_offsets)

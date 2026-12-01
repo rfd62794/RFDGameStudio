@@ -9,7 +9,151 @@ motions:
   dissolve: {frames: 16, frame_ms: 130, pattern: bayer4, block: 5}
   flex: {frames: 9, frame_ms: 110, curl: [4, 8, 12, 16, 16, 12, 8, 4, 0]}
 
+effects:
+  flicker: {prop: controller}
+  dissolve: {prop: controller}
+  flex: {prop: controller, props: [hand_lit, hand_lit_curled]}
+
 groups:
+  controller_shape:
+    params: {cx: 320, cy: 218, s: 1.0, lit: true}
+    shapes:
+      - type: rounded_rectangle
+        box: ["cx - 80*s", "cy - 38*s", "cx + 80*s", "cy + 38*s"]
+        radius: "24*s"
+        fill: '"#8a93a8" if lit else "#4a4f5e"'
+        outline: ink
+        width: 4
+      - type: ellipse
+        box: ["cx - 62*s", "cy - 20*s", "cx - 26*s", "cy + 16*s"]
+        fill: "#3a3f52"
+        outline: ink
+        width: 3
+      - type: ellipse
+        box: ["cx - 52*s", "cy - 24*s", "cx - 36*s", "cy - 8*s"]
+        fill: "#d8dde8"
+        outline: ink
+        width: 2
+      - type: ellipse
+        box: ["cx + 26*s", "cy - 20*s", "cx + 62*s", "cy + 16*s"]
+        fill: "#3a3f52"
+        outline: ink
+        width: 3
+      - type: ellipse
+        box: ["cx + 36*s", "cy - 24*s", "cx + 52*s", "cy - 8*s"]
+        fill: "#d8dde8"
+        outline: ink
+        width: 2
+      - type: ellipse
+        box: ["cx - 10*s", "cy + 6*s", "cx + 10*s", "cy + 26*s"]
+        fill: red
+        outline: ink
+        width: 2
+      - type: line
+        points: [["cx - 4*s", "cy + 10*s"], ["cx + 5*s", "cy + 21*s"]]
+        fill: "#ffb0a0"
+        width: 2
+      - type: polygon
+        points: [["cx - 8*s", "cy - 8*s"], ["cx + 3*s", "cy - 27*s"], ["cx + 9*s", "cy - 4*s"]]
+        fill: 'cyan if lit else "#33605c"'
+        outline: ink
+      - type: line
+        when: lit
+        points: [["cx - 13.2*s", "cy - 36*s"], ["cx - 22*s", "cy - 48*s"]]
+        fill: cyan
+        width: 3
+      - type: line
+        when: lit
+        points: [["cx + 14.4*s", "cy - 37.8*s"], ["cx + 24*s", "cy - 50.4*s"]]
+        fill: cyan
+        width: 3
+      - type: line
+        when: lit
+        points: [["cx", "cy - 43.2*s"], ["cx", "cy - 57.6*s"]]
+        fill: cyan
+        width: 3
+
+  hand_shape:
+    params: {lit: true, curl: 0}
+    shapes:
+      - type: limb
+        points: [[404, 470], [366, 380], [338, 300]]
+        width: 82
+        fill: '"#7a4628" if lit else shade'
+        outline: 'ink if lit else shade'
+        joints: lit
+        plate: '"#9a948a" if lit else shade'
+      - type: limb
+        points: [[282, 262], [206, 214], [190, "140 + curl"], ["214 + curl", "96 + curl*2"]]
+        width: 38
+        fill: '"#a8683c" if lit else shade'
+        outline: 'ink if lit else shade'
+        joints: lit
+        plate: '"#9a948a" if lit else shade'
+      - type: limb
+        points: [[318, 244], [296, 150], [300, "86 + curl"], [318, "46 + curl*2"]]
+        width: 38
+        fill: '"#a8683c" if lit else shade'
+        outline: 'ink if lit else shade'
+        joints: lit
+        plate: '"#9a948a" if lit else shade'
+      - type: limb
+        points: [[364, 250], [420, 170], [432, "112 + curl"], ["410 - curl", "70 + curl*2"]]
+        width: 38
+        fill: '"#a8683c" if lit else shade'
+        outline: 'ink if lit else shade'
+        joints: lit
+        plate: '"#9a948a" if lit else shade'
+      - type: limb
+        points: [[384, 300], [470, 258], ["482 - curl", "198 + curl"]]
+        width: 42
+        fill: '"#a8683c" if lit else shade'
+        outline: 'ink if lit else shade'
+        joints: lit
+        plate: '"#9a948a" if lit else shade'
+      - type: ellipse
+        box: [248, 212, 414, 336]
+        fill: '"#a8683c" if lit else shade'
+        outline: 'ink if lit else shade'
+        width: 6
+      - type: rounded_rectangle
+        when: lit
+        box: [292, 244, 372, 304]
+        radius: 12
+        fill: "#9a948a"
+        outline: ink
+        width: 4
+      - {type: ellipse, when: lit, box: [299, 251, 309, 261], fill: ink}
+      - {type: ellipse, when: lit, box: [355, 251, 365, 261], fill: ink}
+      - {type: ellipse, when: lit, box: [299, 287, 309, 297], fill: ink}
+      - {type: ellipse, when: lit, box: [355, 287, 365, 297], fill: ink}
+      - type: ellipse
+        when: lit
+        box: [320, 262, 344, 286]
+        fill: "#ff8a5a"
+        outline: ink
+        width: 3
+      - type: polygon
+        when: lit
+        points: [["200 + curl", "94 + curl*2"], ["246 + curl", "56 + curl*2"], ["228 + curl", "100 + curl*2"]]
+        fill: "#efe0a8"
+        outline: ink
+      - type: polygon
+        when: lit
+        points: [[304, "44 + curl*2"], [326, "6 + curl*2"], [332, "50 + curl*2"]]
+        fill: "#efe0a8"
+        outline: ink
+      - type: polygon
+        when: lit
+        points: [["396 - curl", "68 + curl*2"], ["382 - curl", "30 + curl*2"], ["424 - curl", "74 + curl*2"]]
+        fill: "#efe0a8"
+        outline: ink
+      - type: polygon
+        when: lit
+        points: [["468 - curl", "196 + curl"], ["462 - curl", "158 + curl"], ["496 - curl", "202 + curl"]]
+        fill: "#efe0a8"
+        outline: ink
+
   sparkle:
     params: {x: 0, y: 0, r: 10, colour: "#fff3c4"}
     shapes:
@@ -145,19 +289,33 @@ examples:
 props:
   controller:
     layers:
-      - {type: controller, cx: 320, cy: 218, s: 1.75, lit: true}
+      - type: group
+        name: controller_shape
+        with: {cx: 320, cy: 218, s: 1.75, lit: true}
+    stage:
+      held:
+        layers:
+          - type: group
+            name: controller_shape
+            with: {cx: 470, cy: 252, s: 1.25, lit: true}
 
   hand_dark:
     layers:
-      - {type: hand, lit: false, curl: 0}
+      - type: group
+        name: hand_shape
+        with: {lit: false, curl: 0}
 
   hand_lit:
     layers:
-      - {type: hand, lit: true, curl: 0}
+      - type: group
+        name: hand_shape
+        with: {lit: true, curl: 0}
 
   hand_lit_curled:
     layers:
-      - {type: hand, lit: true, curl: 16}
+      - type: group
+        name: hand_shape
+        with: {lit: true, curl: 16}
 
   bolt_thought:
     layers:

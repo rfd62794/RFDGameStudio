@@ -49,6 +49,12 @@ Optional `--art` and `--theme` arguments on `storyboard`, `gif` and `export` sel
 - `export`: backdrop PNGs, cropped prop PNGs, `props/props.json` and `checksums.json`.
 - `frames`: one GIF from real host frames, ordered as `anim-NN-K.png` before `step-NN.png` for each step.
 
+## Fast loop
+
+1. Edit `scenes.yaml` or the art YAML, then rerun `storyboard` or `gif` above; the preview is only shape composition and should finish in seconds.
+2. When the preview is right, run the real host headless with `--frames <host-frame-dir>` (for the Miyoo host see [`../../hosts/miyoo/README.md`](../../hosts/miyoo/README.md)) and join the result with `scenekit frames`.
+3. Package and install with the host's own packaging path. Device sync/install automation is the next scene-kit slice, not part of this one.
+
 ## Test
 
 ```bash

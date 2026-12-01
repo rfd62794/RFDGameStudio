@@ -52,29 +52,31 @@ def _effect_frames(renderer, data, step, box, stage):
     effect = normalize_effect(box.get("effect"))
     frames, durations = [], []
     if "flicker" in effect:
-        spec = effect["flicker"]
-        name = spec.get("prop", "controller") if isinstance(spec, dict) else "controller"
-        lit = renderer.render_box(data, step, box, stage)
-        dark = renderer.render_box(data, step, box, _without_prop(stage, name))
-        frames.extend([lit, dark, lit, dark, lit])
-        durations.extend([90, 90, 90, 90, 500])
+        name = renderer.effect_prop("flicker", effect["flicker"])
+        if name:
+            lit = renderer.render_box(data, step, box, stage)
+            dark = renderer.render_box(data, step, box, _without_prop(stage, name))
+            frames.extend([lit, dark, lit, dark, lit])
+            durations.extend([90, 90, 90, 90, 500])
     if "dissolve" in effect:
-        spec = effect["dissolve"]
-        name = spec.get("prop", "controller") if isinstance(spec, dict) else "controller"
-        solid = renderer.render_box(data, step, box, stage)
-        empty = renderer.render_box(data, step, box, _without_prop(stage, name))
-        for n in range(8, -1, -1):
-            frames.append(Image.blend(empty.convert("RGB"), solid.convert("RGB"), n / 8).convert("RGBA"))
-            durations.append(70)
-        frames[-1:] = [empty]
+        name = renderer.effect_prop("dissolve", effect["dissolve"])
+        if name:
+            solid = renderer.render_box(data, step, box, stage)
+            empty = renderer.render_box(data, step, box, _without_prop(stage, name))
+            for n in range(8, -1, -1):
+                frames.append(Image.blend(empty.convert("RGB"), solid.convert("RGB"), n / 8).convert("RGBA"))
+                durations.append(70)
+            frames[-1:] = [empty]
     if "flex" in effect:
         spec = effect["flex"]
         names = renderer.flex_props(spec)
+        prop = renderer.effect_prop("flex", spec)
         if names:
             effectless = dict(box)
             effectless.pop("effect", None)
+            effectless_stage = _without_prop(stage, prop) if prop else stage
             for n in range(6):
-                frame = renderer.render_box(data, step, effectless, _without_prop(stage, "controller"))
+                frame = renderer.render_box(data, step, effectless, effectless_stage)
                 frame.alpha_composite(renderer.prop(names[n % len(names)]))
                 frames.append(frame)
                 durations.append(110)
