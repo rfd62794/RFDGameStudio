@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -358,9 +359,28 @@ def _write(repo, rel, body):
     p.write_text(body, encoding="utf-8")
 
 
-def _commit(repo, msg):
+def _commit(repo, msg, date=None):
     _git(repo, "add", "-A")
-    _git(repo, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", msg)
+    env = None
+    if date:
+        env = dict(os.environ)
+        env["GIT_COMMITTER_DATE"] = env["GIT_AUTHOR_DATE"] = date
+    r = subprocess.run(
+        ["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", msg],
+        cwd=repo, capture_output=True, text=True, env=env)
+    assert r.returncode == 0, r.stderr
+
+
+def _merge(repo, rev, date=None):
+    env = None
+    if date:
+        env = dict(os.environ)
+        env["GIT_COMMITTER_DATE"] = env["GIT_AUTHOR_DATE"] = date
+    r = subprocess.run(
+        ["git", "-c", "user.email=t@t", "-c", "user.name=t", "merge",
+         "-q", "--no-ff", "-m", "merge", rev],
+        cwd=repo, capture_output=True, text=True, env=env)
+    assert r.returncode == 0, r.stderr
 
 
 @pytest.fixture()
@@ -407,7 +427,14 @@ def test_head_branch_is_used_when_no_branch_is_passed(branched):
 
 
 def test_queue_block_base_branch_is_honoured_for_a_directive_branch(branched):
-    _git(branched, "checkout", "-qb", "directive/queue-demo", "origin/integration/demo")
+    # --no-track: candidate (a) must not be able to supply this base, so the
+    # queue block alone is exercised (autoSetupMerge would install tracking
+    # from origin/integration/demo and hide a broken queue parse).
+    _git(branched, "checkout", "-q", "--no-track", "-b", "directive/queue-demo",
+         "origin/integration/demo")
+    r = subprocess.run(["git", "config", "branch.directive/queue-demo.merge"],
+                       cwd=branched, capture_output=True, text=True)
+    assert r.returncode != 0 and not r.stdout.strip()
     _write(branched, "games/integ/queued.lua", "-- queued work\n")
     _commit(branched, "queued")
     # no branch.*.merge config: the queue block on origin/main declares the base
@@ -432,6 +459,135 @@ def test_explicit_base_still_wins(branched):
     main_base = _git(branched, "merge-base", "feature/x", "origin/main")
     files = at.changed_files(branched, main_base, "feature/x", False)
     assert "games/integ/logic.lua" in files  # resolution skipped: diff vs main
+
+
+def test_unpushed_local_branch_is_never_a_base(branched):
+    """A local branch of the tracked name must not stand in for the remote
+    ref. origin/integration/demo is deleted and local integration/demo is
+    force-moved to contain feature work — a bare-name fallback would pick a
+    fork point that hides real changes."""
+    _git(branched, "update-ref", "-d", "refs/remotes/origin/integration/demo")
+    _write(branched, "games/integ/more.lua", "-- more work\n")
+    _commit(branched, "more")
+    _git(branched, "branch", "-f", "integration/demo", "feature/x~1")
+    assert at._candidate_rev(branched, "integration/demo", "origin") is None
+    assert at.resolve_base(branched, "feature/x", "feature/x") == \
+        _git(branched, "merge-base", "feature/x", "origin/main")
+    wide = at.changed_files(branched, None, "feature/x", False)
+    assert "games/integ/feature.lua" in wide and "games/integ/more.lua" in wide
+
+
+def test_non_origin_remote_is_honoured(branched):
+    """branch.<name>.remote wins: a branch tracking upstream/x resolves
+    against upstream/x only — the same-named origin/x is no substitute."""
+    _git(branched, "remote", "add", "upstream", "https://example.invalid/x.git")
+    _git(branched, "config", "branch.feature/x.remote", "upstream")
+    wide = at.changed_files(branched, None, "feature/x", False)
+    assert "games/integ/logic.lua" in wide  # no upstream ref yet: fell back to main
+    _git(branched, "update-ref", "refs/remotes/upstream/integration/demo",
+         "origin/integration/demo")
+    assert at.resolve_base(branched, "feature/x", "feature/x") == \
+        _git(branched, "rev-parse", "refs/remotes/upstream/integration/demo")
+    assert at.changed_files(branched, None, "feature/x", False) == ["games/integ/feature.lua"]
+
+
+QUEUE_MD_DEEPER = QUEUE_MD.replace("integration/demo", "integration/deeper")
+
+
+def _main_repo(tmp_path, queue_md=QUEUE_MD, main_date=None):
+    """FILES + a queue directive committed on main, origin/main ref written."""
+    repo = tmp_path
+    for rel, body in FILES.items():
+        _write(repo, rel, body)
+    _write(repo, "docs/directives/queue_demo.md", queue_md)
+    _git(repo, "init", "-q")
+    _commit(repo, "main", date=main_date)
+    _git(repo, "branch", "-M", "main")
+    _git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    return repo
+
+
+def _two_declared_repo(tmp_path, integ_date, deeper_date):
+    """directive/queue-demo over integration/deeper over integration/demo:
+    tracking declares integration/demo, the queue block declares
+    integration/deeper — two verified declared bases, ancestor and descendant."""
+    repo = _main_repo(tmp_path, queue_md=QUEUE_MD_DEEPER)
+    _git(repo, "checkout", "-qb", "integration/demo")
+    _write(repo, "games/integ/logic.lua", "-- integration work\n")
+    _commit(repo, "integration", date=integ_date)
+    integ = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "update-ref", "refs/remotes/origin/integration/demo", "HEAD")
+    _git(repo, "checkout", "-qb", "integration/deeper")
+    _write(repo, "games/integ/deeper.lua", "-- deeper work\n")
+    _commit(repo, "deeper", date=deeper_date)
+    deeper = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "update-ref", "refs/remotes/origin/integration/deeper", "HEAD")
+    _git(repo, "checkout", "-q", "--no-track", "-b", "directive/queue-demo")
+    _write(repo, "games/integ/feature.lua", "-- feature work\n")
+    _commit(repo, "feature")
+    _git(repo, "config", "branch.directive/queue-demo.remote", "origin")
+    _git(repo, "config", "branch.directive/queue-demo.merge", "refs/heads/integration/demo")
+    return repo, integ, deeper
+
+
+def test_declared_base_wins_over_a_newer_main_merge_base(tmp_path):
+    """main's fork point is timestamped NEWER than the declared base's: the
+    declared base still wins — the own pushed base is the point, not the
+    newest timestamp."""
+    repo = _main_repo(tmp_path, main_date="2026-06-01T00:00:00")
+    _git(repo, "checkout", "-qb", "integration/demo")
+    _write(repo, "games/integ/logic.lua", "-- integration work\n")
+    _commit(repo, "integration", date="2026-01-01T00:00:00")
+    integ = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "update-ref", "refs/remotes/origin/integration/demo", "HEAD")
+    _git(repo, "checkout", "-qb", "feature/x")
+    _write(repo, "games/integ/feature.lua", "-- feature work\n")
+    _commit(repo, "feature")
+    _git(repo, "config", "branch.feature/x.remote", "origin")
+    _git(repo, "config", "branch.feature/x.merge", "refs/heads/integration/demo")
+    assert at.resolve_base(repo, "feature/x", "feature/x") == integ
+    assert at.changed_files(repo, None, "feature/x", False) == ["games/integ/feature.lua"]
+
+
+def test_newest_declared_merge_base_wins(tmp_path):
+    """Two declared candidates: the descendant fork point (newer timestamp
+    too) is picked over its ancestor."""
+    repo, _, deeper = _two_declared_repo(tmp_path, "2026-01-01T00:00:00",
+                                         "2026-06-01T00:00:00")
+    assert at.resolve_base(repo, "directive/queue-demo", "directive/queue-demo") == deeper
+    assert at.changed_files(repo, None, "directive/queue-demo", False) == \
+        ["games/integ/feature.lua"]
+
+
+def test_timestamp_inversion_ancestry_beats_commit_ts(tmp_path):
+    """The descendant declared base is timestamped OLDER than its ancestor
+    (a rebase-style inversion): ancestry, not the clock, decides."""
+    repo, _, deeper = _two_declared_repo(tmp_path, "2026-06-01T00:00:00",
+                                         "2026-01-01T00:00:00")
+    assert at.resolve_base(repo, "directive/queue-demo", "directive/queue-demo") == deeper
+
+
+def test_declared_main_tie_prefers_declared(tmp_path):
+    """Ancestor-incomparable fork points with equal timestamps (head is a
+    merge of main): the declared candidate still beats origin/main."""
+    repo = _main_repo(tmp_path, main_date="2026-01-01T00:00:00")
+    _git(repo, "checkout", "-qb", "integration/demo")
+    _write(repo, "games/integ/logic.lua", "-- integration work\n")
+    _commit(repo, "integration", date="2026-01-01T00:00:00")
+    integ = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "update-ref", "refs/remotes/origin/integration/demo", "HEAD")
+    _git(repo, "checkout", "-qb", "feature/x")
+    _write(repo, "games/integ/feature.lua", "-- feature work\n")
+    _commit(repo, "feature")
+    _git(repo, "checkout", "-q", "main")
+    _write(repo, "games/mainwork.lua", "-- main moved\n")
+    _commit(repo, "main2", date="2026-01-01T00:00:00")
+    _git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    _git(repo, "checkout", "-q", "feature/x")
+    _merge(repo, "main", date="2026-01-01T00:00:00")
+    _git(repo, "config", "branch.feature/x.remote", "origin")
+    _git(repo, "config", "branch.feature/x.merge", "refs/heads/integration/demo")
+    assert at.resolve_base(repo, "feature/x", "feature/x") == integ
 
 
 def test_save_fixture_rows_select_the_named_pytest_files(repo):

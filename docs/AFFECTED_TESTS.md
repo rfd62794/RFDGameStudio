@@ -10,20 +10,24 @@ here ever runs fewer tests than it should: when it is unsure, it runs everything
 tests. The diff runs from where your branch left **its own base**, resolved in
 this order — not always `origin/main`:
 
-1. `branch.<name>.merge` — the remote branch your branch tracks (e.g.
-   `data/scrapyard-dialogue` tracking `refs/heads/integration/scrapyard-demo`).
+1. `branch.<name>.merge` + `branch.<name>.remote` — the remote branch your
+   branch tracks (e.g. `data/scrapyard-dialogue` tracking
+   `refs/heads/integration/scrapyard-demo` on `origin`).
 2. The `Base branch` row of the queue block under `docs/directives/` at
    `origin/main` whose `Branch` row is the pushed branch.
 3. `origin/main`, always a candidate.
 
-A candidate **verifies** when it resolves to a fetched rev (`origin/<name>` or
-the name itself), `git merge-base` with it succeeds, and the fork point is not
-the head itself. Among verified candidates the selector takes the one whose
-merge-base is **newest** — the closest fork point, the tightest honest diff.
-On a tie a declared candidate (1 or 2) beats `origin/main`. Any resolution
-error falls back to `merge-base` with `origin/main`. `--base` and `--diff`
-skip resolution entirely, and a selector failure still makes `check.ps1`
-run FULL — never less.
+A candidate **verifies** when it resolves to a fetched remote-tracking rev —
+`refs/remotes/<remote>/<name>` for the candidate's own remote
+(`branch.<name>.remote` for a tracked branch, `origin` otherwise), never a
+bare local branch — and `git merge-base` with it succeeds and the fork point
+is not the head itself. Verified declared candidates (1 and 2) always beat
+`origin/main`: the branch's own pushed base is the point. Within a class the
+newest fork point wins — a merge-base that descends from another candidate's
+beats its ancestor, and fork points with no ancestor relation compare by
+commit timestamp. Any resolution error falls back to `merge-base` with
+`origin/main`. `--base` and `--diff` skip resolution entirely, and a selector
+failure still makes `check.ps1` run FULL — never less.
 
 `scripts/check.ps1 -Affected` passes the pushed branch's name
 (`-AffectedBranch`, fed by `.githooks/pre-push`) so candidates 1 and 2 can

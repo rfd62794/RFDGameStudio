@@ -150,13 +150,22 @@ def _head_branch(root: Path, head: str) -> Optional[str]:
     return name
 
 
-def _tracking_base(root: Path, branch: str) -> Optional[str]:
-    """branch.<name>.merge when it names a remote-side branch (refs/heads/x)."""
+def _tracking_base(root: Path, branch: str) -> Optional[Tuple[str, str]]:
+    """(remote, name) of the remote branch `branch` tracks: branch.<name>.remote
+    + branch.<name>.merge, when merge names a remote-side branch (refs/heads/x).
+    The configured remote is honoured — a branch tracking upstream/x must never
+    be resolved against origin/x."""
     try:
         ref = git(root, "config", f"branch.{branch}.merge").strip()
     except RuntimeError:
         return None
-    return ref[len("refs/heads/"):] if ref.startswith("refs/heads/") else None
+    if not ref.startswith("refs/heads/"):
+        return None
+    try:
+        remote = git(root, "config", f"branch.{branch}.remote").strip() or "origin"
+    except RuntimeError:
+        remote = "origin"
+    return remote, ref[len("refs/heads/"):]
 
 
 def _queue_declared_base(root: Path, branch: str) -> Optional[str]:
@@ -187,25 +196,43 @@ def _queue_declared_base(root: Path, branch: str) -> Optional[str]:
     return None
 
 
-def _candidate_rev(root: Path, name: str) -> Optional[str]:
-    """The fetched rev a candidate base name resolves to, or None."""
+def _remotes(root: Path) -> List[str]:
+    try:
+        return git(root, "remote").split()
+    except RuntimeError:
+        return []
+
+
+def _candidate_rev(root: Path, name: str, remote: str = "origin") -> Optional[str]:
+    """The fetched remote-tracking rev a candidate base name resolves to, or
+    None. Remote-tracking revs only — never a bare local branch: an unpushed
+    or ahead-of-remote local tip could supply a base that hides real changes.
+    refs/remotes/... names the rev directly; refs/heads/x and plain names map
+    onto <remote>/x; a name already carrying a configured remote (origin/x)
+    is honoured as written."""
     name = name.strip()
-    tries = (name,) if name.startswith("origin/") or name.startswith("refs/") \
-        else (f"origin/{name}", name)
-    for rev in tries:
-        try:
-            if git(root, "rev-parse", "--verify", "--quiet", rev).strip():
-                return rev
-        except RuntimeError:
-            continue
+    if name.startswith("refs/remotes/"):
+        rev = name
+    elif name.startswith("refs/heads/"):
+        rev = f"refs/remotes/{remote}/{name[len('refs/heads/'):]}"
+    elif "/" in name and name.split("/", 1)[0] in _remotes(root):
+        rev = f"refs/remotes/{name}"
+    else:
+        rev = f"refs/remotes/{remote}/{name}"
+    try:
+        if git(root, "rev-parse", "--verify", "--quiet", rev).strip():
+            return rev
+    except RuntimeError:
+        pass
     return None
 
 
-def _verified_base(root: Path, head_sha: str, name: str) -> Optional[str]:
+def _verified_base(root: Path, head_sha: str, name: str, remote: str = "origin") -> Optional[str]:
     """The merge-base with a verified candidate: the name resolves to a fetched
-    rev, `git merge-base head rev` succeeds, and the fork point is not head
-    itself (a head == its candidate carries no diff to select on)."""
-    rev = _candidate_rev(root, name)
+    remote-tracking rev for the candidate's own remote, `git merge-base head
+    rev` succeeds, and the fork point is not head itself (a head == its
+    candidate carries no diff to select on)."""
+    rev = _candidate_rev(root, name, remote)
     if rev is None:
         return None
     try:
@@ -222,37 +249,56 @@ def _commit_ts(root: Path, rev: str) -> int:
         return 0
 
 
+def _is_ancestor(root: Path, a: str, b: str) -> bool:
+    """True when commit `a` is an ancestor of commit `b`."""
+    r = subprocess.run(["git", "merge-base", "--is-ancestor", a, b],
+                       cwd=root, capture_output=True)
+    return r.returncode == 0
+
+
 def resolve_base(root: Path, head: str, branch: Optional[str] = None) -> str:
-    """The pushed branch's own base: the merge-base with the newest verified
-    candidate — (a) branch.<name>.merge's tracked remote branch, (b) the queue
-    block's `Base branch` row at origin/main, (c) origin/main, always. A tie
-    prefers a declared candidate (a)/(b) over origin/main. Any failure falls
-    back to merge-base with origin/main (today's default)."""
+    """The pushed branch's own base. Candidates: (a) the remote branch the
+    branch tracks (branch.<name>.remote + branch.<name>.merge), (b) the
+    `Base branch` row of the queue block at origin/main whose `Branch` row is
+    the pushed branch, (c) origin/main, always. A candidate verifies only
+    through a fetched remote-tracking rev for its own remote — never a bare
+    local branch — whose merge-base with head exists and is not head itself.
+    Verified declared candidates (a)/(b) always beat origin/main — the own
+    pushed base is the point; within a class the newest fork point wins: a
+    merge-base that descends from another candidate's beats its ancestor, and
+    fork points without an ancestor relation compare by commit timestamp.
+    Any resolution error falls back to merge-base with origin/main (today's
+    default)."""
     if branch is None:
         branch = _head_branch(root, head)
-    candidates: List[Tuple[str, bool]] = []
+    candidates: List[Tuple[str, str, bool]] = []  # (name, remote, declared)
     if branch:
-        for name in (_tracking_base(root, branch), _queue_declared_base(root, branch)):
-            if name and name not in [n for n, _ in candidates]:
-                candidates.append((name, True))
-    candidates.append(("origin/main", False))
+        tracked = _tracking_base(root, branch)
+        if tracked:
+            candidates.append((tracked[1], tracked[0], True))
+        qbase = _queue_declared_base(root, branch)
+        if qbase and (qbase, "origin") not in [(n, r) for n, r, _ in candidates]:
+            candidates.append((qbase, "origin", True))
+    candidates.append(("main", "origin", False))
     try:
         head_sha = git(root, "rev-parse", "--verify", head).strip()
     except RuntimeError:
         head_sha = head
-    best: Optional[Tuple[int, bool, str]] = None
-    for name, declared in candidates:
+    verified: List[Tuple[bool, str]] = []
+    for name, remote, declared in candidates:
         try:
-            base = _verified_base(root, head_sha, name)
+            base = _verified_base(root, head_sha, name, remote)
         except Exception:
             continue
-        if base is None:
-            continue
-        key = (_commit_ts(root, base), declared)
-        if best is None or key > (best[0], best[1]):
-            best = (key[0], key[1], base)
-    if best is not None:
-        return best[2]
+        if base:
+            verified.append((declared, base))
+    if verified:
+        def rank(entry: Tuple[bool, str]) -> Tuple[int, int, int]:
+            declared, base = entry
+            depth = sum(1 for _, other in verified
+                        if other != base and _is_ancestor(root, other, base))
+            return (1 if declared else 0, depth, _commit_ts(root, base))
+        return max(verified, key=rank)[1]
     return git(root, "merge-base", head, "origin/main").strip()
 
 
