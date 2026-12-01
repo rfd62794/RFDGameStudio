@@ -99,3 +99,17 @@ Head sha, the two early checks, test tails, changed golden frames, and anything 
 - Exec(git log)
 - Exec(git add)
 - Exec(git commit)
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-11-30 19:07 · robert-claude-laptop · none → Queued — Owner 2026-11-30: "start building it". Slice 1 of the short story; due 2026-12-02.
+<!-- queue:end -->
