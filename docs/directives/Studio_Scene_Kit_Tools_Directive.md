@@ -78,7 +78,8 @@ Head sha, test tail, one sample command's output, and anything you could not rep
 
 ## Sandbox needs
 
-- Exec(uv run)
+- Exec(uv run --with pillow==11.3.0 pytest)
+- Exec(uv run --with pillow==11.3.0 python -m scenekit)
 - Exec(git status)
 - Exec(git diff)
 - Exec(git log)
