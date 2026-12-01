@@ -3,13 +3,41 @@
 //! inspected, and the scripted run in `golden_scrapyard` wins, refits, fixes and
 //! meets the second foe.
 
-use std::path::Path;
+use std::fs;
+use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
-/// Everything the host printed after `script`.
+/// A fresh saves folder holding the run `tests/saved_runs/seed-N` keeps: one made by
+/// the build before the story, waiting at the ladder list. Each call has its
+/// own, as the host writes into it.
+fn saved(seed: u32) -> PathBuf {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let number = NEXT.fetch_add(1, Ordering::Relaxed);
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("scrapyard-saves-{}-{number}", std::process::id()));
+    let from = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join(format!("tests/saved_runs/seed-{seed}/chimera_scrapyard"));
+    fs::create_dir_all(dir.join("chimera_scrapyard")).expect("saves folder");
+    for name in ["run.save", "record.save"] {
+        fs::copy(from.join(name), dir.join("chimera_scrapyard").join(name)).expect(name);
+    }
+    dir
+}
+
+/// Everything the host printed after `script`, with a run to continue.
 fn output(seed: u32, script: &str) -> String {
+    host_output(seed, script, Some(&saved(seed)))
+}
+
+/// Everything the host printed after `script`, with the saves folder, if any.
+fn host_output(seed: u32, script: &str, saves: Option<&Path>) -> String {
     let host = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let out = Command::new(env!("CARGO_BIN_EXE_miyoo-host"))
+    let mut command = Command::new(env!("CARGO_BIN_EXE_miyoo-host"));
+    if let Some(saves) = saves {
+        command.arg("--saves").arg(saves);
+    }
+    let out = command
         .arg("--headless")
         .arg("--root")
         .arg(host.join("../.."))
@@ -28,8 +56,8 @@ fn output(seed: u32, script: &str) -> String {
     String::from_utf8(out.stdout).expect("utf-8 output")
 }
 
-/// The title's two pages, the first run's help and the first ladder.
-const TO_FIRST_LADDER: &str = "confirm,confirm,confirm,confirm,confirm,confirm";
+/// PRESS START, Continue and the first ladder.
+const TO_FIRST_LADDER: &str = "confirm,confirm,confirm";
 /// The pages said as the first fight opens: the Handler's two waking pages and
 /// the three of meeting Wobble.
 const OPENING_PAGES: usize = 5;
@@ -58,19 +86,45 @@ fn starts(view: &[String], start: &str) -> bool {
 
 #[test]
 fn the_game_starts_on_the_title_and_the_ladders_show_their_risk() {
-    let title = said("");
+    let fresh = |script: &str| -> Vec<String> {
+        host_output(7, script, None)
+            .lines()
+            .filter_map(|line| line.strip_prefix("view ").map(str::to_string))
+            .collect()
+    };
+    let title = fresh("");
     assert!(has(&title, "Chimera Scrapyard"), "{title:?}");
     assert!(has(&title, "PRESS START"), "{title:?}");
-    let menu = said("confirm");
+    let menu = fresh("confirm");
     assert!(has(&menu, "*New game") && has(&menu, "-Continue"), "{menu:?}");
-    // The menu, the first run's help, then the ladders.
-    let ladders = said("confirm,confirm,confirm,confirm,confirm");
+    // The menu, Continue, then the ladders.
+    let ladders = said("confirm,confirm");
     assert!(starts(&ladders, "Boss: you win "), "{ladders:?}");
     assert!(has(&ladders, "BOSS Junk Queen"), "{ladders:?}");
     // The headless run waits while the screen works the chances out.
     let rust = ladders.iter().find(|l| l.starts_with("*Rust Yard |")).expect("a ladder");
     assert!(rust.contains('%') && rust.contains("4 fights, "), "{rust}");
     assert!(output(7, "confirm").contains("frames 2 "));
+}
+
+#[test]
+fn new_game_plays_every_story_picture_and_returns_to_the_title() {
+    // PRESS START, New game, then A through every picture. The host fails on a
+    // picture it cannot show.
+    let pictures = fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("sprites"))
+        .expect("sprites")
+        .filter(|entry| {
+            let name = entry.as_ref().expect("entry").file_name();
+            name.to_string_lossy().starts_with("story_")
+        })
+        .count();
+    assert!(pictures > 0);
+    let script = vec!["confirm"; 2 + pictures].join(",");
+    let ended = host_output(7, &script, None);
+    assert!(ended.contains("view PRESS START"), "{ended}");
+    // START skips a scene at a time and also ends on the title.
+    let skipped = host_output(7, &format!("confirm,confirm{}", ",start".repeat(20)), None);
+    assert!(skipped.contains("view "), "{skipped}");
 }
 
 #[test]

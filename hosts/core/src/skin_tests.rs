@@ -56,7 +56,18 @@ fn press(session: &Session, intents: &[&str]) {
     }
 }
 
-/// Presses A from the title until a fight offers its buttons.
+/// Puts Scrapyard's screen on the help that leads into a fresh ladder run, as
+/// New game did before it played the story.
+fn old_help(session: &Session) {
+    let help: Function = session
+        ._lua
+        .load("return function(s) s.mode, s.page, s.back, s.guided = 'howto', 1, 'new_run', true end")
+        .eval()
+        .expect("helper parses");
+    help.call::<()>(session.state.clone()).expect("helper runs");
+}
+
+/// Presses A until a fight offers its buttons.
 fn to_buttons(session: &Session) {
     for _ in 0..40 {
         let view = session.view().expect("view");
@@ -78,10 +89,24 @@ fn without_a_skin_the_plain_view_is_pixel_for_pixel_what_it_was() {
 
 #[test]
 fn the_scrapyard_reference_frame_is_what_the_screen_draws() {
-    let (session, sprites) = (session("chimera_scrapyard", 219), shared::sprites());
-    // The menu, then the first run's help: the same in every game.
+    // The saved run the golden scenario continues, which waits at the ladders.
+    let folder = shared::host().join("tests/saved_runs/seed-151/chimera_scrapyard");
+    let saved: std::collections::BTreeMap<String, Vec<u8>> = ["run", "record"]
+        .map(|kind| {
+            let text = std::fs::read(folder.join(format!("{kind}.save"))).expect("saved text");
+            (kind.to_string(), text)
+        })
+        .into();
+    let (root, screens) = (shared::host().join("../.."), shared::host().join("screens"));
+    let session = contract::load_saved(&root, &screens, "chimera_scrapyard", 151, Some(&saved))
+        .expect("the game loads");
+    let sprites = shared::sprites();
+    // PRESS START, Continue, then the chances are worked out.
     press(&session, &["confirm", "confirm"]);
-    let golden = std::fs::read(shared::host().join("tests/golden_scrapyard/step-02.png"))
+    while session.view().expect("view").tick {
+        press(&session, &["tick"]);
+    }
+    let golden = std::fs::read(shared::host().join("tests/golden_scrapyard/step-09.png"))
         .expect("golden frame");
     assert_eq!(frame(&session, &sprites, None).to_png().expect("png"), golden);
 }
@@ -140,6 +165,7 @@ fn pocket_boxes_the_panel_and_marks_the_focus() {
     let sprites = shared::sprites();
     let scrap = session("chimera_scrapyard", 219);
     skin_on(&scrap, "pocket");
+    old_help(&scrap);
     to_buttons(&scrap);
     let canvas = frame(&scrap, &sprites, None);
     check_box(&canvas, PANEL);
@@ -160,6 +186,7 @@ fn pocket_boxes_the_panel_and_marks_the_focus() {
 fn a_speaker_gets_a_name_box_over_the_panel() {
     let sprites = shared::sprites();
     let scrap = session("chimera_scrapyard", 219);
+    old_help(&scrap);
     for _ in 0..40 {
         let view = scrap.view().expect("view");
         if view.battle.as_ref().is_some_and(|b| b.speaker.is_some()) {
@@ -218,6 +245,7 @@ fn the_widest_label_fits_its_cell_without_touching_the_cursor() {
     let sprites = shared::sprites();
     let scrap = session("chimera_scrapyard", 219);
     skin_on(&scrap, "pocket");
+    old_help(&scrap);
     to_buttons(&scrap);
     let view = scrap.view().expect("view");
     check_labels(&layout::plan(&view, &sprites, None), "menu");
@@ -247,8 +275,8 @@ fn the_widest_label_fits_its_cell_without_touching_the_cursor() {
 fn the_arrows_and_count_are_lit_only_where_the_page_goes_on() {
     let sprites = shared::sprites();
     let scrap = session("chimera_scrapyard", 219);
-    // PRESS START, New game: the first run's help, three pages of it.
-    press(&scrap, &["confirm", "confirm"]);
+    // The first run's help, three pages of it.
+    old_help(&scrap);
     let at = |canvas: &Canvas, x: usize, y: usize| canvas.pixels[y * WIDTH + x];
     let strip_has_red =
         |canvas: &Canvas| (464..472).flat_map(|y| (0..WIDTH).map(move |x| (x, y))).any(|(x, y)| at(canvas, x, y) == CURSOR);
@@ -272,6 +300,7 @@ fn the_arrows_and_count_are_lit_only_where_the_page_goes_on() {
 
     // The fight's buttons are a single page: no arrow and no count anywhere.
     let fight = session("chimera_scrapyard", 219);
+    old_help(&fight);
     to_buttons(&fight);
     let canvas = frame(&fight, &sprites, None);
     assert_ne!(at(&canvas, 4, 429), CURSOR);
@@ -307,6 +336,7 @@ fn review_skin_frames() {
 
     let scrap = session("chimera_scrapyard", 219);
     skin_on(&scrap, "pocket");
+    old_help(&scrap);
     to_buttons(&scrap);
     save("03-battle-buttons", &scrap, None);
     press(&scrap, &["confirm"]);

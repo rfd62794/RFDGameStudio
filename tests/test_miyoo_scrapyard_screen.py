@@ -65,10 +65,19 @@ class Screen:
         if not talk_file:
             self.run("s.speech = nil")
         if at == "fight":
-            # PRESS START, New game, the help the first time, the first ladder,
-            # then past what is said as the fight opens.
-            self.press("confirm", "confirm", "confirm", "confirm", "confirm", "confirm")
+            # The ladder game's help and its first ladder, then past what is
+            # said as the fight opens.
+            self.old_help()
+            self.press("confirm", "confirm", "confirm", "confirm")
             self.hear()
+
+    def old_help(self):
+        """The first page of the help that leads into a fresh ladder run, as New
+        game opened it before it played the story. No button leads there now: the
+        ladder game is reached by going on with a saved run."""
+        if self.mode == "title" and self.run("return s.page") == 1:
+            self.press("confirm")
+        self.run("s.mode, s.page, s.back, s.guided, s.note = 'howto', 1, 'new_run', true, nil")
 
     @property
     def mode(self):
@@ -595,18 +604,25 @@ def test_pseudo_random_play_never_fails_and_reaches_every_screen():
     reached = set()
     # `home` drops the run wherever it lands, like a real player it stays rare.
     moves = [intent for intent in INTENTS if intent != "home"] * 4 + ["home", "tick"]
-    for seed in range(1, 81):
+    for seed in range(1, 101):
         screen = Screen("lua54", seed, at="title")
         pick = random.Random(seed)
         mode = screen.lua.eval("function(s) return s.mode end")
         for step in range(600):
             intent = pick.choice(moves)
+            guided = screen.run("return s.guided")
             screen.press(intent)
             reached.add(mode(screen.state))
             _check(screen, f"seed {seed} step {step} {intent}")
+            # The first 80 walks are the ladder game's: there New game leads to a fresh run as
+            # it did before the story, through the help the first time. The rest play the story.
+            if seed <= 80 and mode(screen.state) == "story":
+                screen.old_help()
+                if guided:
+                    screen.press("cancel")
     assert {
-        "title", "howto", "ladders", "talk", "menu", "list", "targets", "events", "salvage", "equip",
-        "camp", "fix", "swap", "lost",
+        "title", "story", "howto", "ladders", "talk", "menu", "list", "targets", "events", "salvage",
+        "equip", "camp", "fix", "swap", "lost",
     } <= reached
 
 
@@ -614,7 +630,10 @@ def test_pseudo_random_play_never_fails_and_reaches_every_screen():
 
 
 def _to_ladders(screen):
-    """Presses A from wherever the screen is until the ladder list is up."""
+    """Presses A through the help until the ladder list is up, from the title as
+    from the help itself."""
+    if screen.mode in ("title", "sure", "story"):
+        screen.old_help()
     for _ in range(10):
         if screen.mode == "ladders":
             return
@@ -662,18 +681,19 @@ def test_the_menu_wraps_and_skips_the_dim_row():
     assert s.run("return s.page") == 1
 
 
-def test_new_game_shows_the_help_once_then_starts_straight_in():
+def test_new_game_plays_the_story_with_no_help_before_it():
     s = Screen(at="title")
     s.press("confirm", "confirm")
-    assert s.mode == "howto" and s.run("return s.page") == 1
-    s.press("cancel")
-    assert s.mode == "ladders"
-    # The next New game of this visit skips the help.
+    assert s.mode == "story" and s.run("return s.page") == 1
+    view = s.view()
+    assert view.backdrop == "story_01" and view.battle is None
+    assert view.hold and view.start and view.home
+    assert view.menu is None and view.prompt is None and view.crowd is None
+    # The story starts no run, so there is nothing yet to continue.
+    assert s.run("return s.run") is None and s.run("return s.save.run") is None
     s.press("home")
     assert s.mode == "title" and s.run("return s.page") == 2
-    s.press("focus_up", "confirm")  # past Continue to New game: Start over?
-    s.press("focus_right", "confirm")  # Yes
-    assert s.mode == "ladders"
+    assert list(s.view().menu["dim"].values()) == [2]
 
 
 def test_home_drops_the_run_and_returns_to_the_menu():
@@ -689,7 +709,7 @@ def test_home_drops_the_run_and_returns_to_the_menu():
 def test_holding_a_plays_on_through_talk_and_fights_only():
     s = Screen(at="title")
     assert not s.view().hold
-    s.press("confirm", "confirm")
+    s.old_help()
     seen = {}
     for _ in range(400):
         seen[s.mode] = bool(s.view().hold)
@@ -834,7 +854,7 @@ def test_gallery_opens_from_the_menu_and_b_returns_to_it(runtime_name):
     s.press("cancel")
     assert s.mode == "title" and s.view().menu.focus == 3
     s.press("focus_up", "confirm")
-    assert s.mode == "howto"
+    assert s.mode == "story"
 
 
 def test_the_gallery_hides_a_part_not_found_yet():
@@ -930,6 +950,9 @@ def _press_a(screen, most=4000):
     """Only A, from where the screen is, until a ladder ends one way or the other.
     No press may be refused."""
     seen = []
+    # With no run saved, New game would play the story: start a ladder run.
+    if screen.mode == "title" and screen.run("return s.save.run") is None:
+        screen.old_help()
     for step in range(most):
         screen.press("confirm")
         assert screen.run("return s.refusal") is None, f"press {step} in {screen.mode}: {screen.message}"
@@ -1147,6 +1170,8 @@ def test_all_three_ladders_cleared_ends_with_the_champion():
     s.press("confirm")  # page 2: a saved run means Continue is lit
     s.press("focus_up", "confirm")  # New game asks first: Start over?
     s.press("focus_right", "confirm")  # Yes
+    assert s.mode == "story"
+    _to_ladders(s)  # a fresh ladder run has nothing cleared
     cells = list(s.view().battle.panel.cells.values())
     assert [c.detail for c in cells[:3]] == ["4 fights, ...", "7 fights, ...", "10 fights, ..."]
 
@@ -1523,14 +1548,17 @@ def test_new_game_asks_once_before_a_saved_run_is_written_over():
     s.press("confirm")  # Continue: the run comes back
     assert s.run("return s.run ~= nil")
     s.press("home")
+    saved = s.run("return s.save.run")
     s.press("focus_up", "confirm")  # New game -> Start over?
     s.press("focus_right", "confirm")  # Yes
-    assert s.mode == "ladders"
-    assert s.run("return s.run.fight_no") == 0
-    assert s.run(
-        """local n = 0
-        for _ in pairs(s.cleared) do n = n + 1 end
-        return n""") == 0
+    assert s.mode == "story" and s.run("return s.page") == 1
+    # The story writes no run of its own yet: the saved one is still there.
+    s.press("confirm", "confirm")
+    assert s.run("return s.save.run") == saved
+    s.press("home")
+    assert s.view().menu.focus == 2
+    s.press("confirm")
+    assert s.run("return s.run ~= nil") and s.mode != "story"
 
 
 BAD_SAVES = [
@@ -1622,7 +1650,7 @@ def test_the_record_survives_a_new_game():
     record = s.run("return s.save.record")
     again = Screen(at="title", saved={"record": record})
     assert _found(again) == found
-    again.press("confirm", "confirm")  # PRESS START, New game: the help
+    again.old_help()
     assert again.mode == "howto"
     again.press("cancel")  # past it to the ladders
     assert again.mode == "ladders"
@@ -1768,7 +1796,7 @@ def test_fix_marks_each_of_its_lists_on_its_own_axis():
 
 def test_the_help_pages_count_and_point_sideways(runtime_name):
     s = Screen(runtime_name, at="title")
-    s.press("confirm", "confirm")  # PRESS START, New game: the first-run help
+    s.old_help()
     assert s.mode == "howto"
     panel = s.view().battle.panel
     assert (panel.page, panel.pages) == (1, 3)
@@ -1800,6 +1828,7 @@ def test_the_gallery_counts_its_pages_and_shows_arrows(runtime_name):
 
 def test_speech_marks_a_next_page_with_a_down_arrow(runtime_name):
     s = Screen(runtime_name, at="title")
+    s.old_help()
     for _ in range(10):
         if s.mode == "talk":
             break

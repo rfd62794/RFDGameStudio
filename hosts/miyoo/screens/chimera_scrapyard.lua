@@ -270,7 +270,7 @@ local CREDITS = {
 -- The picture story New game plays: how many pictures each of its scenes has,
 -- in order. Picture n of the story is the backdrop story_NN, drawn by
 -- hosts/miyoo/scripts/story_art.py from docs/design/scrapyard_mvp/scenes.yaml.
-local STORY = { 5, 3, 2, 3, 1, 3, 9, 7, 1 }
+local SCENE_PICTURES = { 5, 3, 2, 3, 1, 3, 9, 7, 1 }
 -- A part's picture id; defined further down, the crowd's bots need it first.
 local picture
 local MENU = { "Fight", "Skill", "Look" }
@@ -1183,7 +1183,7 @@ local handlers = {}
 -- there on to the next. Past the last picture is the title.
 function handlers.story(s, intent)
   local last, total = nil, 0
-  for _, count in ipairs(STORY) do
+  for _, count in ipairs(SCENE_PICTURES) do
     total = total + count
     if not last and s.page <= total then last = total end
   end

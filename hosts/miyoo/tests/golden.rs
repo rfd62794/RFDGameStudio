@@ -51,6 +51,24 @@ fn scratch(name: &str) -> PathBuf {
     dir
 }
 
+/// The saves a scenario starts from: for Scrapyard a fresh copy of the run the
+/// build before the story left at the ladder list, which Continue takes up.
+fn saves(scenario: &Scenario, frames: &Path) -> Option<PathBuf> {
+    if scenario.game != "chimera_scrapyard" {
+        return None;
+    }
+    let dir = frames.with_extension("saves");
+    if dir.exists() {
+        fs::remove_dir_all(&dir).expect("old saves removed");
+    }
+    fs::create_dir_all(dir.join(scenario.game)).expect("saves folder");
+    let from = host().join(format!("tests/saved_runs/seed-{}", scenario_seed(scenario))).join(scenario.game);
+    for name in ["run.save", "record.save"] {
+        fs::copy(from.join(name), dir.join(scenario.game).join(name)).expect(name);
+    }
+    Some(dir)
+}
+
 /// The seed `scenario.txt` fixes, so the test follows the file and cannot drift.
 fn scenario_seed(scenario: &Scenario) -> String {
     let text = fs::read_to_string(scenario.dir.join("scenario.txt")).expect("scenario file");
@@ -62,7 +80,11 @@ fn scenario_seed(scenario: &Scenario) -> String {
 }
 
 fn render(scenario: &Scenario, frames: &Path) -> String {
-    let out = Command::new(env!("CARGO_BIN_EXE_miyoo-host"))
+    let mut command = Command::new(env!("CARGO_BIN_EXE_miyoo-host"));
+    if let Some(saves) = saves(scenario, frames) {
+        command.arg("--saves").arg(saves);
+    }
+    let out = command
         .arg("--headless")
         .arg("--root")
         .arg(&scenario.root)

@@ -42,12 +42,27 @@ fn files(dir: &Path, kind: &str) -> (PathBuf, PathBuf, PathBuf) {
     )
 }
 
-/// From the title's first page through New game and the help onto the ladders.
-fn start_a_run(host: &mut Host) {
-    for _ in 0..5 {
-        host.apply(Intent::Confirm).expect("press");
+/// The help that leads into a fresh ladder run, as New game opened it before it
+/// played the story, and through it onto the ladders. No button leads there now,
+/// so the screen is put there.
+fn play_ladders(host: &mut Host) {
+    let help: mlua::Function = host
+        .session
+        ._lua
+        .load("return function(s) s.mode, s.page, s.back, s.guided, s.note = 'howto', 1, 'new_run', true, nil end")
+        .eval()
+        .expect("helper parses");
+    help.call::<()>(host.session.state.clone()).expect("helper runs");
+    for _ in 0..3 {
+        host.apply(Intent::Confirm).expect("help and on");
     }
     assert!(host.view().battle.is_some(), "a run is on the ladders");
+}
+
+/// From the title's first page onto the ladders of a fresh run.
+fn start_a_run(host: &mut Host) {
+    host.apply(Intent::Confirm).expect("page on");
+    play_ladders(host);
 }
 
 #[test]
@@ -104,11 +119,17 @@ fn a_saved_run_asks_before_it_is_written_over() {
         "No writes nothing"
     );
 
-    // Yes starts a fresh run and the old text is kept once as .bak.
+    // Yes plays the story, which leaves the saved run as it is. The next run
+    // that is played replaces it, and the old text is kept once as .bak.
     host.apply(Intent::FocusUp).expect("to New game");
     host.apply(Intent::Confirm).expect("pick New game");
     host.apply(Intent::FocusRight).expect("to Yes");
     host.apply(Intent::Confirm).expect("Yes");
+    assert_eq!(host.view().backdrop.as_deref(), Some("story_01"));
+    host.apply(Intent::Confirm).expect("the next picture");
+    assert_eq!(host.view().backdrop.as_deref(), Some("story_02"));
+    assert_eq!(fs::read(&run_save).expect("the save stays"), first);
+    play_ladders(&mut host);
     let next = fs::read(&run_save).expect("the new save");
     assert_ne!(next, first, "the new run's text differs");
     assert_eq!(fs::read(&run_bak).expect("the old save kept"), first);
@@ -138,11 +159,7 @@ fn a_damaged_save_is_set_aside_and_never_replaced_unasked() {
     assert!(!run_save.exists(), "a damaged file is not replaced unasked");
 
     // Playing on writes a fresh run.save, and says the broken one is gone.
-    host.apply(Intent::FocusUp).expect("to New game");
-    host.apply(Intent::Confirm).expect("pick New game");
-    for _ in 0..4 {
-        host.apply(Intent::Confirm).expect("help and on");
-    }
+    play_ladders(&mut host);
     assert!(run_save.exists(), "a new run saves");
     host.apply(Intent::Home).expect("home");
     assert_eq!(
@@ -192,10 +209,7 @@ fn a_newer_save_is_left_untouched() {
         host.view().prompt.as_deref(),
         Some("This save is from a newer game.")
     );
-    host.apply(Intent::Confirm).expect("new game");
-    for _ in 0..4 {
-        host.apply(Intent::Confirm).expect("help and on");
-    }
+    play_ladders(&mut host);
     assert_eq!(
         fs::read(&run_save).unwrap(),
         text.as_bytes(),

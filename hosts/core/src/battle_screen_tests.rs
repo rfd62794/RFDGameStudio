@@ -521,16 +521,21 @@ fn a_loss_offers_to_try_again() {
     assert_eq!(message(&session), "What will you do?");
 }
 
+/// Puts the screen on the help that leads into a fresh ladder run, as New game
+/// did before it played the story.
+const OLD_HELP: &str = "s.mode, s.page, s.back, s.guided = 'howto', 1, 'new_run', true";
+
 /// Every screen outside a fight, walked by its buttons from the title, as the
 /// host would show it.
 #[test]
 fn every_screen_between_fights_fits() {
-    let (session, sprites) = (session(), shared::sprites());
+    let (session, mut sprites) = (session(), shared::sprites());
+    sprites.show("story_01").expect("the first picture");
     let at = |what: &str| check(&session, &sprites, what);
     at("title");
     press(&session, &["confirm"]);
     at("title menu");
-    press(&session, &["confirm"]);
+    tweak(&session, OLD_HELP);
     for page in 0..3 {
         at(&format!("how to play {page}"));
         press(&session, &["confirm"]);
@@ -603,7 +608,10 @@ fn every_screen_between_fights_fits() {
     assert_eq!(message(&session), "YOU DID IT!");
     // A saved run means Continue is lit; a fresh run asks Start over? first.
     press(&session, &["confirm", "confirm", "focus_up", "confirm"]);
-    press(&session, &["focus_right", "confirm", "confirm"]);
+    press(&session, &["focus_right", "confirm"]);
+    at("story");
+    tweak(&session, OLD_HELP);
+    press(&session, &["confirm", "confirm", "confirm", "confirm"]);
     tweak(&session, "s.run.player.core = 1; s.run.foe.core = 999; s.run.foe.core_max = 999");
     only_a(&session, |said| said.starts_with("Good try! You got"));
     at("lost");
