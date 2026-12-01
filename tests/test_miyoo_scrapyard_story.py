@@ -62,23 +62,18 @@ def test_a_goes_through_every_picture_in_order_and_ends_on_the_title(runtime):
     assert s.view().backdrop == "title" and not s.view().hold
 
 
-def test_start_goes_to_the_end_of_the_scene_and_from_there_to_the_next():
+def test_start_skips_the_rest_of_the_scene():
     ends = list(itertools.accumulate(SCENES))
     for first, end, count in zip([1] + [end + 1 for end in ends], ends, SCENES):
-        # From anywhere before a scene's last picture, START lands on that one.
-        for page in range(first, end):
+        # From anywhere in a scene, START lands on the next scene's first picture.
+        for page in range(first, end + 1):
             s = _story()
             s.run(f"s.page = {page}")
             s.press("start")
-            assert s.run("return s.page") == end, (page, count)
-        # From the last picture it goes on, and past the story's last to the title.
-        s = _story()
-        s.run(f"s.page = {end}")
-        s.press("start")
-        if end == len(PAGES):
-            assert s.mode == "title"
-        else:
-            assert s.mode == "story" and s.run("return s.page") == end + 1
+            if end == len(PAGES):
+                assert s.mode == "title"
+            else:
+                assert s.mode == "story" and s.run("return s.page") == end + 1, (page, count)
 
 
 def test_other_buttons_leave_the_picture_where_it_is():

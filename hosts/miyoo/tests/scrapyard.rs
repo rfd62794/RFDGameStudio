@@ -84,6 +84,20 @@ fn starts(view: &[String], start: &str) -> bool {
     view.iter().any(|l| l.starts_with(start))
 }
 
+/// How many scenes the screen says the story has.
+fn scene_count() -> usize {
+    let host = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let screen = fs::read_to_string(host.join("screens/chimera_scrapyard.lua")).expect("screen");
+    let start = screen.find("SCENE_PICTURES = {").expect("scene pictures") + "SCENE_PICTURES = {".len();
+    let end = screen[start..].find('}').expect("scene pictures end") + start;
+    let mut scenes = 0;
+    for count in screen[start..end].split(',') {
+        count.trim().parse::<usize>().expect("scene count");
+        scenes += 1;
+    }
+    scenes
+}
+
 #[test]
 fn the_game_starts_on_the_title_and_the_ladders_show_their_risk() {
     let fresh = |script: &str| -> Vec<String> {
@@ -122,9 +136,14 @@ fn new_game_plays_every_story_picture_and_returns_to_the_title() {
     let script = vec!["confirm"; 2 + pictures].join(",");
     let ended = host_output(7, &script, None);
     assert!(ended.contains("view PRESS START"), "{ended}");
-    // START skips a scene at a time and also ends on the title.
-    let skipped = host_output(7, &format!("confirm,confirm{}", ",start".repeat(20)), None);
-    assert!(skipped.contains("view "), "{skipped}");
+    // START skips a scene at a time: one START a scene ends on the title.
+    let scenes = scene_count();
+    assert!(scenes > 0);
+    let skips = |starts: usize| format!("confirm,confirm{}", ",start".repeat(starts));
+    let before = host_output(7, &skips(scenes - 1), None);
+    assert!(!before.contains("view PRESS START"), "{before}");
+    let skipped = host_output(7, &skips(scenes), None);
+    assert!(skipped.contains("view PRESS START"), "{skipped}");
 }
 
 #[test]

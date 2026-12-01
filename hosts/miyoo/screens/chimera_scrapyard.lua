@@ -1179,17 +1179,21 @@ end
 
 local handlers = {}
 
--- A goes on a picture. START goes to the last picture of the scene, and from
--- there on to the next. Past the last picture is the title.
+-- A goes on a picture. START skips the rest of the scene. Past the last
+-- picture is the title.
 function handlers.story(s, intent)
   local last, total = nil, 0
   for _, count in ipairs(SCENE_PICTURES) do
     total = total + count
     if not last and s.page <= total then last = total end
   end
-  if intent == "start" and s.page < last then
-    s.page = last
-  elseif intent == "confirm" or intent == "start" then
+  if intent == "start" then
+    if last < total then
+      s.page = last + 1
+    else
+      to_title(s)
+    end
+  elseif intent == "confirm" then
     if s.page < total then
       s.page = s.page + 1
     else
