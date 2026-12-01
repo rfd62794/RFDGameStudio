@@ -85,7 +85,7 @@ Head sha, test tail, one sample command's output, and anything you could not rep
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | Blocked |
 | Assigned to | devin |
 | Branch | - |
 | Base branch | directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 |
@@ -93,4 +93,5 @@ Head sha, test tail, one sample command's output, and anything you could not rep
 **Status log**
 - 2026-11-30 19:07 · robert-claude-laptop · none → Queued — Owner 2026-11-30: make the prototype tools reusable studio tools and faster. Separate folder from slice 1.
 - 2026-11-30 21:28 · devin-laptop-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base @1f5a5822 carries tools/, art, scenes.yaml + the design (laptop #831859); tools/scenekit-only scope keeps it off the miyoo screen. Sandbox needs declared (7 Exec grants). RAM ~5GB free, pause lifted per #831893.; under delegate.band-normal, delegate.rate-limit
+- 2026-11-30 22:00 · agentflow-tick · Approved → Blocked — dispatch refused (deterministic, no retry): sandbox needs refused: Exec(uv run --with pillow==11.3.0 pytest) collapses to `uv run python -c` access; Exec(uv run --with pillow==11.3.0 python -m scenekit) collapses to `uv run python -c` access
 <!-- queue:end -->
