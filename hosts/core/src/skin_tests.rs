@@ -56,6 +56,15 @@ fn press(session: &Session, intents: &[&str]) {
     }
 }
 
+fn tweak(session: &Session, code: &str) {
+    let set: Function = session
+        ._lua
+        .load(format!("return function(s) {code} end"))
+        .eval()
+        .expect("tweak parses");
+    set.call::<()>(session.state.clone()).expect("tweak runs");
+}
+
 /// Presses A from the title until a fight offers its buttons.
 fn to_buttons(session: &Session) {
     for _ in 0..40 {
@@ -160,13 +169,11 @@ fn pocket_boxes_the_panel_and_marks_the_focus() {
 fn a_speaker_gets_a_name_box_over_the_panel() {
     let sprites = shared::sprites();
     let scrap = session("chimera_scrapyard", 219);
-    for _ in 0..40 {
-        let view = scrap.view().expect("view");
-        if view.battle.as_ref().is_some_and(|b| b.speaker.is_some()) {
-            break;
-        }
-        press(&scrap, &["confirm"]);
-    }
+    to_buttons(&scrap);
+    tweak(
+        &scrap,
+        "s.mode, s.at, s.after = 'talk', 1, 'menu'; s.talk = {{ who = 'Handler', lines = { 'One' } } }",
+    );
     let view = scrap.view().expect("view");
     let name = view.battle.as_ref().and_then(|b| b.speaker.clone()).expect("someone talks");
     let area = name_box(&name);

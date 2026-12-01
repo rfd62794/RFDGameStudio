@@ -90,9 +90,9 @@ if ($Package) {
     New-Item -ItemType Directory -Force "$App/content/sprites" | Out-Null
     Copy-Item "$HostDir/sprites/*.png", "$HostDir/sprites/layout.json" "$App/content/sprites/"
     # The named pictures a view's backdrop names, each in its own folder.
-    if (Test-Path "$HostDir/sprites/title") {
-        New-Item -ItemType Directory -Force "$App/content/sprites/title" | Out-Null
-        Copy-Item "$HostDir/sprites/title/*.png" "$App/content/sprites/title/"
+    Get-ChildItem "$HostDir/sprites" -Directory | ForEach-Object {
+        New-Item -ItemType Directory -Force (Join-Path "$App/content/sprites" $_.Name) | Out-Null
+        Copy-Item (Join-Path $_.FullName "*.png") (Join-Path "$App/content/sprites" $_.Name)
     }
     Write-Host "Packaged: $App"
 }

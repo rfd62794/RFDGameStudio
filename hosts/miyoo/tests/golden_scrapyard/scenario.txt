@@ -1,7 +1,7 @@
-# From the title: the menu, how to play, home and back, the ladders, a whole
-# first fight pressing A, a part salvaged, a fix between fights, the second
-# fight's moves and skills, both robots looked at, then quit through the pause
-# menu. The step-NN.png files beside this one are its frames. Rewrite them with:
+# From the title: the menu, how to play, two story pictures, START skipping the
+# opening and Clank's meeting, the fixed Clank fight pressing A, the two pictures
+# after it, the walk to Zip, the fixed Zip fight's opening menu, then quit through
+# the pause menu. The step-NN.png files beside this one are its frames. Rewrite them with:
 # build.ps1 -UpdateGolden
-seed 151
-script confirm,confirm,confirm,confirm,home,focus_right,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,cancel,focus_right,confirm,cancel,select,tab_next,open_menu,focus_down,focus_down,confirm
+seed 17
+script confirm,confirm,confirm,confirm,confirm,confirm,start,start,confirm,cancel,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,open_menu,focus_down,focus_down,confirm

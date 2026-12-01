@@ -521,6 +521,13 @@ fn a_loss_offers_to_try_again() {
     assert_eq!(message(&session), "What will you do?");
 }
 
+fn legacy_ladders(session: &Session) {
+    tweak(
+        session,
+        "s.story = nil; s.cleared, s.said, s.last = {}, {}, {}; s.run = new_run(1); s.entry = s.run; s.mode, s.refusal, s.inspect, s.queue = 'ladders', nil, nil, {}; s.pick, s.jobs = 1, {}; for i = #s.zones, 1, -1 do local id = s.zones[i].id; s.jobs[id] = assess_begin(s.run, id); if not s.cleared[id] then s.pick = i end end",
+    );
+}
+
 /// Every screen outside a fight, walked by its buttons from the title, as the
 /// host would show it.
 #[test]
@@ -535,6 +542,7 @@ fn every_screen_between_fights_fits() {
         at(&format!("how to play {page}"));
         press(&session, &["confirm"]);
     }
+    legacy_ladders(&session);
     assert!(session.view().expect("view").tick, "the ladders ask for time");
     for intent in ["focus_right", "focus_down", "focus_left", "focus_up"] {
         at(&format!("ladders before {intent}"));
@@ -601,9 +609,15 @@ fn every_screen_between_fights_fits() {
         }
     }
     assert_eq!(message(&session), "YOU DID IT!");
-    // A saved run means Continue is lit; a fresh run asks Start over? first.
-    press(&session, &["confirm", "confirm", "focus_up", "confirm"]);
-    press(&session, &["focus_right", "confirm", "confirm"]);
+    // The ladder game remains reachable to old saves and its screens still fit.
+    legacy_ladders(&session);
+    press(&session, &["confirm"]);
+    for _ in 0..20 {
+        if message(&session) == "What will you do?" {
+            break;
+        }
+        press(&session, &["confirm"]);
+    }
     tweak(&session, "s.run.player.core = 1; s.run.foe.core = 999; s.run.foe.core_max = 999");
     only_a(&session, |said| said.starts_with("Good try! You got"));
     at("lost");
@@ -744,11 +758,12 @@ fn a_list_reports_rows_above_and_below_and_moves_one_at_a_time() {
 #[test]
 fn what_is_said_marks_a_next_page_and_down_reads_it() {
     let (session, sprites) = (session(), shared::sprites());
-    // From the title: the menu, the first run's help, the first ladder and the
-    // story line the fight opens with, which has a next page.
-    press(
+    // A two-page talk in a fight: the first page has a next page lit.
+    let ids = &mixes()[0];
+    show(&session, ids, ids, "fight", 100);
+    tweak(
         &session,
-        &["confirm", "confirm", "confirm", "confirm", "confirm", "confirm"],
+        "s.mode, s.at, s.after = 'talk', 1, 'menu'; s.talk = {{ who = 'Handler', lines = { 'One', 'Two', 'Three' } }, { who = 'Handler', lines = { 'Next' } } }",
     );
     let view = session.view().expect("view");
     let Panel::Lines { more, .. } = &view.battle.as_ref().expect("battle").panel else {

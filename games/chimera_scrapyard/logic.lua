@@ -367,6 +367,84 @@ function begin_fight(state)
   return { state = s, events = { { type = "fight_begin", fight_no = s.fight_no } } }
 end
 
+-- A fixed, gentle fight for the short-story path. It carries no words or scene
+-- state: the screen names which of the three bodies to build, the rules build it.
+local STORY_FIGHTS = {
+  clank = {
+    rung = 2, health_pct = 52, core_pct = 55, power_bonus_pct = -35, accuracy_bonus = -12,
+    parts = { head = "head_iron", chest = "chest_heavy", left_arm = "arm_grab", right_arm = "arm_pile", left_leg = "leg_stomp", right_leg = "leg_sprint" },
+  },
+  zip = {
+    rung = 3, health_pct = 70, core_pct = 70, power_bonus_pct = -55, accuracy_bonus = -15,
+    parts = { head = "Quicksilver_head", chest = "Quicksilver_chest", left_arm = "Quicksilver_left_arm", right_arm = "Quicksilver_right_arm", left_leg = "Quicksilver_left_leg", right_leg = "Quicksilver_right_leg" },
+  },
+  queen = {
+    rung = 4, health_pct = 70, core_pct = 70, power_bonus_pct = -75, accuracy_bonus = -20,
+    parts = { head = "Trueflame_head", chest = "Trueflame_chest", left_arm = "Trueflame_left_arm", right_arm = "Trueflame_right_arm", left_leg = "Trueflame_left_leg", right_leg = "Trueflame_right_leg" },
+  },
+}
+
+function story_run(seed)
+  local state = new_run(seed)
+  local arm = state.player.parts.right_arm
+  arm.health = 0
+  arm.is_destroyed = true
+  return state
+end
+
+function story_fight(state, which)
+  if state.phase ~= "idle" and state.phase ~= "won" then
+    if state.phase == "fight" then return refuse(state, "story_fight", "fight in progress") end
+    return refuse(state, "story_fight", "run is over")
+  end
+  local fixed = STORY_FIGHTS[which]
+  if fixed == nil then return refuse(state, "story_fight", "unknown fight") end
+  local s = copy(state)
+  local player = copy(s.player)
+  local right_arm_down = player.parts.right_arm.health <= 0 or player.parts.right_arm.is_destroyed
+  prepare(player)
+  if right_arm_down then
+    player.parts.right_arm.health = 0
+    player.parts.right_arm.is_destroyed = true
+  end
+  local parts = {}
+  for _, slot in ipairs(SLOTS) do
+    local p = make_part(part_def(fixed.parts[slot]))
+    local h = (p.health * fixed.health_pct) // 100
+    if h < 1 then h = 1 end
+    p.health, p.max_health = h, h
+    parts[slot] = p
+  end
+  local foe = prepare({ parts = parts })
+  foe.core_max = math.max(1, (foe.core_max * fixed.core_pct) // 100)
+  foe.core = foe.core_max
+  foe.accuracy_bonus = fixed.accuracy_bonus
+  foe.power_bonus_pct = fixed.power_bonus_pct
+  foe.story_fight = which
+  s.player, s.foe = player, foe
+  s.fight_no = state.fight_no + 1
+  s.turn_no = 0
+  s.turn_limit = TURN_LIMIT
+  s.phase = "fight"
+  s.salvaged = false
+  s.salvaged_slot = nil
+  s.result_reason = nil
+  s.ladder = { zone_id = "rust_yard", rung = fixed.rung, rungs = 4, final = which == "queen" }
+  return { state = s, events = { { type = "fight_begin", fight_no = s.fight_no, story_fight = which } } }
+end
+
+function story_mend(state, slot)
+  if state.player == nil or state.player.parts[slot] == nil then
+    return refuse(state, "story_mend", "unknown part")
+  end
+  local s = copy(state)
+  local part = s.player.parts[slot]
+  part.health = part.max_health
+  part.is_destroyed = false
+  part.uses = fresh_uses(part.id)
+  return { state = s, events = { { type = "status_applied", side = "player", status = "repair", slot = slot, amount = part.max_health } } }
+end
+
 -- ---- actions (moves and skills) ---------------------------------------------
 
 -- The move rows of a creature as plain action tables, in slot order, Ram last.

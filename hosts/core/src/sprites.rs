@@ -3,9 +3,9 @@
 //! a part's name ends. Presentation only: which parts and which pose to show is
 //! the screen's choice.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use yaml_rust2::{Yaml, YamlLoader};
 
@@ -111,7 +111,11 @@ pub struct Sprites {
     left_slots: Vec<String>,
     shadows: HashMap<String, Sprite>,
     parts: HashMap<String, Part>,
-    /// The `backdrop.png` each picture folder holds, by folder name.
+    /// The folder each named backdrop's picture is in, found at load time.
+    backdrop_names: HashSet<String>,
+    backdrop_dir: PathBuf,
+    /// The one backdrop currently decoded. A device has room for the screen it
+    /// is showing, not for every story picture at once.
     backdrops: HashMap<String, Sprite>,
 }
 
@@ -227,15 +231,15 @@ impl Sprites {
             );
         }
         // Each folder beside the sprites may hold a backdrop.png, a picture a
-        // screen names to cover the whole screen.
-        let mut backdrops = HashMap::new();
+        // screen names to cover the whole screen. Only the names are read here;
+        // the picture itself is decoded when a view first shows it.
+        let mut backdrop_names = HashSet::new();
         for entry in fs::read_dir(dir)? {
             let path = entry?.path();
             let file = path.join("backdrop.png");
             if path.is_dir() && file.is_file() {
-                let name = path.file_name().and_then(|name| name.to_str());
-                if let Some(name) = name {
-                    backdrops.insert(name.to_string(), picture(&file)?);
+                if let Some(name) = path.file_name().and_then(|name| name.to_str()) {
+                    backdrop_names.insert(name.to_string());
                 }
             }
         }
@@ -247,11 +251,35 @@ impl Sprites {
             left_slots: names(&layout, "left_column")?,
             shadows: poses(&layout["shadow"], |entry| decode(dir, entry))?,
             parts,
-            backdrops,
+            backdrop_names,
+            backdrop_dir: dir.to_path_buf(),
+            backdrops: HashMap::new(),
         })
     }
 
-    /// The picture folder `name` holds, to cover the screen.
+    /// Whether the sprites have a folder named `name` with a backdrop picture.
+    pub fn has_backdrop(&self, name: &str) -> bool {
+        self.backdrop_names.contains(name)
+    }
+
+    /// Decodes `name` if it is not the backdrop already in memory. Any other
+    /// decoded backdrop is dropped first, so a long story cannot fill the
+    /// device with pictures it has already shown.
+    pub fn prepare_backdrop(&mut self, name: Option<&str>) -> Result<()> {
+        if self.backdrops.keys().next().map(String::as_str) == name {
+            return Ok(());
+        }
+        self.backdrops.clear();
+        let Some(name) = name else { return Ok(()) };
+        if !self.has_backdrop(name) {
+            return Ok(());
+        }
+        let file = self.backdrop_dir.join(name).join("backdrop.png");
+        self.backdrops.insert(name.to_string(), picture(&file)?);
+        Ok(())
+    }
+
+    /// The picture folder `name` holds, once prepared.
     pub fn backdrop(&self, name: &str) -> Option<&Sprite> {
         self.backdrops.get(name)
     }

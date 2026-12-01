@@ -271,7 +271,7 @@ local CREDITS = {
 local picture
 local MENU = { "Fight", "Skill", "Look" }
 -- Where holding A plays on: talk and the fight. Never where a choice matters.
-local HOLD = { talk = true, events = true, menu = true, list = true, targets = true }
+local HOLD = { talk = true, events = true, menu = true, list = true, targets = true, story = true }
 local LOST_MENU = { "Try again", "Ladders", "New robot" }
 local PAGE = 4
 -- The widest line the host writes whole, and the widest title of a grid cell
@@ -671,6 +671,74 @@ local function keep(s)
   end
 end
 
+local function story_steps()
+  if type(SCRAPYARD_STORY) == "table" and type(SCRAPYARD_STORY.steps) == "table" then
+    return SCRAPYARD_STORY.steps
+  end
+  return {}
+end
+
+local function story_current(s)
+  if type(s.story) ~= "table" then return nil end
+  return story_steps()[s.story.at or 1]
+end
+
+local function story_enter(s)
+  local step = story_current(s)
+  if step == nil then
+    s.story.done = true
+    to_title(s)
+  elseif step.type == "fight" then
+    s.story.fight = step.fight
+    s.entry = s.run
+    if change(s, story_fight(s.run, step.fight)) then
+      s.mode, s.cursor, s.queue = "menu", 1, {}
+      s.names, s.offer, s.action, s.inspect, s.jobs = {}, nil, nil, nil, {}
+      s.met_before = s.record.met[foe_of(s)] == true
+      s.hurt_fight, s.low_fight, s.prev_action = nil, nil, nil
+      if s.speech then s.speech.remarked = -3 end
+      s.said.remarks = nil
+      note_fight(s)
+    end
+  else
+    s.mode, s.refusal = "story", nil
+  end
+end
+
+local function story_advance(s)
+  s.story.at = (s.story.at or 1) + 1
+  story_enter(s)
+end
+
+local function story_skip_scene(s)
+  local step = story_current(s)
+  local scene = step and step.scene
+  repeat
+    s.story.at = (s.story.at or 1) + 1
+    step = story_current(s)
+  until step == nil or step.type ~= "picture" or step.scene ~= scene
+  story_enter(s)
+end
+
+local function story_won(s)
+  if s.story.fight == "clank" then
+    if not change(s, story_mend(s.run, "right_arm")) then return end
+    s.record.collected.arm_pile = true
+  end
+  s.run.phase = "idle"
+  story_advance(s)
+end
+
+local function story_settle(s)
+  if s.run.phase == "won" then
+    story_won(s)
+  elseif s.run.phase == "lost" then
+    s.mode, s.cursor = "lost", 1
+  else
+    s.mode, s.cursor = "menu", 1
+  end
+end
+
 -- Back into a saved run, where it was: mid-fight, at a rest, on the ladders
 -- or at its end.
 local function resume(s)
@@ -684,8 +752,23 @@ local function resume(s)
   end
   s.run, s.entry = saved.run, saved.entry
   s.cleared, s.said, s.last = saved.cleared, saved.said or {}, saved.last or {}
+  s.story = saved.story
   s.guided, s.note = true, nil
-  if s.run.phase == "idle" then
+  if s.story then
+    if s.story.done then
+      to_title(s)
+    elseif s.run.phase == "fight" then
+      s.mode, s.cursor, s.queue = "menu", 1, {}
+      s.hurt_fight = true
+    elseif s.run.phase == "idle" then
+      story_enter(s)
+    elseif s.run.phase == "won" then
+      local step = story_current(s)
+      if step and step.type == "fight" then story_won(s) else story_enter(s) end
+    else
+      settle(s)
+    end
+  elseif s.run.phase == "idle" then
     to_ladders(s)
   elseif s.run.phase == "fight" then
     s.mode, s.cursor, s.queue = "menu", 1, {}
@@ -1010,6 +1093,10 @@ end
 -- Where the screen goes once the last event has been read.
 function settle(s)
   s.refusal = nil
+  if s.story then
+    story_settle(s)
+    return
+  end
   if s.run.phase == "won" then
     if s.run.ladder and s.run.ladder.final then
       s.cleared[s.run.ladder.zone_id] = true
@@ -1085,7 +1172,7 @@ local function act(s, target)
         or event.type == "part_destroyed") then
       s.hurt_fight = true
     end
-    if event.type == "fight_over" and ladder then
+    if event.type == "fight_over" and ladder and not s.story then
       over = true
       local zone, rung = ladder.zone_id, ladder.rung
       local won = event.result == "won"
@@ -1119,7 +1206,7 @@ local function act(s, target)
     end
   end
   -- A mid-fight remark, at most one in three turns.
-  if not over and s.speech and ladder and #s.queue > 0 then
+  if not over and not s.story and s.speech and ladder and #s.queue > 0 then
     -- The fight's remarks so far go with the run's told lines, so they save.
     local spent = s.said.remarks or {}
     local remark = dialogue_remark(s.speech, {
@@ -1156,7 +1243,10 @@ end
 -- A fresh run for New game: the clears, told lines and robot all start over.
 local function start_game(s)
   s.cleared, s.said, s.last = {}, {}, {}
-  new_robot(s)
+  s.run = story_run(new_seed())
+  note_robot(s)
+  s.story = { at = 1, done = false }
+  story_enter(s)
 end
 
 -- Off the help pages: back where they were opened, or into the first run.
@@ -1277,6 +1367,14 @@ function handlers.credits(s, intent)
   if intent == "confirm" or intent == "cancel" then
     to_title(s, 2)
     s.cursor = 4
+  end
+end
+
+function handlers.story(s, intent)
+  if intent == "confirm" or intent == "cancel" or intent == "focus_down" then
+    story_advance(s)
+  elseif intent == "start" then
+    story_skip_scene(s)
   end
 end
 
@@ -1519,9 +1617,14 @@ end
 
 function handlers.lost(s, intent)
   if STEP[intent] then
-    s.cursor = turned(s.cursor, intent, #LOST_MENU)
+    s.cursor = turned(s.cursor, intent, s.story and 1 or #LOST_MENU)
   elseif intent == "confirm" then
-    if s.cursor == 1 then
+    if s.story then
+      if s.cursor == 1 then
+        back_to_start(s)
+        story_enter(s)
+      end
+    elseif s.cursor == 1 then
       local zone = s.run.ladder.zone_id
       back_to_start(s)
       climb(s, zone)
@@ -1544,10 +1647,10 @@ end
 
 -- A reload in dev mode carries these over when `version` is unchanged; change it
 -- when their meaning, or the shape of the rules' run, changes.
-screen.version = 8
+screen.version = 9
 
 local KEPT = {
-  "run", "entry", "cleared", "jobs", "mode", "cursor", "queue", "at", "list", "chosen", "action",
+  "run", "entry", "story", "cleared", "jobs", "mode", "cursor", "queue", "at", "list", "chosen", "action",
   "aim", "refusal", "offer", "pick", "choice", "hurt", "spend", "spare", "page", "back",
   "inspect", "names", "shown", "talk", "after", "said", "last", "crowd", "luck", "guided",
   "save", "broken", "newer", "note", "record", "record_newer",
@@ -2121,7 +2224,7 @@ end
 function MESSAGES.lost(s)
   local ladder = s.run.ladder
   return string.format("Good try! You got to fight %d.", ladder.rung),
-    buttons(LOST_MENU, s.cursor)
+    buttons(s.story and { "Try again" } or LOST_MENU, s.cursor)
 end
 
 function MESSAGES.cleared(s)
@@ -2277,9 +2380,23 @@ local function gallery_view(s)
   return view
 end
 
+local function story_view(s)
+  local step = story_current(s) or {}
+  return {
+    title = s.title,
+    status = "",
+    footer = "",
+    actions = {},
+    focus = 0,
+    backdrop = step.backdrop,
+    start = true,
+  }
+end
+
 local function plain_view(s)
   if s.mode == "title" then return title_view(s) end
   if s.mode == "sure" then return sure_view(s) end
+  if s.mode == "story" then return story_view(s) end
   if s.mode == "gallery" then return gallery_view(s) end
   if s.inspect then return inspect_view(s) end
   local message, panel, who = MESSAGES[s.mode](s)

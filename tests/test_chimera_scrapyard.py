@@ -880,6 +880,8 @@ def test_every_refusal_reason_is_reachable_and_leaves_state_alone(c) -> None:
     refused(c("set_skills", won, ["nope"]), won, "unknown skill")
     refused(c("set_skills", won, ["focus"]), won, "skill locked")
     refused(c("set_skills", won, ["patch", "patch"]), won, "duplicate skill")
+    refused(c("story_fight", idle, "nope"), idle, "unknown fight")
+    refused(c("story_mend", idle, "nope"), idle, "unknown part")
     hard = c("new_run", 5, {"difficulty": "hard"})
     hard["bag"] = {"items": [_part("chest_heavy")]}
     refused(c("equip", hard, "chest_heavy"), hard, "over budget")

@@ -106,6 +106,9 @@ function SCRAPYARD_SAVE.check_run(saved)
     if saved.entry ~= nil and type(saved.entry) ~= "table" then
         error("run save: bad entry")
     end
+    if saved.story ~= nil and type(saved.story) ~= "table" then
+        error("run save: bad story")
+    end
     whole_all(saved)
     return saved
 end
@@ -120,6 +123,7 @@ function SCRAPYARD_SAVE.pack_run(s)
         cleared = s.cleared,
         said = s.said,
         last = s.last,
+        story = s.story,
     })
 end
 

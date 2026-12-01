@@ -23,7 +23,9 @@ fn session() -> Session {
 }
 
 pub fn sprites() -> Sprites {
-    Sprites::load(&host().join("sprites")).expect("the sprites load")
+    let mut sprites = Sprites::load(&host().join("sprites")).expect("the sprites load");
+    sprites.prepare_backdrop(Some("title")).expect("the title backdrop loads");
+    sprites
 }
 
 /// Every choice of one part for each slot.

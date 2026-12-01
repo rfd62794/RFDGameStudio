@@ -9,6 +9,7 @@ lua_files:
   - zones.lua
   - talks.lua
   - dialogue.lua
+  - story.lua
 
 systems:
   - id: run
@@ -39,6 +40,9 @@ systems:
       - rung_foe
       - enter_zone
       - repair
+      - story_run
+      - story_fight
+      - story_mend
       - assess_zone
       - assess_begin
       - assess_step

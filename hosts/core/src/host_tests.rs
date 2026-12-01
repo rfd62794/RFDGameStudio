@@ -354,3 +354,27 @@ fn a_backdrop_view_draws_the_picture_the_menu_box_and_the_prompt() {
     let band = &canvas.pixels[436 * WIDTH..460 * WIDTH];
     assert!(band.contains(&0xFF0A_0E12), "no outlined prompt");
 }
+
+#[test]
+fn an_unused_backdrop_is_not_decoded_but_a_used_one_is() {
+    let folder = Folder::new();
+    let file = folder.dir.join("sprites/story01/backdrop.png");
+    fs::write(&file, b"not a png").expect("backdrop corrupted");
+    folder.start(false);
+
+    folder.edit(
+        SCREEN,
+        "    actions = s.actions,",
+        "    actions = s.actions,\n    backdrop = \"story01\",",
+    );
+    let content = Content {
+        root: folder.dir.clone(),
+        screens: folder.dir.join("screens"),
+        sprites: folder.dir.join("sprites"),
+        game: "chimera_wilds".into(),
+        seed: 2,
+        saves: None,
+    };
+    let error = Host::start(content, false).err().expect("refused").to_string();
+    assert!(error.contains("story01/backdrop.png"), "{error}");
+}

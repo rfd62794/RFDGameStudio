@@ -65,10 +65,30 @@ class Screen:
         if not talk_file:
             self.run("s.speech = nil")
         if at == "fight":
-            # PRESS START, New game, the help the first time, the first ladder,
-            # then past what is said as the fight opens.
-            self.press("confirm", "confirm", "confirm", "confirm", "confirm", "confirm")
+            self.legacy_ladders()
+            self.press("confirm")
             self.hear()
+
+    def legacy_ladders(self):
+        """Puts the still-supported ladder game up, as an old save would resume it."""
+        self.run(
+            """s.story = nil
+            s.cleared, s.said, s.last = {}, {}, {}
+            s.run = new_run(SEED)
+            s.entry = s.run
+            s.mode, s.refusal, s.inspect, s.queue = 'ladders', nil, nil, {}
+            s.pick, s.jobs = 1, {}
+            for _, part in pairs(s.run.player.parts) do
+              s.record.discovered[part.id] = true
+              s.record.collected[part.id] = true
+            end
+            for i = #s.zones, 1, -1 do
+              local id = s.zones[i].id
+              s.jobs[id] = assess_begin(s.run, id)
+              if not s.cleared[id] then s.pick = i end
+            end"""
+        )
+        self.press("tick")  # lets the screen pack the run save
 
     @property
     def mode(self):
@@ -429,7 +449,7 @@ def test_a_refusal_is_said_once_and_keeps_the_run(s):
 
 
 def test_the_screen_version_moved_with_its_state(s):
-    assert s.screen.version == 8
+    assert s.screen.version == 9
 
 
 # ---- playback: the picture follows the words --------------------------------------
@@ -572,7 +592,7 @@ def test_a_whole_fight_is_won_salvaged_refitted_and_followed_by_the_next():
             screen.press(*(["focus_right" if at > aim else "focus_left"] * abs(at - aim)), "confirm")
             _check(screen, f"seed {seed}")
             screen.read_events()
-        if screen.run("return s.run.phase") != "won":
+        if screen.run("return s.run.phase") != "won" or screen.mode != "salvage":
             continue
         won += 1
         assert screen.message == "YOU WIN! Take a part?"
@@ -597,15 +617,18 @@ def test_pseudo_random_play_never_fails_and_reaches_every_screen():
     moves = [intent for intent in INTENTS if intent != "home"] * 4 + ["home", "tick"]
     for seed in range(1, 81):
         screen = Screen("lua54", seed, at="title")
+        _to_ladders(screen)
         pick = random.Random(seed)
         mode = screen.lua.eval("function(s) return s.mode end")
         for step in range(600):
             intent = pick.choice(moves)
             screen.press(intent)
+            if mode(screen.state) == "title" and screen.run("return s.run == nil"):
+                screen.legacy_ladders()
             reached.add(mode(screen.state))
             _check(screen, f"seed {seed} step {step} {intent}")
     assert {
-        "title", "howto", "ladders", "talk", "menu", "list", "targets", "events", "salvage", "equip",
+        "ladders", "talk", "menu", "list", "targets", "events", "salvage", "equip",
         "camp", "fix", "swap", "lost",
     } <= reached
 
@@ -614,12 +637,8 @@ def test_pseudo_random_play_never_fails_and_reaches_every_screen():
 
 
 def _to_ladders(screen):
-    """Presses A from wherever the screen is until the ladder list is up."""
-    for _ in range(10):
-        if screen.mode == "ladders":
-            return
-        screen.press("confirm")
-    raise AssertionError(screen.mode)
+    """Puts up the ladder game an old save can still resume."""
+    screen.legacy_ladders()
 
 
 def test_the_title_shows_the_yard_then_the_menu(runtime_name):
@@ -662,18 +681,18 @@ def test_the_menu_wraps_and_skips_the_dim_row():
     assert s.run("return s.page") == 1
 
 
-def test_new_game_shows_the_help_once_then_starts_straight_in():
+def test_new_game_shows_the_help_once_then_starts_the_picture_story():
     s = Screen(at="title")
     s.press("confirm", "confirm")
     assert s.mode == "howto" and s.run("return s.page") == 1
     s.press("cancel")
-    assert s.mode == "ladders"
+    assert s.mode == "story" and s.view().backdrop == "story01"
     # The next New game of this visit skips the help.
     s.press("home")
     assert s.mode == "title" and s.run("return s.page") == 2
     s.press("focus_up", "confirm")  # past Continue to New game: Start over?
     s.press("focus_right", "confirm")  # Yes
-    assert s.mode == "ladders"
+    assert s.mode == "story" and s.view().backdrop == "story01"
 
 
 def test_home_drops_the_run_and_returns_to_the_menu():
@@ -696,7 +715,7 @@ def test_holding_a_plays_on_through_talk_and_fights_only():
         if s.mode in ("salvage", "lost", "cleared", "champion"):
             break
         s.press("confirm")
-    assert seen.get("talk") and seen.get("menu") and seen.get("events"), seen
+    assert seen.get("story") and seen.get("menu") and seen.get("events"), seen
     assert not any(seen.get(mode) for mode in ("ladders", "howto", "salvage", "lost", "cleared"))
     assert not s.view().hold, "the choice after a fight is never held through"
 
@@ -931,9 +950,9 @@ def _press_a(screen, most=4000):
     No press may be refused."""
     seen = []
     for step in range(most):
+        seen.append(screen.mode)
         screen.press("confirm")
         assert screen.run("return s.refusal") is None, f"press {step} in {screen.mode}: {screen.message}"
-        seen.append(screen.mode)
         if screen.mode in ("lost", "cleared", "champion"):
             return seen
     raise AssertionError(f"stuck in {screen.mode}")
@@ -942,6 +961,7 @@ def _press_a(screen, most=4000):
 def test_pressing_a_clears_a_whole_ladder(runtime_name):
     for seed in range(1, 40):
         screen = Screen(runtime_name, seed=seed, at="title")
+        _to_ladders(screen)
         seen = _press_a(screen)
         if screen.mode == "cleared":
             break
@@ -1009,6 +1029,7 @@ def test_pressing_a_after_losses_never_repeats_into_a_dead_end():
     lost = 0
     for seed in range(1, 13):
         screen = Screen("lua54", seed, at="title")
+        _to_ladders(screen)
         for _ in range(12):
             _press_a(screen)
             if screen.mode in ("cleared", "champion"):
@@ -1022,11 +1043,10 @@ def test_pressing_a_after_losses_never_repeats_into_a_dead_end():
 
 def test_damage_carries_to_the_next_fight_and_the_core_fills():
     s = Screen()
-    s.run("s.run.player.parts.left_leg.health = 7")
     s.win()
     s.press("cancel")
     assert s.mode == "camp"
-    s.run("s.run.player.core = 3; s.cursor = 1")
+    s.run("s.run.player.parts.left_leg.health = 7; s.run.player.core = 3; s.cursor = 1")
     s.press("confirm")
     assert s.run("return s.run.player.parts.left_leg.health") == 7
     assert s.run("return s.run.player.core == s.run.player.core_max")
@@ -1147,8 +1167,7 @@ def test_all_three_ladders_cleared_ends_with_the_champion():
     s.press("confirm")  # page 2: a saved run means Continue is lit
     s.press("focus_up", "confirm")  # New game asks first: Start over?
     s.press("focus_right", "confirm")  # Yes
-    cells = list(s.view().battle.panel.cells.values())
-    assert [c.detail for c in cells[:3]] == ["4 fights, ...", "7 fights, ...", "10 fights, ..."]
+    assert s.mode == "story" and s.view().backdrop == "story01"
 
 
 def test_a_reload_keeps_the_ladder_being_climbed():
@@ -1525,7 +1544,7 @@ def test_new_game_asks_once_before_a_saved_run_is_written_over():
     s.press("home")
     s.press("focus_up", "confirm")  # New game -> Start over?
     s.press("focus_right", "confirm")  # Yes
-    assert s.mode == "ladders"
+    assert s.mode == "story"
     assert s.run("return s.run.fight_no") == 0
     assert s.run(
         """local n = 0
@@ -1624,8 +1643,8 @@ def test_the_record_survives_a_new_game():
     assert _found(again) == found
     again.press("confirm", "confirm")  # PRESS START, New game: the help
     assert again.mode == "howto"
-    again.press("cancel")  # past it to the ladders
-    assert again.mode == "ladders"
+    again.press("cancel")  # past it to the picture story
+    assert again.mode == "story"
     assert _found(again) >= found  # the book only grows
     again.press("home")  # drop the run
     again.press("focus_down", "confirm")  # Gallery
@@ -1800,10 +1819,8 @@ def test_the_gallery_counts_its_pages_and_shows_arrows(runtime_name):
 
 def test_speech_marks_a_next_page_with_a_down_arrow(runtime_name):
     s = Screen(runtime_name, at="title")
-    for _ in range(10):
-        if s.mode == "talk":
-            break
-        s.press("confirm")
+    _to_ladders(s)
+    s.press("confirm")
     assert s.mode == "talk"
     pages = s.run("return #s.talk")
     assert pages > 1

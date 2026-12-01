@@ -42,12 +42,15 @@ fn files(dir: &Path, kind: &str) -> (PathBuf, PathBuf, PathBuf) {
     )
 }
 
-/// From the title's first page through New game and the help onto the ladders.
+/// From the title's first page through New game and the help into the first fight.
 fn start_a_run(host: &mut Host) {
     for _ in 0..5 {
         host.apply(Intent::Confirm).expect("press");
     }
-    assert!(host.view().battle.is_some(), "a run is on the ladders");
+    assert_eq!(host.view().backdrop.as_deref(), Some("story01"));
+    host.apply(Intent::Start).expect("skip the opening");
+    host.apply(Intent::Start).expect("skip meeting Clank");
+    assert!(host.view().battle.is_some(), "a run is in a fight");
 }
 
 #[test]
@@ -86,8 +89,14 @@ fn a_saved_run_asks_before_it_is_written_over() {
     let dir = saves.join("chimera_scrapyard");
     let (run_save, run_bak, _) = files(&dir, "run");
     let mut host = Host::start(content(&saves), false).expect("starts");
-    start_a_run(&mut host);
-    let first = fs::read(&run_save).expect("run.save written");
+    for _ in 0..5 {
+        host.apply(Intent::Confirm).expect("press");
+    }
+    let initial = fs::read(&run_save).expect("run.save written");
+    host.apply(Intent::Start).expect("skip the opening");
+    host.apply(Intent::Start).expect("skip meeting Clank");
+    assert!(host.view().battle.is_some(), "a run is in a fight");
+    let first = fs::read(&run_save).expect("the fight save");
 
     // New game asks "Start over?": No returns to the menu with the save kept.
     // (Home lands on the menu page with Continue highlighted; up is New game.)
@@ -111,7 +120,7 @@ fn a_saved_run_asks_before_it_is_written_over() {
     host.apply(Intent::Confirm).expect("Yes");
     let next = fs::read(&run_save).expect("the new save");
     assert_ne!(next, first, "the new run's text differs");
-    assert_eq!(fs::read(&run_bak).expect("the old save kept"), first);
+    assert_eq!(fs::read(&run_bak).expect("the old save kept"), initial);
     assert!(
         !dir.join("run.save.tmp").exists(),
         "the partial write is renamed away"

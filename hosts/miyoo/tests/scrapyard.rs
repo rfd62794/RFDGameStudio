@@ -1,7 +1,7 @@
 //! Chimera Scrapyard on the built host, with the game's own rules: the buttons
 //! move through the menus, a turn is told one event at a time, either side can be
-//! inspected, and the scripted run in `golden_scrapyard` wins, refits, fixes and
-//! meets the second foe.
+//! inspected, and the scripted run in `golden_scrapyard` wins the fixed Clank
+//! fight and reaches Zip.
 
 use std::path::Path;
 use std::process::Command;
@@ -28,16 +28,17 @@ fn output(seed: u32, script: &str) -> String {
     String::from_utf8(out.stdout).expect("utf-8 output")
 }
 
-/// The title's two pages, the first run's help and the first ladder.
-const TO_FIRST_LADDER: &str = "confirm,confirm,confirm,confirm,confirm,confirm";
-/// The pages said as the first fight opens: the Handler's two waking pages and
-/// the three of meeting Wobble.
-const OPENING_PAGES: usize = 5;
+/// The title's two pages, the first run's help, the first picture, and START
+/// skipping the opening and the meeting with Clank into the first fixed fight.
+const TO_FIRST_FIGHT: &str = "confirm,confirm,confirm,confirm,confirm,start,start";
 
 /// The words of the last view after `script`, pressed in the first fight.
 fn run(script: &str) -> Vec<String> {
-    let opening = ",confirm".repeat(OPENING_PAGES);
-    said(&format!("{TO_FIRST_LADDER}{opening},{script}"))
+    if script.is_empty() {
+        said(TO_FIRST_FIGHT)
+    } else {
+        said(&format!("{TO_FIRST_FIGHT},{script}"))
+    }
 }
 
 /// The words of the last view after `script`, pressed from the title.
@@ -57,26 +58,22 @@ fn starts(view: &[String], start: &str) -> bool {
 }
 
 #[test]
-fn the_game_starts_on_the_title_and_the_ladders_show_their_risk() {
+fn the_game_starts_on_the_title_and_new_game_opens_the_picture_story() {
     let title = said("");
     assert!(has(&title, "Chimera Scrapyard"), "{title:?}");
     assert!(has(&title, "PRESS START"), "{title:?}");
     let menu = said("confirm");
     assert!(has(&menu, "*New game") && has(&menu, "-Continue"), "{menu:?}");
-    // The menu, the first run's help, then the ladders.
-    let ladders = said("confirm,confirm,confirm,confirm,confirm");
-    assert!(starts(&ladders, "Boss: you win "), "{ladders:?}");
-    assert!(has(&ladders, "BOSS Junk Queen"), "{ladders:?}");
-    // The headless run waits while the screen works the chances out.
-    let rust = ladders.iter().find(|l| l.starts_with("*Rust Yard |")).expect("a ladder");
-    assert!(rust.contains('%') && rust.contains("4 fights, "), "{rust}");
+    let story = said("confirm,confirm,confirm,confirm,confirm");
+    assert!(has(&story, "Chimera Scrapyard"), "{story:?}");
+    assert!(!has(&story, "PRESS START") && !has(&story, "*New game"), "{story:?}");
     assert!(output(7, "confirm").contains("frames 2 "));
 }
 
 #[test]
-fn a_fight_opens_on_the_menu_with_both_sides() {
+fn start_skips_a_picture_scene_and_the_first_fixed_fight_is_clank() {
     let view = run("");
-    for line in ["YOU", "Wobble 1/4", "What will you do?", "*Fight", " Skill", " Look"] {
+    for line in ["YOU", "Clank 2/4", "What will you do?", "*Fight", " Skill", " Look"] {
         assert!(has(&view, line), "{line}: {view:?}");
     }
     assert_eq!(view.iter().filter(|l| l.starts_with("CORE ")).count(), 2);
@@ -84,18 +81,13 @@ fn a_fight_opens_on_the_menu_with_both_sides() {
 }
 
 #[test]
-fn the_story_opens_and_the_opponent_says_hello_before_the_first_move() {
-    // The menu, the first run's help, the first ladder, then the talk it opens
-    // with: the words of the packaged talk file, not the screen's own.
-    let start = said(TO_FIRST_LADDER);
-    for line in ["Wobble 1/4", "Easy now. I have the remote.", "speaker Handler", "Press A"] {
-        assert!(has(&start, line), "{line}: {start:?}");
-    }
-    let hello = said(&format!("{TO_FIRST_LADDER},confirm,confirm"));
-    for line in ["BOO. I am the Scary One.", "...Have you seen a gold bolt?", "speaker Wobble"] {
-        assert!(has(&hello, line), "{line}: {hello:?}");
-    }
-    assert!(!has(&hello, "My golden bolt is gone!"), "{hello:?}");
+fn the_first_fight_begins_without_talk_and_the_right_arm_cannot_fire() {
+    let view = run("");
+    assert!(!view.iter().any(|l| l.starts_with("speaker ")), "{view:?}");
+    assert!(has(&view, "What will you do?"), "{view:?}");
+    let moves = run("confirm");
+    assert!(moves.iter().any(|l| l.contains("Piston Slam |  | BROKEN (R ARM)")), "{moves:?}");
+    assert!(moves.iter().any(|l| l.contains("Rake | 12/12 | Scrap Arm")), "{moves:?}");
 }
 
 #[test]
@@ -105,7 +97,7 @@ fn fight_lists_moves_two_by_two_with_uses_and_source_part() {
         "Headbutt | 10/10 | Cracked Skull",
         "Shore Up | 2/2 | Ribcage Plating",
         "Rake | 12/12 | Scrap Arm",
-        "Piston Slam | 3/3 | Pile Driver",
+        "Piston Slam |  | BROKEN (R ARM)",
     ] {
         assert!(view.iter().any(|l| l.get(1..) == Some(line)), "{line}: {view:?}");
     }
@@ -171,14 +163,14 @@ fn inspect_shows_one_side_and_l_and_r_change_which() {
     assert!(mine.iter().any(|l| l.ends_with(" 30/30")), "{mine:?}");
     assert_eq!(run("select")[0], "YOU");
     for script in ["select,tab_next", "select,tab_prev"] {
-        assert_eq!(run(script)[0], "Wobble 1/4");
+        assert_eq!(run(script)[0], "Clank 2/4");
     }
     let closed = run("select,tab_next,select");
     assert!(has(&closed, "What will you do?"), "{closed:?}");
 }
 
 #[test]
-fn the_scripted_run_wins_refits_and_meets_the_second_foe() {
+fn the_scripted_run_wins_the_first_fixed_fight_and_meets_zip() {
     let scenario = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden_scrapyard/scenario.txt");
     let text = std::fs::read_to_string(scenario).expect("scenario file");
     let line = |key: &str| {
@@ -198,12 +190,12 @@ fn the_scripted_run_wins_refits_and_meets_the_second_foe() {
         .lines()
         .filter_map(|l| l.strip_prefix("view ").map(str::to_string))
         .collect();
-    // The last look was at the second foe.
-    assert!(starts(&view, "Clank 2/4"), "{view:?}");
+    // The last look is the fixed Zip fight's opening menu.
+    assert!(starts(&view, "Zip 3/4"), "{view:?}");
+    assert!(has(&view, "What will you do?"), "{view:?}");
 }
 
 #[test]
 fn the_same_seed_and_buttons_give_the_same_fight() {
-    let script = "confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm";
-    assert_eq!(run(script), run(script));
+    assert_eq!(run("confirm,confirm,confirm"), run("confirm,confirm,confirm"));
 }
