@@ -32,6 +32,21 @@ Chimera Scrapyard is the game that idea grows into.
 - The owner confirms each retirement before a public demo is taken down.
 - Retired source is kept and listed as retired (ADR-033).
 
+### The list, 2026-11-30
+
+After a survey of the demos, the owner said: "Yes to all 5 demos, keep gladiator and mutant battle ball,
+those I'd love to polish and dedicate time to later."
+
+| Demo | Decision |
+|---|---|
+| Wire & Rust | Folds in first |
+| ScrapCrawl | Folds in second; its sounds are saved as data before it retires |
+| Chimera Wilds | Folds in third; handheld tests that rely on it move first |
+| Gladiator Arena | Kept as its own game, to be polished later |
+| Mutant Battle Ball | Kept as its own game, to be polished later |
+
+Scrapyard may borrow ideas or data from a kept demo; borrowing does not retire it.
+
 Nothing retires with this decision.
 
 ## Consequences
