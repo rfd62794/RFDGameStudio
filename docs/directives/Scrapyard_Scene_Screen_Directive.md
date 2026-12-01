@@ -106,11 +106,12 @@ Head sha, the two early checks, test tails, changed golden frames, and anything 
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | - |
-| Base branch | - |
+| Base branch | directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 |
 
 **Status log**
 - 2026-11-30 19:07 · robert-claude-laptop · none → Queued — Owner 2026-11-30: "start building it". Slice 1 of the short story; due 2026-12-02.
+- 2026-11-30 19:08 · robert-claude-laptop · Queued → Approved — lint override: Owner 2026-11-30 said "start building it". Missing paths are expected: hosts/, the miyoo screen tests, docs/design and scrapyard_mvp art are committed on the declared base branch (selector, pushed), not on main; scenes.yaml under games/ and art/checksums.json are inputs or outputs on that branch.
 <!-- queue:end -->
