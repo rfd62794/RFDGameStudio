@@ -37,8 +37,8 @@ Target: a scene plays on the handheld by **2026-12-02**.
 3. **Pictures**: copy `docs/design/scrapyard_mvp/art/{night,yard,road,throne}/backdrop.png` and `art/props/*` into
    `hosts/miyoo/sprites/`, byte for byte, add the entries from `art/checksums.json` to `approved.json` (the owner
    approved these pictures on 2026-11-30; add no others), and make `build.ps1 -Package` copy these folders.
-4. **Scene data**: copy `scenes.yaml` to `games/chimera_scrapyard/scenes.yaml`, load it the way `talks.lua` is
-   generated and loaded today. A test fails for an unknown actor, part, prop, backdrop, position, motion or effect,
+4. **Scene data**: copy `scenes.yaml` to `games/chimera_scrapyard/scenes.yaml`, generate and load it the way
+   `talks.lua` is today, with a new generator `scripts/scrapyard_scenes.py`. A test fails for an unknown actor, part, prop, backdrop, position, motion or effect,
    and for a box with more than 3 lines or a line over 32 characters.
 5. **Scene player** (screen script, in its own file if the host allows joined files; keep new code out of the
    2,300-line main body where possible): stage persists from box to box until a box replaces it; `walk_in` slides
@@ -91,7 +91,8 @@ Head sha, the two early checks, test tails, changed golden frames, and anything 
 ## Sandbox needs
 
 - Exec(uv run pytest)
-- Exec(uv run python)
+- Exec(uv run python scripts/scrapyard_scenes.py)
+- Exec(uv run python scripts/scrapyard_dialogue.py)
 - Exec(cargo test)
 - Exec(cargo build)
 - Exec(git status)
@@ -99,3 +100,17 @@ Head sha, the two early checks, test tails, changed golden frames, and anything 
 - Exec(git log)
 - Exec(git add)
 - Exec(git commit)
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-11-30 19:07 · robert-claude-laptop · none → Queued — Owner 2026-11-30: "start building it". Slice 1 of the short story; due 2026-12-02.
+<!-- queue:end -->
