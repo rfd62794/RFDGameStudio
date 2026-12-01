@@ -336,7 +336,7 @@ After the fix-run: mail the new head; re-review is short. Keep everything else a
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-rules-queue-directive |
 | Base branch | integration/scrapyard-demo |
@@ -392,4 +392,5 @@ After the fix-run: mail the new head; re-review is short. Keep everything else a
 - 2026-11-30 12:48 · devin · In progress → Review — rq-2b-signature-tuning @7c93a7f4 pushed. Flat +10 power on all 15 wave-1 brand signature strikes in data.yaml (largest uniform bump the labels allow): median turns 15.0 -> 13.0 (10-12 unreachable - rust_yard Low wall at +11); win7 90/70/50 -> 79/66/39 labels hold Low/Mod/High, baseline fixture deliberately re-recorded; content.lua regenerated; scrap moves pinned untouched. ALSO fixed a pre-existing shipped-data violation exposed by the pre-push full suite: Quicksilver 6-tier declared power_pct 15 + accuracy 9 measured 17.6% real gain over the 15% owner cap - lowered power_pct to 7 (14.6%/19.6%, verified PASS on pristine-data comparison). Tests: full suite 1485 passed 0 failed + vitest 2994 passed; new tests/test_chimera_scrapyard_signature_tuning.py (5 tests) pins scrap signatures, tuned strike powers, seeded brand-body fights, cross-runtime parity; ceiling test passed; test_scrapyard_balance.py started once in background. [origin] spent: devin 610 min est. n/a
 - 2026-11-30 21:24 · devin-laptop-overseer (delegated) · Review → Blocked — devin-laptop-overseer · rq-2b APPROVED by independent review + integrated: integration/scrapyard-demo d5724ca8->2ff312d9 (merge on the dialogue-merge tip, full suite green 3810s). Cycling to requeue for rq-11-secret-ladders.; under delegate.envelope; under delegate.envelope
 - 2026-11-30 21:24 · devin-laptop-overseer (delegated) · Blocked → Queued — devin-laptop-overseer · requeue for rq-11-secret-ladders on base integration/scrapyard-demo @2ff312d9 (dialogue yaml + rq-2b both on base). Directive @abfd8f97 marks 2b+10 done and carries the two review nits into slice 11's spec. Agent self-selects first undone = 11.; under delegate.requeue; under delegate.requeue
+- 2026-11-30 21:26 · devin-laptop-overseer (delegated) · Queued → Approved — devin-laptop-overseer · approve rq-11-secret-ladders dispatch: base integration/scrapyard-demo @2ff312d9 (dialogue + rq-2b integrated); directive @abfd8f97 current on main (run order + carried nit). Data-triggers/secret-roads slice; thin-wrapper rule for signals matching stands.; under delegate.band-normal; under delegate.band-normal, delegate.rate-limit
 <!-- queue:end -->
