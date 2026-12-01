@@ -109,6 +109,21 @@ Status row set to Review.
 Head sha, the test summary line, turns taken per foe by the plain strategy, every number you chose that the design
 does not give, and anything the later wiring step must know.
 
+## Fix run (review of 234edbc8: changes needed)
+
+The three files already exist on the directive branch. Fix only these two, tests first (see each new test fail):
+
+1. **A card whose part broke earlier in the same turn still resolves.** Seen: the player's blow broke the foe's right
+   arm and the foe then used `piston_slam` (right arm) in that same turn. Check again when each card is about to
+   resolve. The foe then uses Bump. The player's card is lost: add an `action_lost` event (side, card, reason), spend
+   no use, and change nothing else. Cover both sides, including Shore Up when the chest broke first.
+2. **Block resolves after faster blows.** Block has `priority: 0`, so against a priority-1 card (`winged_heel`) the
+   blow lands in full and Block waits for the next turn. Today's brace has priority 2: give `block` priority 2 in
+   `stage_fight.yaml` and test it against a priority-1 foe card.
+
+Keep the 4 to 8 turn range for each foe and report the new turn counts. No other change. "Three new files" still
+holds as the limit of what may differ from the base.
+
 ## Sandbox needs
 
 - Exec(uv run pytest)
