@@ -1,0 +1,19 @@
+# Shared scene-kit palette. Art files reference these names instead of repeating
+# the ink and paper colours.
+colours:
+  ink: "#1a0e22"
+  paper: "#f8f4e8"
+  paper_dim: "#f4ecd4"
+  paper_line: "#8a7a9a"
+  nameplate: "#2e1c4a"
+  name_text: "#ffdb85"
+  red: "#d0453a"
+  gold: "#ffd23f"
+  gold_dark: "#e8a91c"
+  gold_light: "#fff0b8"
+  cyan: "#7ff2e0"
+  spark: "#fff3c4"
+  wood: "#8a5a3a"
+  wood_dark: "#5a3a26"
+  wood_light: "#a8714a"
+  shade: "#140a1c"

@@ -1,0 +1,236 @@
+# Scrapyard's approved backdrops and props as ordered data. The renderer in
+# ../art.py knows the shape kinds; the approved positions, colours, seeds and
+# draw order live here.
+version: 1
+
+motions:
+  walk_in: {frames: 18, frame_ms: 75, from: offscreen_right, lift: sine}
+  fall: {frames: 10, frame_ms: 80, rotate_degrees: 35}
+  dissolve: {frames: 16, frame_ms: 130, pattern: bayer4, block: 5}
+  flex: {frames: 9, frame_ms: 110, curl: [4, 8, 12, 16, 16, 12, 8, 4, 0]}
+
+groups:
+  sparkle:
+    params: {x: 0, y: 0, r: 10, colour: "#fff3c4"}
+    shapes:
+      - {type: line, points: [["x - r", "y"], ["x + r", "y"]], fill: colour, width: 3}
+      - {type: line, points: [["x", "y - r"], ["x", "y + r"]], fill: colour, width: 3}
+
+  bolt:
+    params: {x: 0, y: 0, s: 1.0}
+    shapes:
+      - type: polygon
+        points: [["x - 16*s", "y - 14*s"], ["x + 16*s", "y - 14*s"], ["x + 22*s", "y - 4*s"], ["x - 22*s", "y - 4*s"]]
+        fill: gold
+        outline: ink
+      - type: rectangle
+        box: ["x - 8*s", "y - 4*s", "x + 8*s", "y + 24*s"]
+        fill: gold_dark
+        outline: ink
+        width: 2
+      - {type: line, points: [["x - 8*s", "y + 2*s"], ["x + 8*s", "y + 6*s"]], fill: gold_light, width: 2}
+      - {type: line, points: [["x - 8*s", "y + 9*s"], ["x + 8*s", "y + 13*s"]], fill: gold_light, width: 2}
+      - {type: line, points: [["x - 8*s", "y + 16*s"], ["x + 8*s", "y + 20*s"]], fill: gold_light, width: 2}
+
+  crown:
+    params: {x: 0, y: 0}
+    shapes:
+      - type: polygon
+        points: [["x - 44", "y"], ["x - 44", "y - 34"], ["x - 22", "y - 16"], ["x", "y - 42"], ["x + 22", "y - 16"], ["x + 44", "y - 34"], ["x + 44", "y"]]
+        fill: gold
+        outline: ink
+      - {type: ellipse, box: ["x - 31", "y - 11", "x - 21", "y - 1"], fill: red, outline: ink}
+      - {type: ellipse, box: ["x - 5", "y - 11", "x + 5", "y - 1"], fill: red, outline: ink}
+      - {type: ellipse, box: ["x + 21", "y - 11", "x + 31", "y - 1"], fill: red, outline: ink}
+
+  bath:
+    params: {cx: 0, top: 0}
+    shapes:
+      - {type: rounded_rectangle, box: ["cx - 130", "top", "cx + 130", "top + 78"], radius: 36, fill: "#d9d4c8", outline: ink, width: 5}
+      - {type: rectangle, box: ["cx - 140", "top - 6", "cx + 140", "top + 10"], fill: "#f4f0e4", outline: ink, width: 3}
+      - type: polygon
+        points: [["cx - 110", "top + 76"], ["cx - 82", "top + 76"], ["cx - 96", "top + 104"]]
+        fill: "#b08a3a"
+        outline: ink
+      - type: polygon
+        points: [["cx + 82", "top + 76"], ["cx + 110", "top + 76"], ["cx + 96", "top + 104"]]
+        fill: "#b08a3a"
+        outline: ink
+
+  crate:
+    params: {x: 0, y: 0, w: 96, open_: false}
+    shapes:
+      - {type: rectangle, box: ["x", "y", "x + w", "y + 64"], fill: wood, outline: ink, width: 4}
+      - {type: line, points: [["x + 4", "y + 4"], ["x + w - 4", "y + 60"]], fill: wood_dark, width: 5}
+      - type: polygon
+        when: open_ == True
+        points: [["x", "y"], ["x - 16", "y - 34"], ["x + w - 16", "y - 34"], ["x + w", "y"]]
+        fill: wood_light
+        outline: ink
+      - type: group
+        when: open_ == True
+        name: sparkle
+        with: {x: "x + w // 3", y: "y - 12", r: 10, colour: "#fff3c4"}
+      - type: group
+        when: open_ == True
+        name: sparkle
+        with: {x: "x + w * 2 // 3", y: "y - 30", r: 7, colour: "#7ff2e0"}
+      - type: rectangle
+        when: open_ == False
+        box: ["x - 6", "y - 12", "x + w + 6", "y"]
+        fill: wood_light
+        outline: ink
+        width: 3
+
+  letter:
+    params: {cx: 0, cy: 0}
+    shapes:
+      - {type: rectangle, box: ["cx - 92", "cy - 62", "cx + 92", "cy + 62"], fill: paper_dim, outline: ink, width: 4}
+      - {type: line, points: [["cx - 70", "cy - 36"], ["cx + 70", "cy - 36"]], fill: "#7a6a52", width: 5}
+      - {type: line, points: [["cx - 70", "cy - 14"], ["cx + 50", "cy - 14"]], fill: "#7a6a52", width: 5}
+      - {type: line, points: [["cx - 70", "cy + 8"], ["cx + 64", "cy + 8"]], fill: "#7a6a52", width: 5}
+      - {type: line, points: [["cx - 70", "cy + 30"], ["cx", "cy + 30"]], fill: "#7a6a52", width: 5}
+
+backdrops:
+  night:
+    layers:
+      - {type: sky, stops: ["#05050f", "#0f0f2e", "#1c1846", "#27204a", "#33205c"], seed: 47, stars: 60}
+      - {type: ridge, base: 128, colour: "#6a3058", light: "#a94a62", high: 24, step: 26, seed: 47}
+      - {type: ridge, base: 148, colour: "#45204a", light: "#7a3560", high: 20, step: 18, seed: 55}
+      - {type: gear, cx: 44, cy: 140, r: 13, colour: "#341838", hole: "#45204a"}
+      - {type: gear, cx: 282, cy: 146, r: 16, colour: "#341838", hole: "#45204a"}
+      - {type: rectangle, box: [0, 158, 319, 239], fill: "#2a1530"}
+      - {type: speckles, seed: 47, count: 110, y0: 162, y1: 240, width: 3, colours: ["#5a3a52", "#7a5a4a", "#3a4a6a"]}
+
+  yard:
+    layers:
+      - {type: sky, stops: ["#0f0f2e", "#33205c", "#8c3763", "#e56f45", "#ffd079"], seed: 9, stars: 60}
+      - {type: ridge, base: 128, colour: "#6a3058", light: "#a94a62", high: 24, step: 26, seed: 9}
+      - {type: ridge, base: 148, colour: "#45204a", light: "#7a3560", high: 20, step: 18, seed: 17}
+      - {type: gear, cx: 44, cy: 140, r: 13, colour: "#341838", hole: "#45204a"}
+      - {type: gear, cx: 282, cy: 146, r: 16, colour: "#341838", hole: "#45204a"}
+      - {type: rectangle, box: [0, 158, 319, 239], fill: "#2a1530"}
+      - {type: speckles, seed: 9, count: 110, y0: 162, y1: 240, width: 3, colours: ["#5a3a52", "#7a5a4a", "#3a4a6a"]}
+
+  road:
+    layers:
+      - {type: sky, stops: ["#10243e", "#27507a", "#7a7a9a", "#f9a24d", "#ffd079"], seed: 27, stars: 60}
+      - {type: ridge, base: 128, colour: "#6a3058", light: "#a94a62", high: 24, step: 26, seed: 27}
+      - {type: ridge, base: 148, colour: "#45204a", light: "#7a3560", high: 20, step: 18, seed: 35}
+      - {type: gear, cx: 44, cy: 140, r: 13, colour: "#341838", hole: "#45204a"}
+      - {type: gear, cx: 282, cy: 146, r: 16, colour: "#341838", hole: "#45204a"}
+      - {type: rectangle, box: [0, 158, 319, 239], fill: "#2a1530"}
+      - {type: speckles, seed: 27, count: 110, y0: 162, y1: 240, width: 3, colours: ["#5a3a52", "#7a5a4a", "#3a4a6a"]}
+
+  throne:
+    layers:
+      - {type: sky, stops: ["#1c0f24", "#45204a", "#8c3763", "#bf4b55", "#e56f45"], seed: 33, stars: 60}
+      - {type: ridge, base: 128, colour: "#6a3058", light: "#a94a62", high: 24, step: 26, seed: 33}
+      - {type: ridge, base: 148, colour: "#45204a", light: "#7a3560", high: 20, step: 18, seed: 41}
+      - {type: gear, cx: 44, cy: 140, r: 13, colour: "#341838", hole: "#45204a"}
+      - {type: gear, cx: 282, cy: 146, r: 16, colour: "#341838", hole: "#45204a"}
+      - {type: rectangle, box: [0, 158, 319, 239], fill: "#2a1530"}
+      - {type: speckles, seed: 33, count: 110, y0: 162, y1: 240, width: 3, colours: ["#5a3a52", "#7a5a4a", "#3a4a6a"]}
+
+examples:
+  library_ridge:
+    layers:
+      - {type: sky, stops: ["#071522", "#12324a", "#28556a", "#6d6a70", "#c7865a"], seed: 61, stars: 42}
+      - {type: ridge, base: 132, colour: "#25404f", light: "#4f7480", high: 18, step: 22, seed: 61}
+      - {type: ridge, base: 151, colour: "#172c3c", light: "#35566a", high: 15, step: 17, seed: 69}
+      - {type: gear, cx: 250, cy: 142, r: 12, colour: "#203040", hole: "#172c3c"}
+      - {type: rectangle, box: [0, 158, 319, 239], fill: "#1c2530"}
+      - {type: speckles, seed: 61, count: 90, y0: 162, y1: 240, width: 3, colours: ["#40586a", "#6a5848", "#2e4660"]}
+
+props:
+  controller:
+    layers:
+      - {type: controller, cx: 320, cy: 218, s: 1.75, lit: true}
+
+  hand_dark:
+    layers:
+      - {type: hand, lit: false, curl: 0}
+
+  hand_lit:
+    layers:
+      - {type: hand, lit: true, curl: 0}
+
+  hand_lit_curled:
+    layers:
+      - {type: hand, lit: true, curl: 16}
+
+  bolt_thought:
+    layers:
+      - {type: ellipse, box: [500, 12, 612, 104], fill: paper, outline: ink, width: 4}
+      - type: group
+        name: bolt
+        with: {x: 556, y: 48, s: 1.0}
+
+  bolt:
+    layers:
+      - type: group
+        name: bolt
+        with: {x: 320, y: 120, s: 1.0}
+      - type: group
+        name: sparkle
+        with: {x: 356, y: 108, r: 14, colour: "#fff3c4"}
+
+  heap:
+    layers:
+      - type: polygon
+        points: [[300, 316], [440, 130], [480, 150], [500, 120], [620, 316]]
+        fill: "#2e1534"
+        outline: "#a94a62"
+      - type: group
+        name: crown
+        with: {x: 492, y: 112}
+      - type: group
+        name: bolt
+        with: {x: 492, y: 56, s: 0.6}
+      - type: group
+        name: sparkle
+        with: {x: 524, y: 48, r: 13, colour: "#fff3c4"}
+
+  crown:
+    layers:
+      - type: group
+        name: crown
+        with: {x: 320, y: 82}
+
+  bath:
+    layers:
+      - type: group
+        name: bath
+        with: {cx: 320, top: 252}
+
+  crates:
+    layers:
+      - type: group
+        name: crate
+        with: {x: 40, y: 250, w: 96, open_: false}
+      - type: group
+        name: crate
+        with: {x: 500, y: 262, w: 96, open_: false}
+
+  crates_open:
+    layers:
+      - type: group
+        name: crate
+        with: {x: 214, y: 270, w: 96, open_: true}
+      - type: group
+        name: crate
+        with: {x: 430, y: 236, w: 96, open_: true}
+      - type: group
+        name: crate
+        with: {x: 528, y: 272, w: 96, open_: true}
+
+  envelope:
+    layers:
+      - {type: rectangle, box: [286, 150, 352, 192], fill: paper_dim, outline: ink, width: 3}
+      - {type: line, points: [[286, 150], [319, 176], [352, 150]], fill: ink, width: 3}
+
+  letter:
+    layers:
+      - type: group
+        name: letter
+        with: {cx: 320, cy: 130}
