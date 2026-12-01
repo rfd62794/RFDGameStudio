@@ -1,0 +1,78 @@
+# Chimera Scrapyard stage fight: every number and order of the new left/right fight.
+# Plan: docs/design/Scrapyard_Short_Story_MVP_Design.md section 6.
+# stage_fight.lua reads this file parsed; it holds no content of its own.
+#
+# cards     : the player's eight card slots in display order, column by column.
+#             A card's `part` is the part id it needs; missing or broken leaves it blank.
+# foe_cards : attacks a foe's pattern can name (ids already in `cards` reuse those rows).
+# foes      : each foe's body (part ids from scenes.yaml), core and repeating stance
+#             pattern of {guard, card}. A pattern card whose part is broken or spent
+#             falls back to bump.
+version: 1
+
+# the heights a card or stance can name
+heights: [high, mid, low]
+
+# the order slots of a height are struck in; an empty height routes to mid
+routing:
+  high: [head, left_arm, right_arm]
+  mid: [chest]
+  low: [left_leg, right_leg]
+
+# a guarded blow lands on the first standing arm here; none left means the routed slot
+guard_slot_order: [left_arm, right_arm]
+guarded_pct: 50
+
+player:
+  core: 50
+
+cards:
+  - {id: headbutt,    name: Headbutt,    column: high,   height: high,   part: head_basic,  power: 20, uses: 10, priority: 0}
+  - {id: piston_slam, name: Piston Slam, column: high,   height: high,   part: arm_pile,    power: 55, uses: 3,  priority: 0}
+  - {id: rake,        name: Rake,        column: mid,    height: mid,    part: arm_basic,   power: 34, uses: 12, priority: 0}
+  - {id: bump,        name: Bump,        column: mid,    height: mid,                       power: 10, uses: -1, priority: 0}
+  - {id: kick,        name: Kick,        column: low,    height: low,    part: leg_basic,   power: 22, uses: 12, priority: 0}
+  - {id: dash,        name: Dash,        column: low,    height: low,    part: leg_sprint,  power: 18, uses: 8,  priority: 1}
+  - {id: block,       name: Block,       column: defend, height: defend,                     power: 0,  uses: -1, priority: 0, effect: {name: block, value: 50}}
+  - {id: shore_up,    name: Shore Up,    column: defend, height: defend, part: chest_basic, power: 0,  uses: 2,  priority: 0, effect: {name: repair, value: 12}}
+
+foe_cards:
+  - {id: pinch,            height: mid,  part: arm_grab,              power: 36, uses: 10, priority: 0}
+  - {id: stomp,            height: low,  part: leg_stomp,             power: 28, uses: 8,  priority: 0}
+  - {id: talon_flick,      height: mid,  part: Quicksilver_left_arm,  power: 42, uses: 10, priority: 0}
+  - {id: swift_jab,        height: high, part: Quicksilver_right_arm, power: 28, uses: 8,  priority: 0}
+  - {id: winged_heel,      height: low,  part: Quicksilver_left_leg,  power: 26, uses: 10, priority: 1}
+  - {id: quicksilver_lash, height: low,  part: Quicksilver_right_leg, power: 22, uses: 8,  priority: 1}
+  - {id: cyclops_crush,    height: high, part: Trueflame_right_arm,   power: 62, uses: 3,  priority: 0}
+  - {id: cinder_jab,       height: high, part: Trueflame_right_arm,   power: 34, uses: 8,  priority: 0}
+  - {id: forge_slam,       height: mid,  part: Trueflame_left_arm,    power: 46, uses: 8,  priority: 0}
+  - {id: bellows_dash,     height: low,  part: Trueflame_left_leg,    power: 22, uses: 8,  priority: 1}
+  - {id: anvil_kick,       height: low,  part: Trueflame_right_leg,   power: 32, uses: 8,  priority: 0}
+
+foes:
+  clank:
+    core: 40
+    parts: [head_iron, chest_heavy, arm_grab, arm_pile, leg_stomp, leg_sprint]
+    pattern:
+      - {guard: high, card: piston_slam}
+      - {guard: low,  card: pinch}
+      - {guard: mid,  card: stomp}
+      - {guard: high, card: dash}
+  zip:
+    core: 45
+    parts: [Quicksilver_head, Quicksilver_chest, Quicksilver_left_arm,
+            Quicksilver_right_arm, Quicksilver_left_leg, Quicksilver_right_leg]
+    pattern:
+      - {guard: mid,  card: talon_flick}
+      - {guard: high, card: winged_heel}
+      - {guard: low,  card: swift_jab}
+      - {guard: high, card: quicksilver_lash}
+  queen:
+    core: 30
+    parts: [Trueflame_head, Trueflame_chest, Trueflame_left_arm,
+            Trueflame_right_arm, Trueflame_left_leg, Trueflame_right_leg]
+    pattern:
+      - {guard: low,  card: cyclops_crush}
+      - {guard: high, card: cinder_jab}
+      - {guard: low,  card: bellows_dash}
+      - {guard: mid,  card: anvil_kick}
