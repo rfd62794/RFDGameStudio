@@ -10,7 +10,7 @@ import struct
 import pytest
 import yaml
 
-from tests.test_miyoo_scrapyard_screen import REPO, Screen
+from tests.test_miyoo_scrapyard_screen import REPO, SLOTS, Screen
 
 pytestmark = pytest.mark.chimera_scrapyard
 
@@ -110,6 +110,26 @@ def _first_fight():
     return s
 
 
+def _to_fight(foe):
+    """Plays the story from its start, winning each fixed fight on the way,
+    until `foe`'s fight is open with its opening words still unread."""
+    s = _story()
+    for _ in range(300):
+        if s.mode in ("talk", "menu") and s.run("return s.run.story.fight") == foe:
+            return s
+        if s.mode == "story":
+            s.press("confirm")
+        elif s.mode in ("talk", "menu") and s.run("return s.run.phase") == "fight":
+            s.win()
+        else:
+            s.press("confirm")
+    raise AssertionError(f"{foe} never opened: {s.mode}")
+
+
+def _foe_parts(s):
+    return {slot: s.run(f"return s.run.foe.parts.{slot}.id") for slot in SLOTS}
+
+
 def test_the_first_fixed_fight_opens_with_one_hint_and_clanks_parts():
     s = _first_fight()
     assert s.mode == "talk" and s.speaker == "Handler"
@@ -153,6 +173,83 @@ def test_a_lost_story_fight_offers_try_again_at_that_fight():
     assert s.view().battle.theirs.owner == "Clank"
 
 
+def test_the_missing_right_arm_is_never_drawn_but_clanks_own_is():
+    s = _first_fight()
+    s.hear()
+    assert s.mode == "menu"
+    # The broken stand-in the rules keep in the slot is a placeholder, not a
+    # part the robot wears: the figure is drawn without it.
+    mine = s.view().battle.mine.figure
+    ids = list(mine.parts.values())
+    assert "arm_pile" not in ids
+    assert len(ids) == len(SLOTS) - 1
+    assert len(list(mine.names.values())) == len(ids)
+    # Clank's own pile driver is a real part of his and is drawn.
+    theirs = s.view().battle.theirs.figure
+    assert "arm_pile" in list(theirs.parts.values())
+    assert len(list(theirs.parts.values())) == len(SLOTS)
+    # Looked at closely, no arm and no pile driver health is listed either,
+    # and the health that is listed sits by its own part's name.
+    s.press("select")
+    names = list(s.view().figure.names.values())
+    assert len(names) == len(SLOTS) - 1
+    assert all("Pile Driver" not in name for name in names)
+    assert any(name.startswith("Scrap Arm ") for name in names)
+    s.press("tab_next")
+    theirs_names = list(s.view().figure.names.values())
+    assert len(theirs_names) == len(SLOTS)
+    assert any(name.startswith("Pile Driver ") for name in theirs_names)
+
+
+def test_beating_clank_draws_the_taken_arm_from_the_next_fight_on():
+    s = _to_fight("zip")
+    s.hear()
+    assert s.mode == "menu"
+    ids = list(s.view().battle.mine.figure.parts.values())
+    assert "arm_pile" in ids
+    assert len(ids) == len(SLOTS)
+    s.press("select")
+    names = list(s.view().figure.names.values())
+    assert len(names) == len(SLOTS)
+    assert any(name.startswith("Pile Driver ") for name in names)
+
+
+def test_the_zip_fight_opens_on_zip_with_the_fixed_quicksilver_parts():
+    s = _to_fight("zip")
+    assert s.view().battle.theirs.owner == "Zip"
+    assert _foe_parts(s) == {slot: f"Quicksilver_{slot}" for slot in SLOTS}
+    assert s.run("return s.run.story.fight") == "zip"
+    assert s.run("return s.run.phase") == "fight"
+    # Only the first fixed fight is hinted: Zip's opening says nothing.
+    assert s.mode == "menu"
+
+
+def test_the_queen_fight_opens_on_the_junk_queen_with_the_fixed_trueflame_parts():
+    s = _to_fight("queen")
+    assert s.view().battle.theirs.owner == "Junk Queen"
+    assert _foe_parts(s) == {slot: f"Trueflame_{slot}" for slot in SLOTS}
+    assert s.run("return s.run.story.fight") == "queen"
+    assert s.run("return s.run.phase") == "fight"
+    assert s.mode == "menu"
+
+
+def test_a_story_fight_retried_and_won_gives_the_arm_and_plays_on():
+    s = _first_fight()
+    s.hear()
+    s.lose()
+    assert s.mode == "lost"
+    s.press("confirm")  # Try again
+    assert s.mode == "menu"
+    assert s.run("return s.run.story.fight") == "clank"
+    assert s.run("return s.run.phase") == "fight"
+    s.win()
+    assert s.mode == "story" and s.run("return s.page") == 9
+    assert s.view().backdrop == ART.folder(9)
+    assert s.run("return s.run.player.parts.right_arm.id") == "arm_pile"
+    assert s.run("return s.run.player.parts.right_arm.health == s.run.player.parts.right_arm.max_health")
+    assert s.run("return s.record.collected.arm_pile") is True
+
+
 def _continue(saved_run):
     s = Screen("lua54", at="title", saved={"run": saved_run})
     s.press("confirm", "confirm")
@@ -185,6 +282,24 @@ def test_continue_resumes_a_lost_story_fight_for_try_again():
     continued.press("confirm")
     assert continued.mode == "menu" and continued.run("return s.run.phase") == "fight"
     assert continued.view().battle.theirs.owner == "Clank"
+
+
+def test_continue_with_the_story_done_shows_the_end_card_and_lets_go():
+    s = _story()
+    for number in range(1, len(PAGES) + 1):
+        while s.mode != "story":
+            s.win()
+        s.press("confirm")
+    assert s.mode == "title"
+    assert s.run("return s.run.story.done")
+    continued = _continue(s.view().save.run)
+    assert continued.mode == "story"
+    assert continued.run("return s.page") == len(PAGES)
+    assert continued.view().backdrop == ART.folder(len(PAGES))
+    # The end card read once more, then the title as the story is over.
+    continued.press("confirm")
+    assert continued.mode == "title" and continued.run("return s.page") == 1
+    assert continued.run("return s.run.story.done")
 
 
 def test_the_new_arm_changes_sides_once_clank_is_beaten():

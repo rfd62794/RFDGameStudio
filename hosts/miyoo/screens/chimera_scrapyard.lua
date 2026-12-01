@@ -1944,6 +1944,15 @@ function picture(id)
   return id
 end
 
+-- A part the story says is not there is never drawn: the right arm the run
+-- starts without, until Clank's is taken. Its broken stand-in is a placeholder
+-- the rules keep in the slot, not a part the robot wears.
+local function hidden_part(s, side, slot)
+  local story = s.run and s.run.story
+  return side == "player" and slot == "right_arm"
+    and story ~= nil and story.right_arm_missing == true
+end
+
 -- One side's creature as a figure. The rival is the front art mirrored, so the
 -- two face each other; a back view of yours would be asked for here.
 local function figure(s, side, state, stance)
@@ -1953,9 +1962,11 @@ local function figure(s, side, state, stance)
   }
   for _, slot in ipairs(s.slots) do
     local part = state.parts[slot]
-    out.parts[#out.parts + 1] = picture(part.id)
-    out.names[#out.names + 1] = part.name
-    if part.destroyed then out.broken[#out.broken + 1] = picture(part.id) end
+    if not hidden_part(s, side, slot) then
+      out.parts[#out.parts + 1] = picture(part.id)
+      out.names[#out.names + 1] = part.name
+      if part.destroyed then out.broken[#out.broken + 1] = picture(part.id) end
+    end
   end
   return out
 end
@@ -2379,8 +2390,12 @@ local function inspect_view(s)
   local from = side == "player" and mine or theirs
   local state = from.state
   local drawn = figure(s, side, state, from.stance)
-  for i, slot in ipairs(s.slots) do
-    drawn.names[i] = drawn.names[i] .. " " .. health_of(state.parts[slot])
+  local at = 0
+  for _, slot in ipairs(s.slots) do
+    if not hidden_part(s, side, slot) then
+      at = at + 1
+      drawn.names[at] = drawn.names[at] .. " " .. health_of(state.parts[slot])
+    end
   end
   local now = tags(state, side)
   return {

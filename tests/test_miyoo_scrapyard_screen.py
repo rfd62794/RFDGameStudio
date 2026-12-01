@@ -620,14 +620,24 @@ def test_pseudo_random_play_never_fails_and_reaches_every_screen():
                 screen.old_help()
                 if guided:
                     screen.press("cancel")
-    if "lost" not in reached:
-        loser = Screen("lua54", 1)
-        loser.lose()
-        reached.add("lost")
+    # Every screen but "lost". At the tuning the game ships with, a walk never
+    # loses: even picking its moves at random the robot wins every fight it
+    # finishes, in the story and on every ladder — the early foes cannot wear
+    # it down, and a run ahead on core share is the turn limit's winner. So an
+    # honest walk has no "lost" to give; pretending otherwise by driving a loss
+    # beside the walk and adding the word to the set tested nothing.
     assert {
         "title", "story", "howto", "ladders", "talk", "menu", "list", "targets", "events", "salvage",
-        "equip", "camp", "fix", "swap", "lost",
+        "equip", "camp", "fix", "swap",
     } <= reached
+    # The one screen the walk cannot reach is still played for real here: a
+    # fight truly lost, and the same invariants checked on what is shown.
+    loser = Screen("lua54", 1)
+    loser.lose()
+    assert loser.mode == "lost"
+    _check(loser, "a lost fight")
+    loser.press("focus_down", "focus_up", "cancel")
+    _check(loser, "a lost fight pressed")
 
 
 # ---- the start of the game ---------------------------------------------------------
