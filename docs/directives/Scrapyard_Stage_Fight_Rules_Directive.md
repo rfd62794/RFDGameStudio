@@ -138,7 +138,7 @@ holds as the limit of what may differ from the base.
 
 | Field | Value |
 |---|---|
-| Status | Blocked |
+| Status | Queued |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-stage-fight-rules-directive |
 | Base branch | base/scrapyard-stage-fight |
@@ -153,4 +153,5 @@ holds as the limit of what may differ from the base.
 - 2026-12-01 08:13 · dispatcher · launched pid=27388; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-stage-fight-rules-directive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (6 declared need(s), repo-scoped only))
 - 2026-12-01 09:03 · devin · In progress → Review — Head sha 234edbc8 (branch pushed). Test summary: 26 passed in 0.31s (uv run pytest -q tests/test_chimera_scrapyard_stage_fight.py, 0 failed, 0 skipped); pre-push hooks ran the affected suites green (Python + vitest, ~2390s). Plain strategy wins: clank 5, zip 7, queen 6 turns (target 4-8). Numbers I chose that the design does not give: bump power 10, uses -1; block 50% on the card effect, uses -1 (unlimited); cores player 50, clank 40, zip 45, queen 30; foe attack heights by part (right arm=high, left arm=mid, legs=low); per-foe 3-4 step guard patterns in stage_fight.yaml; foe cards keep data.yaml uses and fall back to bump when the part is broken OR uses are spent; priority orders the turn (higher first, ties go to the player); no overflow damage - a blow damages only what it lands on, so the chest-breaking hit does not spill into the core. For the wiring step: state.data carries the parsed stage_fight.yaml inside the (plain) state; the two bars are state.<side>.core/core_max plus parts.chest.health, part broken flags on parts.<slot>.broken; a missing slot has no entry (e.g. no right_arm on fight 1); foe_stance(state) returns the guard for the upcoming take_card; events are turn_start, card, blow, guarded, blocked, part_broken, core_opened, core_damage, repair, fight_over, invalid. The module is not wired into the game; nothing outside the three new files was touched. [origin] spent: devin 50 min est. n/a
 - 2026-12-01 09:25 · robert-claude-laptop · Review → Blocked — CHANGES-NEEDED at 234edbc8 (claude-laptop review): a card whose part broke earlier in the turn still resolves; Block has priority 0 so priority-1 blows land before it.
+- 2026-12-01 09:25 · robert-claude-laptop · Blocked → Queued — Fix run for the two review findings (see the Fix run section).
 <!-- queue:end -->
