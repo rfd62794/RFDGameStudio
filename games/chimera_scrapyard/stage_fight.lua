@@ -287,15 +287,29 @@ function take_card(state, card_id)
   end
   for _, a in ipairs(acts) do
     local me = s[a.side]
-    add(events, { type = "card", side = a.side, id = a.def.id })
-    local left = me.uses[a.def.id]
-    if left ~= nil and left > 0 then me.uses[a.def.id] = left - 1 end
-    if (a.def.power or 0) > 0 then
-      resolve_attack(s, a.side, a.def, events)
-    else
-      resolve_defend(s, a.side, a.def, events)
+    -- check again as the card resolves: an earlier blow this turn may have
+    -- broken its part. The foe falls back to bump; the player's card is lost.
+    local def = a.def
+    local ok, reason = usable_now(s, a.side, def)
+    if not ok then
+      if a.side == "foe" then
+        def = card_def(s.data, "bump")
+      else
+        add(events, { type = "action_lost", side = a.side, card = def.id, reason = reason })
+        def = nil
+      end
     end
-    if fight_over(s, events) then break end
+    if def ~= nil then
+      add(events, { type = "card", side = a.side, id = def.id })
+      local left = me.uses[def.id]
+      if left ~= nil and left > 0 then me.uses[def.id] = left - 1 end
+      if (def.power or 0) > 0 then
+        resolve_attack(s, a.side, def, events)
+      else
+        resolve_defend(s, a.side, def, events)
+      end
+      if fight_over(s, events) then break end
+    end
   end
   return { state = s, events = events }
 end

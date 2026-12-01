@@ -33,7 +33,7 @@ cards:
   - {id: bump,        name: Bump,        column: mid,    height: mid,                       power: 10, uses: -1, priority: 0}
   - {id: kick,        name: Kick,        column: low,    height: low,    part: leg_basic,   power: 22, uses: 12, priority: 0}
   - {id: dash,        name: Dash,        column: low,    height: low,    part: leg_sprint,  power: 18, uses: 8,  priority: 1}
-  - {id: block,       name: Block,       column: defend, height: defend,                     power: 0,  uses: -1, priority: 0, effect: {name: block, value: 50}}
+  - {id: block,       name: Block,       column: defend, height: defend,                     power: 0,  uses: -1, priority: 2, effect: {name: block, value: 50}}
   - {id: shore_up,    name: Shore Up,    column: defend, height: defend, part: chest_basic, power: 0,  uses: 2,  priority: 0, effect: {name: repair, value: 12}}
 
 foe_cards:

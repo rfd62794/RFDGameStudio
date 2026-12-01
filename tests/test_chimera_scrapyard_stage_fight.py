@@ -286,6 +286,19 @@ def test_block_halves_one_blow_only(lua):
     assert "blocked" not in _types(res)
 
 
+def test_block_resolves_before_a_faster_blow(lua):
+    g = lua.globals()
+    state = _new_fight(lua, foe="zip", parts=PARTS_TWO_ARMS)
+    res = g.take_card(state, "bump")  # turn 1 passes: talon_flick mid
+    # zip turn 2 is winged_heel 26 low at priority 1; block must still halve it
+    res = g.take_card(res["state"], "block")
+    card_events = [e["id"] for e in _events(res) if e["type"] == "card"]
+    assert card_events == ["block", "winged_heel"]
+    blow = _blows(res, "foe")[0]
+    assert blow["amount"] == 26 * 50 // 100
+    assert "blocked" in _types(res)
+
+
 # ---- the core -------------------------------------------------------------------
 
 
@@ -355,6 +368,62 @@ def test_a_foe_whose_card_needs_a_broken_part_uses_bump(lua):
     res = g.take_card(state, "bump")
     foe_card = [e for e in _events(res) if e["type"] == "card" and e["side"] == "foe"]
     assert foe_card[0]["id"] == "bump"
+
+
+# ---- a part broken earlier in the same turn ----------------------------------------
+
+
+def test_a_foe_card_whose_part_broke_this_turn_uses_bump(lua):
+    g = lua.globals()
+    # clank turn 1: guard high, card piston_slam (right arm). The guarded headbutt
+    # lands on the right arm once the left one is gone and breaks it this turn.
+    state = _new_fight(lua)
+    _break(state, "foe", "left_arm")
+    state["foe"]["parts"]["right_arm"]["health"] = 10
+    res = g.take_card(state, "headbutt")
+    blow = _blows(res, "player")[0]
+    assert blow["slot"] == "right_arm" and blow["amount"] == 10
+    assert any(e["type"] == "part_broken" and e["side"] == "foe"
+               and e["slot"] == "right_arm" for e in _events(res))
+    foe_card = [e for e in _events(res) if e["type"] == "card" and e["side"] == "foe"]
+    assert foe_card[0]["id"] == "bump"
+    assert _blows(res, "foe")[0]["amount"] == 10
+    assert res["state"]["foe"]["uses"]["piston_slam"] == 3
+
+
+def test_a_player_card_whose_part_broke_this_turn_is_lost(lua):
+    g = lua.globals()
+    state = _new_fight(lua, foe="zip", parts=PARTS_TWO_ARMS)
+    res = g.take_card(state, "bump")  # turn 1 passes: talon_flick mid
+    state = res["state"]
+    state["player"]["parts"]["left_leg"]["health"] = 20
+    # zip turn 2: winged_heel (priority 1) strikes first and breaks the kick's leg
+    res = g.take_card(state, "kick")
+    (lost,) = [e for e in _events(res) if e["type"] == "action_lost"]
+    assert lost["side"] == "player"
+    assert lost["card"] == "kick"
+    assert lost["reason"] == "part broken"
+    assert res["state"]["player"]["uses"]["kick"] == 12
+    assert _blows(res, "player") == []
+
+
+def test_shore_up_is_lost_when_the_chest_broke_first(lua):
+    g = lua.globals()
+    state = _new_fight(lua, foe="zip", parts=PARTS_TWO_ARMS)
+    _break(state, "player", "left_leg")
+    _break(state, "player", "right_leg")
+    res = g.take_card(state, "bump")  # turn 1: talon_flick 42 mid leaves the chest at 3
+    state = res["state"]
+    assert state["player"]["parts"]["chest"]["health"] == 3
+    # turn 2: winged_heel (priority 1) strikes first; with the legs gone it routes
+    # to the chest and breaks it before shore_up can resolve
+    res = g.take_card(state, "shore_up")
+    (lost,) = [e for e in _events(res) if e["type"] == "action_lost"]
+    assert lost["side"] == "player"
+    assert lost["card"] == "shore_up"
+    assert lost["reason"] == "part broken"
+    assert res["state"]["player"]["uses"]["shore_up"] == 2
+    assert "repair" not in _types(res)
 
 
 # ---- refusals --------------------------------------------------------------------
