@@ -5,6 +5,8 @@ stage_fight.yaml (design: docs/design/Scrapyard_Short_Story_MVP_Design.md §6).
 Part definitions come from data.yaml, as the wiring step will pass them.
 """
 
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -112,6 +114,17 @@ def _strategy(lua, state):
         if best is None or row["power"] > best["power"]:
             best = row
     return best["id"] if best is not None else "bump"
+
+
+# ---- generated content ------------------------------------------------------------
+
+
+def test_stage_fight_content_lua_is_current():
+    proc = subprocess.run(
+        [sys.executable, str(REPO / "scripts" / "scrapyard_content.py"), "--check"],
+        cwd=REPO, capture_output=True,
+    )
+    assert proc.returncode == 0, proc.stderr.decode()
 
 
 # ---- the cards -----------------------------------------------------------------

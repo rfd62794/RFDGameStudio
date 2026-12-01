@@ -9,6 +9,8 @@ lua_files:
   - zones.lua
   - talks.lua
   - dialogue.lua
+  - stage_fight_content.lua
+  - stage_fight.lua
 
 systems:
   - id: run
