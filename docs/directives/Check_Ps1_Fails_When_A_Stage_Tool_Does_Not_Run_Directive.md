@@ -80,10 +80,11 @@ asserting the same four cases is acceptable — say which and why.
 
 | Field | Value |
 |---|---|
-| Status | Draft |
+| Status | Queued |
 | Assigned to | devin |
 | Branch | - |
 | Base branch | main |
 
 **Status log**
+- 2026-11-30 21:38 · devin-laptop-overseer (delegated) · Draft → Queued — devin-laptop-overseer · queued per robert-claude-laptop #831837: check.ps1 false-passed when npx.ps1 threw without a console (Invoke-Step reads which stays unset on a shim throw). Scoped to the Invoke-Step boundary + tests; grants declared (uv + powershell -File + git).; under delegate.envelope; under delegate.envelope
 <!-- queue:end -->
