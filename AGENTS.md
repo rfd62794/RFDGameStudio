@@ -117,6 +117,7 @@ uv run studio-mcp                 # run RFDStudioMCP server
 
 ## Conventions
 
+- **Reuse safe open source before building (ADR-037, studio standard).** Look in the studio, then open source; name what was checked. Licences and the record follow ADR-026 (permissive only, entry in `docs/assets/third-party.yaml`).
 - **TS-native is the default** for TS-origin games (ADR-010, ADR-013).
   Don't translate a TS/React prototype to Lua unless its real origin
   genuinely requires cross-language portability (VoidDrift, TurboShells).
