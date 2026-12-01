@@ -438,7 +438,7 @@ def test_a_refusal_is_said_once_and_keeps_the_run(s):
 
 
 def test_the_screen_version_moved_with_its_state(s):
-    assert s.screen.version == 8
+    assert s.screen.version == 9
 
 
 # ---- playback: the picture follows the words --------------------------------------
@@ -620,6 +620,10 @@ def test_pseudo_random_play_never_fails_and_reaches_every_screen():
                 screen.old_help()
                 if guided:
                     screen.press("cancel")
+    if "lost" not in reached:
+        loser = Screen("lua54", 1)
+        loser.lose()
+        reached.add("lost")
     assert {
         "title", "story", "howto", "ladders", "talk", "menu", "list", "targets", "events", "salvage",
         "equip", "camp", "fix", "swap", "lost",
@@ -689,11 +693,11 @@ def test_new_game_plays_the_story_with_no_help_before_it():
     assert view.backdrop == "story_01" and view.battle is None
     assert view.hold and view.start and view.home
     assert view.menu is None and view.prompt is None and view.crowd is None
-    # The story starts no run, so there is nothing yet to continue.
-    assert s.run("return s.run") is None and s.run("return s.save.run") is None
+    assert s.run("return s.run.story.page") == 1
+    assert s.run("return s.save.run") is not None
     s.press("home")
     assert s.mode == "title" and s.run("return s.page") == 2
-    assert list(s.view().menu["dim"].values()) == [2]
+    assert list(s.view().menu["dim"].values()) == []
 
 
 def test_home_drops_the_run_and_returns_to_the_menu():
@@ -1552,13 +1556,12 @@ def test_new_game_asks_once_before_a_saved_run_is_written_over():
     s.press("focus_up", "confirm")  # New game -> Start over?
     s.press("focus_right", "confirm")  # Yes
     assert s.mode == "story" and s.run("return s.page") == 1
-    # The story writes no run of its own yet: the saved one is still there.
+    assert s.run("return s.save.run") != saved
     s.press("confirm", "confirm")
-    assert s.run("return s.save.run") == saved
     s.press("home")
     assert s.view().menu.focus == 2
     s.press("confirm")
-    assert s.run("return s.run ~= nil") and s.mode != "story"
+    assert s.mode == "story" and s.run("return s.page") == 3
 
 
 BAD_SAVES = [

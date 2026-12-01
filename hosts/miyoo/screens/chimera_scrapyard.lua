@@ -267,10 +267,35 @@ local CREDITS = {
   "RFD Game Studio",
   "Thanks for playing!",
 }
--- The picture story New game plays: how many pictures each of its scenes has,
--- in order. Picture n of the story is the backdrop story_NN, drawn by
+-- The picture story New game plays: picture counts and fixed fights in order.
+-- Picture n of the story is the backdrop story_NN, drawn by
 -- hosts/miyoo/scripts/story_art.py from docs/design/scrapyard_mvp/scenes.yaml.
-local SCENE_PICTURES = { 5, 3, 2, 3, 1, 3, 9, 7, 1 }
+local SCENE_PICTURES = {
+  { pages = 5 },
+  { pages = 3 },
+  { fight = "clank" },
+  { pages = 2 },
+  { pages = 3 },
+  { fight = "zip" },
+  { pages = 1 },
+  { pages = 3 },
+  { fight = "queen" },
+  { pages = 9 },
+  { pages = 7 },
+  { pages = 1 },
+}
+local STORY_STEPS, STORY_PAGES = {}, 0
+for _, row in ipairs(SCENE_PICTURES) do
+  if row.pages then
+    STORY_STEPS[#STORY_STEPS + 1] = {
+      kind = "scene", first = STORY_PAGES + 1, last = STORY_PAGES + row.pages,
+    }
+    STORY_PAGES = STORY_PAGES + row.pages
+  else
+    STORY_STEPS[#STORY_STEPS + 1] = { kind = "fight", fight = row.fight }
+  end
+end
+local STORY_NAMES = { clank = "Clank", zip = "Zip", queen = "Junk Queen" }
 -- A part's picture id; defined further down, the crowd's bots need it first.
 local picture
 local MENU = { "Fight", "Skill", "Look" }
@@ -278,6 +303,7 @@ local MENU = { "Fight", "Skill", "Look" }
 -- choice matters.
 local HOLD = { story = true, talk = true, events = true, menu = true, list = true, targets = true }
 local LOST_MENU = { "Try again", "Ladders", "New robot" }
+local STORY_LOST_MENU = { "Try again" }
 local PAGE = 4
 -- The widest line the host writes whole, and the widest title of a grid cell
 -- that shows its uses beside it.
@@ -448,8 +474,10 @@ end
 -- The name on the rung just fought or about to be fought.
 local function foe_of(s)
   local ladder = s.run and s.run.ladder
-  if ladder == nil then return nil end
-  return roster(s, ladder.zone_id)[ladder.rung]
+  if ladder then return roster(s, ladder.zone_id)[ladder.rung] end
+  local story = s.run and s.run.story
+  if story and story.fight then return STORY_NAMES[story.fight] end
+  return nil
 end
 
 -- A picked talk's pages, each a said of the page's speaker and its lines,
@@ -533,6 +561,15 @@ end
 -- and one whole exchange, most specific first; a line of the screen's own
 -- words otherwise.
 local function greet(s)
+  if s.run.story and s.run.story.fight then
+    local talk = {}
+    if not s.said.story_hint then
+      s.said.story_hint = true
+      talk[1] = { who = "Handler", line = "Break CHEST, then hit CORE." }
+    end
+    say(s, talk, "menu")
+    return
+  end
   local zone, rung = s.run.ladder.zone_id, s.run.ladder.rung
   local talk = {}
   if rung == 1 then add_said(talk, moment(s, zone, "start")) end
@@ -600,7 +637,7 @@ end
 
 -- ==== saving ================================================================
 -- These are defined further down; the save helpers before them call them.
-local to_title, to_ladders, settle
+local to_title, to_ladders, settle, resume_story
 
 -- Whether this screen was loaded with the save shape and the framework's
 -- save support. Without them the game plays exactly as before, only nothing
@@ -652,6 +689,8 @@ local function note_fight(s)
     local who = roster(s, ladder.zone_id)[ladder.rung]
     if who then s.record.met[who] = true end
   end
+  local story = s.run.story
+  if story and story.fight then s.record.met[STORY_NAMES[story.fight]] = true end
 end
 
 -- Packs what changed, so the view's `save` always holds the run's text and
@@ -690,6 +729,10 @@ local function resume(s)
   s.run, s.entry = saved.run, saved.entry
   s.cleared, s.said, s.last = saved.cleared, saved.said or {}, saved.last or {}
   s.guided, s.note = true, nil
+  if s.run.story then
+    resume_story(s)
+    return
+  end
   if s.run.phase == "idle" then
     to_ladders(s)
   elseif s.run.phase == "fight" then
@@ -1012,9 +1055,32 @@ local function best_salvage(s)
   return pick
 end
 
+local function continue_story(s)
+  local story = s.run.story
+  if story.fight == "clank" then
+    change(s, story_take_part(s.run, "arm_pile"))
+    s.record.collected.arm_pile = true
+    s.record.discovered.arm_pile = true
+  end
+  story = s.run.story
+  local page = story.after_page or STORY_PAGES
+  story.page, story.fight, story.after_page = page, nil, nil
+  s.page, s.mode, s.cursor = page, "story", 1
+end
+
 -- Where the screen goes once the last event has been read.
 function settle(s)
   s.refusal = nil
+  if s.run.story and s.run.story.fight then
+    if s.run.phase == "won" then
+      continue_story(s)
+    elseif s.run.phase == "lost" then
+      s.mode, s.cursor = "lost", 1
+    else
+      s.mode, s.cursor = "menu", 1
+    end
+    return
+  end
   if s.run.phase == "won" then
     if s.run.ladder and s.run.ladder.final then
       s.cleared[s.run.ladder.zone_id] = true
@@ -1173,8 +1239,97 @@ local function leave_howto(s)
   end
 end
 
+local function story_scene_at(page)
+  for index, row in ipairs(STORY_STEPS) do
+    if row.kind == "scene" and page >= row.first and page <= row.last then
+      return index, row
+    end
+  end
+  return nil, nil
+end
+
+local function story_next_scene(index)
+  for at = index, #STORY_STEPS do
+    if STORY_STEPS[at].kind == "scene" then return STORY_STEPS[at].first end
+  end
+  return STORY_PAGES
+end
+
+local function finish_story(s)
+  if s.run and s.run.story then
+    s.run.story.done = true
+    s.run.story.page = STORY_PAGES
+  end
+  to_title(s)
+end
+
+local function begin_story_fight(s, foe_id, after_page)
+  local before = s.run
+  if not change(s, story_fight(s.run, foe_id)) then return end
+  s.entry = before
+  local story = s.run.story or {}
+  s.run.story = story
+  story.fight = foe_id
+  story.after_page = after_page
+  s.mode, s.cursor, s.queue = "menu", 1, {}
+  s.names, s.offer, s.action, s.inspect, s.jobs = {}, nil, nil, nil, {}
+  s.met_before = s.record.met[STORY_NAMES[foe_id]] == true
+  s.hurt_fight, s.low_fight, s.prev_action = nil, nil, nil
+  if s.speech then s.speech.remarked = -3 end
+  s.said.remarks = nil
+  note_fight(s)
+  greet(s)
+end
+
+local function story_leave_scene(s, index)
+  local next_row = STORY_STEPS[index + 1]
+  if next_row == nil then
+    finish_story(s)
+  elseif next_row.kind == "scene" then
+    s.page = next_row.first
+    if s.run and s.run.story then s.run.story.page = s.page end
+  else
+    begin_story_fight(s, next_row.fight, story_next_scene(index + 1))
+  end
+end
+
+function resume_story(s)
+  local story = s.run.story
+  s.page = story.page or 1
+  s.queue, s.names = {}, {}
+  if story.done then
+    s.page, s.mode = STORY_PAGES, "story"
+  elseif story.fight then
+    if s.run.phase == "fight" then
+      s.mode, s.cursor = "menu", 1
+      s.hurt_fight = true
+    elseif s.run.phase == "lost" then
+      s.mode, s.cursor = "lost", 1
+    else
+      settle(s)
+    end
+  elseif s.run.phase == "fight" then
+    s.mode, s.cursor = "menu", 1
+    s.hurt_fight = true
+  else
+    s.mode, s.cursor = "story", 1
+  end
+end
+
 local function start_story(s)
-  s.mode, s.page, s.inspect, s.refusal = "story", 1, nil, nil
+  s.cleared, s.said, s.last = {}, {}, {}
+  s.run = story_run(new_seed())
+  s.entry = nil
+  s.queue, s.names, s.jobs = {}, {}, {}
+  s.offer, s.action, s.inspect, s.refusal = nil, nil, nil, nil
+  for slot, part in pairs(s.run.player.parts) do
+    if slot ~= "right_arm" then
+      s.record.discovered[part.id] = true
+      s.record.collected[part.id] = true
+    end
+  end
+  s.run.story.page = 1
+  s.mode, s.page = "story", 1
 end
 
 local handlers = {}
@@ -1182,22 +1337,17 @@ local handlers = {}
 -- A goes on a picture. START skips the rest of the scene. Past the last
 -- picture is the title.
 function handlers.story(s, intent)
-  local last, total = nil, 0
-  for _, count in ipairs(SCENE_PICTURES) do
-    total = total + count
-    if not last and s.page <= total then last = total end
-  end
-  if intent == "start" then
-    if last < total then
-      s.page = last + 1
-    else
-      to_title(s)
-    end
+  local index, row = story_scene_at(s.page)
+  if row == nil then
+    finish_story(s)
+  elseif intent == "start" then
+    story_leave_scene(s, index)
   elseif intent == "confirm" then
-    if s.page < total then
+    if s.page < row.last then
       s.page = s.page + 1
+      if s.run and s.run.story then s.run.story.page = s.page end
     else
-      to_title(s)
+      story_leave_scene(s, index)
     end
   end
 end
@@ -1546,6 +1696,15 @@ function handlers.swap(s, intent)
 end
 
 function handlers.lost(s, intent)
+  local story = s.run.story
+  if story and story.fight then
+    if intent == "confirm" then
+      local foe, after = story.fight, story.after_page
+      back_to_start(s)
+      begin_story_fight(s, foe, after)
+    end
+    return
+  end
   if STEP[intent] then
     s.cursor = turned(s.cursor, intent, #LOST_MENU)
   elseif intent == "confirm" then
@@ -1572,7 +1731,7 @@ end
 
 -- A reload in dev mode carries these over when `version` is unchanged; change it
 -- when their meaning, or the shape of the rules' run, changes.
-screen.version = 8
+screen.version = 9
 
 local KEPT = {
   "run", "entry", "cleared", "jobs", "mode", "cursor", "queue", "at", "list", "chosen", "action",
@@ -1873,15 +2032,24 @@ local function sides(s)
     mine.stance, theirs.stance = pose(s, "player"), pose(s, "foe")
     mine.clip, theirs.clip = clip(current(s), "player"), clip(current(s), "foe")
     local ladder = s.run.ladder
-    theirs.owner = rung_text(s, ladder.zone_id, ladder.rung, ladder.rungs)
-    if AHEAD[s.mode] and not ladder.final then
-      theirs.state = status_of(rung_foe(s.run, ladder.zone_id, ladder.rung + 1))
-      local ahead = roster(s, ladder.zone_id)[ladder.rung + 1]
-      theirs.owner = ahead and ("Next: " .. ahead) or ""
-      if not ahead or #theirs.owner > 19 then
-        theirs.owner = rung_text(s, ladder.zone_id, ladder.rung + 1, ladder.rungs)
+    if ladder then
+      theirs.owner = rung_text(s, ladder.zone_id, ladder.rung, ladder.rungs)
+      if AHEAD[s.mode] and not ladder.final then
+        theirs.state = status_of(rung_foe(s.run, ladder.zone_id, ladder.rung + 1))
+        local ahead = roster(s, ladder.zone_id)[ladder.rung + 1]
+        theirs.owner = ahead and ("Next: " .. ahead) or ""
+        if not ahead or #theirs.owner > 19 then
+          theirs.owner = rung_text(s, ladder.zone_id, ladder.rung + 1, ladder.rungs)
+        end
+        theirs.stance = "idle"
       end
-      theirs.stance = "idle"
+    else
+      local story = s.run.story
+      if story and story.fight then
+        theirs.owner = STORY_NAMES[story.fight]
+      else
+        error("fight without a ladder")
+      end
     end
   end
   return mine, theirs
@@ -2147,6 +2315,9 @@ function MESSAGES.swap(s)
 end
 
 function MESSAGES.lost(s)
+  if s.run.story and s.run.story.fight then
+    return "Good try! Try that fight again?", buttons(STORY_LOST_MENU, s.cursor)
+  end
   local ladder = s.run.ladder
   return string.format("Good try! You got to fight %d.", ladder.rung),
     buttons(LOST_MENU, s.cursor)
