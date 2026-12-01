@@ -85,11 +85,12 @@ Head sha, test tail, one sample command's output, and anything you could not rep
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | - |
-| Base branch | - |
+| Base branch | directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 |
 
 **Status log**
 - 2026-11-30 19:07 · robert-claude-laptop · none → Queued — Owner 2026-11-30: make the prototype tools reusable studio tools and faster. Separate folder from slice 1.
+- 2026-11-30 21:28 · devin-laptop-overseer (delegated) · Queued → Approved — lint override: dispatch-path-missing expected: declared base @1f5a5822 carries tools/, art, scenes.yaml + the design (laptop #831859); tools/scenekit-only scope keeps it off the miyoo screen. Sandbox needs declared (7 Exec grants). RAM ~5GB free, pause lifted per #831893.; under delegate.band-normal, delegate.rate-limit
 <!-- queue:end -->
