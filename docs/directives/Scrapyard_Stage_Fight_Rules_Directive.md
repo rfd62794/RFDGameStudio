@@ -117,3 +117,17 @@ does not give, and anything the later wiring step must know.
 - Exec(git log)
 - Exec(git add)
 - Exec(git commit)
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-01 08:05 · robert-claude-laptop · none → Queued
+<!-- queue:end -->
