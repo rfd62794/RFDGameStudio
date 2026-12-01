@@ -267,11 +267,16 @@ local CREDITS = {
   "RFD Game Studio",
   "Thanks for playing!",
 }
+-- The picture story New game plays: how many pictures each of its scenes has,
+-- in order. Picture n of the story is the backdrop story_NN, drawn by
+-- hosts/miyoo/scripts/story_art.py from docs/design/scrapyard_mvp/scenes.yaml.
+local STORY = { 5, 3, 2, 3, 1, 3, 9, 7, 1 }
 -- A part's picture id; defined further down, the crowd's bots need it first.
 local picture
 local MENU = { "Fight", "Skill", "Look" }
--- Where holding A plays on: talk and the fight. Never where a choice matters.
-local HOLD = { talk = true, events = true, menu = true, list = true, targets = true }
+-- Where holding A plays on: the story, talk and the fight. Never where a
+-- choice matters.
+local HOLD = { story = true, talk = true, events = true, menu = true, list = true, targets = true }
 local LOST_MENU = { "Try again", "Ladders", "New robot" }
 local PAGE = 4
 -- The widest line the host writes whole, and the widest title of a grid cell
@@ -1168,7 +1173,30 @@ local function leave_howto(s)
   end
 end
 
+local function start_story(s)
+  s.mode, s.page, s.inspect, s.refusal = "story", 1, nil, nil
+end
+
 local handlers = {}
+
+-- A goes on a picture. START goes to the last picture of the scene, and from
+-- there on to the next. Past the last picture is the title.
+function handlers.story(s, intent)
+  local last, total = nil, 0
+  for _, count in ipairs(STORY) do
+    total = total + count
+    if not last and s.page <= total then last = total end
+  end
+  if intent == "start" and s.page < last then
+    s.page = last
+  elseif intent == "confirm" or intent == "start" then
+    if s.page < total then
+      s.page = s.page + 1
+    else
+      to_title(s)
+    end
+  end
+end
 
 -- The title's pages: PRESS START over the yard and its bots, then the menu.
 -- START and A go on, B from the menu returns to the first page.
@@ -1189,14 +1217,10 @@ function handlers.title(s, intent)
     s.note = nil
     if s.cursor == 1 then
       if has_run_save(s) then
-        -- A saved run would be written over; ask first.
+        -- A saved run would be left behind; ask first.
         s.mode, s.cursor = "sure", 1
-      elseif s.guided then
-        start_game(s)
       else
-        -- The first run of a game is preceded by the help.
-        s.guided = true
-        s.mode, s.page, s.back = "howto", 1, "new_run"
+        start_story(s)
       end
     elseif s.cursor == 2 and has_run_save(s) then
       resume(s)
@@ -1218,7 +1242,7 @@ function handlers.sure(s, intent)
     if s.cursor == 1 then
       to_title(s, 2)
     else
-      start_game(s)
+      start_story(s)
     end
   elseif intent == "cancel" then
     to_title(s, 2)
@@ -2277,7 +2301,21 @@ local function gallery_view(s)
   return view
 end
 
+-- One picture of the story over the whole screen. START is the story's own.
+local function story_view(s)
+  return {
+    title = s.title,
+    status = "",
+    footer = "",
+    actions = {},
+    focus = 0,
+    backdrop = string.format("story_%02d", s.page),
+    start = true,
+  }
+end
+
 local function plain_view(s)
+  if s.mode == "story" then return story_view(s) end
   if s.mode == "title" then return title_view(s) end
   if s.mode == "sure" then return sure_view(s) end
   if s.mode == "gallery" then return gallery_view(s) end

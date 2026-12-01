@@ -23,7 +23,10 @@ fn session() -> Session {
 }
 
 pub fn sprites() -> Sprites {
-    Sprites::load(&host().join("sprites")).expect("the sprites load")
+    let mut sprites = Sprites::load(&host().join("sprites")).expect("the sprites load");
+    // The title's picture, which the plans of the title's views draw.
+    sprites.show("title").expect("the title's picture");
+    sprites
 }
 
 /// Every choice of one part for each slot.

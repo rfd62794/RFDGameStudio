@@ -5,11 +5,15 @@
 
 use std::collections::HashMap;
 use std::fs::{self, File};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use yaml_rust2::{Yaml, YamlLoader};
 
 use crate::contract::{Figure, Result};
+
+/// How many backdrops stay decoded: the one on screen and the last few before
+/// it. One of 640x480 takes 1.2 MB, and the handheld has little to spare.
+const KEPT: usize = 4;
 
 pub struct Sprite {
     /// Where the picture sits inside the figure's canvas.
@@ -111,8 +115,10 @@ pub struct Sprites {
     left_slots: Vec<String>,
     shadows: HashMap<String, Sprite>,
     parts: HashMap<String, Part>,
-    /// The `backdrop.png` each picture folder holds, by folder name.
-    backdrops: HashMap<String, Sprite>,
+    /// Where the `backdrop.png` of each picture folder is, by folder name.
+    backdrop_files: HashMap<String, PathBuf>,
+    /// The backdrops decoded now, the last shown last: at most `KEPT`.
+    backdrops: Vec<(String, Sprite)>,
 }
 
 /// One PNG, decoded whole. `x`/`y` stay 0 unless the layout gives them.
@@ -227,15 +233,16 @@ impl Sprites {
             );
         }
         // Each folder beside the sprites may hold a backdrop.png, a picture a
-        // screen names to cover the whole screen.
-        let mut backdrops = HashMap::new();
+        // screen names to cover the whole screen. Only its place is noted here:
+        // it is decoded when first shown.
+        let mut backdrop_files = HashMap::new();
         for entry in fs::read_dir(dir)? {
             let path = entry?.path();
             let file = path.join("backdrop.png");
             if path.is_dir() && file.is_file() {
                 let name = path.file_name().and_then(|name| name.to_str());
                 if let Some(name) = name {
-                    backdrops.insert(name.to_string(), picture(&file)?);
+                    backdrop_files.insert(name.to_string(), file);
                 }
             }
         }
@@ -247,13 +254,39 @@ impl Sprites {
             left_slots: names(&layout, "left_column")?,
             shadows: poses(&layout["shadow"], |entry| decode(dir, entry))?,
             parts,
-            backdrops,
+            backdrop_files,
+            backdrops: Vec::new(),
         })
     }
 
-    /// The picture folder `name` holds, to cover the screen.
+    /// Makes the backdrop `name` ready to draw, decoding it if it is not held,
+    /// and lets go of the one longest unshown beyond `KEPT`. A name no folder
+    /// has, or a picture that cannot be read, is an error naming it.
+    pub fn show(&mut self, name: &str) -> Result<()> {
+        if let Some(at) = self.backdrops.iter().position(|(held, _)| held == name) {
+            let shown = self.backdrops.remove(at);
+            self.backdrops.push(shown);
+            return Ok(());
+        }
+        let file = self
+            .backdrop_files
+            .get(name)
+            .ok_or_else(|| format!("the sprites have no backdrop {name:?}"))?;
+        // Room is made first, so no more than `KEPT` are ever held. The last
+        // shown stays, which is the one on screen if this one cannot be read.
+        if self.backdrops.len() >= KEPT {
+            self.backdrops.remove(0);
+        }
+        let decoded = picture(file)?;
+        self.backdrops.push((name.to_string(), decoded));
+        Ok(())
+    }
+
+    /// The picture folder `name` holds, to cover the screen, once `show` has
+    /// made it ready.
     pub fn backdrop(&self, name: &str) -> Option<&Sprite> {
-        self.backdrops.get(name)
+        let held = self.backdrops.iter().find(|(held, _)| held == name);
+        held.map(|(_, sprite)| sprite)
     }
 
     /// How many steps a reveal of the whole figure takes.
@@ -343,3 +376,7 @@ impl Sprites {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "sprites_tests.rs"]
+mod tests;

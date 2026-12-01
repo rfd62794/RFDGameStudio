@@ -132,20 +132,19 @@ pub struct Host {
     backed: HashSet<String>,
 }
 
-/// A view that names a backdrop the sprites do not hold is an error naming it.
-fn checked(sprites: &Sprites, view: View) -> Result<View> {
+/// The view with its backdrop, if it names one, made ready to draw: one the
+/// sprites do not hold or cannot read is an error naming it.
+fn checked(sprites: &mut Sprites, view: View) -> Result<View> {
     if let Some(name) = &view.backdrop {
-        if sprites.backdrop(name).is_none() {
-            return Err(format!("the sprites have no backdrop {name:?}").into());
-        }
+        sprites.show(name)?;
     }
     Ok(view)
 }
 
 impl Host {
     pub fn start(content: Content, dev: bool) -> Result<Host> {
-        let (session, sprites) = content.load(content.seed)?;
-        let view = checked(&sprites, session.view()?)?;
+        let (session, mut sprites) = content.load(content.seed)?;
+        let view = checked(&mut sprites, session.view()?)?;
         let dev = dev.then(|| {
             let marker = content.root.join(MARKER);
             // What is already there asks for nothing.
@@ -218,7 +217,7 @@ impl Host {
         let done = self
             .session
             .view()
-            .and_then(|view| checked(&self.sprites, view))
+            .and_then(|view| checked(&mut self.sprites, view))
             .map(|view| self.view = view);
         self.survive(done)?;
         self.store();
@@ -366,9 +365,9 @@ impl Host {
 
     /// Loads everything again. The new version, and whether it kept the state.
     fn replacement(&self, seed: i64) -> Result<(Session, Sprites, View, bool)> {
-        let (session, sprites) = self.content.load(seed)?;
+        let (session, mut sprites) = self.content.load(seed)?;
         let carried = session.adopt(&self.session).and_then(|kept| {
-            let view = checked(&sprites, session.view()?)?;
+            let view = checked(&mut sprites, session.view()?)?;
             Ok((kept, view))
         });
         match carried {
@@ -376,10 +375,10 @@ impl Host {
             Err(error) => {
                 // The old state does not suit the new files: start the screen again.
                 println!("reload state dropped: {}", session.locate(&error.to_string()));
-                let (session, sprites) = self.content.load(seed)?;
+                let (session, mut sprites) = self.content.load(seed)?;
                 let view = session
                     .view()
-                    .and_then(|view| checked(&sprites, view))
+                    .and_then(|view| checked(&mut sprites, view))
                     .map_err(|e| session.locate(&e.to_string()))?;
                 Ok((session, sprites, view, false))
             }
