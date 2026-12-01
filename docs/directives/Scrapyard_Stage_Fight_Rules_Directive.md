@@ -123,12 +123,14 @@ does not give, and anything the later wiring step must know.
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
-| Branch | - |
+| Branch | directive/rfdgamestudio-scrapyard-stage-fight-rules-directive |
 | Base branch | base/scrapyard-stage-fight |
+| Base commit | a96aff0b88b5e6c8d94925ac135e07525003c90e |
 
 **Status log**
 - 2026-12-01 08:05 · robert-claude-laptop · none → Queued
 - 2026-12-01 08:06 · robert-claude-laptop · Queued → Approved — lint override: Cited paths checked: the design doc and scenes.yaml exist on base/scrapyard-stage-fight (from e16ba345), not on main; stage_fight.yaml and its test are new files this run creates.
+- 2026-12-01 08:06 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-stage-fight-rules-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8RVDH3NH82YH8P5BV3BDT26
 <!-- queue:end -->
