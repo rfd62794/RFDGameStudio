@@ -99,8 +99,10 @@ class Screen:
             ticks += 1
         return ticks
 
-    def lose(self):
-        """Loses the fight in hand and reads to its end."""
+    def force_loss(self):
+        """Rigs the fight in hand into a loss and reads to its end: a setup
+        shortcut that rewrites the cores directly, not play — a test that wants
+        a loss as evidence must lose by real inputs instead."""
         self.run("s.run.player.core = 1; s.run.foe.core = 9999; s.run.foe.core_max = 9999")
         for _ in range(1000):
             if self.mode == "lost":
@@ -568,6 +570,22 @@ def _best(screen):
     )
 
 
+def _weakest(screen):
+    """The weakest positive attack by hit chance times damage: its name and target row number."""
+    return screen.run(
+        """local worst, id, at = nil, nil, nil
+        for _, m in ipairs(list_moves(s.run, 'player')) do
+          if m.usable and m.power > 0 then
+            for i, row in ipairs(list_targets(s.run, m.id)) do
+              local v = row.hit_chance * (row.part_damage + row.core_damage)
+              if row.allowed and v > 0 and (worst == nil or v < worst) then worst, id, at = v, m.name, i end
+            end
+          end
+        end
+        return id, at"""
+    )
+
+
 def test_a_whole_fight_is_won_salvaged_refitted_and_followed_by_the_next():
     won = 0
     for seed in range(1, 21):
@@ -600,7 +618,7 @@ def test_a_whole_fight_is_won_salvaged_refitted_and_followed_by_the_next():
     assert won > 0
 
 
-def test_pseudo_random_play_never_fails_and_reaches_every_screen():
+def test_pseudo_random_play_and_a_fight_lost_on_purpose_reach_every_screen():
     reached = set()
     # `home` drops the run wherever it lands, like a real player it stays rare.
     moves = [intent for intent in INTENTS if intent != "home"] * 4 + ["home", "tick"]
@@ -620,21 +638,32 @@ def test_pseudo_random_play_never_fails_and_reaches_every_screen():
                 screen.old_help()
                 if guided:
                     screen.press("cancel")
-    # Every screen but "lost". At the tuning the game ships with, a walk never
-    # loses: even picking its moves at random the robot wins every fight it
+    # Uniform random play essentially never loses at the tuning the game ships
+    # with: even picking its moves at random the robot wins every fight it
     # finishes, in the story and on every ladder — the early foes cannot wear
-    # it down, and a run ahead on core share is the turn limit's winner. So an
-    # honest walk has no "lost" to give; pretending otherwise by driving a loss
-    # beside the walk and adding the word to the set tested nothing.
+    # it down, and a run ahead on core share is the turn limit's winner. So the
+    # "lost" screen is reached deliberately instead: one seed fought badly on
+    # purpose — the weakest positive attack every turn, by real inputs through
+    # the fight UI — loses inside a few dozen turns, and the modes it genuinely
+    # passes through count as reached.
+    loser = Screen("lua54", 1)
+    for _ in range(70):
+        if loser.run("return s.run.phase") != "fight":
+            break
+        name, at = _weakest(loser)
+        assert name is not None, "no positive attack left to lose with"
+        loser.open_action(name)
+        aim = loser.run("return s.aim")
+        loser.press(*(["focus_right" if at > aim else "focus_left"] * abs(at - aim)), "confirm")
+        _check(loser, "losing on purpose")
+        loser.read_events()
+        reached.add(loser.mode)
+    reached.add(loser.mode)
+    assert loser.mode == "lost", f"deliberately bad play never lost: {loser.mode}"
     assert {
         "title", "story", "howto", "ladders", "talk", "menu", "list", "targets", "events", "salvage",
-        "equip", "camp", "fix", "swap",
+        "equip", "camp", "fix", "swap", "lost",
     } <= reached
-    # The one screen the walk cannot reach is still played for real here: a
-    # fight truly lost, and the same invariants checked on what is shown.
-    loser = Screen("lua54", 1)
-    loser.lose()
-    assert loser.mode == "lost"
     _check(loser, "a lost fight")
     loser.press("focus_down", "focus_up", "cancel")
     _check(loser, "a lost fight pressed")
@@ -998,7 +1027,7 @@ def test_pressing_a_clears_a_whole_ladder(runtime_name):
 def test_a_lost_fight_offers_try_again_first_and_meets_the_same_foes():
     s = Screen()
     first = list(s.view().battle.theirs.figure.names.values())
-    s.lose()
+    s.force_loss()
     panel = s.view().battle.panel
     assert list(panel["items"].values()) == ["Try again", "Ladders", "New robot"]
     assert panel.focus == 1
@@ -1021,7 +1050,7 @@ def test_try_again_gives_back_the_robot_that_began_the_ladder():
     s.press("confirm", "cancel")
     s.run("s.run.player.parts.head.health = 3; s.cursor = 1")
     s.press("confirm")
-    s.lose()
+    s.force_loss()
     s.press("confirm")
     assert s.view().battle.theirs.owner == "Wobble 1/4"
     assert s.run("return s.run.player.parts.head.health == s.run.player.parts.head.max_health")
@@ -1030,11 +1059,11 @@ def test_try_again_gives_back_the_robot_that_began_the_ladder():
 
 def test_a_loss_can_go_back_to_the_ladders_or_start_a_new_robot():
     s = Screen()
-    s.lose()
+    s.force_loss()
     s.press("focus_right", "confirm")
     assert s.mode == "ladders" and s.run("return s.run.phase") == "idle"
     s.press("confirm")
-    s.lose()
+    s.force_loss()
     s.run("s.cleared.cold_storage = true")
     s.press("focus_left", "confirm")
     assert s.mode == "ladders" and s.run("return s.run.fight_no") == 0
@@ -1533,7 +1562,7 @@ def test_quitting_at_a_rest_loses_nothing():
 
 def test_a_loss_and_the_ladders_cleared_are_saved():
     s = Screen()
-    s.lose()
+    s.force_loss()
     facts = _facts(s)
     again = _continued(s)
     assert _facts(again) == facts and again.mode == "lost"
@@ -1953,7 +1982,7 @@ def test_a_remark_is_told_after_the_turn_and_not_again_at_once(s):
 
 
 def test_a_rival_who_won_is_remembered_for_the_rematch(s):
-    s.lose()
+    s.force_loss()
     assert s.run("return s.said['lost Wobble']") is True
 
 

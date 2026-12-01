@@ -162,7 +162,7 @@ def test_beating_clank_gives_the_whole_pile_driver_and_plays_the_next_scene():
 def test_a_lost_story_fight_offers_try_again_at_that_fight():
     s = _first_fight()
     s.hear()
-    s.lose()
+    s.force_loss()
     assert s.mode == "lost"
     assert s.view().battle.message == "Good try! Try that fight again?"
     assert list(s.view().battle.panel["items"].values()) == ["Try again"]
@@ -236,7 +236,7 @@ def test_the_queen_fight_opens_on_the_junk_queen_with_the_fixed_trueflame_parts(
 def test_a_story_fight_retried_and_won_gives_the_arm_and_plays_on():
     s = _first_fight()
     s.hear()
-    s.lose()
+    s.force_loss()
     assert s.mode == "lost"
     s.press("confirm")  # Try again
     assert s.mode == "menu"
@@ -275,7 +275,7 @@ def test_continue_resumes_the_story_in_a_scene_and_in_a_fight():
 def test_continue_resumes_a_lost_story_fight_for_try_again():
     s = _first_fight()
     s.hear()
-    s.lose()
+    s.force_loss()
     continued = _continue(s.view().save.run)
     assert continued.mode == "lost"
     assert continued.run("return s.run.story.fight") == "clank"
