@@ -133,4 +133,5 @@ does not give, and anything the later wiring step must know.
 - 2026-12-01 08:05 · robert-claude-laptop · none → Queued
 - 2026-12-01 08:06 · robert-claude-laptop · Queued → Approved — lint override: Cited paths checked: the design doc and scenes.yaml exist on base/scrapyard-stage-fight (from e16ba345), not on main; stage_fight.yaml and its test are new files this run creates.
 - 2026-12-01 08:06 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-stage-fight-rules-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8RVDH3NH82YH8P5BV3BDT26
+- 2026-12-01 08:13 · dispatcher · launched pid=27388; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-stage-fight-rules-directive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (6 declared need(s), repo-scoped only))
 <!-- queue:end -->
