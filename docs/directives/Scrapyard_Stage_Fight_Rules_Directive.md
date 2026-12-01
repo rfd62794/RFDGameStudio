@@ -1,0 +1,119 @@
+# Scrapyard stage fight: rules and data for the new left/right fight (Size M)
+
+**Status: approved to build by the owner (Robert, 2026-11-30: the short-story design and its fight).**
+Builder: **Devin**. This file holds no story text.
+
+**Base:** `base/scrapyard-stage-fight` (the picture-story head `e16ba345` plus this file).
+**Read first:** `docs/design/Scrapyard_Short_Story_MVP_Design.md` section 6, `games/chimera_scrapyard/logic.lua`
+(`prepare`, `deal`, `lcg_mix`, the core constants), `games/chimera_scrapyard/data.yaml` (`parts`, `moves`),
+`docs/design/scrapyard_mvp/scenes.yaml` (actors and their parts).
+
+## Why this exists
+
+The approved fight (design section 6) is the largest part of the demo still unbuilt. Another builder is adding the
+three story fights on today's fight screen on `feature/scrapyard-picture-story` (editing `logic.lua`, the save and
+the story screen). This directive builds the new fight's rules **in new files only**, so both can run at once.
+Wiring it into the story and drawing it are later directives.
+
+## Scope
+
+Exactly three new files, no other file changed:
+
+1. `games/chimera_scrapyard/stage_fight.yaml` (data)
+2. `games/chimera_scrapyard/stage_fight.lua` (pure rules, Lua 5.4)
+3. `tests/test_chimera_scrapyard_stage_fight.py`
+
+## The work
+
+### Rules (from design section 6)
+
+| Rule | Detail |
+|---|---|
+| One choice a turn | One card. No target list |
+| Cards | Eight, in four columns: High (Headbutt, Piston Slam), Mid (Rake, Bump), Low (Kick, Dash), Defend (Block, Shore Up). A missing or broken part leaves its card blank, in its place |
+| Routing | HIGH strikes the head, then arms; MID the chest; LOW the legs. A height with nothing left routes to MID |
+| Stance | Before the player chooses, the foe shows the height it guards. A guarded blow lands on an arm, for less |
+| Block | Halves the foe's next blow |
+| Core | Opens when the chest breaks; MID blows then strike it. An empty core ends the fight |
+| Bump | A plain MID blow that is always available, so no fight can get stuck |
+| Pace | About 5 or 6 turns a fight. Foe stances follow a fixed pattern per foe |
+
+### Cards and parts
+
+The player starts with `head_basic`, `chest_basic`, `arm_basic` (left arm), `leg_basic`, `leg_sprint` and **no right
+arm**. Against the second and third foe the player also has `arm_pile` as the right arm. Card needs: headbutt =
+`head_basic`; rake = `arm_basic`; piston_slam = `arm_pile`; kick = `leg_basic`; dash = `leg_sprint`; shore_up =
+`chest_basic`; bump and block need no part. Take power, uses, priority and effects for existing moves from
+`data.yaml` `moves` as the starting numbers (shore_up repairs 12 chest, 2 uses; brace is 50 percent).
+
+Foes (part lists in `scenes.yaml` `actors`): `clank`, `zip`, `queen`. Each foe's attacks come from its own parts.
+
+### Data
+
+All numbers and orders live in `stage_fight.yaml`: the cards (id, column, height, needed part, power, uses), the
+order limbs are struck in, the guarded-blow percentage (start at 50), block percentage (50), core size, and for each
+foe a repeating pattern of `{guard: high|mid|low, card: <attack id>}`. A foe whose pattern card needs a broken part
+uses Bump instead. A guarded blow with no arm left lands on the routed slot at the same reduced amount.
+
+### Module shape
+
+Pure functions, no globals beyond the module's own, no `math.random`, no content, names or numbers in Lua. The
+caller passes the parsed data in. Suggested calls (state in, state out; a refusal returns the same state and one
+`invalid` event, as `logic.lua` does):
+
+- `new_fight(data, part_defs, player_part_ids, foe_id, seed)` returns `{state, events}`
+- `cards(state)` returns the eight rows in display order, each with `usable` and a reason when blank
+- `foe_stance(state)` returns the height guarded this turn
+- `take_card(state, card_id)` returns `{state, events}`
+
+The state must be a plain table that can be saved and restored mid-fight and continue identically. It exposes chest
+health and core separately (the two bars) and each of the six parts' broken state. Events name what happened in order
+(blow, guarded, blocked, part broken, core opened, core damage, repair, fight over) so a screen can animate them.
+There are **no hit or miss rolls** in this version; `seed` is kept in the state for later use.
+
+## What NOT to do
+
+- Do not edit `logic.lua`, `data.yaml`, `content.lua`, `systems.yaml`, `save/`, any screen, `hosts/`, `engine/`,
+  `scripts/`, `ts/`, `pyproject.toml`, the lock file or any existing test.
+- Do not add story text, names or lines. Do not add a dependency.
+- Do not wire the module into the game.
+
+## Verification
+
+`uv run pytest -q tests/test_chimera_scrapyard_stage_fight.py` exits 0 with 0 failed and nothing skipped. Load the
+module in the test with `from lupa.lua54 import LuaRuntime` (confirmed importable here) and parse the YAML with
+`yaml.safe_load`; read part definitions from `data.yaml`. Mark the file `pytest.mark.chimera_scrapyard`.
+
+The tests cover: every routing rule, including the empty-height fallback; guard reduces and redirects; Block halves
+one blow only; the core opens only after the chest breaks and then takes MID blows; Bump is always usable; blank
+cards for missing and broken parts, including the missing right arm; a foe falls back to Bump; refusals; save and
+restore mid-fight gives the same result; the same choices give the same events; and for each foe, a plain strategy
+(strike an unguarded height with the strongest usable card) wins in 4 to 8 turns.
+
+`git status --short` shows only the three new files (plus this directive's status row).
+
+## Rules for this run
+
+- Non-interactive: a tool call that needs confirmation ends the run. No install, download or fetch. Read nothing
+  outside the worktree. Do not search for files that are missing; stop and write why in the Status row.
+- Commit only on the directive branch. No merge, no deploy, no history rewrite. Create no scratch files.
+- If two rules above conflict, or a foe cannot be won within the turn range by tuning data, stop and report.
+
+## Completion criteria
+
+The three files exist, the new test file passes, no existing file changed, work committed on the directive branch,
+Status row set to Review.
+
+## Report
+
+Head sha, the test summary line, turns taken per foe by the plain strategy, every number you chose that the design
+does not give, and anything the later wiring step must know.
+
+## Sandbox needs
+
+- Exec(uv run pytest)
+- Exec(git status)
+- Exec(git diff)
+- Exec(git log)
+- Exec(git add)
+- Exec(git commit)
