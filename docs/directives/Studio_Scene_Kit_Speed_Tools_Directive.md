@@ -64,3 +64,17 @@ Head sha, test tail, a sample run of check and fights, and what needs the contro
 - Exec(git log)
 - Exec(git add)
 - Exec(git commit)
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-11-30 19:20 · robert-claude-laptop · none → Queued — Owner 2026-11-30 "go": live sync, install, script check, fight bot. After part 1 (scene kit); not before tonight's builds finish.
+<!-- queue:end -->
