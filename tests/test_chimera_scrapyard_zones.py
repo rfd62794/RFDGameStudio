@@ -30,6 +30,7 @@ DATA = yaml.safe_load((GAME_DIR / "data.yaml").read_text(encoding="utf-8"))
 PART_DATA = {p["id"]: p for p in DATA["parts"]}
 ZONES = {z["id"]: z for z in DATA["zones"]}
 ZONE_IDS = ["rust_yard", "cold_storage", "slag_row"]
+SECRET_ZONE_IDS = ["relay_roost", "cold_cellar", "embers_attic"]
 SLOTS = ["head", "chest", "left_arm", "right_arm", "left_leg", "right_leg"]
 VARIANT_IDS = {"rusted", "standard", "plated", "overclocked"}
 LABELS = {"Low": 75, "Moderate": 55, "High": 35, "Deadly": 0}
@@ -101,11 +102,16 @@ def _bag_count(st):
 
 
 def test_data_three_zones_three_types_four_variants() -> None:
-    assert [z["id"] for z in DATA["zones"]] == ZONE_IDS
+    # three ordinary zones in road order; the rq-11 secret ladders sit apart
+    # (flagged `secret`, one per act, never on the road list)
+    assert [z["id"] for z in DATA["zones"] if not z.get("secret")] == ZONE_IDS
+    assert [z["id"] for z in DATA["zones"] if z.get("secret")] == SECRET_ZONE_IDS
     assert set(DATA["zone_types"]) == {"salvage_yard", "brand_territory", "stronghold"}
     assert set(DATA["variants"]) == VARIANT_IDS
     assert {z["id"]: z["type"] for z in DATA["zones"]} == {
-        "rust_yard": "salvage_yard", "cold_storage": "brand_territory", "slag_row": "stronghold"}
+        "rust_yard": "salvage_yard", "cold_storage": "brand_territory",
+        "slag_row": "stronghold", "relay_roost": "stronghold",
+        "cold_cellar": "stronghold", "embers_attic": "stronghold"}
     assert [ZONES[z]["rungs"] for z in ZONE_IDS] == [4, 7, 10]
     assert [ZONES[z]["final"]["brand"] for z in ZONE_IDS] == ["Quicksilver", "Icevault", "Trueflame"]
     for z in DATA["zones"]:
@@ -119,7 +125,8 @@ def test_data_three_zones_three_types_four_variants() -> None:
 
 def test_systems_yaml_appends_zones_lua_after_logic() -> None:
     sy = yaml.safe_load((GAME_DIR / "systems.yaml").read_text(encoding="utf-8"))
-    assert sy["lua_files"] == ["content.lua", "logic.lua", "zones.lua", "record.lua"]
+    assert sy["lua_files"] == ["content.lua", "logic.lua", "zones.lua",
+                               "record.lua", "secrets.lua"]
     names = {f for s in sy["systems"] for f in s["functions"]}
     assert {"list_zones", "rung_foe", "enter_zone", "repair", "assess_zone",
             "assess_begin", "assess_step", "ladder_check"} <= names

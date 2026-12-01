@@ -7,7 +7,7 @@
 SCRAPYARD_SAVE = {}
 
 local RUN_VERSION = 1
-local RECORD_VERSION = 3
+local RECORD_VERSION = 4
 -- Each version step gets one crosswalk; at version 1 there is nothing older.
 local RUN_MIGRATIONS = {}
 local RECORD_MIGRATIONS = {
@@ -53,6 +53,14 @@ local RECORD_MIGRATIONS = {
         end
         return saved
     end,
+    -- v3 -> v4: `set_clears` joins the record — "<zone>:<Brand>" -> true for
+    -- a road cleared wearing a full brand set, the fact the rq-11 `set_clear`
+    -- secret trigger reads. A v3 record has no set_clears marks yet; the new
+    -- set appears empty in read_record. A v3 reader cannot carry the field,
+    -- which is why the version steps rather than the field arriving silently.
+    [3] = function(saved)
+        return saved
+    end,
 }
 
 --- JSON reads whole numbers back as floats; force them back.
@@ -75,13 +83,14 @@ function SCRAPYARD_SAVE.new_record()
         cleared = {}, -- area id -> true once cleared
         stages = {}, -- stage id -> true once seen
         held = {}, -- lost thing id -> true once held
+        set_clears = {}, -- "<zone>:<Brand>" -> true once that road was cleared wearing a full set
         scrap = 0,
     }
 end
 
 local RECORD_SET_FIELDS = {
     "discovered", "collected", "met", "freed",
-    "open", "cleared", "stages", "held",
+    "open", "cleared", "stages", "held", "set_clears",
 }
 -- Sane bounds: no honest record nears them, and a crafted or damaged one must
 -- not grow a table without limit or nest without end.

@@ -8,6 +8,7 @@ lua_files:
   - logic.lua
   - zones.lua
   - record.lua
+  - secrets.lua
 
 systems:
   - id: run
@@ -57,6 +58,11 @@ systems:
       - list_characters
       - area_states
       - unlock_check
+  - id: secrets
+    description: "Secret ladders: data triggers on the lasting record (a full brand set collected, a road cleared wearing a full set, all roads cleared, a percentage reached), hidden-until-earned entries and the looks-only skin packs a cleared ladder earns"
+    functions:
+      - secret_ladders
+      - secret_skins
 
 entities:
   creature:

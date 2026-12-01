@@ -234,20 +234,24 @@ end
 function list_zones(state)
   local out = {}
   for _, z in ipairs(ZONES) do
-    local e = ZONE_ORDER[z.id]
-    local chk = ladder_check(z)
-    local salvage = {}
-    for _, slot in ipairs(SLOTS) do
-      local d = e.body[slot]
-      salvage[#salvage + 1] = { slot = slot, id = d.id, name = d.name }
+    -- rq-11: a secret zone stays off the road list until earned; secrets.lua's
+    -- wrapper appends the earned ones
+    if z.secret ~= true then
+      local e = ZONE_ORDER[z.id]
+      local chk = ladder_check(z)
+      local salvage = {}
+      for _, slot in ipairs(SLOTS) do
+        local d = e.body[slot]
+        salvage[#salvage + 1] = { slot = slot, id = d.id, name = d.name }
+      end
+      local t = ZONE_TYPES[z.type]
+      out[#out + 1] = {
+        id = z.id, name = z.name, type = z.type, type_name = t and t.name or z.type,
+        description = z.description, theme = z.theme, rungs = z.rungs,
+        strengths = chk.strengths, top = { brand = z.final.brand, variant = z.final.variant },
+        salvage = salvage, climb = next_rung(state, z.id),
+      }
     end
-    local t = ZONE_TYPES[z.type]
-    out[#out + 1] = {
-      id = z.id, name = z.name, type = z.type, type_name = t and t.name or z.type,
-      description = z.description, theme = z.theme, rungs = z.rungs,
-      strengths = chk.strengths, top = { brand = z.final.brand, variant = z.final.variant },
-      salvage = salvage, climb = next_rung(state, z.id),
-    }
   end
   return out
 end

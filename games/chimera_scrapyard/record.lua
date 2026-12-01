@@ -12,32 +12,38 @@
 -- state.record, seeded from the device's record at new_run (opts.record);
 -- hosts write it back with SCRAPYARD_SAVE.pack_record(record_get(state)).
 --
--- Fields (save v1 record kind, version 3): sets discovered/collected/met/
--- freed/open/cleared/stages/held (id -> true), found (id -> first-seen
--- position, the ordered ledger of every part the player ever held) and scrap
--- (integer, never below 0). Unknown ids and fields are kept, never dropped;
--- ids in data `aliases` fold to the current id when a record is read or
--- merged.
+-- Fields (save v1 record kind, version 4): sets discovered/collected/met/
+-- freed/open/cleared/stages/held/set_clears (id -> true), found (id ->
+-- first-seen position, the ordered ledger of every part the player ever
+-- held) and scrap (integer, never below 0). `set_clears` holds
+-- "<zone>:<Brand>" -> true for a road cleared wearing a full brand set —
+-- the record fact the rq-11 `set_clear` secret trigger reads. Unknown ids
+-- and fields are kept, never dropped; ids in data `aliases` fold to the
+-- current id when a record is read or merged.
 
 local ALIASES = CONTENT.aliases or {}
 local CHARACTERS = CONTENT.characters or {}
 
 local RECORD_SET_FIELDS = {
   "discovered", "collected", "met", "freed",
-  "open", "cleared", "stages", "held",
+  "open", "cleared", "stages", "held", "set_clears",
 }
 
 local PART_IDS = {}
 for _, d in ipairs(PARTS) do PART_IDS[d.id] = true end
 local CHARACTER_IDS = {}
 for _, ch in ipairs(CHARACTERS) do CHARACTER_IDS[ch.id] = true end
-local AREA_ORDER = {}       -- area ids in road order
-local AREA_INDEX = {}       -- area id -> index
+local AREA_ORDER = {}       -- ordinary area ids in road order (secret zones never join it)
+local AREA_INDEX = {}       -- ordinary area id -> index
+local KNOWN_AREA_IDS = {}   -- every area id the data knows, secret or not
 local STAGE_ROWS = {}       -- every stage row, in road order
 local STAGE_IDS = {}        -- stage id -> true
-for i, z in ipairs(ZONES) do
-  AREA_ORDER[i] = z.id
-  AREA_INDEX[z.id] = i
+for _, z in ipairs(ZONES) do
+  KNOWN_AREA_IDS[z.id] = true
+  if z.secret ~= true then
+    AREA_ORDER[#AREA_ORDER + 1] = z.id
+    AREA_INDEX[z.id] = #AREA_ORDER
+  end
   for _, st in ipairs(z.stages or {}) do
     STAGE_ROWS[#STAGE_ROWS + 1] = st
     STAGE_IDS[st.id] = true
@@ -322,7 +328,7 @@ function record_progress(state)
     aside = {
       parts = aside_of(rec, { "discovered", "collected", "found" }, PART_IDS),
       characters = aside_of(rec, { "met", "freed" }, CHARACTER_IDS),
-      areas = aside_of(rec, { "open", "cleared" }, AREA_INDEX),
+      areas = aside_of(rec, { "open", "cleared" }, KNOWN_AREA_IDS),
       stages = aside_of(rec, { "stages" }, STAGE_IDS),
     },
   }
@@ -386,10 +392,13 @@ end
 
 -- The gallery's Areas page in road order: { id, name, index, state,
 -- stages_seen, stages_total } with state "locked", "open" or "cleared".
+-- Only ordinary areas: a secret ladder's area is never on the road — the
+-- gallery reads it from secrets.lua's secret_ladders instead.
 function area_states(state)
   local rec = record_get(state)
   local out = {}
-  for i, z in ipairs(ZONES) do
+  for i, id in ipairs(AREA_ORDER) do
+    local z = zone_entry(id).zone
     local seen, total = 0, 0
     for _, st in ipairs(z.stages or {}) do
       total = total + 1
@@ -447,6 +456,15 @@ local function stage_for(state, e, rung)
   return stages[i].id
 end
 
+-- The single brand a build wears on all six slots, if it wears one —
+-- the "wearing a full set" fact a set_clear mark records (rq-11).
+local function worn_full_set(parts)
+  for brand, n in pairs(brand_counts(parts)) do
+    if n >= 6 then return brand end
+  end
+  return nil
+end
+
 -- new_run gains opts.record: the device's lasting record, seeded into the
 -- run's state.record. The build and every owned part are held, so they join
 -- the found ledger in the run's own order and count as collected (collected
@@ -476,7 +494,8 @@ end
 -- A zone fight is faced like any other; it also sees one of the zone's
 -- stages, and the zone earns an `open` mark when the unlock rule opens it
 -- (first in road order, or the previous area cleared — a visit never grants
--- open on its own).
+-- open on its own). A secret zone (rq-11) has no road-order rule: past the
+-- secret gate the visit itself marks it open.
 local base_enter_zone = enter_zone
 function enter_zone(state, zone_id)
   local res = base_enter_zone(state, zone_id)
@@ -491,7 +510,12 @@ function enter_zone(state, zone_id)
         s.last_stage = st
         rec.stages[st] = true
       end
-      if area_state_at(rec, e.index) == "open" then
+      local ai = AREA_INDEX[zone_id]
+      if ai ~= nil then
+        if area_state_at(rec, ai) == "open" then
+          rec.open[zone_id] = true
+        end
+      else
         rec.open[zone_id] = true
       end
     end
@@ -499,8 +523,11 @@ function enter_zone(state, zone_id)
   return res
 end
 
--- The top rung won clears the area: `cleared` marks the zone, `open` marks
--- it and the next area in road order.
+-- The top rung won clears the area: `cleared` marks the zone; for an
+-- ordinary area `open` marks it and the next area in road order (a secret
+-- area never opens the next road). A road cleared wearing a full brand set
+-- also marks record.set_clears["<zone>:<Brand>"] — the fact the rq-11
+-- `set_clear` secret trigger reads.
 local base_take_turn = take_turn
 function take_turn(state, action_id, target)
   local res = base_take_turn(state, action_id, target)
@@ -510,9 +537,16 @@ function take_turn(state, action_id, target)
     local e = zone_entry(s.ladder.zone_id)
     if e ~= nil then
       rec.cleared[s.ladder.zone_id] = true
-      rec.open[s.ladder.zone_id] = true
-      local nxt = ZONES[e.index + 1]
-      if nxt ~= nil then rec.open[nxt.id] = true end
+      local brand = worn_full_set(s.player.parts)
+      if brand ~= nil then
+        rec.set_clears[s.ladder.zone_id .. ":" .. brand] = true
+      end
+      local ai = AREA_INDEX[s.ladder.zone_id]
+      if ai ~= nil then
+        rec.open[s.ladder.zone_id] = true
+        local nxt = AREA_ORDER[ai + 1]
+        if nxt ~= nil then rec.open[nxt] = true end
+      end
     end
   end
   return res
