@@ -60,9 +60,9 @@ Characters_and_Dialogue, Combat_Tutorial_and_Exchanges) give detail. All are
 `docs/design/Scrapyard_*_Design.md`. The world map is a DRAFT: counts are for the balance tool to test.
 No story text beyond what those docs already publish.
 
-**RUN ORDER: 1, 2, 3, 2b, 10, 11, 12, 14, 15, 16, 13, 4, 5, 6, 7, 8, 9.** Slices 1, 2 and 3 are DONE and merged on
-integration (done @8b042079, @7b896551, @c9710f4e). 2b was added 2026-11-30 after the slice-3 review
-(hometower #822762): signature tuning before slice 12 re-records the baseline.
+**RUN ORDER: 1, 2, 3, 2b, 10, 11, 12, 14, 15, 16, 13, 4, 5, 6, 7, 8, 9.** Slices 1, 2, 3, 2b and 10 are DONE and
+merged on integration (done @8b042079, @7b896551, @c9710f4e, @2ff312d9, @8dcb87bd). 2b was added 2026-11-30
+after the slice-3 review (hometower #822762): signature tuning before slice 12 re-records the baseline.
 
 **Slice selection (the SAME directive is re-dispatched for each next slice):** the slice for this run
 is the FIRST slice in the RUN ORDER above (1, 2, 3, 2b, 10, 11, 12, 14, 15, 16, 13, 4, 5, 6, 7, 8, 9), whose branch `directive/scrapyard-rq-<n>-*` does not yet exist on
@@ -92,7 +92,7 @@ checks duplicate-part ownership (the same part twice only if owned twice); (b) n
 field on a part after a side swap; (c) tighten the "three copies" refusal test so it fails on a wrong
 reason or count, not merely on any refusal.
 
-**2b. `rq-2b-signature-tuning`: move the median turns-per-fight toward 10 to 12.** Data only:
+**2b. `rq-2b-signature-tuning`: move the median turns-per-fight toward 10 to 12. DONE @2ff312d9 (merged).** Data only:
 lower signature `uses` counts or raise signature power in `data.yaml` so fights end sooner. Slice 2
 showed basics only fix the post-exhaustion tail; the median (about 15 turns, aim 10 to 12) needs
 the signatures themselves tuned. Report the balance numbers before and after
@@ -141,7 +141,7 @@ Mail the signature before you start.
 envelope and file layout (the laptop mails it when it lands): do not build a second save path.
 STOP and ask if the layout is not yet on your base.
 
-**10. `rq-10-collection-record`: the lasting record (save v1 kind `record`).** Pure Lua, data first. The
+**10. `rq-10-collection-record`: the lasting record (save v1 kind `record`). DONE @8dcb87bd (merged).** Pure Lua, data first. The
 record IS the laptop's save v1 `record` kind (rule 8): fields are added through its crosswalk step, never
 a second format. It only grows and unions across runs and saves. Fields: parts `discovered` and `collected`
 (ids; collected = starred, and implies discovered), characters `met`, characters `freed` (one state per
@@ -162,7 +162,12 @@ reached. Rewards: secret characters and alternate skin packs (looks only, no rul
 as "?" until earned, never in the visible percentage. Within the caps; no new battle rule. If the shared
 module `engine/systems/signals.lua` is not on the base, reuse the `engine/systems/tutorial.lua` matching
 through a thin Lua wrapper and say so (do not move engine code). Tests: each trigger, hidden until earned,
-not counted.
+not counted. *Carried nit from the rq-2b independent review (fix here):* the docstring at
+`tests/test_chimera_scrapyard_signature_tuning.py:13-17` calls the Quicksilver owner-cap breach
+"pre-existing shipped-data" — wrong: base `8dcb87bd` measured 13.91% (pass); this slice's own +10
+signature powers pushed QS6 to ~17.6% before the power_pct 15→7 fix. Correct the docstring to say the
+slice induced it, and note the shipped median is 14.0 (the reported 13.0 was measured before the
+Quicksilver nerf).
 
 **12. `rq-12-roads-locations-rotation`: roads, locations and run rotation (replaces the nine fixed areas).**
 Per World_Map and Runs_Rotation_and_Lore: three ROADS cross nine AREAS (a road is what was a ladder; each
