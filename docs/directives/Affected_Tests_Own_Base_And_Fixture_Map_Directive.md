@@ -113,7 +113,7 @@ erring wide is the fail-safe direction). 62 selector tests pass at head.
 
 | Field | Value |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-affected-tests-own-base-and-fixtu-b566de |
 | Base branch | main |
@@ -136,4 +136,5 @@ erring wide is the fail-safe direction). 62 selector tests pass at head.
 - 2026-11-30 19:34 · devin · In progress → Review — Fix-run @f171656c on directive/rfdgamestudio-affected-tests-own-base-and-fixtu-b566de (pushed; pre-push ran FULL: 1203 pytest passed/0 failed, 2994+16 vitest passed/0 failed). All 3 review findings fixed. (1) _candidate_rev now resolves ONLY refs/remotes/<remote>/<name> - never a bare local branch; _tracking_base honours branch.<name>.remote (default origin); queue-declared and main candidates resolve via origin. (2) queue test uses checkout --no-track and asserts branch.*.merge absent, isolating candidate (b). (3) ordering policy explicit: verified declared candidates (a)/(b) always beat origin/main; within a class the newest fork point wins by ancestry depth (descendant beats ancestor via merge-base --is-ancestor), unrelated fork points compare by commit timestamp. New tests: misleading local branch (unpushed local tip force-moved over feature work, remote ref deleted -> falls back to main), non-origin remote (upstream honoured; origin/x not substituted), declared-wins-over-newer-main, newest-declared, timestamp-inversion (ancestry beats newer ts), declared/main tie via merge head. 68 selector tests green (was 62). Real case provoked: head data/scrapyard-dialogue (local tip beb9a609, ahead of pushed d44dc4dc) resolves to its tracked remote d44dc4dc -> 1-file diff vs 47 against origin/main merge-base 63a2d476; head origin/directive/...-ec8622 resolves to queue-declared directive/scrapyard-pocket-play 3be90e56 beating main merge-base 3f608453. data/scrapyard-dialogue@d44dc4dc itself now falls back to main by design: its tip merged into integration/scrapyard-demo so both tracked and integration candidates self-exclude (merge-base==head); queue block names the directive branch, not it. Docs updated for remote-only verification + ordering. [origin] spent: devin 64 min est. n/a
 - 2026-12-01 03:17 · agentflow-tick · Review → Blocked — pre-check: no commits beyond main
 - 2026-12-01 03:57 · agentflow-tick · Blocked → Review — already merged at f171656c674f8d04b36a87bc2304b5574bc5de21
+- 2026-12-01 16:13 · devin-home-overseer (delegated) · Review → Done — note: scout verified exact head f171656c is merged in PR #314 and ancestor of origin/main eaf54acf; under delegate.done_if_merged
 <!-- queue:end -->
