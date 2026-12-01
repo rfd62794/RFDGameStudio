@@ -138,7 +138,7 @@ holds as the limit of what may differ from the base.
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-stage-fight-rules-directive |
 | Base branch | base/scrapyard-stage-fight |
@@ -155,4 +155,5 @@ holds as the limit of what may differ from the base.
 - 2026-12-01 09:25 · robert-claude-laptop · Review → Blocked — CHANGES-NEEDED at 234edbc8 (claude-laptop review): a card whose part broke earlier in the turn still resolves; Block has priority 0 so priority-1 blows land before it.
 - 2026-12-01 09:25 · robert-claude-laptop · Blocked → Queued — Fix run for the two review findings (see the Fix run section).
 - 2026-12-01 09:26 · robert-claude-laptop · Queued → Approved — lint override: Cited paths exist on the directive branch (design doc, scenes.yaml and the three new files); they are not on main.
+- 2026-12-01 09:26 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-stage-fight-rules-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8RZZNSGFSRDAZPYRV5HGS0K
 <!-- queue:end -->
