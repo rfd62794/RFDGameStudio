@@ -854,6 +854,21 @@ local function best_target(rows)
   return pick, best or 0
 end
 
+-- The target rows of an action as they are shown: a row for a part the story
+-- says is not there is not offered, the way the figure, the pips and the move
+-- list already hide it. One array, so the row a confirm acts on is the row the
+-- aim sits on in what is drawn. Rules targetability is unchanged: only the
+-- story's missing stand-in is hidden, a part really broken in a fight keeps
+-- its row and says so.
+local function visible_targets(s, action_id)
+  local rows = list_targets(s.run, action_id)
+  local out = {}
+  for _, row in ipairs(rows) do
+    if not hidden_part(s, aimed_side(s, row), row.target) then out[#out + 1] = row end
+  end
+  return out
+end
+
 -- The place in the list to highlight first: the strongest move that can be used
 -- now, or else the first thing that can be.
 local function best_action(s)
@@ -1536,12 +1551,12 @@ function handlers.list(s, intent)
     end
     s.action = action
     s.mode, s.refusal = "targets", nil
-    s.aim = best_target(list_targets(s.run, action.id))
+    s.aim = best_target(visible_targets(s, action.id))
   end
 end
 
 function handlers.targets(s, intent)
-  local rows = list_targets(s.run, s.action.id)
+  local rows = visible_targets(s, s.action.id)
   if STEP[intent] then
     s.aim, s.refusal = turned(s.aim, intent, #rows), nil
   elseif intent == "cancel" then
@@ -2137,7 +2152,7 @@ local function buttons(items, focus)
 end
 
 local function aiming(s)
-  local rows = list_targets(s.run, s.action.id)
+  local rows = visible_targets(s, s.action.id)
   local row = rows[s.aim]
   local side = aimed_side(s, row)
   local state = status(s.run, side)
@@ -2370,7 +2385,7 @@ end
 -- The slot each side shows as chosen, or "core": yours, then theirs.
 local function marks(s)
   if s.mode == "targets" then
-    local row = list_targets(s.run, s.action.id)[s.aim]
+    local row = visible_targets(s, s.action.id)[s.aim]
     if row.target == "self" then return s.action.source_slot, nil end
     if aimed_side(s, row) == "player" then return row.target, nil end
     return nil, row.target

@@ -231,6 +231,51 @@ def test_beating_clank_draws_the_taken_arm_from_the_next_fight_on():
     assert any(name.startswith("Pile Driver ") for name in names)
 
 
+def _patch_rows(s):
+    """The (row, detail) lines of the open Patch target list, cycled once."""
+    rows = []
+    for _ in range(len(SLOTS) + 2):
+        items = list(s.view().battle.panel["items"].values())
+        if any(items[0] == row for row, _ in rows):
+            break
+        rows.append((items[0], items[1] if len(items) > 1 else ""))
+        s.press("focus_down")
+    return rows
+
+
+def test_the_missing_right_arm_has_no_repair_row_until_the_arm_is_taken():
+    s = _first_fight()
+    s.hear()
+    assert s.mode == "menu"
+    # Another part is hurt, so Patch has something to fix.
+    s.run("s.run.player.parts.head.health = 1")
+    s.open_action("Patch", skills=True)
+    assert s.mode == "targets"
+    rows = _patch_rows(s)
+    # One row a part that is there, and the arm that is not is none of them:
+    # no R ARM row, and nothing names the pile driver or says broken of it.
+    assert len(rows) == len(SLOTS) - 1
+    assert all("R ARM" not in row for row, _ in rows)
+    assert all("Pile Driver" not in detail and "broken" not in detail for _, detail in rows)
+    assert any(row == "Patch > your HEAD" for row, _ in rows)
+    # The row the aim sits on is the row a confirm acts on: sailed round to the
+    # head's row, A is the head's heal and nothing else's.
+    while list(s.view().battle.panel["items"].values())[0] != "Patch > your HEAD":
+        s.press("focus_down")
+    s.press("confirm")
+    said = s.read_events()
+    assert any(line.startswith("Your HEAD heals") for line in said), said
+    assert not any(line.startswith("Your R ARM") or "R ARM heals" in line for line in said), said
+    # The taken arm's repair row comes back with it.
+    z = _to_fight("zip")
+    z.hear()
+    z.run("s.run.player.parts.head.health = 1")
+    z.open_action("Patch", skills=True)
+    zip_rows = _patch_rows(z)
+    assert len(zip_rows) == len(SLOTS)
+    assert any(row == "Patch > your R ARM" for row, _ in zip_rows)
+
+
 def test_the_zip_fight_opens_on_zip_with_the_fixed_quicksilver_parts():
     s = _to_fight("zip")
     assert s.view().battle.theirs.owner == "Zip"
