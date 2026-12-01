@@ -752,12 +752,11 @@ fn a_list_reports_rows_above_and_below_and_moves_one_at_a_time() {
 #[test]
 fn what_is_said_marks_a_next_page_and_down_reads_it() {
     let (session, sprites) = (session(), shared::sprites());
-    // From the title: the menu, the first run's help, the first ladder and the
+    // From the title's menu: the first run's help, the first ladder and the
     // story line the fight opens with, which has a next page.
-    press(
-        &session,
-        &["confirm", "confirm", "confirm", "confirm", "confirm", "confirm"],
-    );
+    press(&session, &["confirm"]);
+    tweak(&session, OLD_HELP);
+    press(&session, &["confirm", "confirm", "confirm", "confirm"]);
     let view = session.view().expect("view");
     let Panel::Lines { more, .. } = &view.battle.as_ref().expect("battle").panel else {
         panic!("no one is talking")
