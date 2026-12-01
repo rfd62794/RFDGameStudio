@@ -1,0 +1,17 @@
+# A YAML-only sample backdrop used by the scene-kit tests. It is not part of a game.
+backdrops:
+  example_depot:
+    width: 640
+    height: 480
+    shapes:
+      - {type: rectangle, box: [0, 0, 640, 480], fill: "#18243a"}
+      - {type: polygon, points: [0, 380, 110, 276, 238, 380], fill: "#27334a"}
+      - {type: polygon, points: [168, 380, 352, 238, 540, 380], fill: "#202a3e"}
+      - {type: polygon, points: [410, 380, 552, 294, 640, 380], fill: "#27334a"}
+      - {type: rectangle, box: [0, 378, 640, 480], fill: "#151021"}
+      - {type: rectangle, box: [64, 326, 210, 378], fill: "#3a2b3d", outline: "#1a0e22", width: 5}
+      - {type: rectangle, box: [84, 344, 122, 378], fill: "#ffd079"}
+      - {type: rectangle, box: [144, 344, 188, 378], fill: "#7ff2e0"}
+      - {type: circle, cx: 548, cy: 92, r: 32, fill: "#fff0b8"}
+      - {type: line, points: [64, 326, 137, 294, 210, 326], fill: "#1a0e22", width: 8, joint: curve}
+props: {}

@@ -84,6 +84,7 @@ A new game takes Lua only when it declares a native target, such as the Miyoo, a
 | `packages/` | Shared packages. Holds `itch_publisher` today |
 | `packages/kit3d/` | The three.js engine kit and the static games that use it. Planned; does not exist yet |
 | `hosts/` | Per-platform hosts. Holds the Miyoo host (`hosts/miyoo/`) |
+| `tools/scenekit/` | Data-driven scene, fight, art-export and host-frame preview tools ([README](tools/scenekit/README.md)) |
 | `publishing/games.yaml` | The itch.io publishing registry (11 entries, November 28, 2026) |
 | `examples/`, `intake/` | Source prototypes and incoming drops |
 | `docs/` | ADRs, directives, design docs, status |

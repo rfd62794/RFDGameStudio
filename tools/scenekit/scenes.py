@@ -37,6 +37,12 @@ def _slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "scene"
 
 
+def normalize_effect(effect):
+    if isinstance(effect, str):
+        return {effect: True}
+    return effect or {}
+
+
 class SceneRenderer:
     """Renders one scenes.yaml file with a sprites folder and an art YAML file."""
 
@@ -119,18 +125,33 @@ class SceneRenderer:
             return
         img.alpha_composite(self.prop(name))
 
+    def flex_props(self, effect):
+        if isinstance(effect, dict) and effect.get("props"):
+            return list(effect["props"])
+        names = [name for name in ("hand_lit", "hand_lit_curled") if name in self.art.get("props", {})]
+        return names
+
     def render_box(self, data, step, box, stage, x_offsets=None):
         backdrop_name = box.get("backdrop") or step.get("backdrop") or "yard"
         img = self.backdrop(backdrop_name)
         actors = data.get("actors", {})
-        self.apply_effect(actors, box.get("effect"))
-        for entry in stage:
+        effect = normalize_effect(box.get("effect"))
+        self.apply_effect(actors, effect)
+        working_stage = list(stage)
+        if "flex" in effect:
+            prop = effect["flex"].get("prop", "controller") if isinstance(effect.get("flex"), dict) else "controller"
+            working_stage = [entry for entry in working_stage if entry.get("prop") != prop]
+        for entry in working_stage:
             if "who" in entry:
                 self._actor(img, actors, entry, x_offsets)
             elif "prop" in entry:
                 self._prop(img, entry)
             else:
                 raise SceneError("a stage entry needs who or prop")
+        if "flex" in effect:
+            names = self.flex_props(effect.get("flex"))
+            if names:
+                img.alpha_composite(self.prop(names[-1]))
         if box.get("lines") is not None:
             speaker_id = box.get("who")
             if speaker_id is not None and speaker_id not in actors:
