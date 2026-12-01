@@ -84,3 +84,17 @@ Head sha, test tail, one sample command's output, and anything you could not rep
 - Exec(git log)
 - Exec(git add)
 - Exec(git commit)
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-11-30 19:07 · robert-claude-laptop · none → Queued — Owner 2026-11-30: make the prototype tools reusable studio tools and faster. Separate folder from slice 1.
+<!-- queue:end -->
