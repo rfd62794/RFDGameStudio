@@ -72,11 +72,18 @@ Head sha, test tail, one sample command's output, and anything you could not rep
 
 ## Sandbox needs
 
-- Exec(uv run --with pillow==11.3.0 pytest)
-- Exec(uv run --with pillow==11.3.0 python -m scenekit)
+- Exec(uv pip install pillow==11.3.0)
+- Exec(uv run pytest)
+- Exec(uv run python -m scenekit)
 - Exec(git status)
 - Exec(git diff)
 - Exec(git log)
+
+Note for the agent (overseer amendment): the sandbox validator refuses
+`uv run --with ...` grants (they collapse to arbitrary-python access). Run
+`uv pip install pillow==11.3.0` once at the start to put Pillow in the
+worktree venv — this still touches neither `pyproject.toml` nor the lock
+file — then `uv run pytest` / `uv run python -m scenekit` work directly.
 - Exec(git add)
 - Exec(git commit)
 
