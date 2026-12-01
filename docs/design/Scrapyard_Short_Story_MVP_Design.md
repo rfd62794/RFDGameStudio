@@ -53,9 +53,21 @@ One row is one text box. "new" marks a line written for this version; the rest a
 | Ending 7 | Junk Queen | Little walker, who steers you? | The Queen looks at you |
 | Ending 8 | Handler | I do. I have the remote. | |
 | Ending 9 | Junk Queen | I see no one beside you. | |
-| Ending 10 | Handler | Look at your hand. / Where did the remote go? | Your hand, large; the controller dark |
-| Ending 11 | Handler | I can't see it. / I can't see any of me. | |
+| Ending 10 | Handler | Look at your hand. | The controller in your hand flickers |
+| Ending 11 | Handler | Where did the remote go? | It fades away; the hand stays, and it is metal |
+| Ending 12 | (no name) | I can't see it. / I can't see any of me. | Your hand alone; the fingers move |
 | End | | THE END, credits | You and Wobble |
+
+### The reveal (owner's direction, 2026-11-30)
+
+![Held, fading, your hand](scrapyard_mvp/reveal-strip.png)
+
+![Moving reveal](scrapyard_mvp/reveal-mockup.gif)
+
+The controller **literally fades from view** and leaves the robot hand underneath: yours, which you thought was being
+held or guided. Until then every Handler scene shows the controller resting in a hand kept in deep shadow. At the end
+it flickers twice (slowly), dissolves pixel by pixel as the hand lights up, and the Handler's name box goes with it.
+This replaces the twist panel in the storyboard.
 
 ## 4. The look (approved)
 
@@ -90,12 +102,13 @@ three times a second. A press skips any motion.
 
 ![Fight screen](scrapyard_mvp/fight-screen.png)
 
-Turn based, shown like a side-on fighting game: two fighters, one bar each, six small part tags, up to four cards.
+Turn based, shown like a side-on fighting game: two fighters, one bar each, six small part tags, every card in one view.
 
 | Rule | Detail |
 |---|---|
-| One choice a turn | An attack card or Block. No target list |
-| Height | Every attack is HIGH, MID or LOW, shown on the card |
+| One choice a turn | One card. No target list |
+| Cards | Eight small cards in one view, no scrolling: columns High, Mid, Low, then Block and mend. A coloured edge and a word name the height; no bar diagrams. A missing or broken part leaves its card blank, in place |
+| Height | High: Headbutt, Piston Slam. Mid: Rake, Bump. Low: Kick, Dash. Defend: Block, Shore Up |
 | Routing | HIGH strikes the head, then arms; MID the chest; LOW the legs. A height with nothing left routes to MID |
 | Stance | Before you choose, the foe shows the height it guards. A guarded blow lands on an arm for less |
 | Block | Halves the foe's next blow (today's brace) |

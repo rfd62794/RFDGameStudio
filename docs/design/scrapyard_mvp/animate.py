@@ -94,24 +94,25 @@ def pips(d, x, broken, right=False):
             d.line([px + 3, 65, px + 37, 77], fill="#d0453a", width=3)
 
 
-CARDS = (("Jab", "MID"), ("Spring Kick", "LOW"), ("Head Bonk", "HIGH"), ("Block", ""))
+# Columns are heights: HIGH, MID, LOW, then the two that protect you. Eight in one view.
+CARDS = (("Headbutt", "HIGH"), ("Rake", "MID"), ("Kick", "LOW"), ("Block", "GUARD"),
+         ("Piston Slam", "HIGH"), ("Bump", "MID"), ("Dash", "LOW"), ("Shore Up", "MEND"))
+TONE = {"HIGH": "#d0453a", "MID": "#e8a91c", "LOW": "#4f9a4a", "GUARD": "#3a86c8", "MEND": "#3a86c8"}
+MISSING = {"Piston Slam"}  # no right arm yet in the first fight
 
 
 def cards(d, focus):
-    for k, (name, height) in enumerate(CARDS):
-        x = 12 + k * 155
-        on = k == focus
-        d.rectangle([x, 380 - (10 if on else 0), x + 148, 466 - (10 if on else 0)],
-                    fill="#fff0b8" if on else "#f8f4e8", outline="#d0453a" if on else INK, width=6 if on else 4)
-        top = 396 - (10 if on else 0)
-        d.text((x + 74, top + 4), name, font=TAG, fill=INK, anchor="mm")
-        if height:
-            for i, level in enumerate(("HIGH", "MID", "LOW")):
-                d.rectangle([x + 50, top + 20 + i * 13, x + 98, top + 29 + i * 13],
-                            fill="#d0453a" if level == height else "#d8d0c0", outline=INK)
-        else:
-            d.polygon([(x + 56, top + 22), (x + 92, top + 22), (x + 88, top + 46), (x + 74, top + 58),
-                       (x + 60, top + 46)], fill="#4aa8e0", outline=INK)
+    for k, (name, tag) in enumerate(CARDS):
+        x, y = 12 + (k % 4) * 155, 380 + (k // 4) * 48
+        on, gone = k == focus, name in MISSING
+        d.rectangle([x, y, x + 150, y + 43], fill="#4a3a4a" if gone else "#fff0b8" if on else "#f8f4e8",
+                    outline="#d0453a" if on else INK, width=5 if on else 3)
+        if gone:
+            d.text((x + 75, y + 22), "- - -", font=TAG, fill="#8a7a8a", anchor="mm")
+            continue
+        d.rectangle([x + 5, y + 5, x + 13, y + 38], fill=TONE[tag])
+        d.text((x + 81, y + 16), name, font=TAG, fill=INK, anchor="mm")
+        d.text((x + 81, y + 33), tag, font=TINY, fill="#6a5a6a", anchor="mm")
 
 
 def shield(d, cx, cy, big=False):
@@ -222,25 +223,25 @@ def arena(you=100, foe=100, yg=None, fg=None, focus=0, you_x=LEFT, foe_x=RIGHT, 
 
 
 # 4. Choose: the foe guards high, so the cursor moves off it and onto the jab.
-for focus, ms in ((2, 900), (1, 450), (0, 900)):
+for focus, ms in ((0, 900), (4, 350), (5, 350), (1, 900)):
     add(arena(focus=focus), ms)
 
 # 5. Your jab: step in, the arm flies out, flash, shake, bar drains.
 for k in (1, 2, 3):
     add(arena(you_x=LEFT + k * 40, you_kw={"offsets": {"arm_basic": (-14 * k, -4 * k)}}, show_cards=False,
-              note="Jab!"), 60)
-add(arena(you_x=LEFT + 130, you_kw={"offsets": {"arm_basic": (150, -30)}}, show_cards=False, note="Jab!"), 90)
+              note="Rake!"), 60)
+add(arena(you_x=LEFT + 130, you_kw={"offsets": {"arm_basic": (150, -30)}}, show_cards=False, note="Rake!"), 90)
 for k in range(5):
     img = arena(foe=58, fg=100, you_x=LEFT + 120, foe_x=RIGHT + 24 - k * 4,
                 you_kw={"offsets": {"arm_basic": (150 - 35 * k, -30 + 7 * k)}},
-                foe_kw={"flash": .9 if k % 2 == 0 else 0}, show_cards=False, note="Jab!  It lands on the chest.")
+                foe_kw={"flash": .9 if k % 2 == 0 else 0}, show_cards=False, note="Rake!  It lands on the chest.")
     d = ImageDraw.Draw(img)
     burst(d, 430, 210, 56 - k * 8)
     d.text((500, 150 - k * 12), "-42", font=BANNER, fill="#fff0b8", anchor="mm", stroke_width=5, stroke_fill=INK)
     add(img, 80, shake=10 - k * 2 if k < 4 else 0)
 for k in range(6):
     add(arena(foe=58, fg=100 - 7 * (k + 1), you_x=LEFT + 120 - 20 * (k + 1), show_cards=False,
-              note="Jab!  It lands on the chest."), 60)
+              note="Rake!  It lands on the chest."), 60)
 
 # 6. Clank swings; you block.
 add(arena(foe=58, focus=3), 800)
@@ -259,7 +260,7 @@ for k in range(5):
 add(arena(you=92, foe=58, guard=False, show_cards=False, note="You block it!  Only a scratch."), 500)
 
 # 7. The chest breaks and the core shows.
-add(arena(you=92, foe=58, focus=0), 600)
+add(arena(you=92, foe=58, focus=1), 600)
 for k in range(8):
     img = arena(you=92, foe=24, fg=58 - 4 * k, you_x=LEFT + max(0, 120 - 22 * k),
                 you_kw={"offsets": {"arm_basic": (max(0, 150 - 40 * k), -20 if k < 3 else 0)}},
@@ -271,13 +272,13 @@ for k in range(8):
 add(frames[-1].convert("RGBA"), 800)
 
 # 8. Finishing blow and knock out.
-add(arena(you=92, foe=24, focus=0, foe_kw={"grey": ("chest_heavy",)}, foe_broken=("CH",), guard=False,
+add(arena(you=92, foe=24, focus=1, foe_kw={"grey": ("chest_heavy",)}, foe_broken=("CH",), guard=False,
           open_=True, blink=True), 700)
 for k in range(5):
     img = arena(you=92, foe=0, fg=24 - 5 * k, you_x=LEFT + 130 - k * 20, foe_x=RIGHT + k * 14,
                 you_kw={"offsets": {"arm_basic": (150 - 30 * k, -30 + 6 * k)}},
                 foe_kw={"grey": ("chest_heavy",), "flash": 1 - k * .22}, foe_broken=("CH",), guard=False,
-                show_cards=False, note="Jab!")
+                show_cards=False, note="Rake!")
     burst(ImageDraw.Draw(img), 440, 200, 90 - k * 14)
     add(img, 90, shake=14 - k * 3 if k < 4 else 0)
 for k in range(1, 7):
@@ -287,7 +288,7 @@ for k in range(1, 7):
     add(img, 70)
 add(frames[-1].convert("RGBA"), 2200)
 
-still = arena(focus=0)
+still = arena(focus=1)
 still.convert("RGB").save(out / "fight-screen.png", optimize=True)
 
 sample = Image.new("RGB", (640 * 4, 480 * 2))
