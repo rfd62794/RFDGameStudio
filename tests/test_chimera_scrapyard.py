@@ -140,28 +140,32 @@ def _call_watching_mutation(session, fn, *args):
 
 
 def test_game_loads_and_files_exist(session) -> None:
-    for name in ("data.yaml", "ui.yaml", "logic.lua", "systems.yaml", "VERSION"):
+    for name in ("data.yaml", "ui.yaml", "logic.lua", "content.lua", "systems.yaml", "VERSION"):
         assert (GAME_DIR / name).exists()
     assert session.files.data["game"]["id"] == "chimera_scrapyard"
 
 
-def test_parts_match_chimera_wilds_plus_health() -> None:
+def test_scrap_pool_parts_match_chimera_wilds_plus_health() -> None:
     mine = yaml.safe_load((GAME_DIR / "data.yaml").read_text(encoding="utf-8"))
     wilds = yaml.safe_load((WILDS_DIR / "data.yaml").read_text(encoding="utf-8"))
     assert mine["part_slots"] == wilds["part_slots"]
-    assert len(mine["parts"]) == len(wilds["parts"])
-    for a, b in zip(mine["parts"], wilds["parts"]):
+    scrap = [p for p in mine["parts"] if p.get("pool") == "scrap"]
+    assert len(scrap) == len(wilds["parts"])
+    for a, b in zip(scrap, wilds["parts"]):
         assert a["health"] > 0
-        assert {k: v for k, v in a.items() if k != "health"} == b
+        for k, v in b.items():
+            assert a[k] == v
 
 
 def test_logic_part_table_matches_data(session) -> None:
+    scrap_ids = {p["id"] for p in session.files.data["parts"] if p.get("pool") == "scrap"}
     data = {p["id"]: p for p in session.files.data["parts"]}
     state = session.executor.call("new_run", 1)
     seen = set()
     for seed in range(40):
         foe = session.executor.call("generate_foe", {**state, "seed": seed})
         for slot, part in foe["parts"].items():
+            assert part["id"] in scrap_ids
             seen.add(part["id"])
             d = data[part["id"]]
             assert part["slot"] == slot == d["slot"]
@@ -170,7 +174,124 @@ def test_logic_part_table_matches_data(session) -> None:
             assert part["max_health"] == d["health"]
     for part in state["player"]["parts"].values():
         seen.add(part["id"])
-    assert seen == set(data)
+    assert seen == scrap_ids
+
+
+def test_story_run_has_a_full_build_with_the_right_arm_destroyed(c) -> None:
+    state = c("story_run", 9)
+    assert state["phase"] == "idle"
+    assert set(state["player"]["parts"]) == set(SLOTS)
+    arm = state["player"]["parts"]["right_arm"]
+    assert arm["id"] == "arm_pile"
+    assert arm["health"] == 0 and arm["max_health"] == PART_DATA["arm_pile"]["health"]
+    assert arm["is_destroyed"] is True
+    assert state["story"]["right_arm_missing"] is True
+
+
+def test_story_fight_uses_the_fixed_foe_part_lists(c) -> None:
+    state = c("story_run", 9)
+    expected = {
+        "clank": {
+            "head": "head_iron", "chest": "chest_heavy",
+            "left_arm": "arm_grab", "right_arm": "arm_pile",
+            "left_leg": "leg_stomp", "right_leg": "leg_sprint",
+        },
+        "zip": {slot: f"Quicksilver_{slot}" for slot in SLOTS},
+        "queen": {slot: f"Trueflame_{slot}" for slot in SLOTS},
+    }
+    tuning = {
+        "clank": (45, 45, 50),
+        "zip": (65, 60, 65),
+        "queen": (60, 50, 60),
+    }
+    for foe_id, build in expected.items():
+        result = c("story_fight", state, foe_id)
+        fight = result["state"]
+        assert result["events"] == [{"type": "fight_begin", "fight_no": 1, "story_foe": foe_id}]
+        assert fight["phase"] == "fight" and fight["foe"]["story_id"] == foe_id
+        assert {slot: fight["foe"]["parts"][slot]["id"] for slot in SLOTS} == build
+        health_pct, power_pct, core_pct = tuning[foe_id]
+        for slot in SLOTS:
+            part = fight["foe"]["parts"][slot]
+            assert part["health"] == part["max_health"]
+            assert part["max_health"] == max(1, PART_DATA[part["id"]]["health"] * health_pct // 100)
+        core = BATTLE["core_base"] + PART_DATA[build["chest"]]["endurance"]
+        assert fight["foe"]["core"] == fight["foe"]["core_max"] == max(1, core * core_pct // 100)
+        # The foe's own brand set bonus is inside the tuning: the net lift on
+        # the moves it lands is power_pct of their power, not more.
+        assert fight["foe"]["power_bonus_pct"] + fight["foe"]["set_power_pct"] == power_pct - 100
+        arm = fight["player"]["parts"]["right_arm"]
+        assert arm["health"] == 0 and arm["is_destroyed"] is True
+        assert state["phase"] == "idle" and "foe" not in state
+
+
+def test_story_take_part_gives_a_whole_arm_that_later_fights_keep(c) -> None:
+    fight = c("story_fight", c("story_run", 9), "clank")["state"]
+    refused = c("story_take_part", fight, "arm_pile")
+    assert refused["events"][0]["type"] == "invalid"
+    fight["phase"] = "won"
+    taken = c("story_take_part", fight, "arm_pile")
+    state = taken["state"]
+    arm = state["player"]["parts"]["right_arm"]
+    assert taken["events"] == [{"type": "story_part", "slot": "right_arm", "id": "arm_pile"}]
+    assert arm["id"] == "arm_pile"
+    assert arm["health"] == arm["max_health"] and arm["is_destroyed"] is False
+    assert state["story"]["right_arm_missing"] is False
+    assert fight["player"]["parts"]["right_arm"]["health"] == 0
+    assert fight["player"]["parts"]["right_arm"]["is_destroyed"] is True
+    next_fight = c("story_fight", state, "zip")["state"]
+    arm = next_fight["player"]["parts"]["right_arm"]
+    assert arm["id"] == "arm_pile"
+    assert arm["health"] == arm["max_health"] and arm["is_destroyed"] is False
+
+
+def test_a_fixed_foes_hits_land_at_exactly_the_tuned_power(c) -> None:
+    """Real take_turn events: Zip's and Queen's hits are their move's power at
+    exactly the tuned net power_pct — the brand set bonus is inside the tuning,
+    never added on top of it."""
+    move_power = {m["id"]: m["power"] for m in DATA["moves"]}
+    for foe_id, power_pct in (("zip", 60), ("queen", 50)):
+        fight = c("story_fight", c("story_run", 9), foe_id)["state"]
+        set_pct = fight["foe"]["set_power_pct"]
+        assert set_pct > 0  # else the exact check below could not tell the two apart
+        action, target = _greedy(c, fight)
+        armor_bonus = fight["player"].get("armor_bonus") or 0
+        found = False
+        for seed in range(1, 800):
+            if found:
+                break
+            res = c("take_turn", dict(fight, seed=seed), action, target)
+            foe_move = None
+            for e in res["events"]:
+                if e["type"] == "move" and e["side"] == "foe":
+                    foe_move = e["id"]
+                if e["type"] == "part_damage" and e["side"] == "foe":
+                    break  # the foe is hurt now: a broken arm would halve its power
+                if not (e["type"] == "part_damage" and e["side"] == "player" and foe_move
+                        and not e.get("glancing") and e["slot"] != "core" and e["health"] > 0):
+                    continue
+                armor = fight["player"]["parts"][e["slot"]]["endurance"] // 4 + armor_bonus
+                power = max(1, move_power[foe_move] * power_pct // 100)
+                expected = max(1, power - min(power, armor))
+                # the pre-fix reading: the set bonus stacked on the tuning
+                wrong = max(1, move_power[foe_move] * (power_pct + set_pct) // 100)
+                wrong = max(1, wrong - min(wrong, armor))
+                if expected == wrong:
+                    break  # a rounding coincidence: this hit cannot tell the two apart
+                assert e["amount"] == expected
+                assert e["amount"] != wrong
+                found = True
+                break
+        assert found, f"{foe_id} never landed a clean hit that tells the two apart"
+
+
+def test_story_fight_refuses_an_unknown_foe_or_a_fight_in_progress(c) -> None:
+    state = c("story_run", 9)
+    bad = c("story_fight", state, "nobody")
+    assert bad["events"] == [{"type": "invalid", "action": "story_fight", "reason": "unknown story foe"}]
+    fight = c("story_fight", state, "clank")["state"]
+    again = c("story_fight", fight, "clank")
+    assert again["events"] == [{"type": "invalid", "action": "story_fight", "reason": "fight in progress"}]
 
 
 def test_every_part_has_one_or_two_moves_and_ids_are_unique() -> None:
@@ -864,6 +985,9 @@ def test_every_refusal_reason_is_reachable_and_leaves_state_alone(c) -> None:
     lost = dict(fight, phase="lost")
     refused(c("begin_fight", lost), lost, "run is over")
     won = _won_state(c)
+    refused(c("story_fight", idle, "nobody"), idle, "unknown story foe")
+    refused(c("story_take_part", fight, "arm_pile"), fight, "no win to take from")
+    refused(c("story_take_part", won, "nope"), won, "unknown part")
     refused(c("salvage", fight, "left_arm"), fight, "no win to salvage from")
     refused(c("salvage", won, "head"), won, "part destroyed")
     refused(c("salvage", won, "nope"), won, "invalid slot")
@@ -876,6 +1000,12 @@ def test_every_refusal_reason_is_reachable_and_leaves_state_alone(c) -> None:
     refused(c("set_skills", won, ["nope"]), won, "unknown skill")
     refused(c("set_skills", won, ["focus"]), won, "skill locked")
     refused(c("set_skills", won, ["patch", "patch"]), won, "duplicate skill")
+    hard = c("new_run", 5, {"difficulty": "hard"})
+    hard["bag"] = {"items": [_part("chest_heavy")]}
+    refused(c("equip", hard, "chest_heavy"), hard, "over budget")
+    starter_ids = ["head_basic", "chest_basic", "arm_basic", "arm_pile", "leg_basic", "leg_sprint"]
+    assert c("check_build", starter_ids, "nightmare")["reason"] == "unknown difficulty"
+    seen.add("unknown difficulty")
     assert _first_reason(c("list_targets", fight, "nope")) == "unknown action"
     seen.add("unknown action")
     assert c("list_moves", idle, "player")[0]["reason"] == "no fight in progress"

@@ -1,4 +1,4 @@
-# Directive: Studio scene kit, part 1 (art and scenes as data, preview)
+# Directive: Studio scene kit tools (preview, art, install)
 
 **Read first:** `docs/design/Scrapyard_Short_Story_MVP_Design.md` and `docs/design/scrapyard_mvp/` (`scenes.yaml`,
 `storyboard.py`, `animate.py`, `reveal.py`, `export_art.py`, `art/`).
@@ -10,9 +10,6 @@ the studio, as well as work on Tools to make this faster." The four prototype sc
 show, approve. They are one-off files that share code by running each other, hold the story inside Python, and
 render nothing from the scene data the game will read.
 
-Added the same evening: "can the Scenes/BG be converted to Data/YAML for reuse?" Scenes already are
-(`scenes.yaml`); backgrounds and props are still Python code.
-
 ## Scope
 
 A new folder `tools/scenekit/` with its tests and a README. Nothing outside it except one test file and the README
@@ -20,16 +17,10 @@ links. **Do not touch** `hosts/`, `games/`, or the screen scripts: another run i
 
 ## The work
 
-0. **Backgrounds and props as data.** A YAML art file (`tools/scenekit/data/scrapyard_art.yaml`) describes every
-   backdrop and prop in `export_art.py` as ordered layers and shapes (sky bands, stars with a seed, ridges, gears,
-   ground speckles, polygon, ellipse, rectangle, rounded rectangle, line, named reusable groups such as a crate or a
-   crown with a position). The renderer knows only those kinds: a new backdrop or prop needs YAML alone. Order of
-   drawing and random draws must match, so the output equals the approved checksums. A second, new example backdrop
-   written only in YAML proves reuse (not added to the game). Motions (walk in, fall, dissolve) are named data too.
 1. **Package** `tools/scenekit/`: small modules for backdrops, props, figure assembly from a `layout.json`, speech
    box and name tag, fight bars and cards, motions, and GIF writing. Colours in one theme file (YAML). No game names
    in shared modules; Scrapyard's props and backdrops live in a `scrapyard` module or data file.
-2. **Commands** (`uv run python -m scenekit ...`, run with `tools/` on the path; make the
+2. **Commands** (`uv run --with pillow==11.3.0 python -m scenekit ...`, run with `tools/` on the path; make the
    README command exact and tested):
    - `storyboard SCENES --sprites DIR --out DIR`: one PNG per text box and a contact sheet, from `scenes.yaml`.
    - `gif SCENES --scene NAME --sprites DIR --out FILE`: walk-ins, typing, effects, as the design describes.
@@ -39,36 +30,46 @@ links. **Do not touch** `hosts/`, `games/`, or the screen scripts: another run i
      the hosts' `--headless --frames DIR`) into a GIF, so a preview can come from the real game.
 3. **Fast loop in the README**: edit `scenes.yaml`, `storyboard` or `gif` in seconds; then the real host headless
    and `frames`; then package and install.
+4. **Install tool** `tools/scenekit/miyoo_install.ps1`, from this working script, generalised:
+   - parameters `-Package` (the app folder), `-DeviceHost` (default `$env:RFD_MIYOO_HOST`), `-ModulePath` (default
+     `$env:RFD_MIYOO_MODULE`; the Device Deck module `MiyooDevice.psm1`), `-Apply`, `-SavesOut`. No default
+     address, no personal path, and never print the address.
+   - behaviour, in order: fail if the package has no `launch.sh`; `Connect-MiyooShell -DeviceHost $DeviceHost
+     -TelnetPort 23`; refuse if `Test-MiyooAppRunning`; show `df -h /mnt/SDCARD`, the installed file count of
+     `/mnt/SDCARD/App/RFDStudio`, and the save files of `/mnt/SDCARD/Saves/RFDStudio` (that folder may not exist:
+     say "none", do not fail; test with `Invoke-MiyooCommand ... -AllowFailure` and its `.Status`). Without
+     `-Apply` stop here. With it: copy the app, and the saves if present, to
+     `/mnt/SDCARD/rfd-backup/<name>-before-<MMdd-HHmm>` (refuse if it exists), `sync`, compare each copy with
+     `find . -type f -exec md5sum {} + | sort -k2 | md5sum`, throw on a difference, then
+     `Send-MiyooPackage $shell $Package` (it verifies by md5 and removes nothing); `Disconnect-MiyooShell` in
+     `finally`. `Invoke-MiyooCommand $shell $line -TimeoutSec N` returns `{Output, Status}`.
+   - `-SavesOut`: copy each `*.save` to that PC folder through `base64 <file>` and verify its md5.
+   - Never delete anything on the device. The controller tests it on the device; you parse-check only.
 
 ## What NOT to do
 
-- Pillow is the only new dependency, and it goes in the `dev` dependency-group (never in `dependencies`):
-  add `pillow==11.3.0` to the `dev` group in `pyproject.toml` by editing the file; the first
-  plain `uv run` re-locks and syncs implicitly (`uv sync` itself is ungrantable in the sandbox). (Overseer amendment, owner-approved: the original `--with pillow==11.3.0` plan is
-  impossible inside the dispatch sandbox — the validator refuses `uv run --with` as arbitrary-python and
-  `uv pip install` as environment mutation, both deterministically. A pinned dev-group entry is the only
-  compliant path; dev deps never ship in a build.)
+- No new dependency in `pyproject.toml` or the lock file (`--with pillow==11.3.0`, as the art scripts already do).
 - No AI-generated images; shapes and the existing part pictures only.
 - Do not change the approved look, and do not delete the prototype scripts under `docs/design/`.
 - No personal paths, addresses or private names anywhere.
 
 ## Verification
 
-- `uv run pytest tests/test_scenekit.py -q` (the first `uv run` after the pyproject edit re-locks+syncs implicitly): 0 failed, no skips. It covers: every box of
+- `uv run --with pillow==11.3.0 pytest tests/test_scenekit.py -q`: 0 failed, no skips. It covers: every box of
   `scenes.yaml` renders; unknown actor, part or prop is a clear error; export matches the checksums; frames to GIF
   keeps frame order.
 
 ## Rules for this run
 
-- Non-interactive: no installs or reads outside the worktree beyond the dev-group pillow pin above; if a command is
+- Non-interactive: no installs or reads outside the worktree beyond the `--with` package above; if a command is
   refused, stop and write why in the Status row.
 - Commit on the directive branch in small steps. Never commit to main, push, merge or deploy.
 - Create no scratch files outside `.devin-scratch/`.
 
 ## Completion criteria
 
-- [ ] The four commands work and are documented; export from YAML reproduces the approved art byte for byte.
-- [ ] A new backdrop made from YAML alone renders; no address or personal path in the tree.
+- [ ] The four commands work and are documented; export reproduces the approved art byte for byte.
+- [ ] Install script parses; no address or personal path in the tree.
 - [ ] Tests green.
 
 ## Report
@@ -77,16 +78,11 @@ Head sha, test tail, one sample command's output, and anything you could not rep
 
 ## Sandbox needs
 
-- Exec(uv run pytest)
-- Exec(uv run python -m scenekit)
+- Exec(uv run --with pillow==11.3.0 pytest)
+- Exec(uv run --with pillow==11.3.0 python -m scenekit)
 - Exec(git status)
 - Exec(git diff)
 - Exec(git log)
-
-Note for the agent (overseer amendment): do NOT use `uv run --with`, `uv pip install` or `uv sync` — the
-sandbox validator refuses all three (`uv sync` is ungrantable outright). Instead: edit `pyproject.toml` to
-add `pillow==11.3.0` to the `dev` dependency-group, then simply run `uv run pytest` — plain `uv run`
-re-locks and syncs the environment implicitly when pyproject/lock is stale, no separate sync step needed.
 - Exec(git add)
 - Exec(git commit)
 

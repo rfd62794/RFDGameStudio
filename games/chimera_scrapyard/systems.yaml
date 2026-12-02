@@ -3,9 +3,16 @@ engine_systems:
   - combat
   - inventory
 
+lua_files:
+  - content.lua
+  - logic.lua
+  - zones.lua
+  - talks.lua
+  - dialogue.lua
+
 systems:
   - id: run
-    description: "Run setup, foe generation, skill loadout and part management (salvage and equip)"
+    description: "Run setup, foe generation, skill loadout, part management (salvage and equip) and the build budget"
     functions:
       - new_run
       - generate_foe
@@ -13,6 +20,8 @@ systems:
       - set_skills
       - salvage
       - equip
+      - build_cost
+      - check_build
   - id: fight
     description: "Turn-based move combat with part and core health: legal moves, targets, turns and fight end"
     functions:
@@ -22,6 +31,27 @@ systems:
       - take_turn
       - status
       - fight_status
+  - id: zones
+    description: "Ladders (zones of 4, 7 and 10 rungs), enemy variants, shown risk for the current mech, entering a rung and repair between fights"
+    functions:
+      - list_zones
+      - ladder_check
+      - rung_foe
+      - enter_zone
+      - repair
+      - assess_zone
+      - assess_begin
+      - assess_step
+      - assess_fight
+  - id: dialogue
+    description: "Picks whole exchanges from dialogue.yaml most specific first (beat, situation, moment, character, theme), each pool a shuffled bag over the heard ids; gates mid-fight remarks, returns speech pages, remaps speakers who are gone"
+    functions:
+      - dialogue_new
+      - dialogue_who
+      - dialogue_pick
+      - dialogue_remark
+      - dialogue_hint
+      - dialogue_pages
 
 entities:
   creature:

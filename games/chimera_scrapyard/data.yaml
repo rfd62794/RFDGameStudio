@@ -22,6 +22,8 @@ parts:
     power: 5
     speed: 5
     price: 40
+    pool: scrap
+    range: {health: [27, 33], accuracy: [31, 39], endurance: [7, 9], power: [4, 6], speed: [4, 6]}
     description: "A dented but functional head. Gets the job done."
 
   - id: head_tactical
@@ -33,6 +35,9 @@ parts:
     power: 5
     speed: 5
     price: 90
+    cost: 46
+    pool: scrap
+    range: {health: [27, 33], accuracy: [49, 61], endurance: [9, 11], power: [4, 6], speed: [4, 6]}
     description: "Enhanced optics for precision decision-making."
 
   - id: head_iron
@@ -44,6 +49,9 @@ parts:
     power: 5
     speed: 5
     price: 70
+    cost: 13
+    pool: scrap
+    range: {health: [27, 33], accuracy: [27, 33], endurance: [18, 22], power: [4, 6], speed: [4, 6]}
     description: "Reinforced skull. Won't win on brains but won't lose one either."
 
   - id: chest_basic
@@ -55,6 +63,8 @@ parts:
     power: 8
     speed: 5
     price: 45
+    pool: scrap
+    range: {health: [40, 50], accuracy: [4, 6], endurance: [36, 44], power: [7, 9], speed: [4, 6]}
 
   - id: chest_heavy
     name: Blast Shield Torso
@@ -65,6 +75,9 @@ parts:
     power: 12
     speed: 0
     price: 110
+    cost: 20
+    pool: scrap
+    range: {health: [40, 50], accuracy: [4, 6], endurance: [58, 72], power: [10, 14], speed: [0, 0]}
     description: "Absorbs punishment. Slows you down."
 
   - id: chest_light
@@ -76,6 +89,9 @@ parts:
     power: 5
     speed: 8
     price: 75
+    cost: 14
+    pool: scrap
+    range: {health: [40, 50], accuracy: [7, 9], endurance: [27, 33], power: [4, 6], speed: [7, 9]}
     description: "Light. Doesn't absorb much. But you'll run."
 
   - id: arm_basic
@@ -87,6 +103,8 @@ parts:
     power: 30
     speed: 3
     price: 35
+    pool: scrap
+    range: {health: [36, 44], accuracy: [2, 4], endurance: [4, 6], power: [27, 33], speed: [2, 4]}
 
   - id: arm_pile
     name: Pile Driver
@@ -97,6 +115,8 @@ parts:
     power: 50
     speed: 0
     price: 80
+    pool: scrap
+    range: {health: [36, 44], accuracy: [2, 4], endurance: [4, 6], power: [45, 55], speed: [0, 0]}
     description: "One hit. That's all you need."
 
   - id: arm_grab
@@ -108,6 +128,9 @@ parts:
     power: 40
     speed: 3
     price: 70
+    cost: 44
+    pool: scrap
+    range: {health: [36, 44], accuracy: [9, 11], endurance: [4, 6], power: [36, 44], speed: [2, 4]}
 
   - id: leg_basic
     name: Salvage Leg
@@ -118,6 +141,8 @@ parts:
     power: 5
     speed: 30
     price: 35
+    pool: scrap
+    range: {health: [36, 44], accuracy: [2, 4], endurance: [4, 6], power: [4, 6], speed: [27, 33]}
 
   - id: leg_sprint
     name: Sprint Coil
@@ -128,6 +153,8 @@ parts:
     power: 3
     speed: 55
     price: 90
+    pool: scrap
+    range: {health: [36, 44], accuracy: [2, 4], endurance: [4, 6], power: [2, 4], speed: [49, 61]}
     description: "Built for pursuit. Falls apart under pressure."
 
   - id: leg_stomp
@@ -139,6 +166,281 @@ parts:
     power: 12
     speed: 35
     price: 60
+    cost: 18
+    pool: scrap
+    range: {health: [36, 44], accuracy: [2, 4], endurance: [7, 9], power: [10, 14], speed: [31, 39]}
+
+  # ---- wave 1 brands (full bodies, one part per slot) -------------------------
+
+  - id: Trueflame_head
+    name: Cyclops Visor
+    slot: head
+    brand: Trueflame
+    pool: Trueflame
+    material: fire_steel
+    health: 32
+    accuracy: 44
+    endurance: 8
+    power: 8
+    speed: 8
+    price: 150
+    cost: 21
+    description: "A single burning lens. It does not blink."
+
+  - id: Trueflame_chest
+    name: Anvil Core
+    slot: chest
+    brand: Trueflame
+    pool: Trueflame
+    material: fire_steel
+    health: 50
+    accuracy: 6
+    endurance: 72
+    power: 14
+    speed: 2
+    price: 210
+    cost: 19
+    description: "A forge-heart bolted behind scored plate."
+
+  - id: Trueflame_left_arm
+    name: Forge Fist
+    slot: left_arm
+    brand: Trueflame
+    pool: Trueflame
+    material: fire_steel
+    health: 45
+    accuracy: 4
+    endurance: 6
+    power: 62
+    speed: 4
+    price: 230
+    cost: 15
+    description: "Hammer-face knuckle. Sparks where it should be quiet."
+
+  - id: Trueflame_right_arm
+    name: Cyclops Hammer
+    slot: right_arm
+    brand: Trueflame
+    pool: Trueflame
+    material: fire_steel
+    health: 45
+    accuracy: 4
+    endurance: 6
+    power: 64
+    speed: 2
+    price: 250
+    cost: 22
+    description: "One eye, one hammer. Enough."
+
+  - id: Trueflame_left_leg
+    name: Bellows Stride
+    slot: left_leg
+    brand: Trueflame
+    pool: Trueflame
+    material: fire_steel
+    health: 42
+    accuracy: 3
+    endurance: 6
+    power: 8
+    speed: 36
+    price: 170
+    cost: 17
+    description: "Piston legs that breathe like a bellows."
+
+  - id: Trueflame_right_leg
+    name: Anvil Kick
+    slot: right_leg
+    brand: Trueflame
+    pool: Trueflame
+    material: fire_steel
+    health: 42
+    accuracy: 3
+    endurance: 6
+    power: 10
+    speed: 46
+    price: 190
+    cost: 18
+    description: "Drops like a dropped hammer, on purpose."
+
+  - id: Icevault_head
+    name: Rime Helm
+    slot: head
+    brand: Icevault
+    pool: Icevault
+    material: glacier_ice
+    health: 36
+    accuracy: 40
+    endurance: 16
+    power: 4
+    speed: 2
+    price: 140
+    cost: 22
+    description: "Frost-rimed visor. The cold reads the battlefield first."
+
+  - id: Icevault_chest
+    name: Glacier Chest
+    slot: chest
+    brand: Icevault
+    pool: Icevault
+    material: glacier_ice
+    health: 56
+    accuracy: 4
+    endurance: 70
+    power: 6
+    speed: 0
+    price: 240
+    cost: 20
+    description: "A walking glacier ribcage. Nothing gets through cheap."
+
+  - id: Icevault_left_arm
+    name: Frost Maul
+    slot: left_arm
+    brand: Icevault
+    pool: Icevault
+    material: glacier_ice
+    health: 48
+    accuracy: 3
+    endurance: 14
+    power: 36
+    speed: 1
+    price: 210
+    cost: 15
+    description: "A frozen beam on a hinge."
+
+  - id: Icevault_right_arm
+    name: Jotun Fist
+    slot: right_arm
+    brand: Icevault
+    pool: Icevault
+    material: glacier_ice
+    health: 48
+    accuracy: 3
+    endurance: 14
+    power: 46
+    speed: 1
+    price: 230
+    cost: 21
+    description: "Fist of a frost giant, scaled down with regret."
+
+  - id: Icevault_left_leg
+    name: Frost Stride
+    slot: left_leg
+    brand: Icevault
+    pool: Icevault
+    material: glacier_ice
+    health: 46
+    accuracy: 3
+    endurance: 12
+    power: 4
+    speed: 34
+    price: 160
+    cost: 15
+    description: "Slow, certain, and very cold."
+
+  - id: Icevault_right_leg
+    name: Rime Tread
+    slot: right_leg
+    brand: Icevault
+    pool: Icevault
+    material: glacier_ice
+    health: 46
+    accuracy: 3
+    endurance: 12
+    power: 6
+    speed: 40
+    price: 170
+    cost: 17
+    description: "Each step leaves a white mark that stays."
+
+  - id: Quicksilver_head
+    name: Herald Crest
+    slot: head
+    brand: Quicksilver
+    pool: Quicksilver
+    material: mercury
+    health: 30
+    accuracy: 42
+    endurance: 6
+    power: 4
+    speed: 10
+    price: 160
+    cost: 20
+    description: "A crest that arrives before the message does."
+
+  - id: Quicksilver_chest
+    name: Swift Harness
+    slot: chest
+    brand: Quicksilver
+    pool: Quicksilver
+    material: mercury
+    health: 40
+    accuracy: 8
+    endurance: 36
+    power: 6
+    speed: 18
+    price: 180
+    cost: 18
+    description: "Harness, not armour. It expects to be elsewhere."
+
+  - id: Quicksilver_left_arm
+    name: Swift Talon
+    slot: left_arm
+    brand: Quicksilver
+    pool: Quicksilver
+    material: mercury
+    health: 36
+    accuracy: 6
+    endurance: 5
+    power: 40
+    speed: 12
+    price: 200
+    cost: 20
+    description: "Three cuts where you expected one."
+
+  - id: Quicksilver_right_arm
+    name: Courier's Arm
+    slot: right_arm
+    brand: Quicksilver
+    pool: Quicksilver
+    material: mercury
+    health: 36
+    accuracy: 6
+    endurance: 5
+    power: 44
+    speed: 12
+    price: 220
+    cost: 26
+    description: "Signed for, delivered, gone."
+
+  - id: Quicksilver_left_leg
+    name: Winged Heel
+    slot: left_leg
+    brand: Quicksilver
+    pool: Quicksilver
+    material: mercury
+    health: 36
+    accuracy: 4
+    endurance: 5
+    power: 6
+    speed: 36
+    price: 190
+    cost: 17
+    description: "A heel with somewhere to be."
+
+  - id: Quicksilver_right_leg
+    name: Quicksilver Coil
+    slot: right_leg
+    brand: Quicksilver
+    pool: Quicksilver
+    material: mercury
+    health: 36
+    accuracy: 4
+    endurance: 5
+    power: 8
+    speed: 40
+    price: 200
+    cost: 16
+    description: "Coiled mercury. It does not stay wound for long."
 
 battle:
   turn_limit: 60
@@ -170,9 +472,161 @@ moves:
   - {id: shore_up, part: chest_basic, name: Shore Up, kind: utility, power: 0, accuracy: 0, uses: 2, priority: 0, effect: {name: repair, value: 12}}
   - {id: bulwark, part: chest_heavy, name: Bulwark, kind: guard, power: 0, accuracy: 0, uses: 3, priority: 2, effect: {name: brace, value: 65}}
   - {id: evade, part: chest_light, name: Evade, kind: guard, power: 0, accuracy: 0, uses: 3, priority: 1, effect: {name: evade, value: 30}}
+  - {id: cyclops_glare, part: Trueflame_head, name: Cyclops Glare, kind: utility, power: 0, accuracy: 0, uses: 3, priority: 0, effect: {name: lock, value: 40}}
+  - {id: anvil_brace, part: Trueflame_chest, name: Anvil Brace, kind: guard, power: 0, accuracy: 0, uses: 3, priority: 2, effect: {name: brace, value: 60}}
+  - {id: forge_slam, part: Trueflame_left_arm, name: Forge Slam, kind: strike, power: 46, accuracy: 14, uses: 8, priority: 0, effect: {name: stagger, value: 35}}
+  - {id: cyclops_crush, part: Trueflame_right_arm, name: Cyclops Crush, kind: strike, power: 62, accuracy: 5, uses: 3, priority: 0, effect: {name: core_pass, value: 15}}
+  - {id: cinder_jab, part: Trueflame_right_arm, name: Cinder Jab, kind: strike, power: 34, accuracy: 22, uses: 8, priority: 0}
+  - {id: bellows_dash, part: Trueflame_left_leg, name: Bellows Dash, kind: strike, power: 22, accuracy: 25, uses: 8, priority: 1}
+  - {id: anvil_kick, part: Trueflame_right_leg, name: Anvil Kick, kind: strike, power: 32, accuracy: 20, uses: 8, priority: 0, effect: {name: stagger, value: 25}}
+  - {id: hoarfrost_glare, part: Icevault_head, name: Hoarfrost Glare, kind: utility, power: 0, accuracy: 0, uses: 3, priority: 0, effect: {name: lock, value: 35}}
+  - {id: glacier_shell, part: Icevault_chest, name: Glacier Shell, kind: guard, power: 0, accuracy: 0, uses: 3, priority: 2, effect: {name: brace, value: 70}}
+  - {id: glacier_smash, part: Icevault_left_arm, name: Glacier Smash, kind: strike, power: 52, accuracy: 20, uses: 8, priority: 0, effect: {name: core_pass, value: 10}}
+  - {id: jotun_slam, part: Icevault_right_arm, name: Jotun Slam, kind: strike, power: 60, accuracy: 14, uses: 5, priority: 0, effect: {name: stagger, value: 30}}
+  - {id: ice_grip, part: Icevault_right_arm, name: Ice Grip, kind: strike, power: 14, accuracy: 30, uses: 5, priority: 0, effect: {name: hold, value: 1}}
+  - {id: frost_slide, part: Icevault_left_leg, name: Frost Slide, kind: strike, power: 20, accuracy: 25, uses: 10, priority: 1}
+  - {id: rime_stamp, part: Icevault_right_leg, name: Rime Stamp, kind: strike, power: 28, accuracy: 25, uses: 8, priority: 0, effect: {name: stagger, value: 30}}
+  - {id: herald_glint, part: Quicksilver_head, name: Herald Glint, kind: utility, power: 0, accuracy: 0, uses: 3, priority: 0, effect: {name: lock, value: 35}}
+  - {id: slipstream, part: Quicksilver_chest, name: Slipstream, kind: guard, power: 0, accuracy: 0, uses: 3, priority: 1, effect: {name: evade, value: 35}}
+  - {id: talon_flick, part: Quicksilver_left_arm, name: Talon Flick, kind: strike, power: 42, accuracy: 28, uses: 10, priority: 0}
+  - {id: swift_jab, part: Quicksilver_right_arm, name: Swift Jab, kind: strike, power: 28, accuracy: 20, uses: 8, priority: 0}
+  - {id: silver_hook, part: Quicksilver_right_arm, name: Silver Hook, kind: strike, power: 34, accuracy: 15, uses: 4, priority: 0, effect: {name: stagger, value: 20}}
+  - {id: winged_heel, part: Quicksilver_left_leg, name: Winged Heel, kind: strike, power: 26, accuracy: 24, uses: 10, priority: 1}
+  - {id: quicksilver_lash, part: Quicksilver_right_leg, name: Quicksilver Lash, kind: strike, power: 22, accuracy: 26, uses: 8, priority: 1}
 
 skills:
   - {id: patch, name: Patch, kind: repair, uses: 2, cost: 0, value: 15, unlock_wins: 0}
   - {id: overclock, name: Overclock, kind: overclock, uses: 2, cost: 6, value: 160, unlock_wins: 0}
   - {id: reboot, name: Reboot, kind: restore, uses: 1, cost: 0, value: 12, unlock_wins: 1}
   - {id: focus, name: Focus, kind: buff, uses: 2, cost: 0, value: 40, unlock_wins: 3}
+
+themes:
+  Trueflame: Greek forge
+  Icevault: Norse frost giants
+  Quicksilver: Mercury
+  Prismworks: Horus
+  Mirefaith: Hydra
+  Tidalcapital: Tiamat
+
+set_bonuses:
+  cap: 15
+  brands:
+    Trueflame:
+      - {parts: 2, power_pct: 5, text: "Two Trueflame parts: the forge sings, attacks hit 5% harder."}
+      - {parts: 4, power_pct: 10, text: "Four Trueflame parts: the forge roars, attacks hit 10% harder."}
+      - {parts: 6, power_pct: 15, text: "A full Trueflame body: the forge becomes the fight, attacks hit 15% harder."}
+    Icevault:
+      - {parts: 2, power_pct: 5, text: "Two Icevault parts: the cold sets in, attacks hit 5% harder."}
+      - {parts: 4, power_pct: 10, text: "Four Icevault parts: the glacier stirs, attacks hit 10% harder."}
+      - {parts: 6, power_pct: 15, text: "A full Icevault body: the vault endures, attacks hit 15% harder."}
+    Quicksilver:
+      - {parts: 2, power_pct: 5, text: "Two Quicksilver parts: the message lands, attacks hit 5% harder."}
+      - {parts: 4, power_pct: 10, text: "Four Quicksilver parts: the courier strikes, attacks hit 10% harder."}
+      - {parts: 6, power_pct: 15, text: "A full Quicksilver body: nothing arrives late, attacks hit 15% harder."}
+
+build_budget:
+  formula: "cost = base + round(half-up)(health*weights.health + accuracy*weights.accuracy + endurance*weights.endurance + power*weights.power + speed*weights.speed); a part's own cost field overrides the formula"
+  base: 0
+  caps:
+    easy: 120
+    normal: 100
+    hard: 85
+  weights:
+    health: 0.12
+    accuracy: 0.15
+    endurance: 0.18
+    power: 0.22
+    speed: 0.13
+
+# ---- ladders: zones, zone types and enemy variants (demo 5) ---------------------
+# A zone is a ladder: `rungs` fights climbed from rung 1 to a final foe on the top rung.
+# Foe strength rises rung to rung: scale.start percent on rung 1 to scale.top percent on the
+# top rung (linear, whole percent), applied to part health and attack power. The top rung is
+# a full body of final.brand in final.variant; every lower rung draws each slot from `pools`
+# (weighted: the scrap pool or a brand's parts) and a variant from `variants` (weights).
+zone_types:
+  salvage_yard:
+    name: Salvage Yard
+    description: "Loose scrap and the odd brand part. Short climbs."
+  brand_territory:
+    name: Brand Territory
+    description: "One maker's ground. Its parts mixed in with the scrap."
+  stronghold:
+    name: Stronghold
+    description: "A maker's last stand. Long climbs, tough foes."
+
+# Variants change the foe: health_pct scales every part's health (a salvaged part keeps it);
+# accuracy_bonus and armor_bonus are points added to the whole foe; power_pct scales its attacks;
+# core_pct scales its core. Variants use no skills.
+variants:
+  rusted:
+    name: Rusted
+    health_pct: 80
+    accuracy_bonus: -5
+    armor_bonus: -1
+    power_pct: 90
+    core_pct: 90
+  standard:
+    name: Standard
+    health_pct: 100
+    accuracy_bonus: 0
+    armor_bonus: 0
+    power_pct: 100
+    core_pct: 100
+  plated:
+    name: Plated
+    health_pct: 125
+    accuracy_bonus: -3
+    armor_bonus: 3
+    power_pct: 100
+    core_pct: 110
+  overclocked:
+    name: Overclocked
+    health_pct: 90
+    accuracy_bonus: 5
+    armor_bonus: 0
+    power_pct: 125
+    core_pct: 90
+
+zone_rules:
+  assess_fights: 200
+  # labels by win percent, best first
+  labels:
+    - {label: Low, min_win: 75}
+    - {label: Moderate, min_win: 55}
+    - {label: High, min_win: 35}
+    - {label: Deadly, min_win: 0}
+  # repair between fights: one bagged part restores this percent of the repaired part's max health
+  repair_pct: 50
+
+zones:
+  - id: rust_yard
+    name: Rust Yard
+    type: salvage_yard
+    theme: Mercury
+    description: "A scrap heap guarded by couriers. Four rungs."
+    rungs: 4
+    scale: {start: 40, top: 56}
+    pools: [{pool: scrap, weight: 6}, {pool: Quicksilver, weight: 2}]
+    variants: {rusted: 5, standard: 4, plated: 1, overclocked: 1}
+    final: {brand: Quicksilver, variant: standard}
+  - id: cold_storage
+    name: Cold Storage
+    type: brand_territory
+    theme: Norse frost giants
+    description: "A frozen warehouse of giants. Seven rungs."
+    rungs: 7
+    scale: {start: 50, top: 68}
+    pools: [{pool: scrap, weight: 4}, {pool: Icevault, weight: 4}]
+    variants: {rusted: 2, standard: 4, plated: 3, overclocked: 1}
+    final: {brand: Icevault, variant: standard}
+  - id: slag_row
+    name: Slag Row
+    type: stronghold
+    theme: Greek forge
+    description: "The forge row, up to the Cyclops. Ten rungs."
+    rungs: 10
+    scale: {start: 60, top: 100}
+    pools: [{pool: scrap, weight: 2}, {pool: Trueflame, weight: 6}]
+    variants: {rusted: 1, standard: 3, plated: 3, overclocked: 3}
+    final: {brand: Trueflame, variant: overclocked}

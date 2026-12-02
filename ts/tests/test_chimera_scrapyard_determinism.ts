@@ -24,7 +24,11 @@ const SLOTS = ['head', 'chest', 'left_arm', 'right_arm', 'left_leg', 'right_leg'
 type Row = Record<string, any>;
 
 function makeCaller() {
-  const ex = new LuaExecutor(read('games/chimera_scrapyard/logic.lua'), 1, engineSource());
+  const source =
+    read('games/chimera_scrapyard/content.lua') +
+    '\n' +
+    read('games/chimera_scrapyard/logic.lua');
+  const ex = new LuaExecutor(source, 1, engineSource());
   return (fn: string, ...args: unknown[]) => ex.call(fn, ...args)[0] as any;
 }
 
