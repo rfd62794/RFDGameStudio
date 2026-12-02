@@ -413,8 +413,14 @@ fn press(session: &Session, intents: &[&str]) {
 fn message(session: &Session) -> String {
     let view = session.view().expect("view");
     let battle = view.battle.expect("battle");
-    // A speaker's words are told in the panel, under their name.
-    match (battle.speaker, battle.panel) {
+    // A speaker's words are told in the panel, under their name; in the events
+    // queue every readable line is under the Press A count there instead.
+    match (&battle.speaker, &battle.panel) {
+        (_, crate::battle_view::Panel::Lines { lines, .. })
+            if lines.first().is_some_and(|line| line.starts_with("Press A  (")) && lines.len() > 1 =>
+        {
+            lines[1].clone()
+        }
         (Some(_), crate::battle_view::Panel::Lines { lines, .. }) => lines[0].clone(),
         _ => battle.message,
     }

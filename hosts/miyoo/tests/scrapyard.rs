@@ -142,7 +142,7 @@ fn new_game_plays_the_story_into_the_first_fixed_fight() {
 #[test]
 fn a_fight_opens_on_the_menu_with_both_sides() {
     let view = run("");
-    for line in ["YOU", "Wobble 1/4", "What will you do?", "*Fight", " Skill", " Look"] {
+    for line in ["YOU", "Wobble 1/4", "What will you do?", "*Fight", " Skill", " Look", " Quit"] {
         assert!(has(&view, line), "{line}: {view:?}");
     }
     assert_eq!(view.iter().filter(|l| l.starts_with("CORE ")).count(), 2);
@@ -232,7 +232,7 @@ fn skills_have_their_own_list_that_skips_to_one_that_can_be_used() {
 
 #[test]
 fn inspect_shows_one_side_and_l_and_r_change_which() {
-    let mine = run("focus_left,confirm");
+    let mine = run("focus_right,focus_right,confirm");
     assert_eq!(mine[0], "YOU", "{mine:?}");
     assert!(mine.iter().any(|l| l.ends_with(" 30/30")), "{mine:?}");
     assert_eq!(run("select")[0], "YOU");
