@@ -46,8 +46,21 @@ fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
+/// A file's SHA-256. A `.json` file is hashed with CRLF read as LF, so a
+/// Windows checkout (autocrlf) and a Linux one approve the same bytes. Pictures
+/// are hashed as they are.
 fn sha256_file(path: &Path) -> String {
-    hex(&Sha256::digest(fs::read(path).expect("file reads")))
+    let bytes = fs::read(path).expect("file reads");
+    if path.extension().is_some_and(|e| e == "json") {
+        let mut text = Vec::with_capacity(bytes.len());
+        for (i, &byte) in bytes.iter().enumerate() {
+            if !(byte == b'\r' && bytes.get(i + 1) == Some(&b'\n')) {
+                text.push(byte);
+            }
+        }
+        return hex(&Sha256::digest(text));
+    }
+    hex(&Sha256::digest(bytes))
 }
 
 /// Everything that decides what the legacy paper-doll screen shows: the
