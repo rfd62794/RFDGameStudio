@@ -1,7 +1,9 @@
 # From the title with a saved run: the menu, New game asking before it, the
 # story's first pictures and its skip, home and Continue back into the story,
-# Clank's fixed fight pressing A, skills and both robots looked at, then quit
+# Clank's opening words and comparison card (Inspect from the card, then back),
+# the fight menu, a move page above the first, a target, the turns told with a
+# blow from each side and a miss, skills and both robots looked at, then quit
 # through the pause menu. The step-NN.png files beside this one are its frames.
 # Rewrite them with: scripts/build.ps1 -UpdateGolden
 seed 151
-script confirm,focus_up,confirm,focus_right,confirm,confirm,start,home,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,cancel,focus_right,confirm,cancel,select,tab_next,open_menu,focus_down,focus_down,confirm
+script confirm,focus_up,confirm,focus_right,confirm,confirm,start,home,confirm,confirm,confirm,confirm,confirm,focus_right,confirm,tab_next,cancel,focus_left,confirm,confirm,focus_up,focus_up,focus_down,focus_down,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,confirm,cancel,focus_right,confirm,cancel,select,tab_next,open_menu,focus_down,focus_down,confirm
