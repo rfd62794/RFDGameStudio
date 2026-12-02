@@ -1,7 +1,10 @@
 """Checks for shared/site-kit: tokens exist, themes match, contrast meets WCAG AA (including nested
 theme/door scopes, resolved by a small cascade model), doors.html carries the four-doors landmarks,
 and the CSS makes no network requests."""
+import json
 import re
+import shutil
+import subprocess
 from itertools import product
 from pathlib import Path
 
@@ -23,7 +26,7 @@ def strip_comments(css):
 
 
 def decls(block):
-    return dict((k, v.strip()) for k, v in re.findall(r"(--rfd-[\w-]+)\s*:\s*([^;]+);", block))
+    return dict((k, v.strip()) for k, v in re.findall(r"(--rfd-[\w-]+|color-scheme)\s*:\s*([^;]+);", block))
 
 
 def block_after(css, header):
@@ -67,8 +70,8 @@ RULES = parse_rules(TOK)
 
 
 def sel_matches(sel, attrs, is_root):
-    """Compound selectors only: :root, [a="v"], :not([a="v"])."""
-    parts = re.findall(r':root|:not\(\[[\w-]+="[\w-]+"\]\)|\[[\w-]+="[\w-]+"\]', sel)
+    """Compound selectors only: :root, [a], [a="v"], :not([a="v"])."""
+    parts = re.findall(r':root|:not\(\[[\w-]+="[\w-]+"\]\)|\[[\w-]+="[\w-]+"\]|\[[\w-]+\]', sel)
     assert "".join(parts) == sel.strip(), f"selector not modelled: {sel}"
     for p in parts:
         if p == ":root":
@@ -76,14 +79,19 @@ def sel_matches(sel, attrs, is_root):
                 return False
             continue
         neg = p.startswith(":not(")
-        a, v = re.search(r'\[([\w-]+)="([\w-]+)"\]', p).groups()
+        m = re.search(r'\[([\w-]+)="([\w-]+)"\]', p)
+        if not m:  # bare [attr]
+            if (re.search(r"\[([\w-]+)\]", p).group(1) in attrs) == neg:
+                return False
+            continue
+        a, v = m.groups()
         if (attrs.get(a) == v) == neg:
             return False
     return True
 
 
 def specificity(sel):
-    return len(re.findall(r':root|\[[\w-]+="[\w-]+"\]', sel))
+    return len(re.findall(r':root|\[[\w-]+(?:="[\w-]+")?\]', sel))
 
 
 def computed(chain, os_light=False):
@@ -112,6 +120,15 @@ def computed(chain, os_light=False):
             out[name] = resolve(name)
         inherited = out
     return inherited
+
+
+def used(v, name):
+    """Value of a role as USED on the innermost element: light-dark() picks by its color-scheme."""
+    val = v[name]
+    m = re.fullmatch(r"light-dark\(([^,]+),\s*([^)]+)\)", val)
+    if not m:
+        return val
+    return (m.group(1) if v["color-scheme"] == "light" else m.group(2)).strip()
 
 
 def theme_vars(theme):
@@ -154,7 +171,7 @@ def test_theme_blocks_agree():
 
 def test_required_roles_and_scales_exist():
     roles = {"bg", "surface", "surface-2", "text", "text-dim", "border", "border-strong",
-             "danger", "ok", "warn", "accent", "link", "focus", "accent-ink"}
+             "danger", "ok", "warn", "accent-ink"}
     assert {r for r in roles if f"--rfd-{r}" not in DARK} == set()
     all_vars = decls(TOK)
     for i in range(1, 9):
@@ -167,6 +184,11 @@ def test_required_roles_and_scales_exist():
     assert {"--rfd-font-body", "--rfd-font-display", "--rfd-font-mono"} <= set(all_vars)
     for d in DOORS:
         assert set(DOOR_ACCENTS[d]) == {"dark", "light"}
+    derived = decls(block_after(TOK, ":root,\n[data-door] {"))
+    assert derived["--rfd-accent"] == "light-dark(var(--rfd-accent-light), var(--rfd-accent-dark))"
+    assert derived["--rfd-link"] == derived["--rfd-focus"] == "var(--rfd-accent)"
+    for theme_block in (DARK, LIGHT, LIGHT_MEDIA):
+        assert "--rfd-accent" not in theme_block, "accent must not be resolved in a theme scope"
 
 
 def test_every_referenced_token_is_defined():
@@ -186,13 +208,27 @@ def test_every_referenced_token_is_defined():
 # --- contrast, on the RESOLVED cascade (same element and nested scopes) ---
 
 def scopes():
-    """(label, chain, os_light, expected_theme, door)"""
+    """(label, chain, os_light, effective_theme, door_of_innermost_door)"""
+    th_attr = lambda t: {"data-theme": t}
     for door, theme in product(DOORS, THEME_NAMES):
         yield (f"same-element {door}/{theme}", [{"data-door": door, "data-theme": theme}], False, theme, door)
-        yield (f"nested {door}/{theme}", [{"data-door": door}, {"data-theme": theme}], False, theme, door)
-        yield (f"nested-under-os-light {door}/{theme}", [{"data-door": door}, {"data-theme": theme}], True, theme, door)
+        for os_light in (False, True):
+            tag = "os-light" if os_light else "os-dark"
+            yield (f"door-outer theme-inner {door}/{theme}/{tag}", [{"data-door": door}, th_attr(theme)], os_light, theme, door)
+            yield (f"theme-outer door-inner {door}/{theme}/{tag}", [th_attr(theme), {"data-door": door}], os_light, theme, door)
+            yield (f"bare-root theme door-inside {door}/{theme}/{tag}", [{}, th_attr(theme), {"data-door": door}], os_light, theme, door)
+        other = "light" if theme == "dark" else "dark"
+        yield (f"theme under theme, door innermost {door}/{theme}", [th_attr(other), th_attr(theme), {"data-door": door}], False, theme, door)
+    for d1, d2, theme in product(DOORS, DOORS, THEME_NAMES):
+        if d1 != d2:
+            yield (f"door {d1} theme-same-element, door {d2} inside /{theme}",
+                   [{"data-door": d1, "data-theme": theme}, {"data-door": d2}], False, theme, d2)
+            yield (f"door {d1} outer, theme, door {d2} inside /{theme}",
+                   [{"data-door": d1}, th_attr(theme), {"data-door": d2}], False, theme, d2)
     for door, light in product(DOORS, [False, True]):
         yield (f"os-only {door}/{'light' if light else 'dark'}", [{"data-door": door}], light,
+               "light" if light else "dark", door)
+        yield (f"os-only door-inside {door}/{'light' if light else 'dark'}", [{}, {"data-door": door}], light,
                "light" if light else "dark", door)
 
 
@@ -202,20 +238,28 @@ SCOPES = list(scopes())
 @pytest.mark.parametrize("label,chain,os_light,theme,door", SCOPES, ids=[s[0] for s in SCOPES])
 def test_resolved_accent_matches_theme_and_passes_aa(label, chain, os_light, theme, door):
     v = computed(chain, os_light)
+    assert v["color-scheme"] == theme, label
     expected = DOOR_ACCENTS[door][theme]
-    assert v["--rfd-accent"].lower() == expected.lower(), label
-    assert v["--rfd-link"] == v["--rfd-accent"] == v["--rfd-focus"]
+    accent = used(v, "--rfd-accent")
+    assert accent.lower() == expected.lower(), label
+    assert used(v, "--rfd-link") == accent == used(v, "--rfd-focus")
     for s in SURFACES:
-        assert ratio(v["--rfd-accent"], v[s]) >= 4.5, (label, s)
-    assert ratio(v["--rfd-accent-ink"], v["--rfd-accent"]) >= 4.5, label
+        assert ratio(accent, v[s]) >= 4.5, (label, s)
+    assert ratio(v["--rfd-accent-ink"], accent) >= 4.5, label
     assert ratio(v["--rfd-text"], v["--rfd-bg"]) >= 4.5
 
 
-def test_nested_light_under_dark_door_is_the_blocker_case():
-    v = computed([{"data-door": "blog"}, {"data-theme": "light"}], os_light=False)
-    assert v["--rfd-accent"].lower() == "#0369a1"
-    assert v["--rfd-bg"].lower() == "#ffffff"
-    assert ratio(v["--rfd-accent-ink"], v["--rfd-accent"]) >= 4.5
+def test_reviewer_cascade_cases():
+    # door-only inside a dark theme scope gets ITS accent, not the page's (C5)
+    v = computed([{"data-theme": "dark"}, {"data-door": "arcade"}])
+    assert used(v, "--rfd-accent").lower() == "#c4b5fd"
+    # door-only inside a light scope, and inside a different light door
+    assert used(computed([{"data-theme": "light"}, {"data-door": "arcade"}]), "--rfd-accent").lower() == "#6d28d9"
+    v = computed([{"data-door": "blog", "data-theme": "light"}, {"data-door": "arcade"}])
+    assert used(v, "--rfd-accent").lower() == "#6d28d9"
+    # theme-only inside a dark door
+    v = computed([{"data-door": "blog"}, {"data-theme": "light"}])
+    assert used(v, "--rfd-accent").lower() == "#0369a1" and v["--rfd-bg"].lower() == "#ffffff"
 
 
 @pytest.mark.parametrize("theme,role,surface", list(product(
@@ -265,14 +309,62 @@ def test_exactly_one_current_door_and_you_are_here():
 def test_contact_and_toggle_markup():
     assert re.search(r'<a class="rfd-btn rfd-btn--primary" href="[^"]*/contact/?">Contact</a>', DOORS_HTML)
     m = re.search(r"<button[^>]*rfd-theme-toggle[^>]*>", DOORS_HTML)
-    assert m and 'aria-label="Theme"' in m.group(0) and 'aria-pressed="false"' in m.group(0)
+    assert m and 'aria-label="Dark mode"' in m.group(0) and 'aria-pressed="false"' in m.group(0)
+    assert re.search(r"rfd-theme-toggle[^>]*>Dark mode</button>", DOORS_HTML)
     assert "hidden" in m.group(0)
 
 
-def test_toggle_script_keeps_label_fixed_and_follows_os():
-    js = read("theme-toggle.js")
-    assert "textContent" not in js and "aria-label" not in js
-    assert "aria-pressed" in js and "addEventListener(\"change\"" in js
+HARNESS = r"""
+const fs = require('fs');
+const src = fs.readFileSync(process.argv[1], 'utf8');
+function run(opts) {
+  const attrs = Object.assign({}, opts.attrs || {});
+  const store = opts.storageBroken ? null : Object.assign({}, opts.stored || {});
+  let listener = null, osLight = !!opts.osLight;
+  const btn = { hidden: true, attrs: {}, handlers: {},
+    setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k] === undefined ? null : this.attrs[k]; },
+    addEventListener(t, f) { this.handlers[t] = f; } };
+  const root = { setAttribute(k, v) { attrs[k] = v; }, getAttribute(k) { return k in attrs ? attrs[k] : null; },
+    removeAttribute(k) { delete attrs[k]; } };
+  const mq = { get matches() { return osLight; }, addEventListener(t, f) { listener = f; } };
+  const ctx = { document: { querySelector: () => btn, documentElement: root },
+    window: { matchMedia: () => mq },
+    localStorage: store ? { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; } }
+                        : { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } } };
+  new Function('document', 'window', 'localStorage', src)(ctx.document, ctx.window, ctx.localStorage);
+  return { attrs, btn, store, os(l) { osLight = l; listener && listener(); }, click() { btn.handlers.click(); } };
+}
+const out = {};
+let r = run({});
+out.start = { hidden: r.btn.hidden, pressed: r.btn.attrs['aria-pressed'], theme: r.attrs['data-theme'] || null };
+r.click(); out.afterClick = { pressed: r.btn.attrs['aria-pressed'], theme: r.attrs['data-theme'], stored: r.store['rfd-theme'] };
+r = run({ attrs: { 'data-theme': 'light' } }); r.os(false);
+out.authorKept = { theme: r.attrs['data-theme'] };
+r = run({ storageBroken: true }); r.click(); r.os(false);
+out.scriptSetRemoved = { theme: r.attrs['data-theme'] || null };
+r = run({}); r.os(true);
+out.osFollowed = { pressed: r.btn.attrs['aria-pressed'], theme: r.attrs['data-theme'] || null };
+r = run({ stored: { 'rfd-theme': 'dark' }, osLight: true }); r.os(true);
+out.storedWins = { theme: r.attrs['data-theme'], pressed: r.btn.attrs['aria-pressed'] };
+out.noRename = !/aria-label|textContent/.test(src);
+console.log(JSON.stringify(out));
+"""
+
+
+def test_toggle_script_behaviour():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not available")
+    res = subprocess.run([node, "-e", HARNESS, str(KIT / "theme-toggle.js")], capture_output=True, text=True, timeout=30)
+    assert res.returncode == 0, res.stderr
+    o = json.loads(res.stdout)
+    assert o["start"] == {"hidden": False, "pressed": "true", "theme": None}  # OS dark, nothing set
+    assert o["afterClick"] == {"pressed": "false", "theme": "light", "stored": "light"}
+    assert o["authorKept"]["theme"] == "light"  # an author-set data-theme is never removed
+    assert o["scriptSetRemoved"]["theme"] is None  # only a script-set one follows the OS again
+    assert o["osFollowed"] == {"pressed": "false", "theme": None}
+    assert o["storedWins"] == {"theme": "dark", "pressed": "true"}
+    assert o["noRename"]
 
 
 def test_focus_styles_present_and_never_removed():

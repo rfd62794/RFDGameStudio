@@ -8,7 +8,7 @@ HTML that Hugo, WordPress and a Node server all consume, so it sits in a separat
 `shared/` folder, still inside this repo (no new repository, per the owner rule). If a later ADR wants it
 under `kit/`, moving the folder is one rename plus the paths below.
 
-Version: `1.0.1` (header comment of each file). This is a public repo (MIT). Names of private repos below (hub, ElderIchor) are context for the reader only; nothing from them is copied here except values the owner already publishes on the live sites.
+Version: `1.0.2` (header comment of each file). This is a public repo (MIT). Names of private repos below (hub, ElderIchor) are context for the reader only; nothing from them is copied here except values the owner already publishes on the live sites.
 
 ## Files
 
@@ -17,14 +17,14 @@ Version: `1.0.1` (header comment of each file). This is a public repo (MIT). Nam
 | `tokens.css` | Colour roles for dark (default) and light, 4 door accents, spacing, type, radii, elevations, motion |
 | `fonts.css` | OPTIONAL. `@font-face` for Inter, Sora, JetBrains Mono. Binaries are referenced, not committed (`fonts/README.md`). The `--rfd-font-*` stacks live in `tokens.css`, so a door that serves no font files skips this file |
 | `doors.css` / `doors.html` | Base, header, the four-doors switcher, footer strip, buttons, cards; page skeleton snippet |
-| `theme-toggle.js` | Optional. Reveals the toggle button and stores the choice. Without it the theme follows the system |
+| `theme-toggle.js` | Optional. Reveals the toggle button ("Dark mode", `aria-pressed` true while dark is active) and stores the choice; follows OS changes until a choice is stored; never removes a `data-theme` the page author set. Without it the theme follows the OS |
 | `mark.svg` | Optional brand mark: four arched doors drawn from shapes, `currentColor` |
 | `preview.html` | Open in a browser: every door accent in both themes, scales, header, footer |
 
 ## Rules
 
 - Theme: dark is the default when the OS has no preference. The OS preference (`prefers-color-scheme`) is followed, so visitors without JS follow the OS. `data-theme="dark|light"` on `<html>` (or any element) wins for that subtree. **The hub changes here:** its no-preference default is light today and becomes dark.
-- Door: `data-door="consulting|blog|arcade|play"` goes on `<html>`, or at least on an ancestor of (or the same element as) any `data-theme` element. The door element stores both literal accents (`--rfd-accent-dark`, `--rfd-accent-light`); every theme scope re-resolves `--rfd-accent`, `--rfd-link`, `--rfd-focus`. This is why a `data-theme="light"` panel nested under a dark door gets the light accent (explained in the `tokens.css` header; tested by resolving the cascade in `tests/test_site_kit.py`).
+- Door: `data-door="consulting|blog|arcade|play"` goes on `<html>`. Any nesting works: door outside or inside a `data-theme` scope, or both on one element. Each door element stores both literal accents and declares `--rfd-accent` as `light-dark(light, dark)`, which the browser evaluates from the `color-scheme` of the element where the colour is used (every theme scope sets it). `light-dark()` is Baseline 2024 (Chrome 123, Safari 17.5, Firefox 120). `tests/test_site_kit.py` models the cascade for every nesting (24+ chains, including door-inside-theme and door-inside-another-door) and checks the resolved accent and its contrast.
 - Per-link `data-door` attributes (on the doors nav links, e.g. `data-door="blog"`): the link's door key, the lower-case door name, matching the hub's `data/nav.yaml`. The CSS does not read them; they are for analytics, tests and hooks, and the hub's partial already emits them.
 - Door labels are Consulting, Blog, Arcade, Play (the four-doors contract). The hub is `consulting` here.
 - Class names kept from the contract: `rfd-doors`, `rfd-doors-footer`, `rfd-door-here`, `rfd-skip`. The old `--rfd-doors-text/current/line` overrides still work.
@@ -39,6 +39,10 @@ Migration order: hub, blog, arcade, play. One door per PR, before/after screensh
 2. **Blog (WordPress child theme, RFD_Blog_Engine/theme).** The blog is dark-only today. Adopt the dark tokens first; light mode ships after screenshots and a palette check, not automatically. Copy the files into `rfd-blog/assets/site-kit/`, enqueue `tokens.css`, `fonts.css`, `doors.css` in `functions.php` before `style.css`, set `data-door="blog"` via the `language_attributes` filter, replace the navigation block header with a template part holding the kit markup (doors nav, Primary nav, Contact button; the live header today lists Consulting, Blog, Arcade, Play, About, Contact in one flat list, so About stays in Primary and the four doors move into the Ecosystem nav; the lane pages from the contract, Latest/Automation/Game Building, are a later content decision). Replace the `style.css` palette with token references. Hanken Grotesk goes; Inter replaces it; add `inter-latin-400/600` to `assets/fonts` and update `theme.json` `fontFace`. The owner uploads the zip.
 3. **Arcade (second Hugo build, theme `portfolio`).** Same vendoring as the hub; `data-door="arcade"`. Map Tailwind v4 `@theme` colours (`primary`, `surface`, `on-surface`...) to the tokens so `arcade.css` no longer falls back to hub light colours. Replace the glass header with the kit header, keep the mobile icon dock as arcade-specific.
 4. **Play (Node, ElderIchor `agents/front.css`, private).** `@import` or link the kit CSS from the same origin; map `--bg/--card/--fg/--dim/--acc/--ok/--bad/--line/--warn` to the `--rfd-*` roles (`--line` to `--rfd-border`, `--warn` to `--rfd-warn`) (keep names as aliases for one release). Set `data-door="play"` (amber accent) and add `data-door` attributes to the doors links. The town keeps its no-font-files stance: do not load `fonts.css`; use the `--rfd-font-*` stacks from `tokens.css`, which fall back to system fonts. Experiment tier applies here only.
+
+## What the tests cover
+
+The "no external URLs" test checks the CSS files only. `doors.html` links to the other doors (`https://...rfditservices.com`) by design: that is the four-doors contract, not a leak. Fonts are referenced by relative path.
 
 ## Versioning
 

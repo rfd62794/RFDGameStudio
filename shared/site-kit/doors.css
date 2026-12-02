@@ -1,4 +1,4 @@
-/* RFD site kit, doors v1.0.1: base, shared header, doors switcher, footer, buttons, cards.
+/* RFD site kit, doors v1.0.2: base, shared header, doors switcher, footer, buttons, cards.
    Keeps the four-doors contract class names (rfd-doors, rfd-doors-footer, rfd-door-here, rfd-skip).
    Needs tokens.css (and optionally fonts.css) first. The old --rfd-doors-* overrides still work. */
 

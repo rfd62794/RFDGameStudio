@@ -1,17 +1,18 @@
-/* RFD site kit, tokens v1.0.1. One token set for the four doors.
+/* RFD site kit, tokens v1.0.2. One token set for the four doors.
    Theme: dark is the default when the OS has no preference. The OS preference
    (prefers-color-scheme) is followed, so visitors without JS follow the OS too.
    [data-theme="dark|light"] on <html>, or on any element, overrides it for that subtree.
    Door: data-door="consulting|blog|arcade|play" picks the accent.
 
-   Cascade rule (why accents are not resolved on the door element): a custom property that
-   uses var() is resolved on the element that declares it, and descendants inherit the
-   RESOLVED value. If --rfd-accent were resolved on the data-door element, a nested
-   data-theme="light" scope would inherit the dark accent. So the door element only stores
-   BOTH literal accents (--rfd-accent-dark, --rfd-accent-light), and every theme selector
-   re-resolves --rfd-accent, --rfd-link and --rfd-focus in its own scope. Put data-door on the
-   same element as data-theme or on an ancestor of it (normally <html>).
-   Every colour pair is checked for WCAG AA by tests/test_site_kit.py, including nested scopes. */
+   Cascade rule: a custom property that uses var() is resolved on the element that declares it,
+   and descendants inherit the RESOLVED value. So the accent must not be resolved from a theme
+   that the door element happens to sit in or under. Each data-door element therefore stores BOTH
+   literal accents and declares --rfd-accent as light-dark(light, dark). light-dark() is evaluated
+   where the colour is USED, from that element's color-scheme, which every theme scope sets. Result:
+   door outside theme, door inside theme, same element, and OS-only all give the right accent, with
+   no selector matrix. light-dark() is Baseline 2024 (Chrome 123, Safari 17.5, Firefox 120).
+   Every colour pair is checked for WCAG AA by tests/test_site_kit.py, which models this cascade
+   for every nesting. */
 
 :root {
   color-scheme: dark;
@@ -28,10 +29,6 @@
   --rfd-ok: #5eead4;
   --rfd-warn: #fbbf24;
 
-  /* derived in every theme scope, see the cascade rule above */
-  --rfd-accent: var(--rfd-accent-dark);
-  --rfd-link: var(--rfd-accent);
-  --rfd-focus: var(--rfd-accent);
   --rfd-accent-ink: #0b1220; /* text on an accent-filled button */
 
   /* elevations */
@@ -52,9 +49,6 @@
     --rfd-danger: #b91c1c;
     --rfd-ok: #0f766e;
     --rfd-warn: #92400e;
-    --rfd-accent: var(--rfd-accent-light);
-    --rfd-link: var(--rfd-accent);
-    --rfd-focus: var(--rfd-accent);
     --rfd-accent-ink: #ffffff;
     --rfd-shadow-1: 0 1px 2px rgb(15 23 42 / 0.08), 0 1px 3px rgb(15 23 42 / 0.06);
     --rfd-shadow-2: 0 8px 24px rgb(15 23 42 / 0.12), 0 2px 6px rgb(15 23 42 / 0.08);
@@ -73,9 +67,6 @@
   --rfd-danger: #b91c1c;
   --rfd-ok: #0f766e;
   --rfd-warn: #92400e;
-  --rfd-accent: var(--rfd-accent-light);
-  --rfd-link: var(--rfd-accent);
-  --rfd-focus: var(--rfd-accent);
   --rfd-accent-ink: #ffffff;
   --rfd-shadow-1: 0 1px 2px rgb(15 23 42 / 0.08), 0 1px 3px rgb(15 23 42 / 0.06);
   --rfd-shadow-2: 0 8px 24px rgb(15 23 42 / 0.12), 0 2px 6px rgb(15 23 42 / 0.08);
@@ -93,21 +84,25 @@
   --rfd-danger: #fca5a5;
   --rfd-ok: #5eead4;
   --rfd-warn: #fbbf24;
-  --rfd-accent: var(--rfd-accent-dark);
-  --rfd-link: var(--rfd-accent);
-  --rfd-focus: var(--rfd-accent);
   --rfd-accent-ink: #0b1220;
   --rfd-shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
   --rfd-shadow-2: 0 6px 20px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.4);
 }
 
-/* Door to accents: both literals live on the door element; theme scopes pick one.
-   Default (no data-door) is consulting. Later rules win on the same element. */
+/* Door to accents: both literals live on the door element. Default (no data-door) is consulting. */
 :root,
 [data-door="consulting"] { --rfd-accent-dark: #93b4ff; --rfd-accent-light: #1e3a8a; }
 [data-door="blog"] { --rfd-accent-dark: #8ed5ff; --rfd-accent-light: #0369a1; }
 [data-door="arcade"] { --rfd-accent-dark: #c4b5fd; --rfd-accent-light: #6d28d9; }
 [data-door="play"] { --rfd-accent-dark: #fac775; --rfd-accent-light: #92400e; }
+
+/* Derived on every door element (and the root) so they carry that door's literals. */
+:root,
+[data-door] {
+  --rfd-accent: light-dark(var(--rfd-accent-light), var(--rfd-accent-dark));
+  --rfd-link: var(--rfd-accent);
+  --rfd-focus: var(--rfd-accent);
+}
 
 /* Theme-independent scales. */
 :root {
