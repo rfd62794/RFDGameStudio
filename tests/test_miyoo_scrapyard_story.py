@@ -173,6 +173,21 @@ def test_a_lost_story_fight_offers_try_again_at_that_fight():
     assert s.view().battle.theirs.owner == "Clank"
 
 
+def test_quitting_a_story_fight_saves_it_and_continue_resumes_clank():
+    s = _first_fight()
+    s.hear()
+    assert s.mode == "menu"
+    s.press("focus_right", "focus_right", "focus_right", "confirm", "confirm")
+    assert s.mode == "title" and s.run("return s.page") == 2
+    saved = {"run": s.run("return s.save.run"), "record": s.run("return s.save.record")}
+    again = Screen("lua54", seed=99, at="title", saved=saved)
+    again.press("confirm", "confirm")
+    assert again.mode == "menu"
+    assert again.run("return s.run.story.fight") == "clank"
+    assert again.run("return s.run.phase") == "fight"
+    assert again.view().battle.theirs.owner == "Clank"
+
+
 def test_the_missing_right_arm_is_never_drawn_but_clanks_own_is():
     s = _first_fight()
     s.hear()
