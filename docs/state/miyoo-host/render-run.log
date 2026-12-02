@@ -1,0 +1,17 @@
+harness harness.txt
+game chimera_wilds seed 42
+fb0: 640x480 virtual 640x1440 bpp 32 stride 2560 yoffset 0
+frame 1 draw_us 3925 present_us 23609
+frame 2 draw_us 3764 present_us 20627
+frame 3 draw_us 3611 present_us 18732
+frame 4 draw_us 4219 present_us 11456
+frame 5 draw_us 4239 present_us 19156
+frame 6 draw_us 4819 present_us 19087
+frame 7 draw_us 4293 present_us 11243
+frame 8 draw_us 4278 present_us 22995
+frame 9 draw_us 3892 present_us 23042
+frame 10 draw_us 4148 present_us 23379
+frame 11 draw_us 4148 present_us 18076
+quit
+frames 11 avg_us 23339 max_us 27534
+exit 0

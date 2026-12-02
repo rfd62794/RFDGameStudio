@@ -129,25 +129,45 @@ Head sha, test result lines, files changed, regenerated frames, and anything not
 ## Controller review findings — fix before merge (devin-overseer, 2026-11-30)
 
 Independent review of head 99ee19e9 verdict: CHANGES-NEEDED. The feature is sound; these
-data-loss-path items must be fixed on this branch, then re-verify and re-report. Full text
-also lives on `docs/scrapyard-save` @36261dd0 (the copy the fix-run reads).
+data-loss-path items must be fixed on this branch, then re-verify and re-report.
 
 1. **fsync before rename (MEDIUM).** `hosts/core/src/host.rs` `write_save` uses
-   `fs::write` + `fs::rename` — no `sync_all`. Mirror the design draft: `File::create` →
-   `write_all` → `sync_all()` → drop → `fs::rename`.
+   `fs::write` + `fs::rename` — no `sync_all`. On the Miyoo's FAT32 SD card a power cut can
+   persist the rename while data blocks are still in page cache → torn save next boot.
+   Mirror the design draft (`docs/design/refs/autosave_draft_r2.py` ~line 286):
+   `File::create(&part)` → `write_all` → `sync_all()` → drop → `fs::rename`.
+   Optionally fsync the parent dir after rename.
+
 2. **Semantically-broken run save can crash Continue (MEDIUM).** `check_run` in
-   `games/chimera_scrapyard/save/shape.lua` validates only top-level shape; views dereference
-   part slots, `bag.items`, `skills.equipped`, `foe.parts`, `ladder.zone_id` unconditionally.
-   Fix via trial render (`pcall` resume+view on a state copy → `broken.run`) OR stricter
-   `check_run` requiring every dereferenced field. Add a crafted-save test.
-3. **Unreadable save silently skipped (LOW-MEDIUM).** `host.rs` read-error path omits the
-   kind — surface it so the screen's broken-save path runs (`.bad` set-aside).
-4. **Newer-version substring match (LOW).** `shape.lua` matches English reason text —
-   compare `env.version > current` or use a structured flag instead.
+   `games/chimera_scrapyard/save/shape.lua` validates only top-level shape; views then
+   dereference `player.parts` slots, `bag.items`, `player.skills.equipped`, `foe.parts`,
+   `run.ladder.zone_id` unconditionally. A checksum-valid but incomplete save crashes the
+   game. Fix EITHER by reinstating a trial render — after `unpack_run` succeeds in
+   `screen.new`, `pcall` the resume dispatch plus `screen.view` on a shallow-copied state
+   and treat failure as `broken.run` — OR by extending `check_run` to require every field
+   the views dereference (all six part slots per side when `foe` present,
+   `skills.equipped`, `bag.items`, `ladder` when `phase ~= "idle"`,
+   `phase ∈ {idle,fight,won,lost}`). Add a test with a crafted-but-checksummed bad run.
 
-NOT required: run-v1 stat blocks (v2 concern, comment only); gallery `???` pixels
-(spec-fidelity Q for laptop); assorted nits listed on the branch copy.
+3. **Unreadable save file silently skipped (LOW-MEDIUM).** `host.rs` read-error path only
+   prints and omits the kind — spec wants "says so once" + `.bad` set-aside for IO errors
+   too. On `fs::read` error still surface the kind (e.g. empty bytes) so the screen's
+   broken-save path runs; the `path.exists()` guard makes the vanished-file race harmless.
 
+4. **Newer-version detection by substring (LOW).** `shape.lua` matches the English
+   "newer version" reason string from `engine/framework/save.lua`. Prefer comparing
+   `env.version > current` before delegating, or a structured flag — do not leave it
+   coupled to message wording.
+
+NOT required (noted, no action): run v1 embeds full part stat blocks (ids-not-stats is a
+v2 concern — add a comment in shape.lua); gallery `???` is view-data only, never pixels
+(spec-fidelity question for laptop); assorted nits (local_saves CWD fallback, double
+`Content::saved()`, `.bad` remove-then-rename order, unsanitized `kind` in path join,
+`entry` not reset on start_game, PC README missing --saves).
+
+Re-run the same verification set; the frozen fixtures may need regenerating ONLY if the
+packed shape changes (it should not — these are robustness fixes). Report head sha, test
+counts, and which findings each commit addresses.
 <!-- queue:start -->
 ## Queue
 

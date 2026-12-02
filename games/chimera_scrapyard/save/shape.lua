@@ -84,13 +84,14 @@ function SCRAPYARD_SAVE.new_record()
         stages = {}, -- stage id -> true once seen
         held = {}, -- lost thing id -> true once held
         set_clears = {}, -- "<zone>:<Brand>" -> true once that road was cleared wearing a full set
+        heard = {}, -- talk id -> true once said (dialogue.yaml)
         scrap = 0,
     }
 end
 
 local RECORD_SET_FIELDS = {
     "discovered", "collected", "met", "freed",
-    "open", "cleared", "stages", "held", "set_clears",
+    "open", "cleared", "stages", "held", "set_clears", "heard",
 }
 -- Sane bounds: no honest record nears them, and a crafted or damaged one must
 -- not grow a table without limit or nest without end.

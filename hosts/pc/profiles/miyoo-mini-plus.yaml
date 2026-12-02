@@ -1,0 +1,25 @@
+# The Miyoo Mini Plus as a PC window shows it. Another device is another file
+# here, picked with --profile; no code changes.
+name: Miyoo Mini Plus
+# Whole-number size of the 640x480 screen; --scale overrides it.
+scale: 2
+# Extra wait before each frame. 32 is about the device's median drawing time;
+# --frame-delay-ms overrides it.
+frame_delay_ms: 0
+# The screen scripts and pictures this device shows, from the repository root.
+screens: hosts/miyoo/screens
+sprites: hosts/miyoo/sprites
+# PC key to shared intent: the keys the device's own buttons send.
+keys:
+  Up: focus_up
+  Down: focus_down
+  Left: focus_left
+  Right: focus_right
+  Space: confirm       # A
+  LeftCtrl: cancel     # B
+  LeftShift: select    # X
+  RightCtrl: select    # SELECT
+  E: tab_prev          # L1
+  T: tab_next          # R1
+  Enter: start         # START
+  Escape: open_menu    # MENU

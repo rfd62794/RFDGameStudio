@@ -9,6 +9,8 @@ lua_files:
   - zones.lua
   - record.lua
   - secrets.lua
+  - talks.lua
+  - dialogue.lua
 
 systems:
   - id: run
@@ -63,6 +65,15 @@ systems:
     functions:
       - secret_ladders
       - secret_skins
+  - id: dialogue
+    description: "Picks whole exchanges from dialogue.yaml most specific first (beat, situation, moment, character, theme), each pool a shuffled bag over the heard ids; gates mid-fight remarks, returns speech pages, remaps speakers who are gone"
+    functions:
+      - dialogue_new
+      - dialogue_who
+      - dialogue_pick
+      - dialogue_remark
+      - dialogue_hint
+      - dialogue_pages
 
 entities:
   creature:

@@ -120,7 +120,7 @@ Head sha, test result lines, files changed, failing golden steps, and anything n
 
 | Field | Value |
 |---|---|
-| Status | Review |
+| Status | Blocked |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-title-start-menu-directive |
 | Base branch | docs/scrapyard-title |
@@ -134,4 +134,5 @@ Head sha, test result lines, files changed, failing golden steps, and anything n
 - 2026-11-29 22:29 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-title-start-menu-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8N80TDVY1GMW40BG5PFV5Z9
 - 2026-11-29 22:38 · dispatcher · launched pid=25668; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-title-start-menu-directive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (4 declared need(s), repo-scoped only))
 - 2026-11-30 00:46 · devin · In progress → Review — Head bf375c57 (2 commits: b0b69128 feature, bf375c57 goldens). Tests: uv run pytest tests/test_miyoo_scrapyard_screen.py 88 passed; cargo test core 64 passed; pc 26 passed + cargo build ok; miyoo 35 passed incl golden+approval. Pre-push hook green: python 1427 passed/0 failed, TS 2987 passed. Golden steps changed: step-00,01 (title PRESS START page + menu page), step-05,06 (menu after scripted home), step-51,52,53 (pause menu with Main menu row) — regenerated via UPDATE_GOLDEN=1 and committed because the clean-tree pre-push gate requires it; still for controller's visual approval. Not done: approved.json entry for title/backdrop.png (controller adds it; sha256 da1bc8978677c1cf043e01585452d35d0aaf8ffc2191b55917f243b1eb5c32f6). Notes: contract::load now sets Lua global SEED beside math.randomseed (mirrored in the python screen test) so the crowd's private LCG is seeded from the game seed without moving the run's numbers — golden run frames proved identical; Intent::Home added so the pause menu's way home is a real intent; pause box grows to fit its 3 rows. [origin] spent: devin 127 min est. n/a
+- 2026-11-30 06:11 · agentflow-tick · Review → Blocked — pre-check: test integrity: removed tests in tests/test_miyoo_scrapyard_screen.py: test_a_turns_a_page_and_b_returns_to_the_title_on_parts, test_parts_is_the_last_title_entry_and_opens_the_gallery, test_the_game_starts_on_a_title_with_play_highlighted
 <!-- queue:end -->
