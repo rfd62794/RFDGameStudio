@@ -29,7 +29,7 @@ links. **Do not touch** `hosts/`, `games/`, or the screen scripts: another run i
 1. **Package** `tools/scenekit/`: small modules for backdrops, props, figure assembly from a `layout.json`, speech
    box and name tag, fight bars and cards, motions, and GIF writing. Colours in one theme file (YAML). No game names
    in shared modules; Scrapyard's props and backdrops live in a `scrapyard` module or data file.
-2. **Commands** (`uv run --with pillow==11.3.0 python -m scenekit ...`, run with `tools/` on the path; make the
+2. **Commands** (`uv run python -m scenekit ...`, run with `tools/` on the path; make the
    README command exact and tested):
    - `storyboard SCENES --sprites DIR --out DIR`: one PNG per text box and a contact sheet, from `scenes.yaml`.
    - `gif SCENES --scene NAME --sprites DIR --out FILE`: walk-ins, typing, effects, as the design describes.
@@ -42,20 +42,25 @@ links. **Do not touch** `hosts/`, `games/`, or the screen scripts: another run i
 
 ## What NOT to do
 
-- No new dependency in `pyproject.toml` or the lock file (`--with pillow==11.3.0`, as the art scripts already do).
+- Pillow is the only new dependency, and it goes in the `dev` dependency-group (never in `dependencies`):
+  add `pillow==11.3.0` to the `dev` group in `pyproject.toml` by editing the file, then run `uv sync` once so
+  the lock file updates. (Overseer amendment, owner-approved: the original `--with pillow==11.3.0` plan is
+  impossible inside the dispatch sandbox — the validator refuses `uv run --with` as arbitrary-python and
+  `uv pip install` as environment mutation, both deterministically. A pinned dev-group entry is the only
+  compliant path; dev deps never ship in a build.)
 - No AI-generated images; shapes and the existing part pictures only.
 - Do not change the approved look, and do not delete the prototype scripts under `docs/design/`.
 - No personal paths, addresses or private names anywhere.
 
 ## Verification
 
-- `uv run --with pillow==11.3.0 pytest tests/test_scenekit.py -q`: 0 failed, no skips. It covers: every box of
+- `uv run pytest tests/test_scenekit.py -q` (after the one-time dev-dep `uv sync`): 0 failed, no skips. It covers: every box of
   `scenes.yaml` renders; unknown actor, part or prop is a clear error; export matches the checksums; frames to GIF
   keeps frame order.
 
 ## Rules for this run
 
-- Non-interactive: no installs or reads outside the worktree beyond the `--with` package above; if a command is
+- Non-interactive: no installs or reads outside the worktree beyond the dev-group `uv sync` above; if a command is
   refused, stop and write why in the Status row.
 - Commit on the directive branch in small steps. Never commit to main, push, merge or deploy.
 - Create no scratch files outside `.devin-scratch/`.
@@ -72,18 +77,16 @@ Head sha, test tail, one sample command's output, and anything you could not rep
 
 ## Sandbox needs
 
-- Exec(uv pip install pillow==11.3.0)
+- Exec(uv sync)
 - Exec(uv run pytest)
 - Exec(uv run python -m scenekit)
 - Exec(git status)
 - Exec(git diff)
 - Exec(git log)
 
-Note for the agent (overseer amendment): the sandbox validator refuses
-`uv run --with ...` grants (they collapse to arbitrary-python access). Run
-`uv pip install pillow==11.3.0` once at the start to put Pillow in the
-worktree venv — this still touches neither `pyproject.toml` nor the lock
-file — then `uv run pytest` / `uv run python -m scenekit` work directly.
+Note for the agent (overseer amendment): do NOT use `uv run --with` or `uv pip install` — the sandbox
+validator refuses both. Edit `pyproject.toml` to add `pillow==11.3.0` to the `dev` dependency-group, run
+`uv sync` once, then `uv run pytest` / `uv run python -m scenekit` work directly.
 - Exec(git add)
 - Exec(git commit)
 
