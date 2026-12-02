@@ -124,3 +124,17 @@ happens, STOP and report. Do not install anything.
 Pull request body: the 17 items with fixed, already handled or not done; test tails; golden frame
 list; the package size; anything the host cannot show. Controller afterwards: look at the frames,
 capture the run on the device, record it under `docs/state/miyoo-host/`.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-02 04:13 · agentflow-tick · none → Queued — suggested by heartbeat: Self-contained Size M build; Devin first, Claude reviews after. Needs PRs 303 and 301 merged.
+<!-- queue:end -->
