@@ -1,7 +1,7 @@
 /** One head for each brand, drawn about its own middle (0, 0), facing front. */
 import type { Brand } from './palettes';
 import {
-  INK, SHADE, circle, curve, line, path, poly, stroke, superellipse, taper,
+  INK, SHADE, circle, curve, line, path, poly, rivet, stroke, superellipse, taper,
   type Palette, type Point,
 } from './shapes';
 
@@ -65,7 +65,7 @@ function tidalcapital(t: Palette): string {
     + circle([0, -7], 15, t.dark, 3)
     + circle([0, -7], 8.5, t.glow, 2)
     + poly(superellipse([0, 15], 43, 9, 3.2), SHADE)
-    + [-28, -10, 10, 28].map((x) => circle([x, 15] as Point, 2.6, t.light, 2)).join('');
+    + [-28, -10, 10, 28].map((x) => rivet([x, 15] as Point, 2.6, t.light, 2)).join('');
 }
 
 const DRAW: Record<Brand, (t: Palette) => string> = {

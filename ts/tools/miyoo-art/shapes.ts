@@ -38,16 +38,29 @@ const RIM: Point = [2.5, 3];
 const MARKED_FROM = 22;
 
 /** The part being drawn: its markings, how far it is turned, and its form count. */
-const part = { surface: 'plain' as Surface, turn: 0, forms: 0 };
+const part = { surface: 'plain' as Surface, turn: 0, forms: 0, ink: 1, details: true };
 
 const n = (value: number): string => String(Math.round(value * 10) / 10);
 const list = (points: Point[]): string => points.map(([x, y]) => `${n(x)},${n(y)}`).join(' ');
 
 /** Starts a new part: one is drawn per file. */
-export function begin(surface: Surface): void {
+export function begin(surface: Surface, ink = 1, details = true): void {
   part.surface = surface;
   part.turn = 0;
   part.forms = 0;
+  part.ink = ink;
+  part.details = details;
+}
+
+/** An ink width at the part size's weight. */
+function inked(width: number): number {
+  if (part.ink === 1) return width;
+  return Math.round((width + Math.min(width, 3) * (part.ink - 1)) * 100) / 100;
+}
+
+/** A rivet dot, left out of the small size where detail would read as noise. */
+export function rivet(centre: Point, r: number, fill: string, width = 2): string {
+  return part.details ? circle(centre, r, fill, width) : '';
 }
 
 export function gradient({ light, mid, dark }: Palette): string {
@@ -71,7 +84,7 @@ function markings([left, top, right, bottom]: Bounds): string {
   const w = right - left;
   const h = bottom - top;
   if (part.surface === 'plain' || Math.min(w, h) < MARKED_FROM) return '';
-  const draw = (d: string) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="2" `
+  const draw = (d: string) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${inked(2)}" `
     + 'stroke-opacity="0.4" stroke-linecap="round"/>';
   const across = (y: number, sag: number) => `M ${n(left)} ${n(y)} Q ${n(left + w / 2)} ${n(y + sag)} `
     + `${n(right)} ${n(y)} `;
@@ -123,13 +136,13 @@ function form(element: (attributes: string) => string, bounds: Bounds, width: nu
     + `<g clip-path="url(#${id})">${markings(bounds)}</g>`
     + strip('shadow', SHADOW, '#000000', 0.3)
     + strip('rim', RIM, '#ffffff', 0.45)
-    + element(`fill="none" stroke="${INK}" stroke-width="${width}" stroke-linejoin="round"`);
+    + element(`fill="none" stroke="${INK}" stroke-width="${inked(width)}" stroke-linejoin="round"`);
 }
 
 export function poly(points: Point[], fill: string, width = SEAM): string {
   const element = (attributes: string) => `<polygon points="${list(points)}" ${attributes}/>`;
   if (fill !== SHADE) {
-    return element(`fill="${fill}" stroke="${INK}" stroke-width="${width}" stroke-linejoin="round"`);
+    return element(`fill="${fill}" stroke="${INK}" stroke-width="${inked(width)}" stroke-linejoin="round"`);
   }
   const xs = points.map((p) => p[0]);
   const ys = points.map((p) => p[1]);
@@ -140,23 +153,23 @@ export function circle(centre: Point, r: number, fill: string, width = SEAM): st
   if (fill === SHADE) return poly(superellipse(centre, r, r, 2), fill, width);
   const [x, y] = centre;
   return `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${fill}" stroke="${INK}" `
-    + `stroke-width="${width}"/>`;
+    + `stroke-width="${inked(width)}"/>`;
 }
 
 export function line(a: Point, b: Point, colour: string, width: number): string {
   return `<line x1="${n(a[0])}" y1="${n(a[1])}" x2="${n(b[0])}" y2="${n(b[1])}" stroke="${colour}" `
-    + `stroke-width="${width}" stroke-linecap="round"/>`;
+    + `stroke-width="${inked(width)}" stroke-linecap="round"/>`;
 }
 
 /** A closed shape from path data. A shaded one needs its bounds. */
 export function path(d: string, fill: string, bounds?: Bounds, width = SEAM): string {
   const element = (attributes: string) => `<path d="${d}" ${attributes}/>`;
   if (fill === SHADE && bounds) return form(element, bounds, width);
-  return element(`fill="${fill}" stroke="${INK}" stroke-width="${width}" stroke-linejoin="round"`);
+  return element(`fill="${fill}" stroke="${INK}" stroke-width="${inked(width)}" stroke-linejoin="round"`);
 }
 
 export function stroke(d: string, colour: string, width: number): string {
-  return `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}" `
+  return `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${inked(width)}" `
     + 'stroke-linecap="round" stroke-linejoin="round"/>';
 }
 
@@ -217,4 +230,13 @@ export function placed([x, y]: Point, degrees: number, draw: () => string): stri
   const content = draw();
   part.turn = before;
   return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(degrees)})">${content}</g>`;
+}
+
+/** What `draw` draws about the origin, moved, turned and squashed in its local x. */
+export function placedSquash([x, y]: Point, degrees: number, squash: number, draw: () => string): string {
+  const before = part.turn;
+  part.turn += degrees;
+  const content = draw();
+  part.turn = before;
+  return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(degrees)}) scale(${n(squash)} 1)">${content}</g>`;
 }
