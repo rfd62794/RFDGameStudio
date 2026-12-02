@@ -252,7 +252,7 @@ local STORY = {
 local HINTS = false
 -- Keeps the line picks of the three kinds apart.
 local KINDS = { hello = 1, beaten = 2, wins = 3 }
-local TITLE_MENU = { "New game", "Continue", "Gallery", "Credits" }
+local TITLE_MENU = { "New game", "Continue", "Gallery", "Credits", "Quit Game" }
 -- The question before a saved run is written over.
 local SURE_MENU = { "No, go back", "Yes" }
 local TITLE_PROMPT = "PRESS START"
@@ -267,34 +267,11 @@ local CREDITS = {
   "RFD Game Studio",
   "Thanks for playing!",
 }
--- The picture story New game plays: picture counts and fixed fights in order.
--- Picture n of the story is the backdrop story_NN, drawn by
--- hosts/miyoo/scripts/story_art.py from docs/design/scrapyard_mvp/scenes.yaml.
-local SCENE_PICTURES = {
-  { pages = 5 },
-  { pages = 3 },
-  { fight = "clank" },
-  { pages = 2 },
-  { pages = 3 },
-  { fight = "zip" },
-  { pages = 1 },
-  { pages = 3 },
-  { fight = "queen" },
-  { pages = 9 },
-  { pages = 7 },
-  { pages = 1 },
-}
-local STORY_STEPS, STORY_PAGES = {}, 0
-for _, row in ipairs(SCENE_PICTURES) do
-  if row.pages then
-    STORY_STEPS[#STORY_STEPS + 1] = {
-      kind = "scene", first = STORY_PAGES + 1, last = STORY_PAGES + row.pages,
-    }
-    STORY_PAGES = STORY_PAGES + row.pages
-  else
-    STORY_STEPS[#STORY_STEPS + 1] = { kind = "fight", fight = row.fight }
-  end
-end
+-- The picture story New game plays: its steps and picture count are STORY_PATH,
+-- generated into story_path.lua by scripts/scrapyard_story_path.py from
+-- docs/design/scrapyard_mvp/scenes.yaml. Picture n of the story is the backdrop
+-- story_NN, drawn by hosts/miyoo/scripts/story_art.py from the same file.
+local STORY_STEPS, STORY_PAGES = STORY_PATH.steps, STORY_PATH.pages
 local STORY_NAMES = { clank = "Clank", zip = "Zip", queen = "Junk Queen" }
 -- A part's picture id; defined further down, the crowd's bots need it first.
 local picture
@@ -1381,6 +1358,7 @@ end
 -- The title's pages: PRESS START over the yard and its bots, then the menu.
 -- START and A go on, B from the menu returns to the first page.
 function handlers.title(s, intent)
+  s.quit = nil
   if s.page == 1 then
     if intent == "confirm" or intent == "start" then
       s.page, s.cursor = 2, has_run_save(s) and 2 or 1
@@ -1408,6 +1386,8 @@ function handlers.title(s, intent)
       s.mode, s.page = "gallery", 1
     elseif s.cursor == 4 then
       s.mode = "credits"
+    elseif s.cursor == 5 then
+      s.quit = true
     end
   elseif intent == "cancel" then
     to_title(s)
@@ -2480,6 +2460,7 @@ local function title_view(s)
     view.prompt = TITLE_PROMPT
   else
     view.menu = { items = TITLE_MENU, focus = s.cursor, dim = dim_list(s) }
+    view.quit = s.quit == true
     if s.note then
       view.prompt = s.note
     elseif s.newer then

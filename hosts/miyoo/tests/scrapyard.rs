@@ -84,13 +84,12 @@ fn starts(view: &[String], start: &str) -> bool {
     view.iter().any(|l| l.starts_with(start))
 }
 
-/// How many scenes the screen says the story has.
+/// How many scenes the generated story path has.
 fn scene_count() -> usize {
     let host = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let screen = fs::read_to_string(host.join("screens/chimera_scrapyard.lua")).expect("screen");
-    let start = screen.find("SCENE_PICTURES = {").expect("scene pictures");
-    let end = screen[start..].find("local STORY_STEPS").expect("scene pictures end") + start;
-    screen[start..end].matches("{ pages =").count()
+    let path = fs::read_to_string(host.join("../../games/chimera_scrapyard/story_path.lua"))
+        .expect("story_path");
+    path.matches("kind = \"scene\"").count()
 }
 
 #[test]

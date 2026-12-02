@@ -307,6 +307,38 @@ fn without_home_the_second_row_quits() {
 }
 
 #[test]
+fn a_view_that_raises_quit_ends_the_run_like_the_pause_menus_quit() {
+    let folder = Folder::new();
+    folder.edit(
+        SCREEN,
+        "    actions = s.actions,",
+        "    actions = s.actions,\n    quit = s.footer == \"quitting\",",
+    );
+    folder.edit(
+        SCREEN,
+        "  elseif intent == \"confirm\" then",
+        "  elseif intent == \"cancel\" then s.footer = \"quitting\"\n  elseif intent == \"confirm\" then",
+    );
+    let mut host = folder.start(false);
+    assert!(!host.view().quit);
+    assert!(host.apply(Intent::FocusDown).expect("focus"));
+    assert!(!host.view().quit);
+    assert!(!host.apply(Intent::Cancel).expect("quit"));
+    assert!(host.view().quit);
+}
+
+#[test]
+fn a_view_without_quit_never_ends_the_run() {
+    let folder = Folder::new();
+    let mut host = folder.start(false);
+    assert!(!host.view().quit);
+    for intent in [Intent::Confirm, Intent::Cancel, Intent::FocusDown] {
+        assert!(host.apply(intent).expect("plays"));
+        assert!(!host.view().quit);
+    }
+}
+
+#[test]
 fn a_backdrop_the_sprites_do_not_hold_is_an_error_naming_it() {
     let folder = Folder::new();
     folder.edit(
