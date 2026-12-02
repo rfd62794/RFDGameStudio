@@ -1087,7 +1087,7 @@ function settle(s)
   if s.run.phase == "won" then
     if s.run.ladder and s.run.ladder.final then
       s.cleared[s.run.ladder.zone_id] = true
-      s.record.ladders[s.run.ladder.zone_id] = true
+      s.record.cleared[s.run.ladder.zone_id] = true
     end
     if #salvageable(s) > 0 then
       s.mode, s.pick = "salvage", best_salvage(s)
@@ -1847,7 +1847,7 @@ function screen.new(data, ui, saved)
     broken = {},
     newer = false,
     record = SAVING and SCRAPYARD_SAVE.new_record()
-      or { discovered = {}, collected = {}, met = {}, ladders = {}, heard = {}, scrap = 0 },
+      or { discovered = {}, collected = {}, met = {}, cleared = {}, heard = {}, scrap = 0 },
     -- The crowd's own generator, seeded once from the game's seed: it never
     -- draws math.random, so the run's numbers stay where they were.
     luck = SEED % 2147483647,

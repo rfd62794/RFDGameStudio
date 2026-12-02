@@ -1,4 +1,4 @@
-//! Turns the SVG layers from `ts/tools/miyoo-sprites.ts` into cropped RGBA
+//! Turns the SVG layers from the Miyoo sprite generators into cropped RGBA
 //! PNGs and writes `layout.json`: where each layer sits, its pivot, anchors and
 //! provenance, and the draw order.
 //!
@@ -38,17 +38,17 @@ fn render(svg: &[u8], width: u32, height: u32) -> Result<tiny_skia::Pixmap> {
     Ok(pixmap)
 }
 
-/// How far the heavy line round a part reaches past it, in pixels.
-const LINE: f32 = 2.5;
+/// The default heavy line round a part, in pixels.
+const DEFAULT_LINE: f32 = 2.5;
 /// The line's colour.
 const INK: [u8; 3] = [5, 7, 12];
 
 /// Lays the line behind everything drawn: a pixel takes more of it the nearer it
 /// is to a solid pixel of the part.
-fn ring(pixmap: &mut tiny_skia::Pixmap) {
+fn ring(pixmap: &mut tiny_skia::Pixmap, line_width: f32) {
     let (width, height) = (pixmap.width() as i32, pixmap.height() as i32);
     let solid: Vec<bool> = pixmap.pixels().iter().map(|p| p.alpha() >= 128).collect();
-    let reach = LINE.ceil() as i32;
+    let reach = line_width.ceil() as i32;
     let pixels = pixmap.pixels_mut();
     for y in 0..height {
         for x in 0..width {
@@ -67,7 +67,7 @@ fn ring(pixmap: &mut tiny_skia::Pixmap) {
                     }
                 }
             }
-            let cover = ((LINE + 0.5 - nearest).clamp(0.0, 1.0) * 255.0).round() as u32;
+            let cover = ((line_width + 0.5 - nearest).clamp(0.0, 1.0) * 255.0).round() as u32;
             if cover == 0 {
                 continue;
             }
@@ -88,7 +88,7 @@ fn ring(pixmap: &mut tiny_skia::Pixmap) {
 }
 
 /// The smallest rectangle holding every pixel that is not fully transparent.
-fn crop(pixmap: &tiny_skia::Pixmap) -> Result<Layer> {
+fn crop(pixmap: &tiny_skia::Pixmap, allow_edges: bool) -> Result<Layer> {
     let (full_width, full_height) = (pixmap.width(), pixmap.height());
     let pixels = pixmap.pixels();
     let (mut left, mut top, mut right, mut bottom) = (full_width, full_height, 0, 0);
@@ -105,7 +105,7 @@ fn crop(pixmap: &tiny_skia::Pixmap) -> Result<Layer> {
     if right == 0 {
         return Err("nothing was drawn".into());
     }
-    if left == 0 || top == 0 || right == full_width || bottom == full_height {
+    if !allow_edges && (left == 0 || top == 0 || right == full_width || bottom == full_height) {
         return Err("the drawing touches the edge of the canvas; widen the viewBox".into());
     }
     let (width, height) = (right - left, bottom - top);
@@ -145,11 +145,16 @@ fn text<'a>(node: &'a Yaml, key: &str) -> Result<&'a str> {
 /// How every sprite here was made.
 const PROVENANCE: &str = r#"{"method":"code","ai_image_model":false}"#;
 
-fn point(node: &Yaml) -> Result<String> {
+fn point_values(node: &Yaml) -> Result<(i64, i64)> {
     match (node[0].as_i64(), node[1].as_i64()) {
-        (Some(x), Some(y)) => Ok(format!("[{x},{y}]")),
+        (Some(x), Some(y)) => Ok((x, y)),
         _ => Err("jobs.json: not a point".into()),
     }
+}
+
+fn point(node: &Yaml) -> Result<String> {
+    let (x, y) = point_values(node)?;
+    Ok(format!("[{x},{y}]"))
 }
 
 /// The named points, in the order the generator gave them.
@@ -177,6 +182,9 @@ fn run(source: &Path, target: &Path) -> Result<()> {
     let height = jobs["canvas"]["height"]
         .as_i64()
         .ok_or("no canvas height")? as u32;
+    let scene = jobs["scene"].as_bool().unwrap_or(false);
+    let battle = !jobs["origin"].is_badvalue();
+    let outline = jobs["outline"].as_f64().unwrap_or(f64::from(DEFAULT_LINE)) as f32;
     fs::create_dir_all(target)?;
     for entry in fs::read_dir(target)? {
         let path = entry?.path();
@@ -185,39 +193,52 @@ fn run(source: &Path, target: &Path) -> Result<()> {
         }
     }
     // Part id to its slot and, by view, its pose lines; and the shadow's pose
-    // lines. All sorted.
+    // lines. All sorted. Scene layers are keyed by file name instead.
     type Poses = BTreeMap<String, String>;
     let mut parts: BTreeMap<String, (String, BTreeMap<String, Poses>)> = BTreeMap::new();
     let mut shadows = BTreeMap::new();
+    let mut scene_layers = BTreeMap::new();
     for job in jobs["jobs"].as_vec().ok_or("no jobs")? {
         let name = text(job, "file")?;
-        let pose = text(job, "pose")?.to_string();
+        let pose = if scene { String::new() } else { text(job, "pose")?.to_string() };
         let svg = fs::read(source.join(format!("{name}.svg")))?;
         let part = job["part"].as_str().is_some();
         let layer = render(&svg, width, height)
             .map(|mut pixmap| {
                 if part {
-                    ring(&mut pixmap);
+                    ring(&mut pixmap, outline);
                 }
                 pixmap
             })
-            .and_then(|pixmap| crop(&pixmap))
+            .and_then(|pixmap| crop(&pixmap, scene))
             .map_err(|e| format!("{name}: {e}"))?;
         write_png(&target.join(format!("{name}.png")), &layer)?;
-        // The backdrop has no joints and no name.
+        // A battle part has anchors only; the legacy paper doll also has its
+        // pivot and label. A scene burst's origin is inside its cropped file.
         let named = match job["part"].as_str() {
-            Some(_) => format!(
+            Some(_) if !job["pivot"].is_badvalue() => format!(
                 ",\"pivot\":{},\"anchors\":{},\"label_y\":{}",
                 point(&job["pivot"])?,
                 anchors(&job["anchors"])?,
                 job["label_y"].as_i64().ok_or("jobs.json: no label_y")?
             ),
+            Some(_) => format!(",\"anchors\":{}", anchors(&job["anchors"])?),
             None => String::new(),
         };
+        let origin = if scene && !job["origin"].is_badvalue() {
+            let (x, y) = point_values(&job["origin"])?;
+            format!(",\"origin\":[{},{}]", x - i64::from(layer.x), y - i64::from(layer.y))
+        } else {
+            String::new()
+        };
         let line = format!(
-            "{{\"file\":\"{name}.png\",\"x\":{},\"y\":{}{named},\"provenance\":{PROVENANCE}}}",
+            "{{\"file\":\"{name}.png\",\"x\":{},\"y\":{}{named}{origin},\"provenance\":{PROVENANCE}}}",
             layer.x, layer.y
         );
+        if scene {
+            scene_layers.insert(name.to_string(), line);
+            continue;
+        }
         match job["part"].as_str() {
             Some(id) => {
                 let slot = text(job, "slot")?.to_string();
@@ -234,6 +255,18 @@ fn run(source: &Path, target: &Path) -> Result<()> {
                 shadows.insert(pose, line);
             }
         }
+    }
+    if scene {
+        let layer_lines: Vec<String> = scene_layers
+            .iter()
+            .map(|(name, line)| format!("  \"{name}\":{line}"))
+            .collect();
+        fs::write(
+            target.join("layout.json"),
+            format!("{{\n \"layers\":{{\n{}\n }}\n}}\n", layer_lines.join(",\n")),
+        )?;
+        println!("{} scene layers rasterised into {}", scene_layers.len(), target.display());
+        return Ok(());
     }
     let poses = |lines: &BTreeMap<String, String>| {
         let items: Vec<String> = lines.iter().map(|(p, l)| format!("\"{p}\":{l}")).collect();
@@ -252,16 +285,35 @@ fn run(source: &Path, target: &Path) -> Result<()> {
             )
         })
         .collect();
-    let layout = format!(
-        "{{\n \"canvas\":{{\"width\":{width},\"height\":{height}}},\n \"draw_order\":[{}],\n \"reveal_order\":[{}],\n \"left_column\":[{}],\n \"ground\":{},\n \"margin\":{},\n \"shadow\":{},\n \"parts\":{{\n{}\n }}\n}}\n",
-        list(&jobs["draw_order"]).join(","),
-        list(&jobs["reveal_order"]).join(","),
-        list(&jobs["left_column"]).join(","),
-        jobs["ground"].as_i64().ok_or("no ground")?,
-        jobs["margin"].as_i64().ok_or("no margin")?,
-        poses(&shadows),
-        part_lines.join(",\n"),
-    );
+    let layout = if battle {
+        let mut orders = BTreeMap::new();
+        for (stance, slots) in jobs["draw_order"].as_hash().ok_or("no draw_order")? {
+            let stance = stance.as_str().ok_or("bad stance in draw_order")?;
+            orders.insert(stance.to_string(), format!("[{}]", list(slots).join(",")));
+        }
+        let order_lines: Vec<String> = orders
+            .iter()
+            .map(|(stance, slots)| format!("\"{stance}\":{slots}"))
+            .collect();
+        format!(
+            "{{\n \"canvas\":{{\"width\":{width},\"height\":{height}}},\n \"origin\":{},\n \"draw_order\":{{{}}},\n \"shadow\":{},\n \"parts\":{{\n{}\n }}\n}}\n",
+            point(&jobs["origin"])?,
+            order_lines.join(","),
+            poses(&shadows),
+            part_lines.join(",\n"),
+        )
+    } else {
+        format!(
+            "{{\n \"canvas\":{{\"width\":{width},\"height\":{height}}},\n \"draw_order\":[{}],\n \"reveal_order\":[{}],\n \"left_column\":[{}],\n \"ground\":{},\n \"margin\":{},\n \"shadow\":{},\n \"parts\":{{\n{}\n }}\n}}\n",
+            list(&jobs["draw_order"]).join(","),
+            list(&jobs["reveal_order"]).join(","),
+            list(&jobs["left_column"]).join(","),
+            jobs["ground"].as_i64().ok_or("no ground")?,
+            jobs["margin"].as_i64().ok_or("no margin")?,
+            poses(&shadows),
+            part_lines.join(",\n"),
+        )
+    };
     fs::write(target.join("layout.json"), layout)?;
     println!("{} parts rasterised into {}", parts.len(), target.display());
     Ok(())

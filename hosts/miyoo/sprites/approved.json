@@ -129,5 +129,10 @@
   "Trueflame_right_leg-idle.png": "59d85b2efbf25f61f71781a4d60d1ff5fb520726af4281e564cd90c24c47da77",
   "Trueflame_right_leg-triumph.png": "6dd38e99bde088f0e35680db22df373ce44a813be8e6864766b3443c6a1aec6e",
   "layout.json": "16d2368ae2a705a5a8452e042dbcc2c2dbfd4da61aa0f81654b4ea69d8c2729b"
+ },
+ "sheets": {
+  "s55": "d92fe7e8ebad383ddbdf6158ea423bc1c94a65188ff4956c3a862b132de91c42",
+  "s75": "f2c6b49936abe4b316d18aedb11fcb3bc041ff74a752b06fe6e3f7118dd25caf",
+  "scene": "acd93a867b33ba9d292da1e68378a75a8cb232f60e1d13866d80a89803a9fa66"
  }
 }

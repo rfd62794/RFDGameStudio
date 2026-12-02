@@ -160,7 +160,7 @@ class Screen:
         self.run("s.mode, s.cursor = 'menu', 1")
         self.press(*(["focus_right"] if skills else []), "confirm")
         self.run("s.chosen = 1")
-        for _ in range(8):
+        for _ in range(40):
             panel = self.view().battle.panel
             cells = list(panel.cells.values())
             if cells[panel.focus - 1].title == name:
@@ -331,7 +331,7 @@ def test_utility_and_guard_moves_both_name_yourself(s, move, part):
 
 
 def test_unlimited_uses_are_not_counted_and_skills_are_labelled(s):
-    s.run("s.mode, s.list, s.chosen = 'list', 'moves', 7")
+    s.run("s.mode, s.list, s.chosen = 'list', 'moves', #list_moves(s.run, 'player')")
     ram = s.cells["Ram"]
     assert (ram.note, ram.detail) == ("", "Core")
     s.run("s.list, s.chosen = 'skills', 1")
@@ -604,6 +604,8 @@ def test_a_whole_fight_is_won_salvaged_refitted_and_followed_by_the_next():
             screen.read_events()
         if screen.run("return s.run.phase") != "won":
             continue
+        if screen.mode != "salvage":
+            continue  # every foe part destroyed: nothing to take, straight to camp
         won += 1
         assert screen.message == "YOU WIN! Take a part?"
         screen.press("confirm")
@@ -1789,7 +1791,7 @@ def test_the_record_survives_a_new_game():
 
 def test_a_newer_record_is_kept_and_a_run_still_saves():
     older = Screen(at="title")
-    text = older.run("return Framework.save.pack(2, SCRAPYARD_SAVE.new_record())")
+    text = older.run("return Framework.save.pack(99, SCRAPYARD_SAVE.new_record())")
     s = Screen(at="title", saved={"record": text})
     assert s.run("return s.record_newer") is True
     _to_ladders(s)
@@ -1800,7 +1802,12 @@ def test_a_newer_record_is_kept_and_a_run_still_saves():
 # The SHA-256 of every frozen sample: a byte changed in them is a format break.
 FROZEN = {
     "run": {"v1": "ffc0fc8561f6ac1effdaadb63dfcf26a0d79f6d0b8b9f9070ca7b88b480c22d7"},
-    "record": {"v1": "13625e85567344068998309389566078f25e7938da46695c2a316874f935291d"},
+    "record": {
+        "v1": "13625e85567344068998309389566078f25e7938da46695c2a316874f935291d",
+        "v2": "5bfea7d2b97a38934eade740e617e225dd262fed12a4730181738223f3505280",
+        "v3": "60793207b27c8fa6dcb8fe9343cfc043869275f2ffc36b64b134bf3318872d9c",
+        "v4": "cd236ee87a7763186a11f15ff0e59d5c41879da9a9d6976acc49a32557a9f488",
+    },
 }
 
 
@@ -1814,7 +1821,7 @@ def test_the_frozen_samples_read_and_walk_to_the_current_version():
             digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
             assert digest == FROZEN[kind][sample.stem], sample.name
             env = s.run(f"return Framework.json.decode([==[{text}]==])")
-            assert env["version"] == 1
+            assert env["version"] == int(sample.stem[1:])
             assert s.run(f"return (SCRAPYARD_SAVE.unpack_{kind}([==[{text}]==]))") is True
 
 
