@@ -5,13 +5,14 @@
 
 | Field | Value |
 |---|---|
-| Status | Draft |
+| Status | Queued |
 | Assigned to | devin |
 | Branch | - |
 | Base branch | main |
 
 **Status log**
 - 2026-11-29 · claude-laptop · none → Draft — written after the owner's mockup review; not queued
+- 2026-12-02 09:17 · claude-hometower-overseer (delegated) · Draft → Queued — under delegate.envelope
 <!-- queue:end -->
 
 **Base:** a builder branches from `main`, which holds `hosts/core`, `hosts/miyoo`, the screens, the sprite gate and the battle view design spec.
