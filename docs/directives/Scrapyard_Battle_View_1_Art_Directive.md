@@ -8,13 +8,13 @@
 | Status | Draft |
 | Assigned to | devin |
 | Branch | - |
-| Base branch | feature/scrapyard-picture-story |
+| Base branch | main |
 
 **Status log**
 - 2026-11-29 · claude-laptop · none → Draft — written after the owner's mockup review; not queued
 <!-- queue:end -->
 
-**Base:** a builder branches from `feature/scrapyard-picture-story`, the branch that holds `hosts/core`, `hosts/miyoo`, the screens and the sprite gate. These documents must be merged into it (or into the branch the controller names) before dispatch.
+**Base:** a builder branches from `main`, which holds `hosts/core`, `hosts/miyoo`, the screens, the sprite gate and the battle view design spec.
 
 **Depends on:** nothing merged. Runs before demo directives 3 and 7. No other builder in `hosts/miyoo`
 (demo directive 6 in particular).
@@ -24,10 +24,7 @@
 `hosts/miyoo/scripts/contact_sheet.py`, `hosts/miyoo/scripts/build.ps1`,
 `hosts/miyoo/tests/approval.rs`, `hosts/miyoo/tests/sprites.rs`.
 
-**Reference code (read only):** a throwaway spike on a local branch. Read it with
-`git show spike/scrapyard-sizes-stances:ts/tools/miyoo-art-spike/figure.ts`, and the same for
-`stances.ts`, `arena.ts`, `mockups.ts` in that folder. Rewrite what you use; do not merge, copy the
-compositor, or keep the spike folder. If that ref does not exist, STOP and write why in the Status row.
+**Reference code:** none in the tree. The throwaway spike that drew the mockups lived on one machine and is not on `main`; do not look for it. Everything the builder needs (sizes, stances, anchors, budgets, the foreground figure) is in the design spec sections listed above and in this directive. Write the figure and stance code fresh in `ts/tools/miyoo-art/`.
 
 ## 1. Why this exists
 

@@ -8,14 +8,14 @@
 | Status | Draft |
 | Assigned to | devin |
 | Branch | - |
-| Base branch | feature/scrapyard-picture-story |
+| Base branch | main |
 | Depends on | Scrapyard_Battle_View_2_Matchup_Rules_Directive.md, Scrapyard_Battle_View_3_Host_Directive.md |
 
 **Status log**
 - 2026-11-29 · claude-laptop · none → Draft — written after the owner's mockup review; not queued
 <!-- queue:end -->
 
-**Base:** a builder branches from `feature/scrapyard-picture-story`, the branch that holds `hosts/core`, `hosts/miyoo`, the screens and the sprite gate. These documents must be merged into it (or into the branch the controller names) before dispatch.
+**Base:** a builder branches from `main`, which holds `hosts/core`, `hosts/miyoo`, the screens, the sprite gate and the battle view design spec.
 
 **Depends on:** directives `Scrapyard_Battle_View_1` (art), `2` (rules) and `3` (host) merged, and no
 other builder in `hosts/miyoo`. Runs before demo directives 3 and 7. The test file `tests/test_chimera_scrapyard_matchup.py` comes from directive 2. If `fight_card` is not in `games/chimera_scrapyard/logic.lua`, or the
