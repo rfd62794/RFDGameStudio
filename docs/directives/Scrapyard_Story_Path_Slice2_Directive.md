@@ -5,7 +5,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-story-path-slice2-directive |
 | Base branch | main |
@@ -14,6 +14,7 @@
 **Status log**
 - 2026-12-02 · claude-hometower-overseer · none → Draft — queue block added so the queue can read the status
 - 2026-12-02 11:30 · claude-hometower-overseer (delegated) · Draft → Queued — under delegate.envelope
+- 2026-12-02 11:33 · claude-hometower-overseer (delegated) · Queued → Approved — under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 <!-- queue:end -->
 
 **Size:** S to M.
