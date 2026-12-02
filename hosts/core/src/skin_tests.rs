@@ -101,12 +101,16 @@ fn the_scrapyard_reference_frame_is_what_the_screen_draws() {
     let session = contract::load_saved(&root, &screens, "chimera_scrapyard", 151, Some(&saved))
         .expect("the game loads");
     let sprites = shared::sprites();
-    // PRESS START, Continue, then the chances are worked out.
-    press(&session, &["confirm", "confirm"]);
-    while session.view().expect("view").tick {
-        press(&session, &["tick"]);
-    }
-    let golden = std::fs::read(shared::host().join("tests/golden_scrapyard/step-09.png"))
+    // The golden scenario through the start-over, the story skip and Continue,
+    // into the first fixed fight's menu.
+    press(
+        &session,
+        &[
+            "confirm", "focus_up", "confirm", "focus_right", "confirm", "confirm", "start",
+            "home", "confirm", "confirm", "confirm", "confirm", "confirm",
+        ],
+    );
+    let golden = std::fs::read(shared::host().join("tests/golden_scrapyard/step-13.png"))
         .expect("golden frame");
     assert_eq!(frame(&session, &sprites, None).to_png().expect("png"), golden);
 }

@@ -8,7 +8,7 @@ import { head, neck } from './heads';
 import { ankle, leg, type LegChange, type LegJoints } from './legs';
 import { BRANDS, SURFACES, type Brand } from './palettes';
 import {
-  INK, SHADE, add, along, circle, clipped, line, poly, stroke, superellipse,
+  INK, SHADE, add, along, circle, clipped, line, poly, rivet, stroke, superellipse,
   type Palette, type Point, type Surface,
 } from './shapes';
 import { QUICKSILVER_OUTLINE, torso } from './torsos';
@@ -29,7 +29,7 @@ const HAZARD = '#f6bb2c';
 /** A welded plate with three rivets, in a box of about 20 by 20 round `at`. */
 function patch([x, y]: Point): string {
   return poly([[x - 10, y - 8], [x + 8, y - 11], [x + 11, y + 7], [x - 7, y + 10]], PATCH, 2)
-    + [[-5, -4], [4, -6], [5, 4]].map(([dx, dy]) => circle([x + dx, y + dy], 1.8, INK, 0)).join('');
+    + [[-5, -4], [4, -6], [5, 4]].map(([dx, dy]) => rivet([x + dx, y + dy], 1.8, INK, 0)).join('');
 }
 
 /** A jagged crack or gouge through the points. */

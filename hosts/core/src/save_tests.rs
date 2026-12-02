@@ -119,19 +119,25 @@ fn a_saved_run_asks_before_it_is_written_over() {
         "No writes nothing"
     );
 
-    // Yes plays the story, which leaves the saved run as it is. The next run
-    // that is played replaces it, and the old text is kept once as .bak.
+    // Yes starts the story's own run and writes it over the saved one; the old
+    // text is kept once as .bak. Continue then resumes the story's page.
     host.apply(Intent::FocusUp).expect("to New game");
     host.apply(Intent::Confirm).expect("pick New game");
     host.apply(Intent::FocusRight).expect("to Yes");
     host.apply(Intent::Confirm).expect("Yes");
     assert_eq!(host.view().backdrop.as_deref(), Some("story_01"));
+    let story = fs::read(&run_save).expect("the story save");
+    assert_ne!(story, first, "the story writes its own run");
+    assert_eq!(fs::read(&run_bak).expect("the old save kept"), first);
     host.apply(Intent::Confirm).expect("the next picture");
     assert_eq!(host.view().backdrop.as_deref(), Some("story_02"));
-    assert_eq!(fs::read(&run_save).expect("the save stays"), first);
+    host.apply(Intent::Home).expect("home");
+    host.apply(Intent::Confirm).expect("continue");
+    assert_eq!(host.view().backdrop.as_deref(), Some("story_02"));
     play_ladders(&mut host);
     let next = fs::read(&run_save).expect("the new save");
     assert_ne!(next, first, "the new run's text differs");
+    assert_ne!(next, story, "the ladder run replaces the story's");
     assert_eq!(fs::read(&run_bak).expect("the old save kept"), first);
     assert!(
         !dir.join("run.save.tmp").exists(),

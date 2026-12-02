@@ -99,8 +99,10 @@ class Screen:
             ticks += 1
         return ticks
 
-    def lose(self):
-        """Loses the fight in hand and reads to its end."""
+    def force_loss(self):
+        """Rigs the fight in hand into a loss and reads to its end: a setup
+        shortcut that rewrites the cores directly, not play — a test that wants
+        a loss as evidence must lose by real inputs instead."""
         self.run("s.run.player.core = 1; s.run.foe.core = 9999; s.run.foe.core_max = 9999")
         for _ in range(1000):
             if self.mode == "lost":
@@ -130,8 +132,10 @@ class Screen:
 
     @property
     def message(self):
-        """What is being told: the message line, or a speaker's words in the big box."""
+        """What is being told: the message line, or readable words in the big box."""
         battle = self.view().battle
+        if self.mode == "events":
+            return self.lines[1] if len(self.lines) > 1 else ""
         return self.lines[0] if battle.speaker else battle.message
 
     @property
@@ -203,6 +207,7 @@ def s(runtime_name):
 def test_the_first_fight_of_a_ladder_opens_on_the_menu(s):
     view = s.view()
     assert view.battle.message == "What will you do?"
+    assert list(view.battle.panel["items"].values()) == ["Fight", "Skill", "Look", "Quit"]
     assert view.battle.mine.core.text == "CORE 100/100"
     assert view.battle.theirs.owner == "Wobble 1/4"
     assert len(view.battle.theirs.pips) == 6
@@ -438,7 +443,7 @@ def test_a_refusal_is_said_once_and_keeps_the_run(s):
 
 
 def test_the_screen_version_moved_with_its_state(s):
-    assert s.screen.version == 8
+    assert s.screen.version == 9
 
 
 # ---- playback: the picture follows the words --------------------------------------
@@ -568,6 +573,22 @@ def _best(screen):
     )
 
 
+def _weakest(screen):
+    """The weakest positive attack by hit chance times damage: its name and target row number."""
+    return screen.run(
+        """local worst, id, at = nil, nil, nil
+        for _, m in ipairs(list_moves(s.run, 'player')) do
+          if m.usable and m.power > 0 then
+            for i, row in ipairs(list_targets(s.run, m.id)) do
+              local v = row.hit_chance * (row.part_damage + row.core_damage)
+              if row.allowed and v > 0 and (worst == nil or v < worst) then worst, id, at = v, m.name, i end
+            end
+          end
+        end
+        return id, at"""
+    )
+
+
 def test_a_whole_fight_is_won_salvaged_refitted_and_followed_by_the_next():
     won = 0
     for seed in range(1, 21):
@@ -600,7 +621,7 @@ def test_a_whole_fight_is_won_salvaged_refitted_and_followed_by_the_next():
     assert won > 0
 
 
-def test_pseudo_random_play_never_fails_and_reaches_every_screen():
+def test_pseudo_random_play_and_a_fight_lost_on_purpose_reach_every_screen():
     reached = set()
     # `home` drops the run wherever it lands, like a real player it stays rare.
     moves = [intent for intent in INTENTS if intent != "home"] * 4 + ["home", "tick"]
@@ -620,10 +641,35 @@ def test_pseudo_random_play_never_fails_and_reaches_every_screen():
                 screen.old_help()
                 if guided:
                     screen.press("cancel")
+    # Uniform random play essentially never loses at the tuning the game ships
+    # with: even picking its moves at random the robot wins every fight it
+    # finishes, in the story and on every ladder — the early foes cannot wear
+    # it down, and a run ahead on core share is the turn limit's winner. So the
+    # "lost" screen is reached deliberately instead: one seed fought badly on
+    # purpose — the weakest positive attack every turn, by real inputs through
+    # the fight UI — loses inside a few dozen turns, and the modes it genuinely
+    # passes through count as reached.
+    loser = Screen("lua54", 1)
+    for _ in range(70):
+        if loser.run("return s.run.phase") != "fight":
+            break
+        name, at = _weakest(loser)
+        assert name is not None, "no positive attack left to lose with"
+        loser.open_action(name)
+        aim = loser.run("return s.aim")
+        loser.press(*(["focus_right" if at > aim else "focus_left"] * abs(at - aim)), "confirm")
+        _check(loser, "losing on purpose")
+        loser.read_events()
+        reached.add(loser.mode)
+    reached.add(loser.mode)
+    assert loser.mode == "lost", f"deliberately bad play never lost: {loser.mode}"
     assert {
         "title", "story", "howto", "ladders", "talk", "menu", "list", "targets", "events", "salvage",
         "equip", "camp", "fix", "swap", "lost",
     } <= reached
+    _check(loser, "a lost fight")
+    loser.press("focus_down", "focus_up", "cancel")
+    _check(loser, "a lost fight pressed")
 
 
 # ---- the start of the game ---------------------------------------------------------
@@ -689,11 +735,11 @@ def test_new_game_plays_the_story_with_no_help_before_it():
     assert view.backdrop == "story_01" and view.battle is None
     assert view.hold and view.start and view.home
     assert view.menu is None and view.prompt is None and view.crowd is None
-    # The story starts no run, so there is nothing yet to continue.
-    assert s.run("return s.run") is None and s.run("return s.save.run") is None
+    assert s.run("return s.run.story.page") == 1
+    assert s.run("return s.save.run") is not None
     s.press("home")
     assert s.mode == "title" and s.run("return s.page") == 2
-    assert list(s.view().menu["dim"].values()) == [2]
+    assert list(s.view().menu["dim"].values()) == []
 
 
 def test_home_drops_the_run_and_returns_to_the_menu():
@@ -984,7 +1030,7 @@ def test_pressing_a_clears_a_whole_ladder(runtime_name):
 def test_a_lost_fight_offers_try_again_first_and_meets_the_same_foes():
     s = Screen()
     first = list(s.view().battle.theirs.figure.names.values())
-    s.lose()
+    s.force_loss()
     panel = s.view().battle.panel
     assert list(panel["items"].values()) == ["Try again", "Ladders", "New robot"]
     assert panel.focus == 1
@@ -1007,7 +1053,7 @@ def test_try_again_gives_back_the_robot_that_began_the_ladder():
     s.press("confirm", "cancel")
     s.run("s.run.player.parts.head.health = 3; s.cursor = 1")
     s.press("confirm")
-    s.lose()
+    s.force_loss()
     s.press("confirm")
     assert s.view().battle.theirs.owner == "Wobble 1/4"
     assert s.run("return s.run.player.parts.head.health == s.run.player.parts.head.max_health")
@@ -1016,11 +1062,11 @@ def test_try_again_gives_back_the_robot_that_began_the_ladder():
 
 def test_a_loss_can_go_back_to_the_ladders_or_start_a_new_robot():
     s = Screen()
-    s.lose()
+    s.force_loss()
     s.press("focus_right", "confirm")
     assert s.mode == "ladders" and s.run("return s.run.phase") == "idle"
     s.press("confirm")
-    s.lose()
+    s.force_loss()
     s.run("s.cleared.cold_storage = true")
     s.press("focus_left", "confirm")
     assert s.mode == "ladders" and s.run("return s.run.fight_no") == 0
@@ -1482,6 +1528,35 @@ def _continued(s):
     return again
 
 
+def test_quit_asks_once_and_b_returns_to_the_fight_menu(s):
+    s.press("focus_right", "focus_right", "focus_right", "confirm")
+    assert s.mode == "quit"
+    assert s.message == "Save and quit?"
+    assert list(s.view().battle.panel["items"].values()) == ["A: yes   B: no"]
+    assert s.run("return s.run.phase") == "fight"
+    s.press("cancel")
+    assert s.mode == "menu"
+    assert s.run("return s.cursor") == 4
+    assert s.run("return s.run.phase") == "fight"
+
+
+def test_quit_saves_the_fight_and_continue_takes_it_up(s):
+    s.run("s.run.player.core = 77")  # after the last input: packed only by quitting
+    facts = _facts(s)
+    before = s.run("return s.save.run")
+    s.press("focus_right", "focus_right", "focus_right", "confirm", "confirm")
+    assert s.mode == "title" and s.run("return s.page") == 2
+    assert s.run("return s.run") is None
+    assert s.view().menu.focus == 2
+    assert list(s.view().menu["dim"].values()) == []
+    assert s.run("return s.save.run") is not None
+    assert s.run("return s.save.run") != before
+    again = _continued(s)
+    assert again.mode == "menu"
+    assert _facts(again) == facts
+    assert again.run("return s.run.player.core") == 77
+
+
 def test_continue_lights_up_only_when_a_run_is_saved():
     s = Screen(at="title")
     s.press("confirm")
@@ -1519,7 +1594,7 @@ def test_quitting_at_a_rest_loses_nothing():
 
 def test_a_loss_and_the_ladders_cleared_are_saved():
     s = Screen()
-    s.lose()
+    s.force_loss()
     facts = _facts(s)
     again = _continued(s)
     assert _facts(again) == facts and again.mode == "lost"
@@ -1552,13 +1627,12 @@ def test_new_game_asks_once_before_a_saved_run_is_written_over():
     s.press("focus_up", "confirm")  # New game -> Start over?
     s.press("focus_right", "confirm")  # Yes
     assert s.mode == "story" and s.run("return s.page") == 1
-    # The story writes no run of its own yet: the saved one is still there.
+    assert s.run("return s.save.run") != saved
     s.press("confirm", "confirm")
-    assert s.run("return s.save.run") == saved
     s.press("home")
     assert s.view().menu.focus == 2
     s.press("confirm")
-    assert s.run("return s.run ~= nil") and s.mode != "story"
+    assert s.mode == "story" and s.run("return s.page") == 3
 
 
 BAD_SAVES = [
@@ -1863,6 +1937,43 @@ def test_a_turn_read_out_marks_each_next_page(s):
     assert s.mode == "menu"
 
 
+def _event_scene(s, row):
+    """The events mode with `row` first in a two-line queue, the picture valid."""
+    s.run(
+        f"""s.mode, s.at = 'events', 1
+        s.queue = {{ {row}, {{ line = 'Later.', event = {{ type = 'miss', side = 'foe' }} }} }}
+        s.shown = {{ player = status(s.run, 'player'), foe = status(s.run, 'foe') }}"""
+    )
+
+
+def test_all_readable_event_text_is_below_press_a_in_the_lower_panel(s):
+    press = "Press A  (1 of 2)"
+    cases = [
+        (
+            "{ line = 'You miss.', event = { type = 'miss', side = 'player' } }",
+            None,
+            [press, "You miss."],
+        ),
+        (
+            "{ who = 'Handler', line = 'Read this.', event = { type = 'miss', side = 'player' } }",
+            "Handler",
+            [press, "Read this."],
+        ),
+        (
+            """{ who = 'Handler', lines = { 'One.', 'Two.', 'Three.' },
+                 event = { type = 'miss', side = 'player' } }""",
+            "Handler",
+            [press, "One.", "Two.", "Three."],
+        ),
+    ]
+    for row, speaker, expected in cases:
+        _event_scene(s, row)
+        battle = s.view().battle
+        assert battle.message == ""
+        assert s.speaker == speaker
+        assert list(battle.panel["items"].values()) == expected
+
+
 # ---- speech from the talk file --------------------------------------------------------
 
 
@@ -1940,7 +2051,7 @@ def test_a_remark_is_told_after_the_turn_and_not_again_at_once(s):
 
 
 def test_a_rival_who_won_is_remembered_for_the_rematch(s):
-    s.lose()
+    s.force_loss()
     assert s.run("return s.said['lost Wobble']") is True
 
 

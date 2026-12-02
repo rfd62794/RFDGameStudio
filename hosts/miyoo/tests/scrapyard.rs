@@ -1,7 +1,7 @@
 //! Chimera Scrapyard on the built host, with the game's own rules: the buttons
 //! move through the menus, a turn is told one event at a time, either side can be
-//! inspected, and the scripted run in `golden_scrapyard` wins, refits, fixes and
-//! meets the second foe.
+//! inspected, and the scripted run in `golden_scrapyard` reaches the story's
+//! first fixed fight.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -88,14 +88,9 @@ fn starts(view: &[String], start: &str) -> bool {
 fn scene_count() -> usize {
     let host = Path::new(env!("CARGO_MANIFEST_DIR"));
     let screen = fs::read_to_string(host.join("screens/chimera_scrapyard.lua")).expect("screen");
-    let start = screen.find("SCENE_PICTURES = {").expect("scene pictures") + "SCENE_PICTURES = {".len();
-    let end = screen[start..].find('}').expect("scene pictures end") + start;
-    let mut scenes = 0;
-    for count in screen[start..end].split(',') {
-        count.trim().parse::<usize>().expect("scene count");
-        scenes += 1;
-    }
-    scenes
+    let start = screen.find("SCENE_PICTURES = {").expect("scene pictures");
+    let end = screen[start..].find("local STORY_STEPS").expect("scene pictures end") + start;
+    screen[start..end].matches("{ pages =").count()
 }
 
 #[test]
@@ -122,9 +117,9 @@ fn the_game_starts_on_the_title_and_the_ladders_show_their_risk() {
 }
 
 #[test]
-fn new_game_plays_every_story_picture_and_returns_to_the_title() {
-    // PRESS START, New game, then A through every picture. The host fails on a
-    // picture it cannot show.
+fn new_game_plays_the_story_into_the_first_fixed_fight() {
+    // PRESS START, New game, then A through the opening and Clank's scene. The
+    // host fails on a story picture it cannot show; the last press opens Clank.
     let pictures = fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("sprites"))
         .expect("sprites")
         .filter(|entry| {
@@ -132,24 +127,22 @@ fn new_game_plays_every_story_picture_and_returns_to_the_title() {
             name.to_string_lossy().starts_with("story_")
         })
         .count();
-    assert!(pictures > 0);
-    let script = vec!["confirm"; 2 + pictures].join(",");
-    let ended = host_output(7, &script, None);
-    assert!(ended.contains("view PRESS START"), "{ended}");
-    // START skips a scene at a time: one START a scene ends on the title.
-    let scenes = scene_count();
-    assert!(scenes > 0);
-    let skips = |starts: usize| format!("confirm,confirm{}", ",start".repeat(starts));
-    let before = host_output(7, &skips(scenes - 1), None);
-    assert!(!before.contains("view PRESS START"), "{before}");
-    let skipped = host_output(7, &skips(scenes), None);
-    assert!(skipped.contains("view PRESS START"), "{skipped}");
+    assert_eq!(pictures, 34);
+    assert_eq!(scene_count(), 9);
+    let opened = host_output(7, &["confirm"; 10].join(","), None);
+    for line in ["speaker Handler", "Break CHEST, then hit CORE.", "Clank", "Press A"] {
+        assert!(opened.contains(line), "{line}: {opened}");
+    }
+    // START skips the opening scene without opening the fight yet.
+    let skipped = host_output(7, "confirm,confirm,start", None);
+    assert!(!skipped.contains("Clank"), "{skipped}");
+    assert!(!skipped.contains("view PRESS START"), "{skipped}");
 }
 
 #[test]
 fn a_fight_opens_on_the_menu_with_both_sides() {
     let view = run("");
-    for line in ["YOU", "Wobble 1/4", "What will you do?", "*Fight", " Skill", " Look"] {
+    for line in ["YOU", "Wobble 1/4", "What will you do?", "*Fight", " Skill", " Look", " Quit"] {
         assert!(has(&view, line), "{line}: {view:?}");
     }
     assert_eq!(view.iter().filter(|l| l.starts_with("CORE ")).count(), 2);
@@ -239,7 +232,7 @@ fn skills_have_their_own_list_that_skips_to_one_that_can_be_used() {
 
 #[test]
 fn inspect_shows_one_side_and_l_and_r_change_which() {
-    let mine = run("focus_left,confirm");
+    let mine = run("focus_right,focus_right,confirm");
     assert_eq!(mine[0], "YOU", "{mine:?}");
     assert!(mine.iter().any(|l| l.ends_with(" 30/30")), "{mine:?}");
     assert_eq!(run("select")[0], "YOU");
@@ -251,7 +244,7 @@ fn inspect_shows_one_side_and_l_and_r_change_which() {
 }
 
 #[test]
-fn the_scripted_run_wins_refits_and_meets_the_second_foe() {
+fn the_scripted_run_reaches_the_first_story_fight() {
     let scenario = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden_scrapyard/scenario.txt");
     let text = std::fs::read_to_string(scenario).expect("scenario file");
     let line = |key: &str| {
@@ -271,8 +264,8 @@ fn the_scripted_run_wins_refits_and_meets_the_second_foe() {
         .lines()
         .filter_map(|l| l.strip_prefix("view ").map(str::to_string))
         .collect();
-    // The last look was at the second foe.
-    assert!(starts(&view, "Clank 2/4"), "{view:?}");
+    // The last look was at Clank in the story fight.
+    assert!(starts(&view, "Clank"), "{view:?}");
 }
 
 #[test]

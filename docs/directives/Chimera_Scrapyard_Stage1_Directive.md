@@ -81,3 +81,17 @@ weaken the test.
 ## Report
 
 Pull request body: what works, the test output tails, the balance figure, and open questions.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Draft |
+| Assigned to | - |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-11-30 00:13 · devin-overseer (delegated) · none → Draft — triage: pre-convention directive, work shipped long ago (games/chimera_scrapyard on main); parked at Draft for queue visibility - close-out as Done is a human call; under delegate.envelope
+<!-- queue:end -->

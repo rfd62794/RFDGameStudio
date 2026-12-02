@@ -106,11 +106,15 @@ Head sha, the two early checks, test tails, changed golden frames, and anything 
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Blocked |
 | Assigned to | devin |
-| Branch | - |
-| Base branch | - |
+| Branch | directive/rfdgamestudio-scrapyard-scene-screen-directive |
+| Base branch | directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 |
+| Base commit | 1f5a58229426fd8711674ea9324854cf94ac78dd |
 
 **Status log**
 - 2026-11-30 19:07 · robert-claude-laptop · none → Queued — Owner 2026-11-30: "start building it". Slice 1 of the short story; due 2026-12-02.
+- 2026-11-30 19:08 · robert-claude-laptop · Queued → Approved — lint override: Owner 2026-11-30 said "start building it". Missing paths are expected: hosts/, the miyoo screen tests, docs/design and scrapyard_mvp art are committed on the declared base branch (selector, pushed), not on main; scenes.yaml under games/ and art/checksums.json are inputs or outputs on that branch.
+- 2026-11-30 19:08 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-scene-screen-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8QEXKEX08Q2SY1W8HZPN5HE
+- 2026-11-30 19:16 · robert-claude-laptop · In progress → Blocked — PARKED, do not requeue: owner chose the picture-story build tonight (2026-11-30 19:15), which Claude builds on the same screen script; no builder process had started.
 <!-- queue:end -->

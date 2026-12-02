@@ -5,7 +5,7 @@
  */
 import type { Brand } from './palettes';
 import {
-  INK, SHADE, circle, curve, line, ngon, path, poly, stroke, superellipse, taper,
+  INK, SHADE, circle, curve, line, ngon, path, poly, rivet, stroke, superellipse, taper,
   type Palette, type Point,
 } from './shapes';
 
@@ -50,7 +50,7 @@ const icevault: Torso = {
     + poly(superellipse([0, 40], 30, 14, 3), t.dark)
     + poly(ngon([0, -8], 19, 6, 0), t.dark, 2.5)
     + poly(ngon([0, -8], 11, 6, 0), t.glow, 2)
-    + SIDES.map((s) => [0, 1, 2].map((k) => circle([s * 38, -28 + k * 22], 3.5, t.light, 2)).join('')).join(''),
+    + SIDES.map((s) => [0, 1, 2].map((k) => rivet([s * 38, -28 + k * 22], 3.5, t.light, 2)).join('')).join(''),
 };
 
 export const QUICKSILVER_OUTLINE = 'M -34 -40 Q 0 -54 34 -40 Q 30 2 13 20 L 19 46 L -19 46 '
