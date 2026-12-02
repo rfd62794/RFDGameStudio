@@ -5,15 +5,17 @@
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
-| Branch | - |
+| Branch | directive/rfdgamestudio-scrapyard-battle-view-1-art-directive |
 | Base branch | main |
+| Base commit | f38d0919520be402f5686d98db6ae246fb231289 |
 
 **Status log**
 - 2026-11-29 · claude-laptop · none → Draft — written after the owner's mockup review; not queued
 - 2026-12-02 09:17 · claude-hometower-overseer (delegated) · Draft → Queued — under delegate.envelope
 - 2026-12-02 09:18 · claude-hometower-overseer (delegated) · Queued → Approved — under delegate.band-normal, delegate.rate-limit
+- 2026-12-02 09:18 · dispatcher · Approved → In progress — dispatched devin on hometower in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-battle-view-1-art-directive; lane=default; model=swe-2-1-high; perm=accept-edits; persona=steady-builder; agent_id=01M8VHY1A3PKQYQVWHN105N18D
 <!-- queue:end -->
 
 **Base:** a builder branches from `main`, which holds `hosts/core`, `hosts/miyoo`, the screens, the sprite gate and the battle view design spec.
