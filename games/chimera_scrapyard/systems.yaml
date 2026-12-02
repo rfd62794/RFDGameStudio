@@ -7,12 +7,14 @@ lua_files:
   - content.lua
   - logic.lua
   - zones.lua
+  - record.lua
+  - secrets.lua
   - talks.lua
   - dialogue.lua
 
 systems:
   - id: run
-    description: "Run setup, foe generation, skill loadout, part management (salvage and equip) and the build budget"
+    description: "Run setup, foe generation, skill loadout, part management (salvage, equip and swap), the bag and found-parts record, and the build budget"
     functions:
       - new_run
       - generate_foe
@@ -20,6 +22,10 @@ systems:
       - set_skills
       - salvage
       - equip
+      - swap
+      - list_bag
+      - compare
+      - found_parts
       - build_cost
       - check_build
   - id: fight
@@ -44,6 +50,22 @@ systems:
       - assess_begin
       - assess_step
       - assess_fight
+  - id: record
+    description: "The lasting record (save v1 record kind): discovery and collection, characters met and freed, areas open and cleared, stages seen, scrap and held lost things; merge laws and the gallery calls"
+    functions:
+      - record_get
+      - record_from_run
+      - record_merge
+      - record_progress
+      - list_parts
+      - list_characters
+      - area_states
+      - unlock_check
+  - id: secrets
+    description: "Secret ladders: data triggers on the lasting record (a full brand set collected, a road cleared wearing a full set, all roads cleared, a percentage reached), hidden-until-earned entries and the looks-only skin packs a cleared ladder earns"
+    functions:
+      - secret_ladders
+      - secret_skins
   - id: dialogue
     description: "Picks whole exchanges from dialogue.yaml most specific first (beat, situation, moment, character, theme), each pool a shuffled bag over the heard ids; gates mid-fight remarks, returns speech pages, remaps speakers who are gone"
     functions:
