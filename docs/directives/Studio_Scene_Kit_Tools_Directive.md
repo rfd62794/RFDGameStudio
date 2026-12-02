@@ -1,4 +1,4 @@
-# Directive: Studio scene kit tools (preview, art, install)
+# Directive: Studio scene kit, part 1 (art and scenes as data, preview)
 
 **Read first:** `docs/design/Scrapyard_Short_Story_MVP_Design.md` and `docs/design/scrapyard_mvp/` (`scenes.yaml`,
 `storyboard.py`, `animate.py`, `reveal.py`, `export_art.py`, `art/`).
@@ -10,6 +10,9 @@ the studio, as well as work on Tools to make this faster." The four prototype sc
 show, approve. They are one-off files that share code by running each other, hold the story inside Python, and
 render nothing from the scene data the game will read.
 
+Added the same evening: "can the Scenes/BG be converted to Data/YAML for reuse?" Scenes already are
+(`scenes.yaml`); backgrounds and props are still Python code.
+
 ## Scope
 
 A new folder `tools/scenekit/` with its tests and a README. Nothing outside it except one test file and the README
@@ -17,6 +20,12 @@ links. **Do not touch** `hosts/`, `games/`, or the screen scripts: another run i
 
 ## The work
 
+0. **Backgrounds and props as data.** A YAML art file (`tools/scenekit/data/scrapyard_art.yaml`) describes every
+   backdrop and prop in `export_art.py` as ordered layers and shapes (sky bands, stars with a seed, ridges, gears,
+   ground speckles, polygon, ellipse, rectangle, rounded rectangle, line, named reusable groups such as a crate or a
+   crown with a position). The renderer knows only those kinds: a new backdrop or prop needs YAML alone. Order of
+   drawing and random draws must match, so the output equals the approved checksums. A second, new example backdrop
+   written only in YAML proves reuse (not added to the game). Motions (walk in, fall, dissolve) are named data too.
 1. **Package** `tools/scenekit/`: small modules for backdrops, props, figure assembly from a `layout.json`, speech
    box and name tag, fight bars and cards, motions, and GIF writing. Colours in one theme file (YAML). No game names
    in shared modules; Scrapyard's props and backdrops live in a `scrapyard` module or data file.
