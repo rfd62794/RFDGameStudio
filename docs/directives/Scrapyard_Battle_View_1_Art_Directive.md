@@ -5,7 +5,7 @@
 
 | Field | Value |
 |---|---|
-| Status | In progress |
+| Status | Blocked |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-battle-view-1-art-directive |
 | Base branch | main |
@@ -17,6 +17,7 @@
 - 2026-12-02 09:18 · claude-hometower-overseer (delegated) · Queued → Approved — under delegate.band-normal, delegate.rate-limit
 - 2026-12-02 09:18 · dispatcher · Approved → In progress — dispatched devin on hometower in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-battle-view-1-art-directive; lane=default; model=swe-2-1-high; perm=accept-edits; persona=steady-builder; agent_id=01M8VHY1A3PKQYQVWHN105N18D
 - 2026-12-02 09:21 · dispatcher · launched pid=9640; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-battle-view-1-art-directive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
+- 2026-12-02 11:01 · agentflow-tick · In progress → Blocked — process gone while the directive still reads In progress; the worktree holds uncommitted files; resume cap reached (2/2); wip commit failed; wip/rfdgamestudio-scrapyard-battle-view-1-art-directive@628c27d pushed
 <!-- queue:end -->
 
 **Base:** a builder branches from `main`, which holds `hosts/core`, `hosts/miyoo`, the screens, the sprite gate and the battle view design spec.
