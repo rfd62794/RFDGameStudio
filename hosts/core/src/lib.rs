@@ -20,4 +20,6 @@ pub mod sprites;
 pub mod turn;
 
 #[cfg(test)]
+mod battle_view_tests;
+#[cfg(test)]
 mod skin_tests;
