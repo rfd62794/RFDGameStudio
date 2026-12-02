@@ -20,7 +20,6 @@ own them.
 | A visual check (contact sheet) comes before any device build | owner, 2026-11-28 |
 | Reuse before build; keep working code; a rewrite is a last resort | ADR-037, owner |
 | Shared cores are folders in this repository; no new repository | owner, 2026-11-29 |
-| Open source CC0 or MIT first; every origin recorded | ADR-037 (a licence ADR is still to create) |
 | Rules never import a host; a host holds no game rule | ADR-025 |
 | Same input gives the same bytes | ADR-029 direction, bake tool design |
 
@@ -76,6 +75,9 @@ flowchart TD
 ADR-025 puts renderer-free TypeScript logic in `ts/src/engine/kit/`, three.js and classic-JS in
 `packages/kit3d/`, native hosts in `hosts/<platform>/`. Working code stays where it is until a directive
 moves it with its tests unchanged ("keep working code"); `kit/` re-exports it so consumers use one path.
+The shared core owns visual data, bake tools and the web/PC canvas compositor. SC-04/05 touch shared
+bake tooling, SC-08 touches the web/PC compositor, and SC-13 alone touches the handheld host's Rust
+compositor and table reader.
 
 ```text
 ts/src/engine/kit/visual/
@@ -86,7 +88,7 @@ ts/src/engine/kit/visual/
   track/                    keyframe evaluator, events, easing
   derive/                   silhouette, tint, outline, shadow, dissolve, decal, afterimage
   bake/                     cache, key, profile loader, atlas, budget report
-  compositor/               draw-list types, canvas compositor (web, pc)
+  compositor/               draw-list types, canvas compositor (web, pc); not the handheld Rust compositor
   widgets/                  healthbar, menu
   data/profiles/            web.yaml, pc.yaml, miyoo.yaml (host profiles)
   README.md                 how to add a part, track, effect, profile
@@ -95,7 +97,7 @@ ts/src/engine/paperDoll/    stays; adapters added beside it
 ts/tools/bake/              command line (`bake`, `bake --part`, `bake --changed`)
 ts/tests/test_visual_*.ts   vitest files, one per folder above
 ts/tests/golden/visual/     golden pictures and tables, with checksums
-hosts/core/                 native compositor reads the exported tables (slice SC-13)
+hosts/core/                 handheld host's Rust compositor reads exported tables (slice SC-13)
 docs/ENGINE_KIT_PROVENANCE.md   origin record (name, version, licence, source) for every crossed or reused file
 ```
 
@@ -108,6 +110,17 @@ bumps the major and ships an adapter (ADR-031, pinned versions; on branch `docs/
 Every contract is a JSON Schema in `schemas/`, loaded from YAML or JSON data (ADR-029: closed word lists,
 a `schema:` line). Examples are the shapes the schemas must accept; field names are proposals until SC-02
 pins them.
+
+### Cross-cutting contracts (SC-02, SC-06, SC-07, SC-13)
+
+- Recipe API: stable recipe id and version; validated parameters in, deterministic RGBA pixels plus pivot
+  and named anchors out; no host dependencies.
+- Coordinates and transforms: pixel units; origin is the top-left, x increases right and y down; pivot is
+  part-local; positive rotation is clockwise; translations are pixels.
+- Interpolation and events: linear unless an easing is named; evaluate purely at the requested time;
+  emit an event once when advancing across its timestamp, ordered by time then declaration order.
+- Packaged tables: versioned manifest plus row-major pixel payload; each asset records id, dimensions,
+  pivot, pixel format and payload offset/length; profile declares pixel encoding and alpha handling.
 
 ### 5.1 Part manifest (L1 to L2)
 
@@ -187,8 +200,8 @@ budgets: {files: 5000000, held_bytes: 4718592}
 allow_cost: [free, cheap]      # derivations the host may run live
 ```
 
-`web` and `pc` profiles say `bake: none` and `allow_cost: [free, cheap]` plus canvas alpha. A new host is
-a profile file, not new code.
+`web` and `pc` profiles say `bake: none` and `allow_cost: [free, cheap]` plus canvas alpha. A profile
+covers host settings and formats; each host still needs its own renderer and reader.
 
 ### 5.7 Widgets
 
@@ -206,16 +219,16 @@ test and against a stored checksum.
 | SC-01 | Land the fx module | rebase `directive/battle-effects` onto main, fix drift only, merge on the gates | branch `72e9f013` | `ts/src/engine/fx` on main, preview page | its 20 tests incl. tier caps, flash limit, pure `evaluate` same seed same list | none | S |
 | SC-02 | Skeleton and guards | folder, empty `index.ts`, schema loader, provenance file, private-terms guard test | this plan | `kit/visual/`, `ENGINE_KIT_PROVENANCE.md`, `test_kit_private_terms.ts` | guard fails on a planted term; schemas load; boundary test (no host import) | none | S |
 | SC-03 | Derived layers v1 | silhouette, tint, outline over RGBA buffers; cost classes in data | three synthetic parts drawn by recipe | `derive/` + golden pictures | golden bytes; determinism; alpha edge cases; budget of CPU time for a 360x270 part | SC-02 | M |
-| SC-04 | Bake cache skeleton | content-hash key (recipe, params, tool version), cache folder, `bake --part`, `--changed`, profile loader, report | SC-03 outputs | `bake/`, `ts/tools/bake/` | same recipe same key; changed recipe rebakes only dependants; clean rebuild equals cached bytes; tool version bump invalidates | SC-03 | M |
-| SC-05 | Rotation atlas | N angles (default 16) per part by re-rasterising the recipe; rows-ready output; budget report | SC-04, existing rasteriser | atlas + manifest per part | determinism; file and byte budget report; contact-sheet digest fed to the approval gate (controller writes `approved.json`, never the tool) | SC-04 | M |
+| SC-04 | Bake cache skeleton | content-hash key (recipe, params, rasteriser/tool/dependency versions, host profile, output format), cache folder, `bake --part`, `--changed`, profile loader, report | SC-03 outputs | `bake/`, `ts/tools/bake/` | same recipe same key; changed recipe rebakes only dependants; clean rebuild equals cached bytes; any key input change invalidates | SC-03 | M |
+| SC-05 | Rotation atlas | For each part and pose, bake N discrete rotation angles about the part pivot (default 16), output one strip per part and pose; rows-ready output; budget report | SC-04, existing rasteriser; human-approved contact sheet | atlas + manifest per part and pose | determinism; file and byte budget report; contact-sheet digest fed to the approval gate (controller writes `approved.json`, never the tool) | SC-04 | M |
 | SC-06 | Part manifest and rig adapter | extract anchors and sizes from the paper doll and handheld layout into `rfd.visual.part/1` and `rfd.visual.rig/1`; validators | existing types and layout | schemas, adapter, validator | every existing part validates; round trip adapter keeps positions; no renderer change | SC-02 | S |
 | SC-07 | Track evaluator and first attack | track schema, pure evaluator, events, easing; the jab as data on top of `calculatePose` | SC-06 | `track/`, `attack_jab` data | golden transform table; determinism; duration at most 700 ms; skip rules constants | SC-06 | M |
-| SC-08 | Draw list and canvas compositor | draw-list types, canvas compositor for web and pc, stance draw order | SC-06, SC-07 | `compositor/` | golden frames (png) for three poses; layer order; mirror equals flipped | SC-07 | M |
+| SC-08 | Draw list and canvas compositor | shared draw-list types and web/PC canvas compositor, stance draw order | SC-06, SC-07 | `compositor/` | golden frames (png) for three poses; layer order; mirror equals flipped | SC-07 | M |
 | SC-09 | Health bar widget | bar state, delayed chip trail, round and KO markers, name plate; draw list | SC-08 | `widgets/healthbar` | pure step table; golden draw lists; no per-frame blend on the handheld profile | SC-08 | S |
 | SC-10 | Menu kit widget | focus list, panel, move list with cost, Inspect/Back/Quit rules; reuse resolver | SC-08 | `widgets/menu` | focus walk table; text fits 23 chars per line; golden draw lists | SC-08 | M |
 | SC-11 | FX anchors and fx bake profile | anchors from part manifest; simulate, render strip, atlas, manifest | SC-01, SC-04, SC-06 | `fx` profile output | determinism over seeds; strip at most 128x128; cost is effects x frames | SC-01, 04, 06 | M |
 | SC-12 | Derived layers v2 | dissolve, damage decals, afterimage, shadow; screen shake and flash ops | SC-03, SC-08 | `derive/` additions | golden; flash at most 3 per second; reduced option removes flash and shake | SC-03, 08 | M |
-| SC-13 | Handheld tables and compositor | export tracks, widgets and atlases as small tables; host reads them (one builder in `hosts/`) | SC-05, 07, 09, 10, 11 | `hosts/core` reader, tables | host golden frames; draw time on device by the controller; held-bytes limit | SC-05..11 | L |
+| SC-13 | Handheld tables and compositor | export tracks, widgets and atlases as small tables; handheld host's Rust reader and compositor consume them (one builder in `hosts/`) | SC-05, 07, 09, 10, 11; human-approved contact sheet | `hosts/core` reader, tables | host golden frames; draw time on device by the controller; held-bytes limit | SC-05..11 | L |
 | SC-14 | Movement input (cross) | intent and gesture logic from another project through the crossing checklist | checklist | `kit/input/` | sanitised gesture tests, after the owner statement and sanitisation pass, pass in this repository | SC-02 | M |
 | SC-15 | Second rig adapter | map the other project's rig data to `rfd.visual.rig/1` | SC-06 | adapter + parity test | same pose in, same joint positions out within a stated tolerance | SC-06 | M |
 | SC-16 | Retire a duplicate | delete the old copy after both consumers pass | SC-14 or SC-15 | removal in the other project | its suite passes on the pinned shared version | SC-14/15 | S |
@@ -258,7 +271,8 @@ plan is to unify them into the shared core by **adapter first, then retire the d
 
 Rules for anything that crosses into this repository (ADR-025 checklist): the boundary is clean. A sanitisation pass (names, paths, ids, test counts and internal module names removed) runs on every crossing file and its tests before it lands; a file without both the owner's statement and the pass does not cross. Also: the
 origin is recorded with the source commit; the owner has signed a licence statement for each file (owner,
-permission to publish it in this repository, source commit), and the file is MIT, Apache-2.0, BSD or ISC; no borrowed names or numbers, no personal paths, a clean secret scan, and the
+permission to publish it in this repository, source commit), and the file uses a code licence allowed in
+section 9; no borrowed names or numbers, no personal paths, a clean secret scan, and the
 private-terms guard passes; sanitised tests pass from a clean checkout; a named consumer uses it on
 arrival; files arrive as new commits; the old copy is deleted and the other project imports the shared
 version at a pin. Content data (models, presets, names) never crosses with the code; only the format does,
@@ -270,14 +284,20 @@ npm git dependency (neither can take one subfolder).
 
 ## 9. Governance
 
+| Asset | Allowed licences |
+|---|---|
+| Code | MIT, Apache-2.0, BSD or ISC |
+| Art | CC0 or CC-BY with credit |
+
+No share-alike, GPL or non-commercial licences.
+
 | Topic | Rule |
 |---|---|
 | Who builds | Devin free models by directive, one builder per area at a time; Claude designs, reviews, decides |
 | Review | a fresh subagent (Sonnet or Haiku, named) reviews work it did not build; the controller records it and applies the other gates |
 | Merge | merge commit, full suite 0 failed, a verify record for the pinned head sha, no open hold |
 | Origin ledger | every reused or crossed file gets a row in `docs/ENGINE_KIT_PROVENANCE.md`: name, version, licence, source, change list, source commit; third-party entries also in `docs/assets/third-party.yaml` (to create; ADR-037 names it) |
-| Licence rule | code MIT, Apache-2.0, BSD or ISC; art CC0 or CC-BY with credit; no share-alike, GPL or non-commercial |
-| Art rule | shapes and code only; a contact sheet look before any device build |
+| Art rule | shapes and code only; human contact-sheet approval is required before atlas generation and any device work |
 | One RNG | one seeded generator for the visual core, picked in SC-02 (candidates: `artGen/seededRandom.ts`, `engine/shared/seededRandom.ts`); goldens depend on it |
 | Pins | every contract and tool version is pinned (ADR-032; ADR-031 is on its docs branch, not yet on main); a change is its own commit with the full suite |
 | Protected repos | out of scope; no agents dispatched there |
@@ -290,7 +310,7 @@ npm git dependency (neither can take one subfolder).
 | R2 | Rotation atlas grows with parts x poses x angles | packaged set limited to used entries; N tunable; report figures |
 | R3 | Device time and memory are estimates | limits proposed; controller measures; fall back to fewer angles or hardware rotate |
 | R4 | A crossed file carries an unrecorded origin | the checklist and the private-terms guard stop it; the source record is checked before copying |
-| R5 | Golden bytes break when the RNG or rasteriser changes | one pinned RNG and rasteriser version; version in every cache key |
+| R5 | Golden bytes break when the RNG or rasteriser changes | one pinned RNG; every cache key includes rasteriser/tool/dependency versions, host profile and output format |
 | R6 | Slices stall behind the unmerged fx branch | SC-01 first; its tests already exist |
 | R7 | Too many builders in `hosts/` | SC-13 is the only slice there; one builder |
 
