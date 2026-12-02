@@ -1,6 +1,21 @@
 # Directive: Scrapyard story path as data, and Quit Game (short story, slice 2 remainder)
 
-**Assignee:** devin. **Size:** S to M. **Status:** Draft.
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Draft |
+| Assigned to | devin |
+| Branch | directive/rfdgamestudio-scrapyard-story-path-slice2-directive |
+| Base branch | main |
+| Base commit | 084c692a8128892019e6440511e5d45d29b0204b |
+
+**Status log**
+- 2026-12-02 · claude-hometower-overseer · none → Draft — queue block added so the queue can read the status
+<!-- queue:end -->
+
+**Size:** S to M.
 
 **Read first:** `docs/design/Scrapyard_Short_Story_MVP_Design.md` (sections 7 and 9),
 `docs/directives/Scrapyard_Save_And_Continue_Directive.md`, `docs/directives/Scrapyard_Title_Start_Menu_Directive.md`,
