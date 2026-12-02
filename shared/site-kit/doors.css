@@ -1,4 +1,4 @@
-/* RFD site kit, doors v2.0.0: the page chrome that is identical on every door.
+/* RFD site kit, doors v2.0.1: the page chrome that is identical on every door.
    Skip link, header (brand lockup, ecosystem nav, door nav, Contact, theme toggle), footer.
    Keeps the four-doors contract class names (rfd-doors, rfd-doors-footer, rfd-door-here, rfd-skip).
    Needs tokens.css and components.css first (buttons, containers, focus ring). The old
@@ -90,6 +90,15 @@
   .rfd-brand__sub { display: none; }
   .rfd-brand__name { font-size: var(--rfd-text-base); }
   .rfd-header__subbar .rfd-doornav ul { gap: 0; }
+}
+
+@media (pointer: coarse) { .rfd-doors a, .rfd-doors-footer a, .rfd-door-here { min-height: 44px; } }
+
+/* Windows high contrast: state must not rely on colour alone. */
+@media (forced-colors: active) {
+  .rfd-doors a[aria-current], .rfd-doornav a[aria-current], .rfd-door-here { text-decoration: underline; font-weight: var(--rfd-weight-bold); }
+  .rfd-doors a[aria-current="true"]::before, .rfd-door-here::before { forced-color-adjust: none; background: CanvasText; }
+  .rfd-theme-toggle { border-color: ButtonText; }
 }
 
 @media print { .rfd-doors, .rfd-doornav, .rfd-doors-footer, .rfd-skip, .rfd-theme-toggle { display: none !important; } }

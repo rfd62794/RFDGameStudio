@@ -1,4 +1,4 @@
-# Site kit v2.0.0: one look across all four doors
+# Site kit v2.0.1: one look across all four doors
 
 Location: `shared/site-kit/` (tests: `tests/test_site_kit.py`, preview: `shared/site-kit/preview.html`).
 
@@ -7,6 +7,8 @@ Why this folder: the shared-visual-components plan (`docs/plans`, PR #325) place
 This is a public repo (MIT). Names of private repos below (hub, ElderIchor) are context for the reader; nothing from them is copied here except values the owner already publishes on the live sites.
 
 ## What v2 is, and what changed from 1.0.4
+
+2.0.1 (review fixes on 2.0.0): the prose link rule no longer outranks buttons and tags inside prose; forced-colors and touch-target blocks; shadows are checked like the colour roles; other links in a link card stay clickable and the card ring is keyboard-only; unused `.rfd-section--tight`, `.rfd-stack--sm`, `.rfd-card-grid` and the stray `rfd-base-root` class are gone; the migration guide no longer lists private selectors.
 
 Owner brief: fonts, themes and looks of all four doors must completely match; they still jumped between doors. v2 is a MAJOR release (classes and tokens removed):
 
@@ -20,7 +22,7 @@ Owner brief: fonts, themes and looks of all four doors must completely match; th
 | Brand | per door ("RFD IT Services", "Robert", "Robert Dugger") | one lockup everywhere |
 | Toggle | "Dark mode" text pill | icon button (drawn half-disc), same accessible name, same script |
 
-Removed: `--rfd-accent-dark`, `--rfd-accent-light`, the door matrix, `.rfd-primary` (now `.rfd-doornav`), `.rfd-header__row` (now `.rfd-header__bar`), `.rfd-card-grid` is kept as an alias of `.rfd-grid-cards`, `.rfd-btn--ghost` is now borderless (the bordered one is `--secondary`). The `--rfd-doors-text/current/line/skip-*` overrides still work.
+Removed: `--rfd-accent-dark`, `--rfd-accent-light`, the door matrix, `.rfd-primary` (now `.rfd-doornav`), `.rfd-header__row` (now `.rfd-header__bar`), `.rfd-card-grid` (use `.rfd-grid-cards`), `.rfd-btn--ghost` is now borderless (the bordered one is `--secondary`). The `--rfd-doors-text/current/line/skip-*` overrides still work.
 
 ## Files
 
@@ -69,34 +71,34 @@ Bar 1 (64px): brand lockup, the four doors, spacer, Contact (`.rfd-btn--primary 
 
 Brand lockup (decided): the drawn mark, "Robert Floyd Dugger" in Sora 700, and "RFD IT Services" as a small mono second line, on all four doors, with the same markup. Reason: the owner is the brand (the blog and arcade already say Robert, the hub says Robert Floyd Dugger), and the business name stays visible on every door without a per-door variant. Below 480px the second line is hidden so row 1 stays on one line.
 
-Phone layout (checked in a true 390px frame): row 1 brand, Contact, toggle; row 2 the four doors; row 3 the door nav (wraps to a second line if it has five items). No horizontal scroll.
+Phone layout (checked in a true 390px frame; narrower than about 360px is not verified): row 1 brand, Contact, toggle; row 2 the four doors; row 3 the door nav (wraps to a second line if it has five items). No horizontal scroll.
 
 ## Migrating each door
 
-Order: hub, blog, arcade, play; one door per PR with before and after screenshots; no deploy by agents (deploys and the blog theme upload are the owner's). Each door vendors the kit files plus `site-kit.lock` (version and sha256 per file) with a test that hashes them. Lists below come from the live structures read on 2026-12-02.
+Order: hub, blog, arcade, play; one door per PR with before and after screenshots; no deploy by agents (deploys and the blog theme upload are the owner's). Each door vendors the kit files plus a lock file (version and sha256 per file) with a test that hashes them. This repo is public, so the guide describes each migration by role; the door repos hold the exact selector lists.
 
-### Hub (Hugo, private `RFD_IT_Services_Site`, theme `themes/rfd`, Tailwind built by `scripts/site/build_css.py`)
+General recipe for every door:
+1. Link `tokens.css`, `fonts.css`, `components.css`, `doors.css` in that order, before the door's own stylesheet; put `rfd-base` on `<body>`.
+2. Point the door's colour variables at the `--rfd-*` roles (alias for one release if other code still reads the old names), then delete the door's own palette and its dark-mode block: the kit owns themes.
+3. Replace the door's header, nav and footer markup with the `doors.html` structure; fill the door nav with the door's own pages.
+4. Replace the door's own button, card, tag, form, alert, table and code styles with the kit classes, then delete the old rules. Keep only genuinely door-specific content layouts, written with tokens.
+5. Serve Inter, Sora and JetBrains Mono from the door's origin (`fonts/README.md`).
+6. Walk the parity checklist below with screenshots.
 
-Link the four kit CSS files before `main.css` in `layouts/partials/head.html`; put `.rfd-base` on `<body>`; replace the header, doors and footer partials with `doors.html` markup driven by `data/nav.yaml`; serve the three fonts from `themes/rfd/static/fonts/`.
-In `themes/rfd/assets/css/main.css` (13.9 KB) alias then delete:
-- `:root` palette (`--bg --surface --text --muted --line --accent --accent-soft --result`): map to `--rfd-bg --rfd-surface --rfd-text --rfd-text-dim --rfd-border --rfd-accent --rfd-accent-soft --rfd-ok`, then delete the `:root` blocks and the dark `prefers-color-scheme` block (the kit owns themes). The print block stays.
-- Element defaults: `html`, `body`, `a`, `a:not([class])`, focus rules, `h1 h2 h3`, `p`, `img`, `code`.
-- `.skip`, `.skip:focus`, `.container`, `.container-narrow`, `.site-header*`, `.primary-nav`, `.brand`, `.nav`, `.nav a*`, `.nav-icon`, `.site-footer*`.
-- `.btn`, `.btn-primary`, `.btn-ghost`, `.tag`, `.card`, `a.card:hover`, `.card-grid`, `.label`, `.eyebrow`, `.lead`, `.muted`, `.small`, `.section`.
-Keep (content, rebuild on kit parts where practical): `.stat`, `.proof`, `.note`, `.post-item`, `.related-*`, `.hero-grid`, `.thread*`, `.door-grid`, `.door-primary`, `.door-current`, `.door-services`. Delete `static/css/doors.css` (the kit's `doors.css` replaces it) and `.rfd-doors*` copies. Hugo renames: `.btn-primary` to `.rfd-btn rfd-btn--primary`, `.btn-ghost` to `rfd-btn--secondary`, `.card` to `.rfd-card`, `.card-grid` to `.rfd-grid-cards`. Tailwind stays for layout only; its colours must read `var(--rfd-*)`.
+Per door:
+- **Hub (Hugo, Tailwind built by the site's own script).** Replace the base element rules, container, skip link, header, nav, footer, button, tag, card and card-grid styles in the theme stylesheet with the kit; the old per-door `doors.css` copy is replaced by the kit's. Tailwind stays for layout only and its colours must read `var(--rfd-*)`. The hub's current local patch for buttons inside prose is no longer needed: v2.0.1 scopes the prose link rule to unclassed links, so hub PR #30 can drop its three rules.
+- **Arcade (second Hugo build in the same repo, theme `themes/portfolio`, Tailwind v4).** Map the Tailwind theme colours (primary, surface, container levels, on-surface, outline, secondary) to `var(--rfd-*)` in the Tailwind config; delete the door-specific focus and doors-colour overrides and the glass header in `themes/portfolio/assets/css/input.css`; rebuild the game tiles from `.rfd-card--link`, `__media`, `.rfd-tag` and `.rfd-grid-cards` (this also removes the light fallbacks that leaked onto dark tiles). Keep the game player chrome, the side rail and the mobile dock, with token colours.
+- **Blog (WordPress block theme).** Enqueue the kit CSS before the theme stylesheet and add `rfd-base` to the body class. In `theme.json` set the palette to `var(--rfd-*)`, the three font families with `fontFace`, the layout widths to the 1080px container, and heading and code element styles; drop Hanken Grotesk. Replace the header template part with the kit header (a Custom HTML block for the ecosystem bar plus a navigation block with class `rfd-doornav`) and the footer part with the kit footer. Remove the theme stylesheet's palette, base elements, button, chip, category pill, tile, lane-colour, code, header, navigation and footer rules; lanes become tags, not colours. Core block styles to neutralise: navigation, button and `wp-element-button`, post title, featured image, excerpt, date, query pagination, quote, code and preformatted (use `.rfd-code`), table (use `.rfd-table`), search and comment-form inputs (use `.rfd-input`). Post bodies go in `.rfd-prose`. Light mode ships once palette screenshots pass; the toggle script is enqueued then. The owner uploads the theme zip.
+- **Play (Node front page, one hand-written stylesheet).** Replace the front page stylesheet's palette, its copy of the doors rules, its header rules and its button, pill, tile, form and banner styles with the kit (`.rfd-btn`, `.rfd-tag`, `.rfd-card` with `--feature`, `.rfd-form`, `.rfd-alert`, `.rfd-grid-cards`). Old variable aliases for one release: `--bg` to `--rfd-bg`, `--card` to `--rfd-surface`, `--fg` to `--rfd-text`, `--dim` to `--rfd-text-dim`, `--acc` to `--rfd-accent`, `--ok` to `--rfd-ok`, `--bad` to `--rfd-danger`, `--warn` to `--rfd-warn`, `--line` to `--rfd-border`. Fonts: v1 said play ships no font files; with one type system this must change: serve the three woff2 files and load `fonts.css`, or play will visibly differ (system-ui against Inter and Sora). The play-specific accent and the oversized sign-in button go away; the invite button is `.rfd-btn--primary .rfd-btn--lg .rfd-btn--block`.
 
-### Arcade (second Hugo build in the same repo, theme `themes/portfolio`, Tailwind v4)
+## Accessibility and forms
 
-Same vendoring. Tailwind v4 theme: `tailwind.config.js` ("Cyber-Ops Arcade") defines `surface`, `primary #8ed5ff`, `secondary #4edea3`, `tertiary`, `on-surface`, `outline*`: point every one at `var(--rfd-*)` (`primary` to `--rfd-accent`, `on-primary` to `--rfd-accent-ink`, `surface`/`background` to `--rfd-bg`, `surface-container*` to `--rfd-surface`/`--rfd-surface-2`, `on-surface` to `--rfd-text`, `on-surface-variant` to `--rfd-text-dim`, `outline-variant` to `--rfd-border`, `secondary` to `--rfd-ok`). Then delete: the `:root --rfd-doors-*` override and the `a:focus-visible` outline in `assets/css/input.css`, the `.glass-panel` sticky header (use `.rfd-header`), the `glow-primary` utility, `.tech-grid-bg` colour literals (#0b1326), and in `static/css/arcade.css`: `.arcade-card`, `.arcade-card:hover`, `.arcade-card h3`, `.arcade-card p`, `.arcade-card-cover*`, `.arcade-badge`, `.arcade-grid` (become `.rfd-card .rfd-card--link`, `__media`, `.rfd-tag`, `.rfd-grid-cards`; this also removes the hub-light fallbacks that leak onto dark cards). Keep the player chrome (`.cabinet*`) with its colours replaced by tokens, the fixed side rail and the mobile icon dock (arcade-specific, tokens only), and `static/arcade-return.js`.
-
-### Blog (WordPress block theme `rfd-blog`, child of twentytwentyfive, repo `RFD_Blog_Engine/theme/`)
-
-Copy the kit into `assets/site-kit/`; enqueue `tokens.css`, `fonts.css`, `components.css`, `doors.css` in `functions.php` before `style.css`; add `rfd-base` to the body class filter. `theme.json`: set `settings.color.palette` to `var(--rfd-bg)`, `var(--rfd-surface)`, `var(--rfd-text)`, `var(--rfd-accent)` and so on; `settings.typography.fontFamilies` to the three kit stacks with `fontFace` for Inter 400/600/800, Sora 700, JetBrains Mono 400 (drop Hanken Grotesk); `settings.layout.contentSize/wideSize` 1080px; `styles.elements.heading` Sora, `styles.elements.code` mono. `parts/header.html`: replace the Site-Title paragraph and flat `wp:navigation` with a Custom HTML block holding the kit header (ecosystem nav plus Contact plus toggle) and a second `wp:navigation` with class `rfd-doornav` for Latest, Consulting notes, Building notes, About. `parts/footer.html`: the kit footer.
-In `style.css` (10.9 KB) delete: `:root` palette, `body`, `h1..h6`, `.container*`, `.btn-primary*`, `.chip*`, `.pill-row*`, `.arcade-card*`, `.lane-consulting/.lane-building` colour variants (lanes become tags, not colours), `.card-grid .wp-block-post*` card styling (add `rfd-card rfd-card--link` via `className` on the Post Template and use `rfd-card__*` classes in patterns), `pre`/`code`, `.site-brand`, `.site-header`, `.wp-block-navigation*`, `.site-footer*`. Keep post-only parts (`.standfirst`, `.dek`, `.byline`, `.author-box`, `.proof/.note`) on tokens. Core block styles to neutralise: `wp-block-navigation` (mobile overlay colours), `wp-element-button`/`wp-block-button` (map to `.rfd-btn`), `wp-block-post-title`, `wp-block-post-featured-image`, `wp-block-post-excerpt`, `wp-block-post-date`, `wp-block-query-pagination`, `wp-block-quote`, `wp-block-code`/`wp-block-preformatted` (to `.rfd-code`), `wp-block-table` (to `.rfd-table`), `wp-block-search`, comment form inputs (to `.rfd-input`). Post bodies go in `.rfd-prose`. Light mode ships once the palette screenshots pass; the toggle script is enqueued then. The owner uploads the zip.
-
-### Play (Node, private ElderIchor `agents/front.css`, one hand-written stylesheet)
-
-Link the kit CSS from the same origin. In `front.css` (6.6 KB) delete: the `:root` palette (`--bg --card --fg --dim --acc --ok --bad --line --warn`; alias for one release: `--card` to `--rfd-surface`, `--fg` to `--rfd-text`, `--dim` to `--rfd-text-dim`, `--acc` to `--rfd-accent`, `--bad` to `--rfd-danger`, `--line` to `--rfd-border`), the whole copy of `.rfd-doors*`, `.rfd-doors-footer*`, `.rfd-door-here`, `.rfd-skip`, the second `:root` door override, `.site-head`, `.site-head .brand`, `.site-head .contact`, `.site *`, `body.site`, `.site h1`, `.site footer`, `.site a`. Replace: `.btn`/`.btn.big` with `.rfd-btn`/`--lg`, `.pill`/`.pill.ok` with `.rfd-tag`/`--ok`, `.card`/`.tile`/`.tile.town` with `.rfd-card`/`--feature`, `.grid` with `.rfd-grid-cards`, `.site form`/`.invite` with `.rfd-form`/`.rfd-field`/`.rfd-input`, `.banner` with `.rfd-alert`. Keep tile art routes (drawn shapes) and `.ownerlink`. Fonts: v1 said play ships no font files; with one type system this must change: serve the three woff2 files from `/front/fonts/` and load `fonts.css`, or play will visibly differ (system-ui against Inter and Sora). The amber accent and the huge amber button go away; the invite button is `.rfd-btn--primary .rfd-btn--lg .rfd-btn--block` in the one accent.
+- Contrast: every colour pair the components use is tested (4.5:1 text, 3:1 UI and focus). Use only kit colour roles.
+- Focus: `:focus-visible`, 3px, never removed. A link card shows one ring around the whole card when a keyboard user focuses its title (`:has(:focus-visible)`); engines without `:has()` still show the link's own ring. Other links inside a link card (text, meta, tags, footer) stay clickable above the cover.
+- Door state is never colour alone: dot plus bold text in the ecosystem nav, underline in the door nav, "(you are here)" in the footer; in Windows high contrast the state is underlined and bold and the dot becomes `CanvasText`, buttons keep a `ButtonText` border and focus uses `Highlight`.
+- Touch: on `pointer: coarse` devices controls are 44px (`--rfd-control-h`), small buttons 40px, door links 44px; otherwise 40px, 32px and 36px.
+- Forms: one `.rfd-field` per control: a `<label class="rfd-label" for>` above the control, optional `.rfd-help`, and on error `aria-invalid="true"` on the control, `aria-describedby` pointing at the `.rfd-error` paragraph (and at the help text when both exist), and `role="alert"` or an `aria-live` region for the summary `.rfd-alert--danger`. Never rely on the red border alone: the error text is always present. Placeholders are hints, not labels.
+- Buttons and tags inside `.rfd-prose` keep their own colours and have no underline; only unclassed links in prose get link styling (tested).
 
 ## Parity checklist
 
@@ -116,7 +118,7 @@ Tick each row on a before and after screenshot pair per door, dark and light, at
 | Headings | Same sizes and weights for h1 to h6, tight tracking on display, no uppercase labels | [ ] | [ ] | [ ] | [ ] |
 | Code | Inline code, `kbd` and blocks use the kit surface, border and mono face | [ ] | [ ] | [ ] | [ ] |
 | Theme | Dark by default, light works, same toggle icon and behaviour, choice survives reload | [ ] | [ ] | [ ] | [ ] |
-| Mobile | At 390px: no horizontal scroll, row 1 on one line, doors fully visible, targets at least 36px | [ ] | [ ] | [ ] | [ ] |
+| Mobile | At 390px: no horizontal scroll, row 1 on one line, doors fully visible, targets at least 36px (44px on touch devices) | [ ] | [ ] | [ ] | [ ] |
 
 ## What stays door-specific
 

@@ -1,4 +1,4 @@
-/* RFD site kit, components v2.0.0: element defaults (.rfd-base), prose (.rfd-prose) and ONE component set
+/* RFD site kit, components v2.0.1: element defaults (.rfd-base), prose (.rfd-prose) and ONE component set
    for the four doors. Token-only: no colour or shadow literals here (tests/test_site_kit.py checks it).
    Load order: tokens.css, fonts.css (optional), components.css, doors.css.
    Element defaults use :where() so any component class beats them without !important.
@@ -56,13 +56,11 @@
 .rfd-container { width: 100%; max-width: var(--rfd-container); margin-inline: auto; padding-inline: var(--rfd-gutter); }
 .rfd-container--narrow { max-width: var(--rfd-container-narrow); }
 .rfd-section { padding-block: var(--rfd-section-y); }
-.rfd-section--tight { padding-block: var(--rfd-space-6); }
 .rfd-stack > * { margin-block: 0; }
 .rfd-stack > :not([hidden]) + :not([hidden]) { margin-top: var(--rfd-stack-gap, var(--rfd-space-4)); }
-.rfd-stack--sm { --rfd-stack-gap: var(--rfd-space-2); }
 .rfd-stack--lg { --rfd-stack-gap: var(--rfd-space-6); }
 .rfd-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rfd-space-2) var(--rfd-space-3); }
-.rfd-grid-cards, .rfd-card-grid { display: grid; gap: var(--rfd-space-4);
+.rfd-grid-cards { display: grid; gap: var(--rfd-space-4);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
 .rfd-split { display: grid; gap: var(--rfd-space-6); align-items: start; }
 @media (min-width: 860px) { .rfd-split { grid-template-columns: 1.5fr 1fr; } }
@@ -86,8 +84,8 @@
 .rfd-prose ul, .rfd-prose ol { margin-bottom: 0; padding-left: var(--rfd-space-5); }
 .rfd-prose li + li { margin-top: var(--rfd-space-2); }
 .rfd-prose li::marker { color: var(--rfd-text-dim); }
-.rfd-prose a { color: var(--rfd-link); text-decoration: underline; text-underline-offset: 0.18em; }
-.rfd-prose a:hover { color: var(--rfd-accent-strong); }
+.rfd-prose a:not([class]) { color: var(--rfd-link); text-decoration: underline; text-underline-offset: 0.18em; }
+.rfd-prose a:not([class]):hover { color: var(--rfd-accent-strong); }
 .rfd-prose blockquote { margin-bottom: 0; padding: var(--rfd-space-3) var(--rfd-space-5); border-left: 3px solid var(--rfd-accent);
   background: var(--rfd-surface); color: var(--rfd-text); font-size: var(--rfd-text-lg); line-height: var(--rfd-leading-snug); }
 .rfd-prose blockquote p + p { margin-top: var(--rfd-space-3); }
@@ -137,7 +135,11 @@ a.rfd-tag:hover { color: var(--rfd-text); border-color: var(--rfd-accent); }
   transition: border-color var(--rfd-motion-base) var(--rfd-ease), box-shadow var(--rfd-motion-base) var(--rfd-ease); }
 .rfd-card--raised { background: var(--rfd-surface-2); box-shadow: var(--rfd-shadow-2); }
 .rfd-card--link:hover { border-color: var(--rfd-accent); box-shadow: var(--rfd-shadow-2); }
-.rfd-card--link:focus-within { outline-style: solid; outline-width: 3px; outline-color: var(--rfd-focus); outline-offset: 2px; }
+.rfd-card--link:has(:focus-visible) { outline-style: solid; outline-width: 3px; outline-color: var(--rfd-focus); outline-offset: 2px; }
+/* Stretched link: the title link covers the whole card. Any OTHER link inside the text, meta, tags or footer
+   sits above the cover so it stays clickable. (Not the title anchor itself: it must stay unpositioned so its
+   ::after is sized by the card.) */
+.rfd-card--link :where(.rfd-card__text, .rfd-card__meta, .rfd-card__tags, .rfd-card__footer) a { position: relative; z-index: 1; }
 .rfd-card__media { aspect-ratio: 16 / 9; background: var(--rfd-surface-2); border-bottom: 1px solid var(--rfd-border);
   overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--rfd-text-dim); }
 .rfd-card__media > img, .rfd-card__media > svg { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -208,4 +210,20 @@ a.rfd-tag:hover { color: var(--rfd-text); border-color: var(--rfd-accent); }
   border: 1px solid var(--rfd-border); border-radius: var(--rfd-radius-2); overflow-x: auto;
   font-family: var(--rfd-font-mono); font-size: var(--rfd-text-sm); line-height: var(--rfd-leading-snug); }
 
-@media (prefers-reduced-motion: reduce) { .rfd-base * { scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Touch: bigger targets (WCAG 2.5.8 asks 24px; 44px is the comfortable size). */
+@media (pointer: coarse) {
+  :root { --rfd-control-h: 44px; }
+  .rfd-btn--sm { min-height: 40px; }
+  .rfd-btn--icon.rfd-btn--sm { width: 40px; }
+}
+
+/* Windows high contrast: keep borders on buttons, use the system highlight for focus. */
+@media (forced-colors: active) {
+  .rfd-btn { border: 1px solid ButtonText; }
+  .rfd-card--link:has(:focus-visible) { outline-color: Highlight; }
+  .rfd-base a:focus-visible, .rfd-base button:focus-visible, .rfd-base input:focus-visible,
+  .rfd-base select:focus-visible, .rfd-base textarea:focus-visible, .rfd-base summary:focus-visible,
+  .rfd-base [tabindex]:focus-visible { outline-color: Highlight; }
+}

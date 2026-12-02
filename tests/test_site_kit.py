@@ -13,13 +13,15 @@ import pytest
 
 KIT = Path(__file__).resolve().parent.parent / "shared" / "site-kit"
 CSS_FILES = ["tokens.css", "fonts.css", "components.css", "doors.css"]
-KIT_VERSION = "2.0.0"
+KIT_VERSION = "2.0.1"
 DOORS = ["consulting", "blog", "arcade", "play"]
 THEME_NAMES = ["dark", "light"]
 SURFACES = ["--rfd-bg", "--rfd-surface", "--rfd-surface-2"]
 COLOUR_ROLES = ["--rfd-bg", "--rfd-surface", "--rfd-surface-2", "--rfd-text", "--rfd-text-dim", "--rfd-border",
                 "--rfd-border-strong", "--rfd-danger", "--rfd-ok", "--rfd-warn", "--rfd-accent", "--rfd-accent-strong",
                 "--rfd-accent-soft", "--rfd-accent-ink", "--rfd-link", "--rfd-focus"]
+SHADOW_ROLES = ["--rfd-shadow-1", "--rfd-shadow-2"]
+THEME_ROLES = COLOUR_ROLES + SHADOW_ROLES
 
 
 def read(name):
@@ -203,11 +205,13 @@ def token_problems(css):
     dark_x = decls(block_after(raw, '[data-theme="dark"] {'))
     light_media = decls(block_after(raw, "@media (prefers-color-scheme: light)"))
     for name, blk in (("dark", dark), ("dark-explicit", dark_x), ("light", light), ("light-media", light_media)):
-        for role in COLOUR_ROLES:
+        for role in THEME_ROLES:
             if role not in blk:
                 problems.append(f"{name} lacks {role}")
-            elif not HEX.fullmatch(blk[role]):
+            elif role in COLOUR_ROLES and not HEX.fullmatch(blk[role]):
                 problems.append(f"{name} {role} must be a literal hex, got {blk[role]}")
+            elif role in SHADOW_ROLES and "var(" in blk[role]:
+                problems.append(f"{name} {role} must be a literal, got {blk[role]}")
     if dark != dark_x:
         problems.append("default dark differs from explicit dark")
     if light != light_media:
@@ -220,8 +224,8 @@ def token_problems(css):
         want = themes[theme]
         if v["color-scheme"] != theme:
             problems.append(f"{label}: color-scheme {v['color-scheme']}")
-        for role in COLOUR_ROLES:
-            if v[role].lower() != want[role].lower():
+        for role in THEME_ROLES:
+            if v.get(role, "").lower() != want[role].lower():
                 problems.append(f"{label}: {role} is {v[role]}, expected {want[role]}")
                 break
     for theme, t in themes.items():
@@ -263,6 +267,7 @@ MUTATIONS = {
     "dark explicit block drifts": lambda c: mutate(c, '[data-theme="dark"] {\n  color-scheme: dark;\n  --rfd-bg: #0b1220;', '[data-theme="dark"] {\n  color-scheme: dark;\n  --rfd-bg: #0b1221;'),
     "focus ring too faint": lambda c: mutate(c, "--rfd-focus: #93b4ff;", "--rfd-focus: #1a2540;", 2),
     "text-dim too dim": lambda c: mutate(c, "--rfd-text-dim: #a3aec6;", "--rfd-text-dim: #4a5878;", 2),
+    "shadow role deleted from both light blocks": lambda c: re.sub(r"\n\s*--rfd-shadow-1: 0 1px 2px rgb\(15[^;]*;", "", c),
     "OS-light beats an explicit dark root": lambda c: mutate(c, ":root:not([data-theme=\"dark\"]) {", ":root:not([data-theme=\"none\"]) {"),
 }
 
@@ -283,7 +288,7 @@ def test_every_nesting_resolves_to_the_nearest_theme(label, chain, os_light, the
     v = computed(chain, os_light)
     want = computed([{"data-theme": theme}])
     assert v["color-scheme"] == theme
-    for role in COLOUR_ROLES:
+    for role in THEME_ROLES:
         assert v[role] == want[role], (label, role)
 
 
@@ -458,9 +463,11 @@ COMPONENT_CLASSES = ["rfd-btn", "rfd-btn--primary", "rfd-btn--secondary", "rfd-b
 
 
 def test_component_set_is_complete():
-    css = read("components.css") + read("doors.css")
+    defined = set(re.findall(r"\.(rfd-[\w-]+)", strip_comments(components_text())))
     for c in COMPONENT_CLASSES:
-        assert f".{c}" in css, c
+        assert c in defined, c
+    for gone in ("rfd-card-grid", "rfd-section--tight", "rfd-stack--sm", "rfd-primary", "rfd-header__row"):
+        assert gone not in defined, f"{gone} was removed in 2.0.x"
 
 
 def test_all_css_files_carry_the_version():
@@ -579,7 +586,8 @@ def test_focus_styles_present_and_never_removed():
     focus_sel = " ".join(r for r in rules if ":focus-visible" in r)
     for el in ("a", "button", "input", "select", "textarea", "summary"):
         assert re.search(rf"(^|[\s,]){el}:focus-visible", focus_sel), f"no :focus-visible rule for {el}"
-    assert ".rfd-skip:focus" in css and ".rfd-card--link:focus-within" in css
+    assert ".rfd-skip:focus" in css and ".rfd-card--link:has(:focus-visible)" in css
+    assert ":focus-within" not in css, "card ring must be keyboard-only (:has(:focus-visible))"
 
 
 def test_no_external_urls_in_css():
@@ -691,3 +699,148 @@ def test_model_fails_loudly_on_unmodelled_selectors():
         compound_parts(":is(a)")
     with pytest.raises(AssertionError):
         parse_rules("@media (min-width: 1px) { a { color: red; } }")
+
+
+# --- prose containing buttons and tags: specificity model for one anchor element ---
+
+def _compound_parts(c):
+    return re.findall(r"::?[\w-]+(?:\((?:[^()]|\([^()]*\))*\))?|\.[\w-]+|\[[^\]]+\]|^[a-z][\w-]*", c)
+
+
+def _match(compound, el, states):
+    """Does one compound match the element {tag, classes}? Returns (matched, specificity tuple)."""
+    spec = [0, 0, 0]
+    for p in _compound_parts(compound):
+        if p.startswith("::"):
+            return False, None
+        if p.startswith(":where("):
+            ok, _ = _match(p[7:-1], el, states)
+            if not ok:
+                return False, None
+        elif p == ":hover":
+            if "hover" not in states:
+                return False, None
+            spec[1] += 1
+        elif p == ":not([class])":
+            if el["classes"]:
+                return False, None
+            spec[1] += 1
+        elif p.startswith("."):
+            if p[1:] not in el["classes"]:
+                return False, None
+            spec[1] += 1
+        elif re.fullmatch(r"[a-z][\w-]*", p):
+            if p != el["tag"]:
+                return False, None
+            spec[2] += 1
+        else:
+            return False, None  # focus, has, attribute selectors etc.: not modelled, treated as not matching
+    return True, tuple(spec)
+
+
+def effective_style(css, tag, classes, ancestors, state=()):
+    """Cascade the properties of one element inside the given ancestor class sets. Only plain descendant
+    selectors are modelled; others never match (so they cannot hide a conflict)."""
+    best = {}
+    rules = flat_rules(css)
+    for order, (sel, props) in enumerate(rules):
+        for one in sel.split(","):
+            one = one.strip()
+            if re.search(r"[>+~]", one):
+                continue
+            comps = one.split()
+            ok, spec = _match(comps[-1], {"tag": tag, "classes": set(classes)}, state)
+            if not ok:
+                continue
+            rest, matched_all, total = comps[:-1], True, list(spec)
+            pos = len(ancestors)
+            for comp in reversed(rest):
+                found = False
+                while pos > 0:
+                    pos -= 1
+                    a_ok, a_spec = _match(comp, {"tag": "div", "classes": ancestors[pos]}, ())
+                    if a_ok:
+                        total = [x + y for x, y in zip(total, a_spec)]
+                        found = True
+                        break
+                if not found:
+                    matched_all = False
+                    break
+            if not matched_all:
+                continue
+            key = (total[0], total[1], total[2], order)
+            for prop, val in props.items():
+                if prop not in best or best[prop][0] < key:
+                    best[prop] = (key, val)
+    return {k: v for k, (_, v) in best.items()}
+
+
+PROSE_ANC = [{"rfd-base"}, {"rfd-prose"}]
+
+
+def prose_problems(css):
+    th = {n: computed([{"data-theme": n}]) for n in THEME_NAMES}
+    problems = []
+    cases = [(["rfd-btn", "rfd-btn--primary"], True), (["rfd-btn", "rfd-btn--secondary"], False),
+             (["rfd-btn", "rfd-btn--ghost"], False), (["rfd-tag"], True), (["rfd-tag", "rfd-tag--accent"], True)]
+    for classes, _ in cases:
+        for state in ((), ("hover",)):
+            st = effective_style(css, "a", classes, PROSE_ANC, state)
+            where = f"{'.'.join(classes)} {state or 'rest'}"
+            if st.get("text-decoration") != "none":
+                problems.append(f"{where}: text-decoration {st.get('text-decoration')}")
+            fg = role_of(st.get("color", ""))
+            bg = role_of(st.get("background", st.get("background-color", "")))
+            if fg is None:
+                problems.append(f"{where}: colour {st.get('color')}")
+                continue
+            for n in THEME_NAMES:
+                for s in ([bg] if bg else SURFACES):
+                    if ratio(th[n][fg], th[n][s]) < 4.5:
+                        problems.append(f"{n} {where}: {fg} on {s} {ratio(th[n][fg], th[n][s]):.2f}")
+    plain = effective_style(css, "a", [], PROSE_ANC)
+    if role_of(plain.get("color", "")) != "--rfd-link" or plain.get("text-decoration") != "underline":
+        problems.append(f"plain prose link lost link style: {plain}")
+    return problems
+
+
+def test_buttons_and_tags_inside_prose_keep_their_own_style():
+    assert prose_problems(components_text()) == []
+
+
+def test_prose_link_rule_must_not_outrank_components():
+    bad = strip_comments(components_text()).replace(".rfd-prose a:not([class]) {", ".rfd-prose a {").replace(
+        ".rfd-prose a:not([class]):hover {", ".rfd-prose a:hover {")
+    assert prose_problems(bad), "a bare .rfd-prose a rule must be caught"
+
+
+# --- accessibility modes and touch ---
+
+def test_forced_colors_and_touch_blocks_exist():
+    comp, doors = strip_comments(read("components.css")), strip_comments(read("doors.css"))
+    assert "@media (forced-colors: active)" in comp and "@media (forced-colors: active)" in doors
+    fc = doors.split("@media (forced-colors: active)", 1)[1]
+    assert "text-decoration: underline" in fc and "forced-color-adjust: none" in fc and "CanvasText" in fc
+    assert "border: 1px solid ButtonText" in comp and "outline-color: Highlight" in comp
+    for css in (comp, doors):
+        assert "@media (pointer: coarse)" in css
+    assert re.search(r"pointer: coarse\)\s*\{\s*:root \{ --rfd-control-h: 44px; \}", comp)
+    assert re.search(r"pointer: coarse\)[^}]*\.rfd-doors a[^}]*min-height: 44px", doors)
+    assert ".rfd-btn--sm { min-height: 40px; }" in comp
+
+
+def test_card_link_cover_leaves_other_links_clickable():
+    comp = strip_comments(read("components.css"))
+    assert re.search(r"\.rfd-card--link :where\([^)]*rfd-card__text[^)]*rfd-card__footer\) a \{ position: relative; z-index: 1; \}", comp)
+    assert ".rfd-card__title a::after" in comp
+    assert not re.search(r"\.rfd-card__title a \{[^}]*position", comp)
+
+
+def test_reduced_motion_resets_smooth_scroll_not_a_noop():
+    comp = strip_comments(read("components.css"))
+    assert ".rfd-base * { scroll-behavior" not in comp
+    assert re.search(r"prefers-reduced-motion: reduce\) \{ html \{ scroll-behavior: auto; \} \}", comp)
+
+
+def test_doors_html_has_no_stray_root_class():
+    assert "rfd-base-root" not in DOORS_HTML
