@@ -8,14 +8,14 @@
 | Status | Draft |
 | Assigned to | devin |
 | Branch | - |
-| Base branch | feature/scrapyard-picture-story |
+| Base branch | main |
 | Depends on | Scrapyard_Battle_View_3_Host_Directive.md, Scrapyard_Battle_View_4_Screens_Directive.md |
 
 **Status log**
 - 2026-12-01 · claude-laptop · none → Draft — written after the owner asked for attack animations; not queued
 <!-- queue:end -->
 
-**Base:** a builder branches from `feature/scrapyard-picture-story`, the branch that holds `hosts/core`, `hosts/miyoo`, the screens and the sprite gate. These documents must be merged into it (or into the branch the controller names) before dispatch.
+**Base:** a builder branches from `main`, which holds `hosts/core`, `hosts/miyoo`, the screens, the sprite gate and the battle view design spec.
 
 **Depends on:** directives `Scrapyard_Battle_View_3` (host) and `Scrapyard_Battle_View_4` (screens)
 merged, and the unmerged branch `origin/directive/battle-effects` (commit `72e9f013`, the

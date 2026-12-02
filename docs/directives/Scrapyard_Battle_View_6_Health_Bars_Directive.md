@@ -8,14 +8,14 @@
 | Status | Draft |
 | Assigned to | devin |
 | Branch | - |
-| Base branch | feature/scrapyard-picture-story |
+| Base branch | main |
 | Depends on | Scrapyard_Battle_View_2_Matchup_Rules_Directive.md, Scrapyard_Battle_View_3_Host_Directive.md, Scrapyard_Battle_View_4_Screens_Directive.md |
 
 **Status log**
 - 2026-12-01 · claude-laptop · none → Draft — written after the owner asked for fighting-game health bars; not queued
 <!-- queue:end -->
 
-**Base:** a builder branches from `feature/scrapyard-picture-story`, the branch that holds `hosts/core`, `hosts/miyoo`, the screens and the sprite gate. These documents must be merged into it (or into the branch the controller names) before dispatch.
+**Base:** a builder branches from `main`, which holds `hosts/core`, `hosts/miyoo`, the screens, the sprite gate and the battle view design spec.
 
 **Depends on:** directives `Scrapyard_Battle_View_2` (rules), `3` (host) and `4` (screens) merged. No
 other builder in `hosts/core` or `hosts/miyoo`. The test file `tests/test_chimera_scrapyard_matchup.py` comes from directive 2. If `fight_card` or the host's `shot` field is missing,
