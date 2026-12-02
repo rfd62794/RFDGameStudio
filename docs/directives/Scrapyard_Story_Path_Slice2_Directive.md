@@ -50,7 +50,7 @@ their code is on main. The overseer reconciles those rows, not this run.
 
 ## Scope
 
-1. Path as data: a generator `scripts/scrapyard_story_path.py` reads `docs/design/scrapyard_mvp/scenes.yaml` (reuse
+1. Path as data: a new generator, new file `scripts/scrapyard_story_path.py`, reads `docs/design/scrapyard_mvp/scenes.yaml` (reuse
    `pages()` from `hosts/miyoo/scripts/story_art.py`; do not duplicate its counting) and writes
    `games/chimera_scrapyard/story_path.lua`, marked GENERATED like `talks.lua`. It holds the ordered steps (scene with
    first and last picture, or fight with its foe id) and `pages`. The screen loads it instead of `SCENE_PICTURES`, the
