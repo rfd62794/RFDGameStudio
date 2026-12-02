@@ -301,7 +301,7 @@ local picture
 -- Whether a part the story says is not there is never shown; defined further
 -- down, the action list needs it first.
 local hidden_part
-local MENU = { "Fight", "Skill", "Look" }
+local MENU = { "Fight", "Skill", "Look", "Quit" }
 -- Where holding A plays on: the story, talk and the fight. Never where a
 -- choice matters.
 local HOLD = { story = true, talk = true, events = true, menu = true, list = true, targets = true }
@@ -1528,11 +1528,23 @@ function handlers.menu(s, intent)
   elseif intent == "confirm" then
     if s.cursor == 3 then
       s.inspect = "player"
+    elseif s.cursor == 4 then
+      s.mode = "quit"
     else
       s.list = s.cursor == 1 and "moves" or "skills"
       s.mode, s.refusal = "list", nil
       s.chosen = best_action(s)
     end
+  end
+end
+
+function handlers.quit(s, intent)
+  if intent == "confirm" then
+    keep(s)
+    s.run = nil
+    to_title(s, 2)
+  elseif intent == "cancel" then
+    s.mode, s.cursor = "menu", #MENU
   end
 end
 
@@ -2250,6 +2262,10 @@ function MESSAGES.menu(s)
   return message, buttons(MENU, s.cursor)
 end
 
+function MESSAGES.quit(s)
+  return "Save and quit?", lines("A: yes   B: no")
+end
+
 function MESSAGES.list(s)
   local panel, offered = grid(s)
   if #offered == 0 then return "Nothing to use. B: back", panel end
@@ -2284,11 +2300,20 @@ function MESSAGES.talk(s)
   return message, panel, who
 end
 
+local function queued(said, press)
+  if said.lines then
+    local page = said.lines
+    return lines(press, page[1] or "", page[2] or "", page[3] or ""), said.who
+  end
+  if said.who then return lines(press, said.line), said.who end
+  return lines(press, said.line), nil
+end
+
 function MESSAGES.events(s)
   local said = s.queue[s.at]
-  local message, panel, who = told(said, string.format("Press A  (%d of %d)", s.at, #s.queue))
+  local panel, who = queued(said, string.format("Press A  (%d of %d)", s.at, #s.queue))
   panel.can_down = s.at < #s.queue
-  return message, panel, who
+  return "", panel, who
 end
 
 function MESSAGES.salvage(s)
