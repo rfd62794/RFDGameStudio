@@ -8,14 +8,14 @@
 | Status | Queued |
 | Assigned to | devin |
 | Branch | - |
-| Base branch | feature/scrapyard-picture-story |
+| Base branch | main |
 
 **Status log**
 - 2026-11-29 · claude-laptop · none → Draft — written after the owner's mockup review; not queued
 - 2026-12-02 09:11 · robert-claude-laptop · Draft → Queued
 <!-- queue:end -->
 
-**Base:** a builder branches from `feature/scrapyard-picture-story`, the branch that holds `hosts/core`, `hosts/miyoo`, the screens and the sprite gate. These documents must be merged into it (or into the branch the controller names) before dispatch.
+**Base:** a builder branches from `main`, which now holds `hosts/core`, `hosts/miyoo`, the screens and the sprite gate (the picture-story stack branch is merged).
 
 **Depends on:** nothing. Runs before demo directives 3 and 7. Never together with another directive
 that edits `games/chimera_scrapyard/logic.lua`.
@@ -63,9 +63,10 @@ No new event, move, stat or balance change. No edit to `data.yaml`, `content.lua
 
 ```
 uv run pytest -q tests/test_chimera_scrapyard_matchup.py tests/test_chimera_scrapyard.py tests/test_chimera_scrapyard_parts.py tests/test_chimera_scrapyard_zones.py tests/test_miyoo_scrapyard_screen.py
-uv run python scripts/scrapyard_content.py --check
 cd ts && npx vitest run tests/test_chimera_scrapyard_determinism.ts
 ```
+
+`tests/test_chimera_scrapyard_parts.py` already runs the content generator in check mode and fails if `content.lua` differs, so the content check is covered by the first command.
 
 Expected: 0 failed, nothing skipped. The parts and zones files are slow (the author ran the screen,
 main and parts files on the base: 126 passed in 281 s); allow time and do not narrow the run. The

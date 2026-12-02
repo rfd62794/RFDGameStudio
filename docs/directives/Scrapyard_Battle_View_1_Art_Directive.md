@@ -8,13 +8,13 @@
 | Status | Draft |
 | Assigned to | devin |
 | Branch | - |
-| Base branch | feature/scrapyard-picture-story |
+| Base branch | main |
 
 **Status log**
 - 2026-11-29 · claude-laptop · none → Draft — written after the owner's mockup review; not queued
 <!-- queue:end -->
 
-**Base:** a builder branches from `feature/scrapyard-picture-story`, the branch that holds `hosts/core`, `hosts/miyoo`, the screens and the sprite gate. These documents must be merged into it (or into the branch the controller names) before dispatch.
+**Base:** a builder branches from `main`, which now holds `hosts/core`, `hosts/miyoo`, the screens and the sprite gate (the picture-story stack branch is merged).
 
 **Depends on:** nothing merged. Runs before demo directives 3 and 7. No other builder in `hosts/miyoo`
 (demo directive 6 in particular).
@@ -24,10 +24,200 @@
 `hosts/miyoo/scripts/contact_sheet.py`, `hosts/miyoo/scripts/build.ps1`,
 `hosts/miyoo/tests/approval.rs`, `hosts/miyoo/tests/sprites.rs`.
 
-**Reference code (read only):** a throwaway spike on a local branch. Read it with
-`git show spike/scrapyard-sizes-stances:ts/tools/miyoo-art-spike/figure.ts`, and the same for
-`stances.ts`, `arena.ts`, `mockups.ts` in that folder. Rewrite what you use; do not merge, copy the
-compositor, or keep the spike folder. If that ref does not exist, STOP and write why in the Status row.
+**Reference code (read only):** a throwaway spike, never merged, so it is pasted here: Devin cannot read it from the repository. It is the spike's figure compositor, shown only for the idea. Rewrite what you use under `ts/tools/miyoo-art/`; do not copy it as it stands and do not keep any spike folder. It imports a stance table (`STANCES`, with `order`, `torso`, `head`, `arms`, `legs`, `shadow` per stance) that is not pasted: the table in 3.3 holds the same numbers. The scene art of 3.4 is drawn fresh from its description.
+
+```ts
+/**
+ * SPIKE (throwaway): one figure in one stance at any size, drawn again from the
+ * vector source for that size. Below full size the ink lines are thickened in
+ * design units so they stay readable, and fine markings are dropped.
+ */
+import { handTurn, type ArmJoints } from '../miyoo-art/arms';
+import { LEGS, type LegJoints } from '../miyoo-art/legs';
+import { PARTS, type Part, type Slot } from '../miyoo-art/parts';
+import { GROUND } from '../miyoo-art/poses';
+import { INK, add, begin, gradient, placed, rotate, type Point } from '../miyoo-art/shapes';
+import { HIPS, SHOULDERS } from '../miyoo-art/torsos';
+import { STANCES, type Stance, type StanceName } from './stances';
+
+const MIDDLE = 128;
+/** The spike's canvas in design units: wide enough for a straight punch. */
+export const VIEW = { x: -112, y: -40, width: 480, height: 360 };
+
+export interface SizeRule {
+  /** Ink strokes are made this many times heavier, up to 3 units of extra. */
+  weight: number;
+  /** The heavy line round each part, in screen pixels. */
+  ring: number;
+  /** Surface markings and rivets are kept. */
+  fine: boolean;
+}
+
+export function rule(scale: number): SizeRule {
+  if (scale >= 0.9) return { weight: 1, ring: 2.5, fine: true };
+  if (scale >= 0.65) return { weight: 1.2, ring: 2.0, fine: true };
+  return { weight: 1.45, ring: 1.6, fine: false };
+}
+
+export type Body = string[];
+
+export const BODIES = {
+  /** The creature a run starts with. */
+  yours: ['head_basic', 'chest_basic', 'arm_basic', 'arm_pile', 'leg_basic', 'leg_sprint'],
+  /** The first rival of the standard run. */
+  rival: ['head_iron', 'chest_light', 'arm_basic', 'arm_pile', 'leg_basic', 'leg_sprint'],
+  heavy: ['head_tactical', 'chest_heavy', 'arm_grab', 'arm_pile', 'leg_stomp', 'leg_sprint'],
+} satisfies Record<string, Body>;
+
+const sideOf = (slot: Slot) => (slot.startsWith('left') ? 'left' : 'right');
+
+function onTorso({ torso }: Stance, [x, y]: Point): Point {
+  return add(torso.at, rotate([x * (torso.yaw ?? 1), y], torso.turn));
+}
+
+function armJoints(stance: Stance, slot: Slot): ArmJoints {
+  const side = sideOf(slot);
+  const shoulder = onTorso(stance, SHOULDERS[side]);
+  const elbow = add(shoulder, stance.arms[side].elbow);
+  return { shoulder, elbow, wrist: add(elbow, stance.arms[side].wrist) };
+}
+
+function legJoints(stance: Stance, part: Extract<Part, { slot: 'left_leg' | 'right_leg' }>): LegJoints {
+  const side = sideOf(part.slot);
+  const out = side === 'left' ? -1 : 1;
+  const spec = stance.legs[side];
+  const { stance: brand, drop } = LEGS[part.brand];
+  const hip = onTorso(stance, HIPS[side]);
+  if (spec.fixed) return { hip, knee: spec.knee, foot: [spec.foot[0], spec.foot[1] - drop] };
+  return {
+    hip,
+    knee: [MIDDLE + out * brand.knee[0] + spec.knee[0], brand.knee[1] - 5 + spec.knee[1]],
+    foot: [MIDDLE + out * brand.foot + spec.foot[0], GROUND - drop + spec.foot[1]],
+  };
+}
+
+/** The part's drawing in a stance, and its hand if it has one. */
+function draw(part: Part, stance: Stance): { content: string; hand?: Point } {
+  begin(part.surface);
+  if (part.slot === 'head') {
+    const centre = add(onTorso(stance, [0, -76]), stance.head.shift);
+    return { content: placed(centre, stance.head.turn, () => part.draw()) };
+  }
+  if (part.slot === 'chest') {
+    const { at, turn, yaw = 1 } = stance.torso;
+    return {
+      content: placed(at, turn, () => `<g transform="scale(${yaw} 1)">${part.draw().content}</g>`),
+    };
+  }
+  if (part.slot === 'left_arm' || part.slot === 'right_arm') {
+    const joints = armJoints(stance, part.slot);
+    const side = sideOf(part.slot) === 'left' ? -1 : 1;
+    return {
+      content: part.draw(joints),
+      hand: add(joints.wrist, rotate([0, 20], handTurn(side, joints))),
+    };
+  }
+  return { content: part.draw(legJoints(stance, part)) };
+}
+
+function weighted(svg: string, { weight, fine }: SizeRule): string {
+  let out = svg;
+  if (weight !== 1) {
+    const heavier = new RegExp(`stroke="${INK}" stroke-width="([0-9.]+)"`, 'g');
+    out = out.replace(heavier, (_, w: string) => {
+      const width = Number(w);
+      return `stroke="${INK}" stroke-width="${(width + Math.min(width, 3) * (weight - 1)).toFixed(2)}"`;
+    });
+  }
+  // Rivets are specks at a small size.
+  if (!fine) out = out.replace(/<circle [^>]*r="1\.8"[^>]*\/>/g, '');
+  return out;
+}
+
+export interface SvgOp {
+  op: 'svg';
+  svg: string;
+  x: number;
+  y: number;
+  mirror?: boolean;
+  ring?: number;
+  tag?: string;
+  grey?: boolean;
+}
+
+export interface FigureOptions {
+  body: Body;
+  stance: StanceName | Stance;
+  /** Part ids shown broken. */
+  broken?: string[];
+  scale: number;
+  /** Screen position of the figure's middle on the floor. */
+  at: Point;
+  mirror?: boolean;
+  tag?: string;
+  shadow?: boolean;
+}
+
+function svg(scale: number, content: string): string {
+  const w = Math.round(VIEW.width * scale);
+  const h = Math.round(VIEW.height * scale);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `
+    + `viewBox="${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}">${content}</svg>`;
+}
+
+/** Where a design point of a figure lands on the screen. */
+export function onScreen({ scale, at, mirror }: FigureOptions, [x, y]: Point): Point {
+  const dx = (x - MIDDLE) * scale;
+  return [at[0] + (mirror ? -dx : dx), at[1] + (y - GROUND) * scale];
+}
+
+const stanceOf = (stance: StanceName | Stance): Stance => (
+  typeof stance === 'string' ? STANCES[stance] : stance);
+
+/** The middle of the hand of the arm in `slot`, on the screen. */
+export function handOf(options: FigureOptions, slot: 'left_arm' | 'right_arm'): Point {
+  const id = options.body.find((part) => PARTS[part].slot === slot)!;
+  return onScreen(options, draw(PARTS[id], stanceOf(options.stance)).hand!);
+}
+
+export function headOf(options: FigureOptions): Point {
+  const stance = stanceOf(options.stance);
+  return onScreen(options, add(onTorso(stance, [0, -76]), stance.head.shift));
+}
+
+/** The figure as one layer a part, back to front, with its floor shadow first. */
+export function figure(options: FigureOptions): SvgOp[] {
+  const { body, scale, at, mirror, tag } = options;
+  const stance = stanceOf(options.stance);
+  const size = rule(scale);
+  // The floor's own x is the canvas middle, so a mirrored layer lines up.
+  const x = Math.round(at[0] - (MIDDLE - VIEW.x) * scale);
+  const y = Math.round(at[1] - (GROUND - VIEW.y) * scale);
+  const ops: SvgOp[] = [];
+  if (options.shadow !== false) {
+    const [middle, half] = stance.shadow;
+    ops.push({
+      op: 'svg',
+      x,
+      y,
+      mirror,
+      svg: svg(scale, `<ellipse cx="${middle}" cy="${GROUND + 1}" rx="${half}" ry="10" fill="#000000" `
+        + 'fill-opacity="0.5"/>'),
+    });
+  }
+  for (const slot of stance.order) {
+    const id = body.find((part) => PARTS[part].slot === slot);
+    if (!id) throw new Error(`no part for ${slot}`);
+    const part = size.fine ? PARTS[id] : { ...PARTS[id], surface: 'plain' as const };
+    const content = weighted(draw(part, stance).content, size);
+    const grey = options.broken?.includes(id);
+    ops.push({
+      op: 'svg', x, y, mirror, ring: size.ring, tag, grey, svg: svg(scale, gradient(part.palette) + content),
+    });
+  }
+  return ops;
+}
+```
 
 ## 1. Why this exists
 
