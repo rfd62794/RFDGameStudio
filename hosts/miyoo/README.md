@@ -78,6 +78,30 @@ It runs on the rules in `games/chimera_scrapyard`; the calls and events it uses 
 
 Review frames of every state: `cargo test review_frames -- --ignored`, run in `hosts/core`, writes them to `hosts/miyoo/out/review/battle-states/`.
 
+## Battle shots
+
+A battle view can set `shot` to `wide`, `card` or `impact` and is then drawn from the art in `sprites/battle/` instead of the full-size art; a view without `shot` is drawn exactly as before. The screen supplies every word, number, share and choice; the host places them and learns no rule, event, stance meaning or flag. All new fields are optional:
+
+```
+battle = {
+  shot       = "wide" | "card" | "impact",
+  mine, theirs,                      -- as before; figure.pose names a stance; core.short is the header text
+  message, panel,                    -- as before
+  foreground = "<scene layer name>", -- wide only
+  impact = { by = "mine"|"theirs", from = slot|"core", to = slot|"core", amount = "-12", glancing = false },
+  card   = { title, rows = { { label, mine, theirs, mine_share, theirs_share, lead } },
+             mine = { name, line }, theirs = { name, line } },   -- lead is "mine", "theirs" or "both"
+}
+```
+
+- **wide** draws `s55` on `backdrop-wide` (with the named foreground layer composed onto it, once per change of name): a core bar 22 rows high at y 8 and the pips at y 32, figures at (300, 362) and mirrored (480, 362), a compact panel (x 260 to 632) for up to three buttons or one line of at most 23 characters under a message of at most two lines, otherwise the full panel.
+- **card** draws `s75` on the dimmed `backdrop-pit`: a title plate, five rows with two bars growing from the middle, name plates and two buttons. Figures at (98, 356) and mirrored (542, 356).
+- **impact** draws `s75` on the pit: the attacker at (178, 398), or mirrored at (462, 398) when `by` is `theirs`; the defender moved sideways only, so the struck part lands 18 pixels past the strike point (`hand` of an arm, `foot` of a leg, `middle` of a head or chest, `core` is the chest), at least 120 pixels from the attacker and no further right than 560 (left than 80). The burst is centred on the struck part, the amount drawn at scale 4 above it.
+
+Figures may start off the screen and are clipped on all four sides. `sprites/battle/used.json` lists the stances each size uses; nothing else is ever read. Only the parts the two creatures wear are decoded, when a view with a `shot` first needs them, and parts nobody wears any more are dropped. A stance a size does not list, or a part with no picture, is reported and left out; a `shot` with no battle folder, or an unknown foreground layer, is a view error shown like the others. A dev reload builds the picture store again.
+
+Each load logs `battle_load files N bytes B ms T` (decoded pictures), then `battle_mem held_bytes B rss_kb K` (`K` from the process status on Linux, `-` elsewhere). The tests are in `hosts/core/src/battle_view_tests.rs`; the golden frames are `tests/golden_battle_view/*.png`, rewritten only by `UPDATE_GOLDEN=1 cargo test battle_view_tests` run in `hosts/core`. Look at every frame before committing a change.
+
 ## Install
 
 Copy that folder to `/mnt/SDCARD/App/RFDStudio/` on the device, with a card reader or a device tool of your choice. Device tooling is not part of this repository. If `RFD Studio` is not listed under Apps afterwards, restart the device.
