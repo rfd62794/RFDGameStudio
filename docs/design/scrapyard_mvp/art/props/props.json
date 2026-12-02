@@ -1,0 +1,67 @@
+{
+ "controller": {
+  "file": "controller.png",
+  "x": 180,
+  "y": 117
+ },
+ "hand_dark": {
+  "file": "hand_dark.png",
+  "x": 167,
+  "y": 22
+ },
+ "hand_lit": {
+  "file": "hand_lit.png",
+  "x": 167,
+  "y": 6
+ },
+ "hand_lit_curled": {
+  "file": "hand_lit_curled.png",
+  "x": 167,
+  "y": 38
+ },
+ "bolt_thought": {
+  "file": "bolt_thought.png",
+  "x": 500,
+  "y": 12
+ },
+ "bolt": {
+  "file": "bolt.png",
+  "x": 298,
+  "y": 94
+ },
+ "heap": {
+  "file": "heap.png",
+  "x": 300,
+  "y": 35
+ },
+ "crown": {
+  "file": "crown.png",
+  "x": 276,
+  "y": 40
+ },
+ "bath": {
+  "file": "bath.png",
+  "x": 180,
+  "y": 246
+ },
+ "crates": {
+  "file": "crates.png",
+  "x": 34,
+  "y": 238
+ },
+ "crates_open": {
+  "file": "crates_open.png",
+  "x": 198,
+  "y": 199
+ },
+ "envelope": {
+  "file": "envelope.png",
+  "x": 285,
+  "y": 149
+ },
+ "letter": {
+  "file": "letter.png",
+  "x": 228,
+  "y": 68
+ }
+}

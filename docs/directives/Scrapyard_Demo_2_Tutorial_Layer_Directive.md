@@ -112,3 +112,17 @@ happens, STOP and report. Do not install anything.
 ## Report
 
 Pull request body: test tails, any interface point that was unclear and how it was decided.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-02 04:12 · agentflow-tick · none → Queued — suggested by heartbeat: Self-contained Size S Lua module + tests; build work goes to Devin first.
+<!-- queue:end -->

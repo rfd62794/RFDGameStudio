@@ -8,6 +8,9 @@ lua_files:
   - logic.lua
   - zones.lua
   - record.lua
+  - secrets.lua
+  - talks.lua
+  - dialogue.lua
 
 systems:
   - id: run
@@ -57,6 +60,20 @@ systems:
       - list_characters
       - area_states
       - unlock_check
+  - id: secrets
+    description: "Secret ladders: data triggers on the lasting record (a full brand set collected, a road cleared wearing a full set, all roads cleared, a percentage reached), hidden-until-earned entries and the looks-only skin packs a cleared ladder earns"
+    functions:
+      - secret_ladders
+      - secret_skins
+  - id: dialogue
+    description: "Picks whole exchanges from dialogue.yaml most specific first (beat, situation, moment, character, theme), each pool a shuffled bag over the heard ids; gates mid-fight remarks, returns speech pages, remaps speakers who are gone"
+    functions:
+      - dialogue_new
+      - dialogue_who
+      - dialogue_pick
+      - dialogue_remark
+      - dialogue_hint
+      - dialogue_pages
 
 entities:
   creature:

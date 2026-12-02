@@ -11,7 +11,7 @@ The games are the product; the studio is the factory (SDD v0.4 §8).
 
 The factory is one shared core with many hosts. It may employ multiple engines, frameworks and languages, each chosen to fit its job, and shares what it can through six layers: concept, data, rules, contract, proof, screen ([ADR-025](adr/ADR-025-shared-core-many-hosts.md)). It is still not a single game engine.
 
-The earlier wording, "one format, three runtimes," is retired. Two runtimes exist (Python and TypeScript). Two logic languages are in use by design: TypeScript as the default, Lua where a game declares a native target.
+The earlier wording, "one format, three runtimes," is retired. Two runtimes exist (Python and TypeScript). Two logic languages are in use by design: TypeScript as the default, Lua where a game declares a native target. A Rust host also exists under `hosts/miyoo/` (`mlua`, Lua 5.4): it runs one Lua game on a handheld, and it is a host, not a third runtime.
 
 ## Current state
 
@@ -28,7 +28,7 @@ The earlier wording, "one format, three runtimes," is retired. Two runtimes exis
 - **Shared engine modules** are the default in both runtimes: `engine/systems/` (Lua), `ts/src/engine/shared/` and `ts/src/engine/artGen/` (TS), per ADR-014 (August 15, 2026; not re-verified).
 - **Test floor.** TypeScript: 1649/1654 passing across 137 files, the 5 failures a known `dist-shoal` build race (`docs/status.md`, September 3, 2026). Python: 588 passed, 1 failed, 31 deselected (August 30, 2026). Neither suite was run for this rewrite. A fix for a random pygame crash in the Python suite was on branch `fix/verify-python-crash` on November 28, 2026.
 - **Lua in the browser.** `fengari` 0.1.5, which implements Lua 5.3 (its own README). Checked November 28, 2026.
-- **Hosts.** Web 2D is live. No `hosts/` folder, no `packages/kit3d/`, no native host, no XR adapter, no Rust runtime. Checked November 28, 2026.
+- **Hosts.** Web 2D is live. The first native host, `hosts/miyoo/` (Rust with embedded Lua), runs Chimera Wilds on the Miyoo Mini Plus, which is supported for that game (ADR-028; proof in `docs/state/miyoo-host/phase1.md`); it is on `main`. No `packages/kit3d/`, no XR adapter. Checked November 28, 2026.
 
 ## Shared core (ADR-025)
 
@@ -39,7 +39,7 @@ The earlier wording, "one format, three runtimes," is retired. Two runtimes exis
 - **Targets are declared per game** in its catalog entry. Not every game runs everywhere.
 - **Proof policy:** one reference device per class; device proof owed per host, not per game; three states per game and target.
 - **Crossing rules** govern every component entering from the private ElderIchor repository.
-- **Lapse guard:** native work needs a device in hand, and the first native host must run one existing Lua game on the Miyoo before a second native target starts.
+- **Lapse guard:** native work needs a device in hand, and the first native host must run one existing Lua game on the Miyoo before a second native target starts. The second condition is satisfied (ADR-028, November 28, 2026).
 
 ## Website federation contract (approved 2026-10-11)
 
@@ -68,7 +68,7 @@ The coordination contract is recorded in
 2. Crossing A1: the four classic-JS kit files Lantern Run loads (`logic/rng.js`, `gridpath.js`, `engine-loop.js`, `engine-stage.js`) and Lantern Run itself into `packages/kit3d/`, recorded in the provenance file, with the private-terms guard extended to that folder.
 3. Catalog export gains target and proof fields. Read the queued Federated Arcade Source Contract directive first.
 4. ADR-026 decides the native family (Rust core, embedded Lua, Bevy and Miyoo front ends).
-5. First native host: one existing Lua game on the Miyoo, with a photo.
+5. First native host: one existing Lua game on the Miyoo. Proven November 28, 2026 with an automated capture (ADR-028).
 
 **Carried over from the September 22, 2026 version (not re-verified):**
 

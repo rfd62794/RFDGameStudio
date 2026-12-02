@@ -72,6 +72,27 @@ SCRAPYARD_CONTENT = {
       name = "One-Eye Smith",
       zone = "slag_row",
     },
+    {
+      big = true,
+      id = "postmaster_pidge",
+      name = "Postmaster Pidge",
+      secret = true,
+      zone = "relay_roost",
+    },
+    {
+      big = true,
+      id = "little_jotun",
+      name = "Little Jotun",
+      secret = true,
+      zone = "cold_cellar",
+    },
+    {
+      big = true,
+      id = "spark_apprentice",
+      name = "Spark Apprentice",
+      secret = true,
+      zone = "embers_attic",
+    },
   },
   foe_parts = {
     Icevault_head = {
@@ -1357,6 +1378,63 @@ SCRAPYARD_CONTENT = {
       speed = 40,
     },
   },
+  secret_ladders = {
+    {
+      grants = {
+        {
+          id = "postmaster_pidge",
+          kind = "character",
+        },
+        {
+          id = "messenger_chrome",
+          kind = "skins",
+        },
+      },
+      id = "relay_roost",
+      name = "Relay Roost",
+      when = {
+        ["set:Quicksilver"] = true,
+      },
+      zone = "relay_roost",
+    },
+    {
+      grants = {
+        {
+          id = "little_jotun",
+          kind = "character",
+        },
+        {
+          id = "glacier_shades",
+          kind = "skins",
+        },
+      },
+      id = "cold_cellar",
+      name = "The Cold Cellar",
+      when = {
+        ["set_clear:cold_storage:Icevault"] = true,
+      },
+      zone = "cold_cellar",
+    },
+    {
+      grants = {
+        {
+          id = "spark_apprentice",
+          kind = "character",
+        },
+        {
+          id = "ember_enamels",
+          kind = "skins",
+        },
+      },
+      id = "embers_attic",
+      name = "The Embers' Attic",
+      when = {
+        all_cleared = true,
+        ["percent:50"] = true,
+      },
+      zone = "embers_attic",
+    },
+  },
   set_bonuses = {
     brands = {
       Icevault = {
@@ -1470,6 +1548,65 @@ SCRAPYARD_CONTENT = {
       unlock_wins = 3,
       uses = 2,
       value = 40,
+    },
+  },
+  skin_packs = {
+    {
+      brand = "Quicksilver",
+      id = "messenger_chrome",
+      name = "Messenger Chrome",
+      palettes = {
+        {
+          id = "dawn_post",
+          name = "Dawn Post",
+        },
+        {
+          id = "dusk_run",
+          name = "Dusk Run",
+        },
+        {
+          id = "night_route",
+          name = "Night Route",
+        },
+      },
+    },
+    {
+      brand = "Icevault",
+      id = "glacier_shades",
+      name = "Glacier Shades",
+      palettes = {
+        {
+          id = "snowfield",
+          name = "Snowfield",
+        },
+        {
+          id = "deep_frost",
+          name = "Deep Frost",
+        },
+        {
+          id = "aurora",
+          name = "Aurora",
+        },
+      },
+    },
+    {
+      brand = "Trueflame",
+      id = "ember_enamels",
+      name = "Ember Enamels",
+      palettes = {
+        {
+          id = "forge_red",
+          name = "Forge Red",
+        },
+        {
+          id = "coal_glow",
+          name = "Coal Glow",
+        },
+        {
+          id = "sunrise_iron",
+          name = "Sunrise Iron",
+        },
+      },
     },
   },
   themes = {
@@ -1690,6 +1827,126 @@ SCRAPYARD_CONTENT = {
         plated = 3,
         rusted = 1,
         standard = 3,
+      },
+    },
+    {
+      description = "A hidden climb above the heaps, where the fastest couriers roost. Three rungs.",
+      final = {
+        brand = "Quicksilver",
+        character = "postmaster_pidge",
+        variant = "plated",
+      },
+      id = "relay_roost",
+      name = "Relay Roost",
+      pools = {
+        {
+          pool = "scrap",
+          weight = 3,
+        },
+        {
+          pool = "Quicksilver",
+          weight = 5,
+        },
+      },
+      rungs = 3,
+      scale = {
+        start = 60,
+        top = 80,
+      },
+      secret = true,
+      stages = {
+        {
+          id = "pigeon_perch",
+          name = "Pigeon Perch",
+          secret = true,
+        },
+      },
+      theme = "Mercury",
+      type = "stronghold",
+      variants = {
+        overclocked = 3,
+        plated = 3,
+        standard = 4,
+      },
+    },
+    {
+      description = "A cold cellar under the frost road, napped in and guarded. Three rungs.",
+      final = {
+        brand = "Icevault",
+        character = "little_jotun",
+        variant = "overclocked",
+      },
+      id = "cold_cellar",
+      name = "The Cold Cellar",
+      pools = {
+        {
+          pool = "scrap",
+          weight = 2,
+        },
+        {
+          pool = "Icevault",
+          weight = 6,
+        },
+      },
+      rungs = 3,
+      scale = {
+        start = 75,
+        top = 95,
+      },
+      secret = true,
+      stages = {
+        {
+          id = "freezer_floor",
+          name = "The Freezer Floor",
+          secret = true,
+        },
+      },
+      theme = "Norse frost giants",
+      type = "stronghold",
+      variants = {
+        overclocked = 3,
+        plated = 4,
+        standard = 3,
+      },
+    },
+    {
+      description = "An attic of warm embers over the forge, kept by a small helper. Four rungs.",
+      final = {
+        brand = "Trueflame",
+        character = "spark_apprentice",
+        variant = "overclocked",
+      },
+      id = "embers_attic",
+      name = "The Embers' Attic",
+      pools = {
+        {
+          pool = "scrap",
+          weight = 1,
+        },
+        {
+          pool = "Trueflame",
+          weight = 7,
+        },
+      },
+      rungs = 4,
+      scale = {
+        start = 90,
+        top = 130,
+      },
+      secret = true,
+      stages = {
+        {
+          id = "under_the_anvil",
+          name = "Under the Anvil",
+          secret = true,
+        },
+      },
+      theme = "Greek forge",
+      type = "stronghold",
+      variants = {
+        overclocked = 4,
+        plated = 3,
+        standard = 2,
       },
     },
   },

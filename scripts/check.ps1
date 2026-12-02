@@ -28,6 +28,7 @@ param (
     [switch]$SkipTypeScript,
     [switch]$Affected,
     [string]$AffectedHead = "HEAD",
+    [string]$AffectedBranch = "",
     [switch]$Full,
     [switch]$MergeCheck
 )
@@ -60,7 +61,11 @@ $PytestFiles = @()
 $VitestFiles = @()
 $SelectiveMode = $false
 if ($Affected -and -not ($Full -or $MergeCheck -or $env:CHECK_FULL -eq "1")) {
-    $selJson = & uv run --no-sync python (Join-Path $PSScriptRoot "affected_tests.py") --json --head $AffectedHead
+    $selArgs = @("--json", "--head", $AffectedHead)
+    # The pushed branch's name feeds own-base resolution (tracked ref, queue
+    # `Base branch`); without it the selector derives it from --head when it can.
+    if ($AffectedBranch) { $selArgs += @("--branch", $AffectedBranch) }
+    $selJson = & uv run --no-sync python (Join-Path $PSScriptRoot "affected_tests.py") @selArgs
     $selRc = $LASTEXITCODE
     $sel = $null
     if ($selRc -eq 0) {

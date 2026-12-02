@@ -10,11 +10,15 @@ pinned-fight surface (tests/fixtures/chimera_scrapyard_pinned.json is
 never-change): this file pins them by name so a later tuning pass cannot move
 one silently.
 
-Same commit: the shipped Quicksilver 6-tier declared power 15 + accuracy 9 but
-the owner-cap check measured a 17.6% real gain (> 15% set_max, > 20% combined) —
-a pre-existing shipped-data violation exposed by the pre-push full suite. The
-tier's power_pct was lowered to 7 (measured 14.6% / 19.6%); the QS seeded
-fights below are recorded against that corrected tier.
+Same commit: the Quicksilver 6-tier declared power 15 + accuracy 9, which
+measured a 17.6% real gain (> 15% set_max, > 20% combined). The violation was
+slice-induced, not pre-existing: base 8dcb87bd measured 13.91% (a pass); this
+slice's own +10 signature powers pushed QS6 to ~17.6% before the power_pct
+15->7 fix, and the pre-push full suite exposed it. The tier's power_pct was
+lowered to 7 (measured 14.6% / 19.6%); the QS seeded fights below are
+recorded against that corrected tier. The shipped median turns-per-fight is
+14.0 — the 13.0 reported for this slice was measured before the Quicksilver
+nerf.
 """
 
 import sys

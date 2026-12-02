@@ -6,7 +6,14 @@
 # residents, wanderers, beats and the free/rebellion calls land with rq-16.
 # The laptop's save v1 `met` set holds names; data.yaml's `aliases` folds
 # "Junk Queen" and friends onto these ids.
+#
+# The three `secret: true` rows (rules queue rq-11) top the secret ladders in
+# data/secrets.yaml: masked "?" in list_characters until `met`, never in the
+# visible percentage.
 characters:
   - {id: junk_queen, name: "Junk Queen", zone: rust_yard, big: true}
   - {id: frost_giant, name: "Frost Giant", zone: cold_storage, big: true}
   - {id: one_eye_smith, name: "One-Eye Smith", zone: slag_row, big: true}
+  - {id: postmaster_pidge, name: "Postmaster Pidge", zone: relay_roost, big: true, secret: true}
+  - {id: little_jotun, name: "Little Jotun", zone: cold_cellar, big: true, secret: true}
+  - {id: spark_apprentice, name: "Spark Apprentice", zone: embers_attic, big: true, secret: true}

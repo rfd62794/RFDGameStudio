@@ -1,17 +1,19 @@
 """test_chimera_scrapyard_record.py — Scrapyard rules queue, slice rq-10:
 the lasting collection record.
 
-The record is save v1 kind `record` (shape.lua at version 3): sets
-discovered/collected/met/freed/open/cleared/stages/held (id -> true), the
-`found` ledger (id -> first-seen position — every part the player ever held,
-in order; held is collected) and the scrap wallet. It only grows;
-record_merge unions it across runs and saves. record_get is what a host
-packs and record_from_run folds a finished or fallen run into it;
-list_parts / list_characters / area_states / unlock_check / record_progress
-feed the collection screens. The frozen samples record/v1.save (the
-laptop's shape), record/v2.save and record/v3.save are pinned byte for
-byte and the older ones walk forward through the crosswalks. `freed` is a
-record state only — slice rq-16 owns setting it in play.
+The record is save v1 kind `record` (shape.lua at version 4): sets
+discovered/collected/met/freed/open/cleared/stages/held/set_clears (id ->
+true), the `found` ledger (id -> first-seen position — every part the
+player ever held, in order; held is collected) and the scrap wallet.
+`set_clears` ("<zone>:<Brand>" -> true) is rq-11's fact: a road cleared
+wearing a full brand set. The record only grows; record_merge unions it
+across runs and saves. record_get is what a host packs and
+record_from_run folds a finished or fallen run into it; list_parts /
+list_characters / area_states / unlock_check / record_progress feed the
+collection screens. The frozen samples record/v1.save (the laptop's
+shape), record/v2.save, record/v3.save and record/v4.save are pinned byte
+for byte and the older ones walk forward through the crosswalks. `freed`
+is a record state only — slice rq-16 owns setting it in play.
 """
 
 import copy
@@ -47,12 +49,13 @@ FIXTURE_DIR = ROOT / "tests" / "fixtures" / "save" / "scrapyard"
 V1_RECORD_TEXT = (FIXTURE_DIR / "record" / "v1.save").read_text(encoding="utf-8")
 V2_RECORD_TEXT = (FIXTURE_DIR / "record" / "v2.save").read_text(encoding="utf-8")
 V3_RECORD_TEXT = (FIXTURE_DIR / "record" / "v3.save").read_text(encoding="utf-8")
+V4_RECORD_TEXT = (FIXTURE_DIR / "record" / "v4.save").read_text(encoding="utf-8")
 
 STARTER_IDS = {
     "arm_basic", "arm_pile", "chest_basic", "head_basic", "leg_basic", "leg_sprint",
 }
 SET_FIELDS = ["discovered", "collected", "met", "freed",
-              "open", "cleared", "stages", "held"]
+              "open", "cleared", "stages", "held", "set_clears"]
 
 
 @pytest.fixture(scope="module")
@@ -140,7 +143,11 @@ def _bagged(c, state, part_id):
 def test_data_stages_and_characters_name_every_ladder_top() -> None:
     for z in DATA["zones"]:
         stages = z["stages"]
-        assert len(stages) == 3 and len({s["id"] for s in stages}) == 3
+        if z.get("secret") is True:
+            # each act's secret ladder holds its one secret stage (rq-11)
+            assert len(stages) == 1 and stages[0].get("secret") is True
+        else:
+            assert len(stages) == 3 and len({s["id"] for s in stages}) == 3
         assert all(s["id"] and s["name"] for s in stages)
         ch = ZONES[z["id"]]["final"]["character"]
         assert ch in {c_["id"] for c_ in CHAR_DATA["characters"]}
@@ -443,17 +450,22 @@ def test_list_parts_rows(c) -> None:
 def test_list_characters_rows(c) -> None:
     st = {"record": {"met": {"junk_queen": True}, "freed": {"junk_queen": True}}}
     rows = c("list_characters", st)
-    assert [r["id"] for r in rows] == ["junk_queen", "frost_giant", "one_eye_smith"]
+    # the three rq-11 secret characters trail, masked as "?" until met
+    assert [r["id"] for r in rows] == [
+        "junk_queen", "frost_giant", "one_eye_smith", "?", "?", "?"]
     assert rows[0] == {"id": "junk_queen", "name": "Junk Queen",
                        "met": True, "freed": True}
     assert rows[1] == {"id": "frost_giant", "name": "Frost Giant",
                        "met": False, "freed": False}
+    for r in rows[3:]:
+        assert r == {"id": "?", "name": "?", "met": False,
+                     "freed": False, "secret": True}
 
 
 def test_a_secret_row_is_masked_until_seen() -> None:
-    """The `secret` row flag is dormant today (no row is flagged); slice 11's
-    secret content uses it. Flag a part and a character in a scratch runtime
-    to exercise the mask: hidden as "?", never in a percentage total."""
+    """The rq-11 secret rows use the flag for real; a scratch runtime still
+    exercises the mask on a flagged part and a flagged ordinary character:
+    hidden as "?", never in a percentage total."""
     files = load_game_files("chimera_scrapyard")
     ex = Executor.__new__(Executor)
     ex._lua = lupa.LuaRuntime(unpack_returned_tuples=True)
@@ -532,7 +544,9 @@ def test_record_progress_percentages_and_aside(c) -> None:
                                        "percent": 22, "secrets": 0}
     assert prog["found"] == 19 and prog["total"] == 45
     assert prog["percent"] == (19 * 100) // 45
-    assert prog["secrets"] == 0  # nothing is secret today; the count stays apart
+    # rq-11's secret rows exist but nothing here earns or marks them yet;
+    # the count stays apart, so the visible percentage gives nothing away
+    assert prog["secrets"] == 0
 
 
 # ---- the frozen samples: pinned bytes and the v1 walk forward ---------------------------------
@@ -578,9 +592,35 @@ def test_frozen_samples_are_pinned_byte_for_byte() -> None:
         '\\"Wobble\\":true,\\"Zip\\":true,\\"junk_queen\\":true},\\"open\\":{\\"cold_storage\\":true},'
         '\\"scrap\\":0,\\"stages\\":{\\"crane_dock\\":true,\\"scrap_market\\":true}}","version":3}'
     )
+    assert V4_RECORD_TEXT == (
+        '{"check":1419029985,"magic":"rfdsave","payload":"{\\"cleared\\":{\\"rust_yard\\":true},'
+        '\\"collected\\":{\\"Quicksilver_chest\\":true,\\"Quicksilver_head\\":true,'
+        '\\"Quicksilver_left_arm\\":true,\\"Quicksilver_left_leg\\":true,'
+        '\\"Quicksilver_right_arm\\":true,\\"Quicksilver_right_leg\\":true,'
+        '\\"arm_basic\\":true,\\"arm_grab\\":true,\\"arm_pile\\":true,'
+        '\\"chest_basic\\":true,\\"head_basic\\":true,\\"leg_basic\\":true,'
+        '\\"leg_sprint\\":true,\\"leg_stomp\\":true},\\"discovered\\":'
+        '{\\"Quicksilver_chest\\":true,\\"Quicksilver_head\\":true,'
+        '\\"Quicksilver_left_arm\\":true,\\"Quicksilver_left_leg\\":true,'
+        '\\"Quicksilver_right_arm\\":true,\\"Quicksilver_right_leg\\":true,'
+        '\\"arm_basic\\":true,\\"arm_grab\\":true,\\"arm_pile\\":true,'
+        '\\"chest_basic\\":true,\\"chest_light\\":true,\\"head_basic\\":true,'
+        '\\"head_tactical\\":true,\\"leg_basic\\":true,\\"leg_sprint\\":true,'
+        '\\"leg_stomp\\":true},\\"found\\":{\\"Quicksilver_chest\\":9,'
+        '\\"Quicksilver_head\\":10,\\"Quicksilver_left_arm\\":11,'
+        '\\"Quicksilver_left_leg\\":12,\\"Quicksilver_right_arm\\":13,'
+        '\\"Quicksilver_right_leg\\":14,\\"arm_basic\\":3,\\"arm_grab\\":7,'
+        '\\"arm_pile\\":4,\\"chest_basic\\":2,\\"head_basic\\":1,\\"leg_basic\\":5,'
+        '\\"leg_sprint\\":6,\\"leg_stomp\\":8},\\"freed\\":[],\\"held\\":[],'
+        '\\"met\\":{\\"Clank\\":true,\\"Wobble\\":true,\\"Zip\\":true,'
+        '\\"junk_queen\\":true},\\"open\\":{\\"cold_storage\\":true},\\"scrap\\":0,'
+        '\\"set_clears\\":{\\"rust_yard:Quicksilver\\":true},'
+        '\\"stages\\":{\\"crane_dock\\":true,\\"scrap_market\\":true}}","version":4}'
+    )
     assert json.loads(V1_RECORD_TEXT)["version"] == 1
     assert json.loads(V2_RECORD_TEXT)["version"] == 2
     assert json.loads(V3_RECORD_TEXT)["version"] == 3
+    assert json.loads(V4_RECORD_TEXT)["version"] == 4
 
 
 def test_v1_record_walks_forward_through_the_crosswalk(save) -> None:
@@ -589,7 +629,7 @@ def test_v1_record_walks_forward_through_the_crosswalk(save) -> None:
     rec = _to_py(rec)
     assert rec["cleared"] == {"rust_yard": True}   # ladders renamed to cleared
     assert "ladders" not in rec
-    for f in ("freed", "open", "stages", "held"):
+    for f in ("freed", "open", "stages", "held", "set_clears"):
         assert rec[f] == {}
     assert rec["met"] == {"Clank": True, "Junk Queen": True,
                           "Wobble": True, "Zip": True}
@@ -614,6 +654,18 @@ def test_v3_record_unpacks_and_round_trips(save) -> None:
         "head_basic", "chest_basic", "arm_basic",
         "arm_pile", "leg_basic", "leg_sprint"]
     # a read-then-written v3 record keeps every field, ledger included
+    ok2, back = save.api.unpack_record(save.api.pack_record(rec_lua))
+    assert ok2 is True
+    assert _to_py(back) == rec
+
+
+def test_v4_record_unpacks_and_round_trips(save) -> None:
+    ok, rec_lua = save.api.unpack_record(V4_RECORD_TEXT)
+    assert ok is True
+    rec = _to_py(rec_lua)
+    # the new field lands: rust_yard was cleared wearing a full Quicksilver set
+    assert rec["set_clears"] == {"rust_yard:Quicksilver": True}
+    # a read-then-written v4 record keeps every field, set_clears included
     ok2, back = save.api.unpack_record(save.api.pack_record(rec_lua))
     assert ok2 is True
     assert _to_py(back) == rec
