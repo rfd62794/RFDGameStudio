@@ -15,14 +15,16 @@
 //! layout file says where each part's line ends and how high its name sits.
 
 use crate::battle;
+use crate::battle_art::Backdrop;
 use crate::contract::{More, Skin, Verdict, View};
+use crate::shots;
 use crate::sprites::{Art, Layer, Sprites, Tag};
 
 pub const WIDTH: usize = 640;
 pub const HEIGHT: usize = 480;
 
 /// A glyph of the 8x8 font is this wide and high at scale 1.
-const GLYPH: usize = 8;
+pub const GLYPH: usize = 8;
 /// The size of all text that has room for it.
 const SCALE: usize = 2;
 /// Space between the screen's edge and anything on it.
@@ -123,6 +125,14 @@ pub struct Staged<'a> {
     pub half: bool,
 }
 
+/// A figure, or any picture, placed by a screen point that may lie off the
+/// screen: whatever falls outside is clipped on all four sides.
+pub struct Placed<'a> {
+    pub at: (isize, isize),
+    pub art: Art<'a>,
+    pub mark: Option<(Mark, u32)>,
+}
+
 /// The state of the pause menu a canvas is asked to draw.
 #[derive(Clone, Copy)]
 pub struct Pause {
@@ -150,7 +160,7 @@ const MENU_FILL: usize = 30;
 /// The band the prompt's one line is centred in.
 const PROMPT: Rect = Rect::new(0, 436, WIDTH, 24);
 /// The dark outline a prompt keeps so it reads over the picture.
-const PROMPT_EDGE: u32 = 0xFF0A_0E12;
+pub const PROMPT_EDGE: u32 = 0xFF0A_0E12;
 /// Most figures a backdrop's crowd holds.
 const CROWD: usize = 4;
 
@@ -202,6 +212,10 @@ pub struct Plan<'a> {
     pub texts: Vec<Text>,
     pub leaders: Vec<Leader>,
     pub figures: Vec<Staged<'a>>,
+    /// A shot's figures and bursts, drawn after `figures`, in order.
+    pub placed: Vec<Placed<'a>>,
+    /// An opaque picture of the whole screen, copied in under everything else.
+    pub scene: Option<&'a Backdrop>,
     /// A picture that covers the screen, under everything else.
     pub backdrop: Option<Layer<'a>>,
     /// The backdrop's figures at half size, under the boxes and words.
@@ -212,7 +226,7 @@ pub struct Plan<'a> {
     pub skin: Skin,
 }
 
-fn width_of(text: &str, scale: usize) -> usize {
+pub fn width_of(text: &str, scale: usize) -> usize {
     text.chars().count() * GLYPH * scale
 }
 
@@ -239,7 +253,7 @@ pub fn intersect(a: Rect, b: Rect) -> Rect {
 
 /// The largest scale at which `text` fits `width`; if none does, as much of it
 /// as fits at the smallest.
-fn fit(text: &str, width: usize) -> (String, usize) {
+pub fn fit(text: &str, width: usize) -> (String, usize) {
     for scale in (1..=SCALE).rev() {
         if width_of(text, scale) <= width {
             return (text.to_string(), scale);
@@ -294,7 +308,7 @@ impl Plan<'_> {
     }
 
     /// Text in the middle of `area`, with a dark outline round every glyph.
-    fn outlined(&mut self, area: Rect, colour: u32, text: &str) {
+    pub fn outlined(&mut self, area: Rect, colour: u32, text: &str) {
         let (text, scale) = fit(text, area.w);
         let x = area.x + (area.w - width_of(&text, scale)) / 2;
         let y = area.y + area.h.saturating_sub(GLYPH * scale) / 2;
@@ -519,7 +533,10 @@ pub fn plan<'a>(view: &View, sprites: &'a Sprites, shown: Option<usize>) -> Plan
         return backdrop_plan(view, sprites);
     }
     if let Some(sides) = &view.battle {
-        let mut plan = battle::plan(sides, sprites, view.skin);
+        let mut plan = match sides.shot {
+            Some(shot) => shots::plan(sides, shot, sprites, view.skin),
+            None => battle::plan(sides, sprites, view.skin),
+        };
         plan.home = view.home;
         return plan;
     }
