@@ -23,6 +23,16 @@ With `--headless` it runs on a PC, writing into memory. Each line reads `bench <
 | `changed` | as `rows`, copying only rows that differ from what the page holds |
 | `+thread` | drawing on one core while the other presents the frame before |
 
+## Measuring the battle shots
+
+A shot is a view with `shot` set (see the README's battle shots). From the app folder, once for each shot, with a script that reaches it:
+
+```
+./miyoo-host --root content --screens content/screens --sprites content/sprites --game chimera_scrapyard --seed 219 --script <script> --bench 600
+```
+
+Take `draw_us avg/max` from the `moving` and `still` lines of the variant the app uses. The limits to hold them to, from the battle view design (section 10), are 20,000 average and 40,000 slowest for the wide shot, 24,000 and 40,000 for the card and 28,000 and 40,000 for the impact frame. In a fight, `run.log` also gets `battle_load files N bytes B ms T` when pictures are decoded (500 ms at most to open a card) and `battle_mem held_bytes B rss_kb K` (48 MB resident at most). A figure over a limit is reported, not hidden by raising the limit. A PC run is not a device measurement.
+
 ## Device numbers, November 29, 2026
 
 Mini Plus on stock firmware 202306282128, `ondemand` governor, the stock menu still running, 600 pixels a row by 480 rows turned round into `/dev/fb0`. Bench of 300 frames a variant on the Chimera Wilds screen (`--seed 2 --script confirm`), two runs, average `copy_us` of the four serial results (moving and still, both runs):
