@@ -1,6 +1,7 @@
-"""Checks for shared/site-kit: tokens exist, themes match, contrast meets WCAG AA (including nested
-theme/door scopes, resolved by a small cascade model), doors.html carries the four-doors landmarks,
-and the CSS makes no network requests."""
+"""Checks for shared/site-kit v2: ONE accent and one token set (themes match, every role a literal so nested
+theme scopes cannot inherit a stale resolved value), WCAG AA for every colour pair the components use
+(derived from the CSS itself, both themes), no per-door accent leftovers, components use tokens only,
+focus visible everywhere, doors.html and preview.html carry the same header on every door, no network."""
 import json
 import re
 import shutil
@@ -11,10 +12,14 @@ from pathlib import Path
 import pytest
 
 KIT = Path(__file__).resolve().parent.parent / "shared" / "site-kit"
-CSS_FILES = ["tokens.css", "fonts.css", "doors.css"]
+CSS_FILES = ["tokens.css", "fonts.css", "components.css", "doors.css"]
+KIT_VERSION = "2.0.0"
 DOORS = ["consulting", "blog", "arcade", "play"]
 THEME_NAMES = ["dark", "light"]
 SURFACES = ["--rfd-bg", "--rfd-surface", "--rfd-surface-2"]
+COLOUR_ROLES = ["--rfd-bg", "--rfd-surface", "--rfd-surface-2", "--rfd-text", "--rfd-text-dim", "--rfd-border",
+                "--rfd-border-strong", "--rfd-danger", "--rfd-ok", "--rfd-warn", "--rfd-accent", "--rfd-accent-strong",
+                "--rfd-accent-soft", "--rfd-accent-ink", "--rfd-link", "--rfd-focus"]
 
 
 def read(name):
@@ -44,7 +49,6 @@ def block_after(css, header):
 KNOWN_AT_RULES = {
     "@media (prefers-color-scheme: light)": "light_media",
     "@media (prefers-reduced-motion: reduce)": "reduced_motion",
-    "@supports not (color: light-dark(#000, #fff))": "fallback",
 }
 
 
@@ -74,7 +78,8 @@ def parse_rules(css, flags=frozenset()):
     return [(s_, d, n, f) for n, (s_, d, _, f) in enumerate(out)]
 
 
-TOK = strip_comments(read("tokens.css"))
+TOK_RAW = read("tokens.css")
+TOK = strip_comments(TOK_RAW)
 RULES = parse_rules(TOK)
 
 # MODEL LIMITS: selectors are descendant chains of compounds; a compound is built from :root,
@@ -122,27 +127,21 @@ def sel_matches(sel, chain, idx):
 
 
 def specificity(sel):
-    def one(compound):
-        n = 0
-        for p in compound_parts(compound):
-            if p.startswith(":where("):
-                continue
-            n += 1
-        return n
-    return sum(one(c) for c in sel.split())
+    n = 0
+    for c in sel.split():
+        n += sum(1 for p in compound_parts(c) if not p.startswith(":where("))
+    return n
 
 
-def computed(chain, os_light=False, light_dark=True):
+def computed(chain, os_light=False, rules=None):
     """chain = attribute dicts, outermost is <html>. Returns resolved custom properties and color-scheme
-    of the innermost element. Inheritance carries RESOLVED values, like real custom properties.
-    light_dark=False models an engine without light-dark(): fallback rules apply."""
+    of the innermost element. Inheritance carries RESOLVED values, like real custom properties."""
+    rules = RULES if rules is None else rules
     inherited = {}
     for depth in range(len(chain)):
         raw, matched = {}, []
-        for sel, d, order, flags in RULES:
+        for sel, d, order, flags in rules:
             if "reduced_motion" in flags or ("light_media" in flags and not os_light):
-                continue
-            if "fallback" in flags and light_dark:
                 continue
             for one in sel.split(","):
                 if sel_matches(one.strip(), chain, depth):
@@ -162,19 +161,6 @@ def computed(chain, os_light=False, light_dark=True):
     return inherited
 
 
-def used(v, name):
-    """Value of a role as USED on the innermost element: light-dark() picks by its color-scheme."""
-    val = v[name]
-    m = re.fullmatch(r"light-dark\(([^,]+),\s*([^)]+)\)", val)
-    if not m:
-        return val
-    return (m.group(1) if v["color-scheme"] == "light" else m.group(2)).strip()
-
-
-def theme_vars(theme):
-    return computed([{"data-theme": theme}])
-
-
 def lum(h):
     h = h.lstrip("#")
     ch = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -187,171 +173,345 @@ def ratio(a, b):
     return (hi + 0.05) / (lo + 0.05)
 
 
-def named_block(header):
-    return decls(block_after(TOK, header))
+HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
 
-DARK_ROOT = named_block(":root {")
-LIGHT_MEDIA = decls(block_after(block_after(TOK, "@media (prefers-color-scheme: light)"), ":root:not"))
-LIGHT = named_block('[data-theme="light"] {')
-DARK = named_block('[data-theme="dark"] {')
-DOOR_ACCENTS = {
-    d: dict(re.findall(r"--rfd-accent-(dark|light):\s*(#[0-9a-fA-F]{6})", re.search(
-        r'\[data-door="%s"\]\s*\{([^}]*)\}' % d, TOK).group(1)))
-    for d in DOORS
+def chains():
+    """Every nesting of up to three elements where each has no theme, dark or light, under OS dark or light.
+    Returns (label, chain, os_light, expected_theme)."""
+    states = [None, "dark", "light"]
+    for n in (1, 2, 3):
+        for combo in product(states, repeat=n):
+            for os_light in (False, True):
+                chain = [{} if t is None else {"data-theme": t} for t in combo]
+                explicit = [t for t in combo if t]
+                theme = explicit[-1] if explicit else ("light" if os_light else "dark")
+                yield (f"{'>'.join(t or '-' for t in combo)} os-{'light' if os_light else 'dark'}", chain, os_light, theme)
+
+
+CHAINS = list(chains())
+
+
+def token_problems(css):
+    """All problems a tokens.css text has. Empty list = good. Used on the real file and, mutated, to prove
+    that each check can fail."""
+    problems = []
+    raw = strip_comments(css)
+    rules = parse_rules(raw)
+    dark = decls(block_after(raw, ":root {"))
+    light = decls(block_after(raw, '[data-theme="light"] {'))
+    dark_x = decls(block_after(raw, '[data-theme="dark"] {'))
+    light_media = decls(block_after(raw, "@media (prefers-color-scheme: light)"))
+    for name, blk in (("dark", dark), ("dark-explicit", dark_x), ("light", light), ("light-media", light_media)):
+        for role in COLOUR_ROLES:
+            if role not in blk:
+                problems.append(f"{name} lacks {role}")
+            elif not HEX.fullmatch(blk[role]):
+                problems.append(f"{name} {role} must be a literal hex, got {blk[role]}")
+    if dark != dark_x:
+        problems.append("default dark differs from explicit dark")
+    if light != light_media:
+        problems.append("media light differs from explicit light")
+    if problems:
+        return problems
+    themes = {"dark": dark, "light": light}
+    for label, chain, os_light, theme in CHAINS:
+        v = computed(chain, os_light, rules)
+        want = themes[theme]
+        if v["color-scheme"] != theme:
+            problems.append(f"{label}: color-scheme {v['color-scheme']}")
+        for role in COLOUR_ROLES:
+            if v[role].lower() != want[role].lower():
+                problems.append(f"{label}: {role} is {v[role]}, expected {want[role]}")
+                break
+    for theme, t in themes.items():
+        for role in ("--rfd-text", "--rfd-text-dim", "--rfd-danger", "--rfd-ok", "--rfd-warn", "--rfd-accent", "--rfd-link"):
+            for s in SURFACES:
+                if ratio(t[role], t[s]) < 4.5:
+                    problems.append(f"{theme} {role} on {s} is {ratio(t[role], t[s]):.2f}")
+        for role in ("--rfd-border-strong", "--rfd-focus"):
+            for s in SURFACES:
+                if ratio(t[role], t[s]) < 3.0:
+                    problems.append(f"{theme} {role} on {s} below 3:1")
+        if ratio(t["--rfd-accent-ink"], t["--rfd-accent"]) < 4.5:
+            problems.append(f"{theme} accent-ink on accent")
+        if ratio(t["--rfd-accent-ink"], t["--rfd-accent-strong"]) < 4.5:
+            problems.append(f"{theme} accent-ink on accent-strong")
+        if ratio(t["--rfd-accent"], t["--rfd-accent-soft"]) < 4.5:
+            problems.append(f"{theme} accent on accent-soft")
+        if ratio(t["--rfd-text"], t["--rfd-accent-soft"]) < 4.5:
+            problems.append(f"{theme} text on accent-soft")
+    return problems
+
+
+def test_tokens_have_no_problems():
+    assert token_problems(TOK_RAW) == []
+
+
+# --- mutation checks: every check above must be able to fail ---
+
+def mutate(css, old, new, count=1):
+    assert old in css, f"mutation target missing: {old}"
+    return css.replace(old, new, count)
+
+
+MUTATIONS = {
+    "role missing from light": lambda c: mutate(c, "--rfd-accent-soft: #eef2ff;", "", 2),
+    "accent resolved through var() at root": lambda c: mutate(c, "--rfd-link: #93b4ff;", "--rfd-link: var(--rfd-accent);"),
+    "light accent too pale": lambda c: mutate(c, "--rfd-accent: #1e3a8a;", "--rfd-accent: #9db4ff;", 2),
+    "OS-light block dropped": lambda c: mutate(c, "@media (prefers-color-scheme: light) {", "@media (min-width: 1px) {"),
+    "dark explicit block drifts": lambda c: mutate(c, '[data-theme="dark"] {\n  color-scheme: dark;\n  --rfd-bg: #0b1220;', '[data-theme="dark"] {\n  color-scheme: dark;\n  --rfd-bg: #0b1221;'),
+    "focus ring too faint": lambda c: mutate(c, "--rfd-focus: #93b4ff;", "--rfd-focus: #1a2540;", 2),
+    "text-dim too dim": lambda c: mutate(c, "--rfd-text-dim: #a3aec6;", "--rfd-text-dim: #4a5878;", 2),
+    "OS-light beats an explicit dark root": lambda c: mutate(c, ":root:not([data-theme=\"dark\"]) {", ":root:not([data-theme=\"none\"]) {"),
 }
 
 
-def test_theme_blocks_agree():
-    assert set(DARK) == set(LIGHT) == set(LIGHT_MEDIA), "themes must define the same role set"
-    for k in LIGHT:
-        assert LIGHT[k] == LIGHT_MEDIA[k], f"media light differs from explicit light for {k}"
-        assert DARK[k] == DARK_ROOT[k], f"default dark differs from explicit dark for {k}"
+@pytest.mark.parametrize("name", [n for n in MUTATIONS if n != "OS-light block dropped"])
+def test_token_mutations_are_caught(name):
+    assert token_problems(MUTATIONS[name](TOK_RAW)), name
 
 
-def test_required_roles_and_scales_exist():
-    roles = {"bg", "surface", "surface-2", "text", "text-dim", "border", "border-strong",
-             "danger", "ok", "warn", "accent-ink"}
-    assert {r for r in roles if f"--rfd-{r}" not in DARK} == set()
-    all_vars = decls(TOK)
-    for i in range(1, 9):
-        assert f"--rfd-space-{i}" in all_vars
+def test_dropping_the_os_light_block_is_caught():
+    bad = MUTATIONS["OS-light block dropped"](TOK_RAW)
+    with pytest.raises(AssertionError):
+        token_problems(bad)  # unmodelled @media: the model refuses rather than silently skipping
+
+
+@pytest.mark.parametrize("label,chain,os_light,theme", CHAINS, ids=[c[0] for c in CHAINS])
+def test_every_nesting_resolves_to_the_nearest_theme(label, chain, os_light, theme):
+    v = computed(chain, os_light)
+    want = computed([{"data-theme": theme}])
+    assert v["color-scheme"] == theme
+    for role in COLOUR_ROLES:
+        assert v[role] == want[role], (label, role)
+
+
+def test_themes_do_not_use_light_dark_or_var_for_colours():
+    assert "light-dark(" not in TOK and "@supports" not in TOK
+    for blk in (decls(block_after(TOK, ":root {")), decls(block_after(TOK, '[data-theme="light"] {'))):
+        for role in COLOUR_ROLES:
+            assert "var(" not in blk[role]
+
+
+def test_required_scales_exist():
+    v = decls(TOK)
+    for i in range(1, 10):
+        assert f"--rfd-space-{i}" in v
     for s in ["xs", "sm", "base", "lg", "xl", "2xl", "3xl"]:
-        assert "clamp(" in all_vars[f"--rfd-text-{s}"]
-    assert {"--rfd-radius-1", "--rfd-radius-2", "--rfd-radius-3", "--rfd-radius-pill"} <= set(all_vars)
-    assert {"--rfd-shadow-1", "--rfd-shadow-2"} <= set(all_vars)
-    assert {"--rfd-motion-fast", "--rfd-motion-base", "--rfd-motion-slow"} <= set(all_vars)
-    assert {"--rfd-font-body", "--rfd-font-display", "--rfd-font-mono"} <= set(all_vars)
-    for d in DOORS:
-        assert set(DOOR_ACCENTS[d]) == {"dark", "light"}
-    derived = decls(block_after(TOK, ":root,\n[data-door] {"))
-    assert derived["--rfd-accent"] == "light-dark(var(--rfd-accent-light), var(--rfd-accent-dark))"
-    assert derived["--rfd-link"] == derived["--rfd-focus"] == "var(--rfd-accent)"
-    for theme_block in (DARK, LIGHT, LIGHT_MEDIA):
-        assert "--rfd-accent" not in theme_block, "accent must not be resolved in a theme scope"
+        assert "clamp(" in v[f"--rfd-text-{s}"]
+    for name in ["leading-tight", "leading-snug", "leading-body", "weight-regular", "weight-semibold", "weight-bold",
+                 "weight-heavy", "tracking-tight", "tracking-normal", "tracking-wide", "radius-1", "radius-2",
+                 "radius-3", "radius-pill", "shadow-1", "shadow-2", "motion-fast", "motion-base", "motion-slow",
+                 "container", "container-narrow", "gutter", "header-h", "subnav-h", "control-h", "section-y"]:
+        assert f"--rfd-{name}" in v, name
+    assert v["--rfd-font-body"].startswith('"Inter"')
+    assert v["--rfd-font-display"].startswith('"Sora"')
+    assert v["--rfd-font-mono"].startswith('"JetBrains Mono"')
 
 
-def test_every_referenced_token_is_defined():
-    defined = set()
+# --- one accent: nothing per-door is left ---
+
+def test_no_per_door_accent_leftovers():
     for f in CSS_FILES:
-        defined |= set(re.findall(r"(--rfd-[\w-]+)\s*:", strip_comments(read(f))))
-    # --rfd-doors-* are optional per-door overrides; they must always be used with a fallback.
+        css = strip_comments(read(f))
+        assert "data-door" not in css, f"{f} must not read data-door"
+        assert "light-dark(" not in css and "@supports" not in css
+        assert not re.search(r"--rfd-accent-(dark|light)\b", css)
+        for old in ("#8ed5ff", "#c4b5fd", "#fac775", "#0369a1", "#6d28d9"):
+            assert old not in css.lower(), (f, old)
+    t = decls(block_after(TOK, ":root {"))
+    assert t["--rfd-accent"] == "#93b4ff" and decls(block_after(TOK, '[data-theme="light"] {'))["--rfd-accent"] == "#1e3a8a"
+
+
+# --- components: tokens only, contrast for every pair the CSS uses ---
+
+def flat_rules(css):
+    """[(selector, {prop: value})] for every rule, at-rule bodies flattened (their conditions do not change colours)."""
+    css = strip_comments(css)
+    out, i = [], 0
+    while i < len(css):
+        j = css.find("{", i)
+        if j < 0:
+            break
+        head = css[i:j].strip()
+        depth, k = 0, j
+        while True:
+            depth += css[k] == "{"
+            depth -= css[k] == "}"
+            if depth == 0:
+                break
+            k += 1
+        body = css[j + 1:k]
+        if head.startswith("@"):
+            out += flat_rules(body)
+        else:
+            props = dict((p, v.strip()) for p, v in re.findall(r"([\w-]+)\s*:\s*([^;]+);", body + ";"))
+            out.append((head, props))
+        i = k + 1
+    return out
+
+
+def role_of(value):
+    """The colour role a single-colour declaration uses, following a --rfd-doors-* override to its fallback."""
+    m = re.fullmatch(r"var\(--rfd-doors-[\w-]+,\s*var\((--rfd-[\w-]+)\)\)", value)
+    if m:
+        return m.group(1)
+    m = re.fullmatch(r"var\((--rfd-[\w-]+)\)", value)
+    return m.group(1) if m and m.group(1) in COLOUR_ROLES else None
+
+
+def colour_pairs(css):
+    """[(selector, fg_role, bg_role or None)]: text colour against its own background, or against every
+    surface when the rule sets none."""
+    out = []
+    for sel, props in flat_rules(css):
+        fg = role_of(props.get("color", ""))
+        bg = role_of(props.get("background", props.get("background-color", "")))
+        if fg:
+            out.append((sel, fg, bg))
+    return out
+
+
+def pair_problems(css, tokens=None):
+    t = {th: computed([{"data-theme": th}]) for th in THEME_NAMES}
+    problems = []
+    for sel, fg, bg in colour_pairs(css):
+        for th in THEME_NAMES:
+            for s in ([bg] if bg else SURFACES):
+                r = ratio(t[th][fg], t[th][s])
+                if r < 4.5:
+                    problems.append(f"{th}: {sel} {fg} on {s} is {r:.2f}")
+    return problems
+
+
+def components_text():
+    return read("components.css") + "\n" + read("doors.css")
+
+
+def test_every_component_colour_pair_is_aa_in_both_themes():
+    pairs = colour_pairs(components_text())
+    assert len(pairs) >= 40, "pair derivation found too few rules"
+    assert pair_problems(components_text()) == []
+
+
+def test_pair_derivation_catches_a_bad_pair():
+    bad = components_text().replace("background: var(--rfd-accent); color: var(--rfd-accent-ink);",
+                                    "background: var(--rfd-accent); color: var(--rfd-accent);", 1)
+    assert pair_problems(bad)
+    worse = components_text() + "\n.rfd-x { color: var(--rfd-border); background: var(--rfd-surface); }"
+    assert pair_problems(worse)
+
+
+def test_ui_borders_and_focus_ring_are_3_to_1():
+    for th in THEME_NAMES:
+        t = computed([{"data-theme": th}])
+        for role in ("--rfd-border-strong", "--rfd-focus", "--rfd-danger", "--rfd-accent"):
+            for s in ("--rfd-bg", "--rfd-surface"):
+                assert ratio(t[role], t[s]) >= 3.0, (th, role, s)
+    css = strip_comments(read("components.css"))
+    assert re.search(r"\.rfd-input[^{]*\{[^}]*border: 1px solid var\(--rfd-border-strong\)", css)
+
+
+def test_components_use_tokens_only():
+    for f in ("components.css", "doors.css"):
+        css = strip_comments(read(f))
+        assert not re.search(r"#[0-9a-fA-F]{3,8}\b", css), f"{f}: hex literal"
+        assert not re.search(r"\b(rgba?|hsla?|oklch|lab|lch|color-mix)\(", css), f"{f}: colour function"
+        for prop, val in re.findall(r"(color|background|border[\w-]*|box-shadow|outline-color)\s*:\s*([^;{}]+);", css):
+            named = re.findall(r"\b(red|blue|green|white|black|gray|grey|yellow|orange|purple|pink)\b", val)
+            assert not named, (f, prop, val)
+    defined = set(re.findall(r"(--rfd-[\w-]+)\s*:", TOK))
+    optional = set(re.findall(r"var\((--rfd-doors-[\w-]+)\s*,", read("doors.css")))
+    internal = set(re.findall(r"(--rfd-[\w-]+)\s*:", strip_comments(read("components.css"))))
+    for f in ("components.css", "doors.css"):
+        for ref in re.findall(r"var\((--rfd-[\w-]+)", strip_comments(read(f))):
+            assert ref in defined | internal or ref in optional, f"{f} uses undefined {ref}"
     for ref in re.findall(r"var\((--rfd-doors-[\w-]+)\s*(,?)", read("doors.css")):
         assert ref[1] == ",", f"{ref[0]} used without a fallback"
-    optional = set(re.findall(r"var\((--rfd-doors-[\w-]+)", read("doors.css")))
-    for f in CSS_FILES + ["preview.html"]:
-        text = strip_comments(read(f)) if f.endswith(".css") else read(f)
-        for ref in re.findall(r"var\((--rfd-[\w-]+)", text):
-            assert ref in defined or ref in optional, f"{f} uses undefined {ref}"
 
 
-# --- contrast, on the RESOLVED cascade (same element and nested scopes) ---
-
-def scopes():
-    """(label, chain, os_light, effective_theme, door_of_innermost_door)"""
-    th_attr = lambda t: {"data-theme": t}
-    for door, theme in product(DOORS, THEME_NAMES):
-        yield (f"same-element {door}/{theme}", [{"data-door": door, "data-theme": theme}], False, theme, door)
-        for os_light in (False, True):
-            tag = "os-light" if os_light else "os-dark"
-            yield (f"door-outer theme-inner {door}/{theme}/{tag}", [{"data-door": door}, th_attr(theme)], os_light, theme, door)
-            yield (f"theme-outer door-inner {door}/{theme}/{tag}", [th_attr(theme), {"data-door": door}], os_light, theme, door)
-            yield (f"bare-root theme door-inside {door}/{theme}/{tag}", [{}, th_attr(theme), {"data-door": door}], os_light, theme, door)
-        other = "light" if theme == "dark" else "dark"
-        yield (f"theme under theme, door innermost {door}/{theme}", [th_attr(other), th_attr(theme), {"data-door": door}], False, theme, door)
-    for d1, d2, theme in product(DOORS, DOORS, THEME_NAMES):
-        if d1 != d2:
-            yield (f"door {d1} theme-same-element, door {d2} inside /{theme}",
-                   [{"data-door": d1, "data-theme": theme}, {"data-door": d2}], False, theme, d2)
-            yield (f"door {d1} outer, theme, door {d2} inside /{theme}",
-                   [{"data-door": d1}, th_attr(theme), {"data-door": d2}], False, theme, d2)
-    for door, light in product(DOORS, [False, True]):
-        yield (f"os-only {door}/{'light' if light else 'dark'}", [{"data-door": door}], light,
-               "light" if light else "dark", door)
-        yield (f"os-only door-inside {door}/{'light' if light else 'dark'}", [{}, {"data-door": door}], light,
-               "light" if light else "dark", door)
+def test_type_system_rules():
+    comp = strip_comments(read("components.css"))
+    assert re.search(r"h1.*?h2.*?h3[^{]*\{[^}]*font-family: var\(--rfd-font-display\)", comp, re.S)
+    assert "text-transform" not in comp and "text-transform" not in strip_comments(read("doors.css")), "no uppercase labels"
+    # mono only for code, kbd, samp, pre and small labels; never on navigation
+    doors = strip_comments(read("doors.css"))
+    for sel, props in flat_rules(doors):
+        if "font-family" in props and "font-mono" in props["font-family"]:
+            assert ".rfd-brand__sub" in sel, f"mono in chrome: {sel}"
+    for sel, props in flat_rules(comp):
+        if "font-family" in props and "font-mono" in props["font-family"]:
+            assert re.search(r"code|kbd|samp|pre|eyebrow|tag|meta|rfd-code", sel), f"mono on {sel}"
+    for cls in ("rfd-prose", "rfd-base"):
+        assert f".{cls}" in comp
+    for el in ("blockquote", "table", "ul", "ol", "figcaption", "pre", "hr", "a"):
+        assert re.search(rf"\.rfd-prose[^{{]*\b{el}\b", comp) or re.search(rf"\)\s*{el}\b", comp), el
 
 
-SCOPES = list(scopes())
+COMPONENT_CLASSES = ["rfd-btn", "rfd-btn--primary", "rfd-btn--secondary", "rfd-btn--ghost", "rfd-btn--icon", "rfd-btn--sm",
+                     "rfd-btn--lg", "rfd-card", "rfd-card--link", "rfd-card__media", "rfd-card__meta", "rfd-card__tags",
+                     "rfd-tag", "rfd-tag--accent", "rfd-input", "rfd-select", "rfd-textarea", "rfd-label", "rfd-error",
+                     "rfd-help", "rfd-alert", "rfd-alert--danger", "rfd-table", "rfd-code", "rfd-container", "rfd-stack",
+                     "rfd-grid-cards", "rfd-section", "rfd-footer", "rfd-doors", "rfd-doornav", "rfd-brand",
+                     "rfd-brand__name", "rfd-header__bar", "rfd-header__subbar", "rfd-prose", "rfd-theme-toggle"]
 
 
-@pytest.mark.parametrize("label,chain,os_light,theme,door", SCOPES, ids=[s[0] for s in SCOPES])
-def test_resolved_accent_matches_theme_and_passes_aa(label, chain, os_light, theme, door):
-    v = computed(chain, os_light)
-    assert v["color-scheme"] == theme, label
-    expected = DOOR_ACCENTS[door][theme]
-    accent = used(v, "--rfd-accent")
-    assert accent.lower() == expected.lower(), label
-    assert used(v, "--rfd-link") == accent == used(v, "--rfd-focus")
-    for s in SURFACES:
-        assert ratio(accent, v[s]) >= 4.5, (label, s)
-    assert ratio(v["--rfd-accent-ink"], accent) >= 4.5, label
-    assert ratio(v["--rfd-text"], v["--rfd-bg"]) >= 4.5
+def test_component_set_is_complete():
+    css = read("components.css") + read("doors.css")
+    for c in COMPONENT_CLASSES:
+        assert f".{c}" in css, c
 
 
-def test_reviewer_cascade_cases():
-    # door-only inside a dark theme scope gets ITS accent, not the page's (C5)
-    v = computed([{"data-theme": "dark"}, {"data-door": "arcade"}])
-    assert used(v, "--rfd-accent").lower() == "#c4b5fd"
-    # door-only inside a light scope, and inside a different light door
-    assert used(computed([{"data-theme": "light"}, {"data-door": "arcade"}]), "--rfd-accent").lower() == "#6d28d9"
-    v = computed([{"data-door": "blog", "data-theme": "light"}, {"data-door": "arcade"}])
-    assert used(v, "--rfd-accent").lower() == "#6d28d9"
-    # theme-only inside a dark door
-    v = computed([{"data-door": "blog"}, {"data-theme": "light"}])
-    assert used(v, "--rfd-accent").lower() == "#0369a1" and v["--rfd-bg"].lower() == "#ffffff"
+def test_all_css_files_carry_the_version():
+    for f in CSS_FILES:
+        assert f"v{KIT_VERSION}" in read(f).split("*/")[0], f
+    assert KIT_VERSION in (KIT.parent.parent / "docs" / "site-kit" / "README.md").read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("theme,role,surface", list(product(
-    THEME_NAMES, ["--rfd-text", "--rfd-text-dim", "--rfd-danger", "--rfd-ok", "--rfd-warn"], SURFACES)))
-def test_text_and_status_roles_pass_aa(theme, role, surface):
-    t = theme_vars(theme)
-    assert ratio(t[role], t[surface]) >= 4.5, (theme, role, surface, ratio(t[role], t[surface]))
-
-
-@pytest.mark.parametrize("theme,surface", list(product(THEME_NAMES, ["--rfd-bg", "--rfd-surface"])))
-def test_border_strong_is_a_3_to_1_ui_colour(theme, surface):
-    t = theme_vars(theme)
-    assert ratio(t["--rfd-border-strong"], t[surface]) >= 3.0
-
-
-def test_accents_are_distinct_per_theme():
-    for th in THEME_NAMES:
-        assert len({DOOR_ACCENTS[d][th].lower() for d in DOORS}) == 4
-
-
-# --- doors.html ---
+# --- doors.html and the header contract ---
 
 DOORS_HTML = read("doors.html")
 BODY_HTML = DOORS_HTML.split("<body", 1)[1]
 
 
-def test_doors_html_landmarks():
+def test_doors_html_landmarks_and_order():
     assert '<a class="rfd-skip" href="#main">' in DOORS_HTML
     assert 'id="main"' in DOORS_HTML
     assert "<header" in DOORS_HTML and "<footer" in DOORS_HTML and "<main" in DOORS_HTML
     assert BODY_HTML.count('<nav class="rfd-doors" aria-label="Ecosystem">') == 1
-    assert 'aria-label="Primary"' in DOORS_HTML
+    assert 'class="rfd-doornav" aria-label="Primary"' in DOORS_HTML
     assert 'lang="en"' in DOORS_HTML and 'name="viewport"' in DOORS_HTML
+    assert "data-door" not in re.search(r"<html[^>]*>", DOORS_HTML).group(0)
     labels = re.findall(r'data-door="(\w+)"[^>]*>(\w+)</a>', BODY_HTML.split("<footer")[0])
     assert [l for _, l in labels] == ["Consulting", "Blog", "Arcade", "Play"]
     assert [k for k, _ in labels] == DOORS
+    # header order: brand | four doors | Contact | toggle, then the door nav bar
+    h = BODY_HTML.split("<header", 1)[1].split("</header>")[0]
+    order = [h.index(x) for x in ("rfd-brand", 'aria-label="Ecosystem"', "Contact</a>", "rfd-theme-toggle", "rfd-doornav")]
+    assert order == sorted(order)
+    heads = re.findall(r'<link rel="stylesheet" href="/site-kit/([\w.]+)">', DOORS_HTML)
+    assert heads == ["tokens.css", "fonts.css", "components.css", "doors.css"]
+
+
+def test_brand_lockup_is_one_lockup():
+    assert "Robert Floyd Dugger" in DOORS_HTML and 'rfd-brand__sub">RFD IT Services' in DOORS_HTML
+    assert 'class="rfd-brand__mark"' in DOORS_HTML and 'aria-hidden="true"' in DOORS_HTML
 
 
 def test_exactly_one_current_door_and_you_are_here():
     header = BODY_HTML.split("<footer")[0]
     assert len(re.findall(r'aria-current="true"', header)) == 1
+    assert len(re.findall(r'aria-current="page"', header)) == 1
     assert len(re.findall(r"\(you are here\)</span>", BODY_HTML)) == 1
-    assert 'class="rfd-door-here"' in BODY_HTML
-    assert 'class="rfd-doors-footer"' in BODY_HTML
+    assert 'class="rfd-door-here"' in BODY_HTML and 'class="rfd-doors-footer"' in BODY_HTML
 
 
 def test_contact_and_toggle_markup():
-    assert re.search(r'<a class="rfd-btn rfd-btn--primary" href="[^"]*/contact/?">Contact</a>', DOORS_HTML)
+    assert re.search(r'<a class="rfd-btn rfd-btn--primary rfd-btn--sm" href="[^"]*/contact/?">Contact</a>', DOORS_HTML)
     m = re.search(r"<button[^>]*rfd-theme-toggle[^>]*>", DOORS_HTML)
-    assert m and 'aria-label="Dark mode"' in m.group(0) and 'aria-pressed="false"' in m.group(0)
-    assert re.search(r"rfd-theme-toggle[^>]*>Dark mode</button>", DOORS_HTML)
-    assert "hidden" in m.group(0)
+    assert m and 'aria-label="Dark mode"' in m.group(0) and 'aria-pressed="false"' in m.group(0) and "hidden" in m.group(0)
+    assert re.search(r'<span class="rfd-sr">Dark mode</span></button>', DOORS_HTML)
 
 
 HARNESS = r"""
@@ -408,16 +568,18 @@ def test_toggle_script_behaviour():
     assert o["noRename"]
 
 
+
+
 def test_focus_styles_present_and_never_removed():
-    css = strip_comments(read("doors.css"))
+    css = strip_comments(components_text())
     assert not re.search(r"outline\s*:\s*(none|0)\b", css)
     assert not re.search(r"outline\s*:\s*\d+px\s+solid", css), "outline shorthand drops the ring when the colour is invalid"
     rules = re.findall(
         r"([^{}]+)\{[^{}]*outline-style:\s*solid;\s*outline-width:\s*3px;\s*outline-color:\s*var\(--rfd-focus\)[^{}]*\}", css)
     focus_sel = " ".join(r for r in rules if ":focus-visible" in r)
-    for el in ("a", "button", "input"):
+    for el in ("a", "button", "input", "select", "textarea", "summary"):
         assert re.search(rf"(^|[\s,]){el}:focus-visible", focus_sel), f"no :focus-visible rule for {el}"
-    assert ".rfd-skip:focus" in css
+    assert ".rfd-skip:focus" in css and ".rfd-card--link:focus-within" in css
 
 
 def test_no_external_urls_in_css():
@@ -429,17 +591,77 @@ def test_no_external_urls_in_css():
             assert not re.match(r"(https?:)?//", u) and not u.startswith("data:"), (f, u)
 
 
-# --- preview, mark, fonts ---
+# --- preview.html: every component in both themes, one mock page per door layout, kit classes only ---
 
-def test_preview_has_every_door_by_theme_panel_with_correct_structure():
-    p = read("preview.html")
-    assert "<script" not in p
-    for d, th in product(DOORS, THEME_NAMES):
-        # nested cascade case: a theme-only element directly inside a door-only wrapper
-        assert re.search(
-            rf'<div data-door="{d}"><section class="panel" data-theme="{th}">.*?</section></div>', p, re.S), (d, th)
-    assert len(re.findall(r'<section class="panel" data-theme="(?:dark|light)">', p)) == 8
-    assert p.count('class="panel hf"') >= 2
+PREVIEW = read("preview.html")
+KIT_CLASSES = set(re.findall(r"\.(rfd-[\w-]+)", strip_comments(components_text())))
+
+
+def mock_pages():
+    return re.findall(r'<div class="rfd-base pv-page" data-theme="(\w+)" id="(mock-(\w+)-\w+)">(.*?)\n</div></section>', PREVIEW, re.S)
+
+
+def test_preview_is_static_and_uses_kit_classes_only():
+    assert "<script" not in PREVIEW and "onclick" not in PREVIEW and "onsubmit" not in PREVIEW
+    used = set()
+    for attr in re.findall(r'class="([^"]*)"', PREVIEW):
+        used |= set(attr.split())
+    unknown = {c for c in used if c not in KIT_CLASSES and not c.startswith("pv-")}
+    assert unknown == set(), unknown
+    for _, _, _, body in mock_pages():
+        for attr in re.findall(r'class="([^"]*)"', body):
+            assert not [c for c in attr.split() if c.startswith("pv-")]
+        assert "style=" not in body
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b(?![\w-]*\")", re.sub(r'href="#[\w-]+"|id="[\w-]+"', "", PREVIEW.split("</style>", 1)[1]))
+    assert 'rel="stylesheet" href="components.css"' in PREVIEW
+
+
+def test_preview_has_every_component_in_both_themes():
+    for th in THEME_NAMES:
+        m = re.search(rf'<div class="rfd-base pv-panel" data-theme="{th}" id="gallery-{th}">(.*?)\n</div></div>', PREVIEW, re.S)
+        assert m, th
+        used = set()
+        for attr in re.findall(r'class="([^"]*)"', m.group(1)):
+            used |= set(attr.split())
+        for c in COMPONENT_CLASSES:
+            if c in ("rfd-doors", "rfd-doornav", "rfd-brand", "rfd-brand__name", "rfd-header__bar", "rfd-header__subbar",
+                     "rfd-footer", "rfd-theme-toggle", "rfd-container", "rfd-section"):
+                continue  # chrome is covered by the mock pages
+            assert c in used, (th, c)
+
+
+def test_preview_has_a_mock_page_per_door_and_theme():
+    pages = mock_pages()
+    assert sorted((th, door) for th, _, door, _ in pages) == sorted(product(THEME_NAMES, DOORS))
+
+
+def normalised_chrome(body):
+    h = re.search(r"<header.*?</header>", body, re.S).group(0)
+    f = re.search(r"<footer.*?</footer>", body, re.S).group(0)
+    out = []
+    for part in (h, f):
+        part = re.sub(r'#mock-[\w-]+', "#", part)
+        part = re.sub(r'aria-label="(Ecosystem|Primary) mock-[\w-]+"', r'aria-label="\1"', part)
+        part = re.sub(r' aria-current="\w+"', "", part)
+        part = re.sub(r'<nav class="rfd-doornav".*?</nav>', "<doornav/>", part, flags=re.S)
+        part = re.sub(r'(<div class="rfd-doors-footer">).*?(</div>)', r"<doors/>", part, flags=re.S)
+        out.append(part)
+    return out
+
+
+def test_every_mock_page_has_the_identical_header_and_footer():
+    pages = mock_pages()
+    chromes = {tuple(normalised_chrome(b)) for _, _, _, b in pages}
+    assert len(chromes) == 1, "header and footer structure must be identical on every door and theme"
+    for th, pid, door, body in pages:
+        header = re.search(r"<header.*?</header>", body, re.S).group(0)
+        assert "Robert Floyd Dugger" in header and "RFD IT Services" in header and "Contact</a>" in header
+        assert "rfd-theme-toggle" in header
+        assert len(re.findall(r'aria-current="true"', header)) == 1
+        assert re.search(rf'data-door="{door}" aria-current="true"', header), pid
+        assert len(re.findall(r'aria-current="page"', header)) == 1
+        footer = re.search(r"<footer.*?</footer>", body, re.S).group(0)
+        assert footer.count("(you are here)") == 1 and f">{dict(zip(DOORS, ['Consulting','Blog','Arcade','Play']))[door]} (you are here)<" in footer
 
 
 def test_mark_svg_is_plain_shapes():
@@ -448,71 +670,18 @@ def test_mark_svg_is_plain_shapes():
     for bad in ("<image", "base64", "data:", "href", "<script", "<foreignObject", "http://www.w3.org/1999/xlink"):
         assert bad not in svg, bad
     assert re.search(r"<path ", svg) and 'fill="currentColor"' in svg
+    # the inline copies in doors.html and preview.html use the same four paths
+    paths = re.findall(r'<path d="([^"]+)"', svg)
+    for text in (DOORS_HTML, PREVIEW):
+        assert re.findall(r'<path d="([^"]+)"', text)[:4] == paths
 
 
 def test_fonts_folder_has_no_big_binaries_and_states_the_licence():
     files = [f for f in (KIT / "fonts").rglob("*") if f.is_file()]
     for f in files:
         assert f.stat().st_size <= 100 * 1024, f
-    assert not [f for f in files if f.suffix.lower() in {".woff", ".woff2", ".ttf", ".otf"}] or all(
-        f.stat().st_size <= 100 * 1024 for f in files)
     text = (KIT / "fonts" / "README.md").read_text(encoding="utf-8")
     assert "SIL Open Font License" in text
-
-
-# --- engines without light-dark(): the @supports-not fallback must give valid colours everywhere ---
-
-HEX = re.compile(r"#[0-9a-fA-F]{6}")
-
-
-def fallback_scopes():
-    """(label, chain, os_light, expected_theme, door, contrast_checked)"""
-    for door, theme in product(DOORS, THEME_NAMES):
-        yield (f"same-element {door}/{theme}", [{"data-door": door, "data-theme": theme}], False, theme, door, True)
-        yield (f"door-outer theme-inner {door}/{theme}", [{"data-door": door}, {"data-theme": theme}], False, theme, door, True)
-        yield (f"theme-outer door-inner {door}/{theme}", [{"data-theme": theme}, {"data-door": door}], False, theme, door, True)
-        yield (f"theme-only-top {door}/{theme}", [{"data-theme": theme}], False, theme, "consulting", True)
-        other = "light" if theme == "dark" else "dark"
-        yield (f"degrade theme-under-theme {door}/{theme}",
-               [{"data-door": door, "data-theme": other}, {"data-theme": theme}, {"data-door": door}], False, theme, door, False)
-    for door, light in product(DOORS, [False, True]):
-        th = "light" if light else "dark"
-        yield (f"os-only {door}/{th}", [{"data-door": door}], light, th, door, True)
-        yield (f"os-only door-inside {door}/{th}", [{}, {"data-door": door}], light, th, door, True)
-        yield (f"os-only theme-inside {door}/{th}", [{"data-door": door}, {"data-theme": th}], light, th, door, True)
-    yield ("top-level no data-door os-dark", [{}], False, "dark", "consulting", True)
-    yield ("top-level no data-door os-light", [{}], True, "light", "consulting", True)
-    # documented degrades (valid colour only; later rule wins, so the light accent can land on dark)
-    yield ("degrade light>dark>blog", [{"data-theme": "light"}, {"data-theme": "dark"}, {"data-door": "blog"}], False, "dark", "blog", False)
-    yield ("degrade light-door>dark>door", [{"data-door": "consulting", "data-theme": "light"}, {"data-theme": "dark"}, {"data-door": "consulting"}], False, "dark", "consulting", False)
-    yield ("degrade two nested doors", [{"data-door": "blog"}, {"data-door": "arcade"}, {"data-theme": "light"}], False, "light", "arcade", False)
-
-
-FB = list(fallback_scopes())
-
-
-@pytest.mark.parametrize("label,chain,os_light,theme,door,checked", FB, ids=[f[0] for f in FB])
-def test_without_light_dark_every_accent_is_a_valid_colour(label, chain, os_light, theme, door, checked):
-    v = computed(chain, os_light, light_dark=False)
-    for role in ("--rfd-accent", "--rfd-link", "--rfd-focus"):
-        assert HEX.fullmatch(v[role]), (label, role, v[role])  # no light-dark(), no unresolved var()
-    assert "light-dark" not in " ".join(v.values())
-    if not checked:
-        return
-    accent = v["--rfd-accent"]
-    assert accent.lower() == DOOR_ACCENTS[door][theme].lower(), label
-    assert v["--rfd-link"] == v["--rfd-focus"] == accent
-    for surf in SURFACES:
-        assert ratio(accent, v[surf]) >= 4.5, (label, surf)  # link and focus text/ring colour
-    assert ratio(v["--rfd-accent-ink"], accent) >= 4.5, label  # button label on its fill
-
-
-def test_without_light_dark_buttons_and_focus_use_valid_properties():
-    css = strip_comments(read("doors.css"))
-    assert re.search(r"\.rfd-btn--primary[^{}]*\{[^{}]*background:\s*var\(--rfd-accent\);\s*color:\s*var\(--rfd-accent-ink\)", css)
-    # the button background is a valid literal in every modelled scope (checked above); the focus
-    # outline is longhands so an invalid colour could not remove it (checked in the focus test).
-    assert "outline: 3px" not in css
 
 
 def test_model_fails_loudly_on_unmodelled_selectors():
@@ -522,21 +691,3 @@ def test_model_fails_loudly_on_unmodelled_selectors():
         compound_parts(":is(a)")
     with pytest.raises(AssertionError):
         parse_rules("@media (min-width: 1px) { a { color: red; } }")
-
-
-def test_fallback_block_stays_after_the_light_dark_rule():
-    """The @supports-not rules tie the light-dark() rule's specificity and win only by source order."""
-    raw = strip_comments(read("tokens.css"))
-    ld = raw.index("light-dark(var(--rfd-accent-light), var(--rfd-accent-dark))")
-    fb = raw.index("@supports not (color: light-dark(#000, #fff))")
-    assert ld < fb
-    assert "MUST stay after" in read("tokens.css")
-
-
-def test_degrade_wording_matches_the_cascade():
-    """Equal specificity: the later (light) rule wins, as the docs now say."""
-    v = computed([{"data-theme": "light"}, {"data-theme": "dark"}, {"data-door": "blog"}], False, light_dark=False)
-    assert v["--rfd-accent"].lower() == DOOR_ACCENTS["blog"]["light"].lower()
-    assert round(ratio(v["--rfd-accent"], v["--rfd-bg"]), 2) == 3.16
-    v = computed([{"data-door": "consulting", "data-theme": "light"}, {"data-theme": "dark"}, {"data-door": "consulting"}], False, light_dark=False)
-    assert round(ratio(v["--rfd-accent"], v["--rfd-bg"]), 2) == 1.81
