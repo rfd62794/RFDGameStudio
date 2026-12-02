@@ -132,8 +132,10 @@ class Screen:
 
     @property
     def message(self):
-        """What is being told: the message line, or a speaker's words in the big box."""
+        """What is being told: the message line, or readable words in the big box."""
         battle = self.view().battle
+        if self.mode == "events":
+            return self.lines[1] if len(self.lines) > 1 else ""
         return self.lines[0] if battle.speaker else battle.message
 
     @property
@@ -205,6 +207,7 @@ def s(runtime_name):
 def test_the_first_fight_of_a_ladder_opens_on_the_menu(s):
     view = s.view()
     assert view.battle.message == "What will you do?"
+    assert list(view.battle.panel["items"].values()) == ["Fight", "Skill", "Look", "Quit"]
     assert view.battle.mine.core.text == "CORE 100/100"
     assert view.battle.theirs.owner == "Wobble 1/4"
     assert len(view.battle.theirs.pips) == 6
@@ -1525,6 +1528,35 @@ def _continued(s):
     return again
 
 
+def test_quit_asks_once_and_b_returns_to_the_fight_menu(s):
+    s.press("focus_right", "focus_right", "focus_right", "confirm")
+    assert s.mode == "quit"
+    assert s.message == "Save and quit?"
+    assert list(s.view().battle.panel["items"].values()) == ["A: yes   B: no"]
+    assert s.run("return s.run.phase") == "fight"
+    s.press("cancel")
+    assert s.mode == "menu"
+    assert s.run("return s.cursor") == 4
+    assert s.run("return s.run.phase") == "fight"
+
+
+def test_quit_saves_the_fight_and_continue_takes_it_up(s):
+    s.run("s.run.player.core = 77")  # after the last input: packed only by quitting
+    facts = _facts(s)
+    before = s.run("return s.save.run")
+    s.press("focus_right", "focus_right", "focus_right", "confirm", "confirm")
+    assert s.mode == "title" and s.run("return s.page") == 2
+    assert s.run("return s.run") is None
+    assert s.view().menu.focus == 2
+    assert list(s.view().menu["dim"].values()) == []
+    assert s.run("return s.save.run") is not None
+    assert s.run("return s.save.run") != before
+    again = _continued(s)
+    assert again.mode == "menu"
+    assert _facts(again) == facts
+    assert again.run("return s.run.player.core") == 77
+
+
 def test_continue_lights_up_only_when_a_run_is_saved():
     s = Screen(at="title")
     s.press("confirm")
@@ -1903,6 +1935,43 @@ def test_a_turn_read_out_marks_each_next_page(s):
     assert s.view().battle.panel.can_down is False
     s.press("confirm")
     assert s.mode == "menu"
+
+
+def _event_scene(s, row):
+    """The events mode with `row` first in a two-line queue, the picture valid."""
+    s.run(
+        f"""s.mode, s.at = 'events', 1
+        s.queue = {{ {row}, {{ line = 'Later.', event = {{ type = 'miss', side = 'foe' }} }} }}
+        s.shown = {{ player = status(s.run, 'player'), foe = status(s.run, 'foe') }}"""
+    )
+
+
+def test_all_readable_event_text_is_below_press_a_in_the_lower_panel(s):
+    press = "Press A  (1 of 2)"
+    cases = [
+        (
+            "{ line = 'You miss.', event = { type = 'miss', side = 'player' } }",
+            None,
+            [press, "You miss."],
+        ),
+        (
+            "{ who = 'Handler', line = 'Read this.', event = { type = 'miss', side = 'player' } }",
+            "Handler",
+            [press, "Read this."],
+        ),
+        (
+            """{ who = 'Handler', lines = { 'One.', 'Two.', 'Three.' },
+                 event = { type = 'miss', side = 'player' } }""",
+            "Handler",
+            [press, "One.", "Two.", "Three."],
+        ),
+    ]
+    for row, speaker, expected in cases:
+        _event_scene(s, row)
+        battle = s.view().battle
+        assert battle.message == ""
+        assert s.speaker == speaker
+        assert list(battle.panel["items"].values()) == expected
 
 
 # ---- speech from the talk file --------------------------------------------------------
