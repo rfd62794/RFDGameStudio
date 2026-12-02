@@ -92,3 +92,17 @@ Expected: 0 failed; the golden frames match natively in both the Miyoo and the P
 ## Report
 
 Findings first (what moved, what differs), then the test output tails, the picture's path, and what is not done.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-02 08:06 · agentflow-tick · none → Queued — suggested by heartbeat: Self-contained, fully specified Rust build with exact verification; Devin first per standing rule.
+<!-- queue:end -->
