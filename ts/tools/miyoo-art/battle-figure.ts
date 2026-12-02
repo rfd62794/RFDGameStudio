@@ -100,6 +100,6 @@ export function placeBattle(
 /** A soft oval shadow for one stance, centred and widened from its table entry. */
 export function battleShadow(stance: BattleStance): string {
   const { x, half } = stance.shadow;
-  return `<ellipse cx="${x}" cy="${FLOOR + 4}" rx="${half}" ry="13" fill="#05080b" fill-opacity="0.52"/>`
-    + `<ellipse cx="${x}" cy="${FLOOR + 2}" rx="${Math.round(half * 0.72)}" ry="7" fill="#05080b" fill-opacity="0.28"/>`;
+  return `<ellipse cx="${x}" cy="${FLOOR + 2}" rx="${half}" ry="10" fill="#05080b" fill-opacity="0.52"/>`
+    + `<ellipse cx="${x}" cy="${FLOOR + 1}" rx="${Math.round(half * 0.72)}" ry="6" fill="#05080b" fill-opacity="0.28"/>`;
 }
