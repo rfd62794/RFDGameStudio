@@ -46,6 +46,12 @@
   ],
   "rows": [
     {
+      "match": "shared/site-kit/**",
+      "pytest": [
+        "tests/test_site_kit.py"
+      ]
+    },
+    {
       "match": "ts/tests/golden/creature/**",
       "vitest": [
         "ts/tests/test_creature_golden_snapshots.ts"

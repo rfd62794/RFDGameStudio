@@ -1,0 +1,161 @@
+/* RFD site kit, tokens v1.0.0. One token set for the four doors.
+   Dark is the default (also the no-JS default); light follows prefers-color-scheme,
+   and [data-theme="dark|light"] on <html> overrides both.
+   Set data-door="consulting|blog|arcade|play" on <html> to pick the accent.
+   Every colour pair is checked for WCAG AA by tests/test_site_kit.py. */
+
+:root {
+  color-scheme: dark;
+
+  /* colour roles, dark */
+  --rfd-bg: #0b1220;
+  --rfd-surface: #111a2e;
+  --rfd-surface-2: #1a2540;
+  --rfd-text: #e5e9f2;
+  --rfd-text-dim: #a3aec6;
+  --rfd-border: #2b3858;
+  --rfd-border-strong: #6f7fa3;
+  --rfd-danger: #fca5a5;
+  --rfd-ok: #5eead4;
+  --rfd-warn: #fbbf24;
+
+  /* per-door accents, dark: one variable each */
+  --rfd-accent-consulting: #93b4ff;
+  --rfd-accent-blog: #8ed5ff;
+  --rfd-accent-arcade: #c4b5fd;
+  --rfd-accent-play: #fac775;
+  --rfd-accent-ink: #0b1220; /* text on an accent-filled button */
+
+  /* elevations */
+  --rfd-shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+  --rfd-shadow-2: 0 6px 20px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.4);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --rfd-bg: #ffffff;
+    --rfd-surface: #f8fafc;
+    --rfd-surface-2: #eef2f7;
+    --rfd-text: #0f172a;
+    --rfd-text-dim: #475569;
+    --rfd-border: #e2e8f0;
+    --rfd-border-strong: #64748b;
+    --rfd-danger: #b91c1c;
+    --rfd-ok: #0f766e;
+    --rfd-warn: #92400e;
+    --rfd-accent-consulting: #1e3a8a;
+    --rfd-accent-blog: #0369a1;
+    --rfd-accent-arcade: #6d28d9;
+    --rfd-accent-play: #92400e;
+    --rfd-accent-ink: #ffffff;
+    --rfd-shadow-1: 0 1px 2px rgb(15 23 42 / 0.08), 0 1px 3px rgb(15 23 42 / 0.06);
+    --rfd-shadow-2: 0 8px 24px rgb(15 23 42 / 0.12), 0 2px 6px rgb(15 23 42 / 0.08);
+  }
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --rfd-bg: #ffffff;
+  --rfd-surface: #f8fafc;
+  --rfd-surface-2: #eef2f7;
+  --rfd-text: #0f172a;
+  --rfd-text-dim: #475569;
+  --rfd-border: #e2e8f0;
+  --rfd-border-strong: #64748b;
+  --rfd-danger: #b91c1c;
+  --rfd-ok: #0f766e;
+  --rfd-warn: #92400e;
+  --rfd-accent-consulting: #1e3a8a;
+  --rfd-accent-blog: #0369a1;
+  --rfd-accent-arcade: #6d28d9;
+  --rfd-accent-play: #92400e;
+  --rfd-accent-ink: #ffffff;
+  --rfd-shadow-1: 0 1px 2px rgb(15 23 42 / 0.08), 0 1px 3px rgb(15 23 42 / 0.06);
+  --rfd-shadow-2: 0 8px 24px rgb(15 23 42 / 0.12), 0 2px 6px rgb(15 23 42 / 0.08);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --rfd-bg: #0b1220;
+  --rfd-surface: #111a2e;
+  --rfd-surface-2: #1a2540;
+  --rfd-text: #e5e9f2;
+  --rfd-text-dim: #a3aec6;
+  --rfd-border: #2b3858;
+  --rfd-border-strong: #6f7fa3;
+  --rfd-danger: #fca5a5;
+  --rfd-ok: #5eead4;
+  --rfd-warn: #fbbf24;
+  --rfd-accent-consulting: #93b4ff;
+  --rfd-accent-blog: #8ed5ff;
+  --rfd-accent-arcade: #c4b5fd;
+  --rfd-accent-play: #fac775;
+  --rfd-accent-ink: #0b1220;
+  --rfd-shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+  --rfd-shadow-2: 0 6px 20px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.4);
+}
+
+/* Door to accent. Default (no data-door) is consulting. */
+:root,
+[data-door="consulting"] { --rfd-accent: var(--rfd-accent-consulting); }
+[data-door="blog"] { --rfd-accent: var(--rfd-accent-blog); }
+[data-door="arcade"] { --rfd-accent: var(--rfd-accent-arcade); }
+[data-door="play"] { --rfd-accent: var(--rfd-accent-play); }
+
+/* Roles derived from the accent, the same in both themes. */
+:root,
+[data-door] {
+  --rfd-link: var(--rfd-accent);
+  --rfd-focus: var(--rfd-accent);
+}
+
+/* Theme-independent scales. */
+:root {
+  /* spacing, 4px base */
+  --rfd-space-1: 4px;
+  --rfd-space-2: 8px;
+  --rfd-space-3: 12px;
+  --rfd-space-4: 16px;
+  --rfd-space-5: 24px;
+  --rfd-space-6: 32px;
+  --rfd-space-7: 48px;
+  --rfd-space-8: 64px;
+
+  /* type, fluid between 320px and 1200px viewports */
+  --rfd-text-xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
+  --rfd-text-sm: clamp(0.8125rem, 0.79rem + 0.12vw, 0.9rem);
+  --rfd-text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --rfd-text-lg: clamp(1.125rem, 1.06rem + 0.33vw, 1.3125rem);
+  --rfd-text-xl: clamp(1.3125rem, 1.18rem + 0.66vw, 1.6875rem);
+  --rfd-text-2xl: clamp(1.625rem, 1.38rem + 1.22vw, 2.25rem);
+  --rfd-text-3xl: clamp(2rem, 1.6rem + 2vw, 3.125rem);
+
+  --rfd-leading-tight: 1.2;
+  --rfd-leading-body: 1.6;
+
+  /* radii */
+  --rfd-radius-1: 4px;
+  --rfd-radius-2: 8px;
+  --rfd-radius-3: 12px;
+  --rfd-radius-pill: 999px;
+
+  /* motion */
+  --rfd-motion-fast: 120ms;
+  --rfd-motion-base: 200ms;
+  --rfd-motion-slow: 360ms;
+  --rfd-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* layout */
+  --rfd-container: 1080px;
+  --rfd-container-narrow: 720px;
+  --rfd-gutter: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rfd-motion-fast: 0ms;
+    --rfd-motion-base: 0ms;
+    --rfd-motion-slow: 0ms;
+  }
+}

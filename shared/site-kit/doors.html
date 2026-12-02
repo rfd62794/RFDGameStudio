@@ -1,0 +1,63 @@
+<!-- RFD site kit, doors snippet v1.0.0. Contract: docs/four-doors.md in the hub repo.
+     Set data-door on <html> (consulting | blog | arcade | play); move the aria-current marker and
+     the you-are-here span to match. Link tokens.css, fonts.css, doors.css in <head>. -->
+<html lang="en" data-door="consulting" class="rfd-base-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Page title</title>
+  <link rel="stylesheet" href="/site-kit/tokens.css">
+  <link rel="stylesheet" href="/site-kit/fonts.css">
+  <link rel="stylesheet" href="/site-kit/doors.css">
+</head>
+<body class="rfd-base">
+<a class="rfd-skip" href="#main">Skip to content</a>
+<header class="rfd-header">
+  <div class="rfd-container rfd-header__row">
+    <a class="rfd-brand" href="/">
+      <!-- optional mark: inline mark.svg here, aria-hidden when the text is present -->
+      <span>RFD IT Services</span>
+    </a>
+    <nav class="rfd-doors" aria-label="Ecosystem">
+      <ul>
+        <li><a href="https://rfditservices.com/" data-door="consulting" aria-current="true">Consulting</a></li>
+        <li><a href="https://blog.rfditservices.com/" data-door="blog">Blog</a></li>
+        <li><a href="https://games.rfditservices.com/" data-door="arcade">Arcade</a></li>
+        <li><a href="https://play.rfditservices.com/" data-door="play">Play</a></li>
+      </ul>
+    </nav>
+    <span class="rfd-header__spacer"></span>
+    <nav class="rfd-primary" aria-label="Primary">
+      <ul>
+        <li><a href="/work">Work</a></li>
+        <li><a href="/services">Services</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </nav>
+    <a class="rfd-btn rfd-btn--primary" href="https://rfditservices.com/contact/">Contact</a>
+    <!-- Hidden until theme-toggle.js runs; without JS the theme follows the visitor's system setting. -->
+    <button class="rfd-theme-toggle" type="button" aria-label="Switch colour theme" aria-pressed="false" hidden>Theme</button>
+  </div>
+</header>
+
+<main id="main" class="rfd-container">
+  <h1>Page heading</h1>
+</main>
+
+<footer class="rfd-footer">
+  <div class="rfd-container">
+    <div class="rfd-doors-footer">
+      <ul>
+        <li><span class="rfd-door-here">Consulting (you are here)</span></li>
+        <li><a href="https://blog.rfditservices.com/" data-door="blog">Blog</a></li>
+        <li><a href="https://games.rfditservices.com/" data-door="arcade">Arcade</a></li>
+        <li><a href="https://play.rfditservices.com/" data-door="play">Play</a></li>
+      </ul>
+    </div>
+    <p>RFD IT Services</p>
+  </div>
+</footer>
+<script src="/site-kit/theme-toggle.js" defer></script>
+</body>
+</html>
