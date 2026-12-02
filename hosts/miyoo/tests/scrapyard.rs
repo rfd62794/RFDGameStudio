@@ -166,17 +166,28 @@ fn the_story_opens_and_the_opponent_says_hello_before_the_first_move() {
 
 #[test]
 fn fight_lists_moves_two_by_two_with_uses_and_source_part() {
-    let view = run("confirm");
+    // The list opens on the page holding the best move, so it need not be the
+    // first page. rq-2 and rq-3 gave every part an unlimited basic move ahead
+    // of its signature (13 moves in all), so go to the top (focus_up is two
+    // cells a press, and a press past the top stays put) and read each page of
+    // four by stepping down two cells a press: cells 1, 5, 9 and 13.
+    let top = format!("confirm{}", ",focus_up".repeat(7));
+    let page = |presses: usize| run(&format!("{top}{}", ",focus_down".repeat(presses)));
+    let pages: Vec<Vec<String>> = [0, 2, 4, 6].iter().map(|&presses| page(presses)).collect();
+    assert!(starts(&pages[0], "Pick a move. B: back (1-4 of 13)"), "{:?}", pages[0]);
+    let seen: Vec<&String> = pages.iter().flatten().collect();
     for line in [
         "Headbutt | 10/10 | Cracked Skull",
         "Shore Up | 2/2 | Ribcage Plating",
         "Rake | 12/12 | Scrap Arm",
         "Piston Slam | 3/3 | Pile Driver",
     ] {
-        assert!(view.iter().any(|l| l.get(1..) == Some(line)), "{line}: {view:?}");
+        assert!(seen.iter().any(|l| l.get(1..) == Some(line)), "{line}: {seen:?}");
     }
-    assert_eq!(view.iter().filter(|l| l.starts_with('*')).count(), 1, "{view:?}");
-    assert!(starts(&view, "Pick a move. B: back ("), "{view:?}");
+    for view in &pages {
+        assert_eq!(view.iter().filter(|l| l.starts_with('*')).count(), 1, "{view:?}");
+        assert!(starts(view, "Pick a move. B: back ("), "{view:?}");
+    }
     assert!(has(&run("confirm,cancel"), "*Fight"));
 }
 
