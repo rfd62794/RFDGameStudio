@@ -37,6 +37,7 @@ systems:
       - take_turn
       - status
       - fight_status
+      - fight_card
   - id: zones
     description: "Ladders (zones of 4, 7 and 10 rungs), enemy variants, shown risk for the current mech, entering a rung and repair between fights"
     functions:

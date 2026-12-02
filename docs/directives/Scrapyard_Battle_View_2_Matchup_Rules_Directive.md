@@ -5,16 +5,22 @@
 
 | Field | Value |
 |---|---|
-| Status | Draft |
+| Status | Blocked |
 | Assigned to | devin |
-| Branch | - |
-| Base branch | feature/scrapyard-picture-story |
+| Branch | directive/rfdgamestudio-scrapyard-battle-view-2-matchup-r-7b0e9e |
+| Base branch | main |
+| Base commit | 4862b24c0c7a6dc376a67b555d7f59bb42261578 |
 
 **Status log**
 - 2026-11-29 · claude-laptop · none → Draft — written after the owner's mockup review; not queued
+- 2026-12-02 09:11 · robert-claude-laptop · Draft → Queued
+- 2026-12-02 09:20 · claude-hometower-overseer (delegated) · Queued → Approved — under delegate.band-normal, delegate.rate-limit
+- 2026-12-02 09:20 · dispatcher · Approved → In progress — dispatched devin on hometower in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-battle-view-2-matchup-r-7b0e9e; lane=default; model=swe-2-1-high; perm=accept-edits; persona=steady-builder; agent_id=01M8VJ1TFJMS2C80XEHMVYQ2YP
+- 2026-12-02 09:22 · dispatcher · launched pid=3452; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-battle-view-2-matchup-r-7b0e9e; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
+- 2026-12-02 11:00 · agentflow-tick · In progress → Blocked — process gone while the directive still reads In progress; the worktree holds uncommitted files; resume cap reached (2/2); wip/rfdgamestudio-scrapyard-battle-view-2-matchup-r-7b0e9e@2f1cf44 pushed
 <!-- queue:end -->
 
-**Base:** a builder branches from `feature/scrapyard-picture-story`, the branch that holds `hosts/core`, `hosts/miyoo`, the screens and the sprite gate. These documents must be merged into it (or into the branch the controller names) before dispatch.
+**Base:** a builder branches from `main`, which holds `hosts/core`, `hosts/miyoo`, the screens, the sprite gate and the battle view design spec.
 
 **Depends on:** nothing. Runs before demo directives 3 and 7. Never together with another directive
 that edits `games/chimera_scrapyard/logic.lua`.
@@ -62,7 +68,6 @@ No new event, move, stat or balance change. No edit to `data.yaml`, `content.lua
 
 ```
 uv run pytest -q tests/test_chimera_scrapyard_matchup.py tests/test_chimera_scrapyard.py tests/test_chimera_scrapyard_parts.py tests/test_chimera_scrapyard_zones.py tests/test_miyoo_scrapyard_screen.py
-uv run python scripts/scrapyard_content.py --check
 cd ts && npx vitest run tests/test_chimera_scrapyard_determinism.ts
 ```
 

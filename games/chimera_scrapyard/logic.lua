@@ -679,6 +679,14 @@ local function usable_now(c, act, turn)
   return true, nil
 end
 
+-- set bonus plus a foe's variant and rung bonus (zones.lua); both zero for the classic foe
+local function boosted_power(att, act, power_pct)
+  local bp = (att.set_power_pct or 0) + (att.power_bonus_pct or 0)
+  local power = (act.power * (power_pct or 100)) // 100
+  if bp ~= 0 then power = math.max(1, (power * (100 + bp)) // 100) end
+  return power
+end
+
 -- The action for `id` on the copy that can act this turn. Two worn copies of one
 -- part share a move id (the same part on both sides of its class); the first
 -- usable copy in slot order wins, so a move follows the side it can still be
@@ -709,10 +717,7 @@ local function attack_numbers(att, opp, act, target, turn, power_pct, att_speed,
     -- accuracy - agility + (attacker speed - defender speed) // 4, clamped 5..95
     chance = acc - (sp // 4 + (opp.status.evade or 0)) + ((att_speed or leg_speed(att)) - sp) // 4
     chance = math.floor(math.max(5, math.min(95, chance)))
-    -- set bonus plus a foe's variant and rung bonus (zones.lua); both zero for the classic foe
-    local bp = (att.set_power_pct or 0) + (att.power_bonus_pct or 0)
-    power = (act.power * (power_pct or 100)) // 100
-    if bp ~= 0 then power = math.max(1, (power * (100 + bp)) // 100) end
+    power = boosted_power(att, act, power_pct)
     if ctx ~= nil then ctx.chance, ctx.power = chance, power end
   end
   local out = { hit_chance = chance, glance_chance = chance - (chance * 4) // 5,
@@ -902,6 +907,49 @@ function status(state, side)
   return { core = c.core, core_max = c.core_max, exposed = c.exposed, parts = parts,
            effects = { lock = c.status.lock, brace = c.status.brace, evade = c.status.evade,
                        staggered = c.status.staggered == state.turn_no + 1, held = held } }
+end
+
+local function card_hardest(c, turn)
+  local best = nil
+  for _, a in ipairs(creature_moves(c)) do
+    if is_attack(a) and a.id ~= "ram" then
+      local ok = usable_now(c, a, turn)
+      if ok then
+        local power = boosted_power(c, a, 100)
+        if best == nil or power > best.power then
+          best = { id = a.id, name = a.name, power = power }
+        end
+      end
+    end
+  end
+  if best == nil then
+    local ram = find_move(c, "ram")
+    best = { id = ram.id, name = ram.name, power = boosted_power(c, ram, 100) }
+  end
+  return best
+end
+
+local function card_row(c, turn)
+  local body, body_max = 0, 0
+  for _, slot in ipairs(SLOTS) do
+    local p = c.parts[slot]
+    body = body + math.max(0, p.health or 0)
+    body_max = body_max + (p.max_health or 0)
+  end
+  local variant = nil
+  if c.variant ~= nil and CONTENT.variants ~= nil then
+    local v = CONTENT.variants[c.variant]
+    if v ~= nil then variant = v.name end
+  end
+  return { core = c.core, core_max = c.core_max, body = body, body_max = body_max,
+           speed = leg_speed(c), aim = head_accuracy(c) + (c.accuracy_bonus or 0),
+           hardest = card_hardest(c, turn), variant = variant }
+end
+
+function fight_card(state)
+  if state.foe == nil then return { error = "no fight in progress" } end
+  local turn = state.turn_no + 1
+  return { player = card_row(state.player, turn), foe = card_row(state.foe, turn) }
 end
 
 -- What the rules say about the run itself, so a screen need not guess.

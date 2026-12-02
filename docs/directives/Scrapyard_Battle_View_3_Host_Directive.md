@@ -8,14 +8,14 @@
 | Status | Draft |
 | Assigned to | devin |
 | Branch | - |
-| Base branch | feature/scrapyard-picture-story |
+| Base branch | main |
 | Depends on | Scrapyard_Battle_View_1_Art_Directive.md |
 
 **Status log**
 - 2026-11-29 · claude-laptop · none → Draft — written after the owner's mockup review; not queued
 <!-- queue:end -->
 
-**Base:** a builder branches from `feature/scrapyard-picture-story`, the branch that holds `hosts/core`, `hosts/miyoo`, the screens and the sprite gate. These documents must be merged into it (or into the branch the controller names) before dispatch.
+**Base:** a builder branches from `main`, which holds `hosts/core`, `hosts/miyoo`, the screens, the sprite gate and the battle view design spec.
 
 **Depends on:** `Scrapyard_Battle_View_1_Art_Directive.md` merged with its sheet approvals. Runs before
 demo directives 3 and 7. The base must
