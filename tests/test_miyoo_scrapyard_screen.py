@@ -706,10 +706,11 @@ def test_the_title_shows_the_yard_then_the_menu(runtime_name):
     assert s.run("return s.page") == 1
     s.press("start")
     view = s.view()
-    assert list(view.menu["items"].values()) == ["New game", "Continue", "Gallery", "Credits"]
+    assert list(view.menu["items"].values()) == ["New game", "Continue", "Gallery", "Credits", "Quit Game"]
     assert view.menu.focus == 1
     assert list(view.menu["dim"].values()) == [2]
     assert view.prompt is None
+    assert not view.quit
 
 
 def test_the_menu_wraps_and_skips_the_dim_row():
@@ -721,12 +722,64 @@ def test_the_menu_wraps_and_skips_the_dim_row():
     s.press("focus_up")
     assert s.run("return s.cursor") == 1
     s.press("focus_up")
+    assert s.run("return s.cursor") == 5  # wraps to Quit Game, the last row
+    s.press("focus_up")
     assert s.run("return s.cursor") == 4
-    s.press("focus_down")
+    s.press("focus_down", "focus_down")
     assert s.run("return s.cursor") == 1
     # B on the menu page returns to the yard page.
     s.press("cancel")
     assert s.run("return s.page") == 1
+
+
+def test_quit_game_is_the_last_row_and_raises_quit_with_no_save():
+    s = Screen(at="title")
+    assert not s.view().quit
+    s.press("confirm", "focus_up")
+    assert s.run("return s.cursor") == 5
+    assert list(s.view().menu["items"].values())[-1] == "Quit Game"
+    assert not s.view().quit and s.run("return s.save.run") is None
+    s.press("confirm")
+    view = s.view()
+    assert view.quit is True
+    assert s.mode == "title" and s.run("return s.page") == 2
+    assert s.run("return s.save.run") is None
+    assert not view.save or "run" not in list(view.save.keys())
+    # Only the menu page raises it, and the next press lowers it again.
+    s.press("cancel")
+    assert s.run("return s.page") == 1 and not s.view().quit
+
+
+def test_quit_game_leaves_a_saved_run_untouched_and_continue_enabled():
+    old = Screen()
+    text = old.run("return s.save.run")
+    assert text
+    s = Screen(at="title", saved={"run": text})
+    assert s.run("return s.save.run") == text
+    s.press("confirm")
+    assert s.run("return s.cursor") == 2  # Continue is highlighted by a saved run
+    assert list(s.view().menu["dim"].values()) == []
+    s.press("focus_up", "focus_up")
+    assert s.run("return s.cursor") == 5
+    before = dict(s.view().save)
+    s.press("confirm")
+    view = s.view()
+    assert view.quit is True
+    assert dict(view.save) == before
+    assert s.run("return s.save.run") == text
+    assert list(view.menu["dim"].values()) == []
+    assert not s.view().home
+
+
+def test_no_other_title_row_raises_quit():
+    for presses in ([], ["focus_down"], ["focus_down", "focus_down"], ["focus_up", "focus_up"]):
+        s = Screen(at="title")
+        s.press("confirm", *presses)
+        s.press("confirm")
+        assert not s.view().quit, presses
+    s = Screen(at="title")
+    s.press("confirm", "focus_up", "focus_up", "confirm")
+    assert s.mode == "credits" and not s.view().quit
 
 
 def test_new_game_plays_the_story_with_no_help_before_it():
@@ -771,7 +824,7 @@ def test_holding_a_plays_on_through_talk_and_fights_only():
 
 def test_the_credits_page_lists_and_returns():
     s = Screen(at="title")
-    s.press("confirm", "focus_up", "confirm")
+    s.press("confirm", "focus_up", "focus_up", "confirm")
     assert s.mode == "credits"
     assert s.message == "Chimera Mech Scrap Crawl"
     assert list(s.lines) == ["Designer: Robert Dugger", "Engineers: Claude & Devin",

@@ -58,7 +58,7 @@ A view can set `skin` to `pocket` to be drawn like a pocket console's: the messa
 
 A view can set `backdrop` to a name under `sprites/` to draw that folder's `backdrop.png` over the whole screen instead of the title bar, figure and footer; a name with no picture is a contract error naming it. With it, `menu = { items = {...}, focus = n, dim = {...} }` draws a pocket box on the open left, one row per item, the red cursor on the focused row and the dim rows unselectable; `prompt` writes one outlined line near the bottom; and `crowd = { { figure = <figure table>, x = n, y = n }, ... }` draws up to four figures at half size under both.
 
-A view that sets `start` is sent the intent `start` when START is pressed instead of opening the pause menu; without it START opens the menu exactly as MENU does. A view that sets `home` gives the pause menu a `Main menu` row, which asks `Lose this game?` and sends the screen the intent `home` on `Yes`.
+A view that sets `start` is sent the intent `start` when START is pressed instead of opening the pause menu; without it START opens the menu exactly as MENU does. A view that sets `home` gives the pause menu a `Main menu` row, which asks `Lose this game?` and sends the screen the intent `home` on `Yes`. A view that sets `quit = true` asks the host to close the app, as the pause menu's `Quit` does; the host ends the run right after the press that raised it. The Scrapyard screen raises it only on the title menu page, from its last row, `Quit Game`, and never writes or clears a save for it.
 
 The screen script also sees the game's seed as the global `SEED` (set beside `math.randomseed`), so a generator of its own — like the title crowd's — can be seeded from it without drawing `math.random` and moving the run's numbers.
 

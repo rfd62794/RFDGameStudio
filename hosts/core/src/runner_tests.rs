@@ -167,6 +167,44 @@ fn quitting_from_the_menu_ends_the_run() {
 }
 
 #[test]
+fn a_screen_that_raises_quit_ends_the_run_loop() {
+    let dir = std::env::temp_dir().join(format!("runner-quit-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("folder");
+    let real = miyoo().join("screens/chimera_wilds.lua");
+    let text = std::fs::read_to_string(&real).expect("the screen");
+    let text = text
+        .replacen(
+            "    actions = s.actions,",
+            "    actions = s.actions,\n    quit = s.footer == \"quitting\",",
+            1,
+        )
+        .replacen(
+            "  elseif intent == \"confirm\" then",
+            "  elseif intent == \"cancel\" then s.footer = \"quitting\"\n  elseif intent == \"confirm\" then",
+            1,
+        );
+    assert!(text.contains("quitting"));
+    std::fs::write(dir.join("chimera_wilds.lua"), text).expect("written");
+    let content = Content {
+        root: miyoo().join("../.."),
+        screens: dir.clone(),
+        sprites: miyoo().join("sprites"),
+        game: "chimera_wilds".into(),
+        seed: 2,
+        saves: None,
+    };
+    let mut host = Host::start(content, false).expect("starts");
+    // The press that raises quit is the last the loop asks for: the answer
+    // after it would be an error if the loop went on.
+    let mut front = Fake::answering([press(Intent::FocusDown), press(Intent::Cancel)]);
+    let times = run(&mut host, &mut front);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(times.count, 2);
+    assert!(host.view().quit);
+}
+
+#[test]
 fn dev_mode_wakes_for_a_changed_reload_file_and_draws_again() {
     let marker = std::env::temp_dir().join(format!("host-core-runner-{}", std::process::id()));
     let _ = std::fs::remove_file(&marker);

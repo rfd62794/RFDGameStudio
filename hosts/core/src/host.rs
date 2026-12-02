@@ -319,6 +319,9 @@ impl Host {
                 let done = self.session.handle(other.name());
                 self.survive(done)?;
                 self.refresh()?;
+                if self.view.quit {
+                    return Ok(false);
+                }
             }
             (Some(pause), Intent::FocusUp | Intent::FocusDown) => {
                 let rows = if pause.asking {

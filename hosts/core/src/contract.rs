@@ -282,6 +282,9 @@ pub struct View {
     /// The pause menu offers `Main menu`, which asks `Lose this game?` and then
     /// sends the screen the intent `home`.
     pub home: bool,
+    /// The player chose to close the app: the host ends the run as it does for
+    /// the pause menu's Quit. The screen never writes or clears a save for it.
+    pub quit: bool,
     /// Saved texts by kind: the screen asks that `<saves>/<game>/<kind>.save`
     /// hold this text. A kind absent is left alone, so a screen can keep a
     /// newer save untouched.
@@ -489,6 +492,7 @@ impl Session {
                 .unwrap_or_default(),
             start: t.get::<Option<bool>>("start")?.unwrap_or(false),
             home: t.get::<Option<bool>>("home")?.unwrap_or(false),
+            quit: t.get::<Option<bool>>("quit")?.unwrap_or(false),
             save,
             bad,
             more: more(&t)?,

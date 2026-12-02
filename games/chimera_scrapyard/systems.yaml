@@ -11,6 +11,7 @@ lua_files:
   - secrets.lua
   - talks.lua
   - dialogue.lua
+  - story_path.lua
 
 systems:
   - id: run
