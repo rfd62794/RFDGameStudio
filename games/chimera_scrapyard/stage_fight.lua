@@ -108,7 +108,7 @@ end
 -- ---- using a card --------------------------------------------------------------
 
 -- Can `side` use card `def` right now? Returns: usable, reason
-local function usable_now(state, side, def)
+local function usable_now(state, side, def, at_resolution)
   if state.phase ~= "fight" then return false, "no fight in progress" end
   local me = state[side]
   if def.part ~= nil then
@@ -119,7 +119,7 @@ local function usable_now(state, side, def)
   local left = me.uses[def.id]
   if left ~= nil and left == 0 then return false, "no uses left" end
   local eff = def.effect
-  if eff ~= nil and eff.name == "repair" then
+  if at_resolution and eff ~= nil and eff.name == "repair" then
     local p = find_part(me, def.part)
     if p.health >= p.max_health then return false, "nothing to repair" end
   end
@@ -290,7 +290,7 @@ function take_card(state, card_id)
     -- check again as the card resolves: an earlier blow this turn may have
     -- broken its part. The foe falls back to bump; the player's card is lost.
     local def = a.def
-    local ok, reason = usable_now(s, a.side, def)
+    local ok, reason = usable_now(s, a.side, def, true)
     if not ok then
       if a.side == "foe" then
         def = card_def(s.data, "bump")

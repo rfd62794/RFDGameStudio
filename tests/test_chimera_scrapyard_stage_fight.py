@@ -426,6 +426,53 @@ def test_shore_up_is_lost_when_the_chest_broke_first(lua):
     assert "repair" not in _types(res)
 
 
+def test_shore_up_chosen_while_full_repairs_after_a_faster_blow(lua):
+    g = lua.globals()
+    state = _new_fight(lua, foe="zip", parts=PARTS_TWO_ARMS)
+    _break(state, "player", "left_leg")
+    _break(state, "player", "right_leg")
+    state["turn"] = 1
+    chest = state["player"]["parts"]["chest"]
+    assert chest["health"] == chest["max_health"]
+    assert _cards(lua, state)["shore_up"]["usable"] is True
+
+    res = g.take_card(state, "shore_up")
+
+    assert "invalid" not in _types(res)
+    card_events = [e["id"] for e in _events(res) if e["type"] == "card"]
+    assert card_events == ["winged_heel", "shore_up"]
+    blow = _blows(res, "foe")[0]
+    assert blow["slot"] == "chest"
+    assert blow["amount"] == 26
+    (repair,) = [e for e in _events(res) if e["type"] == "repair"]
+    assert repair["side"] == "player"
+    assert repair["slot"] == "chest"
+    assert repair["amount"] == 12
+    assert res["state"]["player"]["uses"]["shore_up"] == 1
+    assert res["state"]["player"]["parts"]["chest"]["health"] == 45 - 26 + 12
+
+
+def test_shore_up_is_lost_when_the_chest_is_still_full(lua):
+    g = lua.globals()
+    state = _new_fight(lua, foe="zip", parts=PARTS_TWO_ARMS)
+    state["turn"] = 1
+    chest = state["player"]["parts"]["chest"]
+    assert chest["health"] == chest["max_health"]
+    assert _cards(lua, state)["shore_up"]["usable"] is True
+
+    res = g.take_card(state, "shore_up")
+
+    (lost,) = [e for e in _events(res) if e["type"] == "action_lost"]
+    assert lost["side"] == "player"
+    assert lost["card"] == "shore_up"
+    assert lost["reason"] == "nothing to repair"
+    assert res["state"]["player"]["uses"]["shore_up"] == 2
+    assert res["state"]["player"]["parts"]["chest"]["health"] == 45
+    assert "repair" not in _types(res)
+    assert not any(e["type"] == "card" and e["side"] == "player" and e["id"] == "shore_up"
+                   for e in _events(res))
+
+
 # ---- refusals --------------------------------------------------------------------
 
 
