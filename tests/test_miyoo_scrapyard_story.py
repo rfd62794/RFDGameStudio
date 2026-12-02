@@ -40,6 +40,56 @@ for _scene, _count in zip(SCENE_NAMES, SCENES):
         ENTRIES.append({"kind": "fight", "fight": FIGHT_AFTER[_scene]})
 
 
+def _generator():
+    spec = importlib.util.spec_from_file_location(
+        "scrapyard_story_path", REPO / "scripts" / "scrapyard_story_path.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+PATH = _generator()
+
+
+def test_story_path_lua_is_what_the_script_writes_from_scenes_yaml():
+    assert PATH.main(["--check"]) == 0
+
+
+def test_the_path_holds_the_scenes_and_fights_of_the_script_in_order():
+    built = PATH.build(yaml.safe_load(ART.SCRIPT.read_text(encoding="utf-8")))
+    assert built["pages"] == len(PAGES)
+    assert built["steps"] == [
+        {"kind": row["kind"], **{k: v for k, v in row.items() if k in ("first", "last", "fight")}}
+        for row in ENTRIES
+    ]
+
+
+def test_the_screen_plays_from_the_generated_path_not_a_typed_table():
+    screen = (HOST / "screens" / "chimera_scrapyard.lua").read_text(encoding="utf-8")
+    assert "SCENE_PICTURES" not in screen
+    s = Screen("lua54", at="title")
+    assert s.run("return SCRAPYARD_STORY_PATH.pages") == len(PAGES)
+    assert s.run("return #SCRAPYARD_STORY_PATH.steps") == len(ENTRIES)
+
+
+def test_editing_a_scene_changes_the_path():
+    script = yaml.safe_load(ART.SCRIPT.read_text(encoding="utf-8"))
+    before = PATH.render(script)
+    first = script["story"][0]
+    first["boxes"] = first["boxes"][:-1]
+    after = PATH.render(script)
+    assert after != before
+    assert "pages = %d," % (len(PAGES) - 1) in after
+
+
+def test_a_fight_the_content_does_not_know_is_refused():
+    script = yaml.safe_load(ART.SCRIPT.read_text(encoding="utf-8"))
+    script["story"].append({"fight": "nobody", "backdrop": "yard"})
+    with pytest.raises(ValueError, match="nobody"):
+        PATH.render(script)
+    assert PATH.known_fights() == {"clank", "zip", "queen"}
+
+
 def _story(**kwargs):
     s = Screen("lua54", at="title", **kwargs)
     s.press("confirm", "confirm")  # PRESS START, New game

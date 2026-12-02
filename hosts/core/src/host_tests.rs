@@ -251,6 +251,24 @@ fn start_goes_to_the_screen_where_the_view_asks_for_it() {
 }
 
 #[test]
+fn a_view_that_asks_to_quit_ends_the_run_after_the_press_that_raised_it() {
+    let folder = Folder::new();
+    folder.edit(SCREEN, "    actions = s.actions,", "    actions = s.actions,
+    quit = s.bye,");
+    folder.edit(
+        SCREEN,
+        "  elseif intent == \"confirm\" then",
+        "  elseif intent == \"cancel\" then s.bye = true
+  elseif intent == \"confirm\" then",
+    );
+    let mut host = folder.start(false);
+    assert!(host.apply(Intent::FocusDown).expect("focus"));
+    assert!(!host.view().quit);
+    assert!(!host.apply(Intent::Cancel).expect("quit"), "the loop ends");
+    assert!(host.view().quit);
+}
+
+#[test]
 fn start_opens_and_closes_the_pause_menu_where_the_view_does_not_ask_for_it() {
     let folder = Folder::new();
     let mut host = folder.start(false);

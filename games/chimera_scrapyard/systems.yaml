@@ -9,6 +9,7 @@ lua_files:
   - zones.lua
   - talks.lua
   - dialogue.lua
+  - story_path.lua
 
 systems:
   - id: run

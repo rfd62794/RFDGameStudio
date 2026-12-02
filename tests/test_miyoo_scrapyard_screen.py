@@ -704,7 +704,7 @@ def test_the_title_shows_the_yard_then_the_menu(runtime_name):
     assert s.run("return s.page") == 1
     s.press("start")
     view = s.view()
-    assert list(view.menu["items"].values()) == ["New game", "Continue", "Gallery", "Credits"]
+    assert list(view.menu["items"].values()) == ["New game", "Continue", "Gallery", "Credits", "Quit Game"]
     assert view.menu.focus == 1
     assert list(view.menu["dim"].values()) == [2]
     assert view.prompt is None
@@ -719,12 +719,38 @@ def test_the_menu_wraps_and_skips_the_dim_row():
     s.press("focus_up")
     assert s.run("return s.cursor") == 1
     s.press("focus_up")
-    assert s.run("return s.cursor") == 4
+    assert s.run("return s.cursor") == 5
     s.press("focus_down")
     assert s.run("return s.cursor") == 1
     # B on the menu page returns to the yard page.
     s.press("cancel")
     assert s.run("return s.page") == 1
+
+
+def test_quit_game_is_the_last_row_and_raises_quit_without_touching_the_save():
+    s = Screen(at="title")
+    s.press("confirm")
+    assert not s.view().quit
+    s.press("focus_up")
+    assert s.run("return s.cursor") == 5
+    before = dict(s.view().save)
+    s.press("confirm")
+    view = s.view()
+    assert view.quit
+    assert s.mode == "title"
+    assert dict(view.save) == before
+
+
+def test_quit_game_keeps_a_saved_run():
+    s = Screen(at="title")
+    s.press("confirm", "confirm")  # New game writes the run save
+    s.press("home")
+    saved = dict(s.view().save)
+    assert saved.get("run")
+    s.press("focus_up", "focus_up", "confirm")
+    assert s.view().quit
+    assert dict(s.view().save) == saved
+    assert s.run("return s.save.run") is not None
 
 
 def test_new_game_plays_the_story_with_no_help_before_it():
@@ -769,7 +795,7 @@ def test_holding_a_plays_on_through_talk_and_fights_only():
 
 def test_the_credits_page_lists_and_returns():
     s = Screen(at="title")
-    s.press("confirm", "focus_up", "confirm")
+    s.press("confirm", "focus_up", "focus_up", "confirm")
     assert s.mode == "credits"
     assert s.message == "Chimera Mech Scrap Crawl"
     assert list(s.lines) == ["Designer: Robert Dugger", "Engineers: Claude & Devin",

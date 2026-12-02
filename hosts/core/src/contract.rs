@@ -279,6 +279,10 @@ pub struct View {
     /// The START button is sent to the screen as the intent `start` and opens
     /// no menu.
     pub start: bool,
+    /// The screen asks the host to close the app, as the pause menu's `Quit`
+    /// does. Checked after each press the screen handles; nothing is saved or
+    /// cleared by it.
+    pub quit: bool,
     /// The pause menu offers `Main menu`, which asks `Lose this game?` and then
     /// sends the screen the intent `home`.
     pub home: bool,
@@ -488,6 +492,7 @@ impl Session {
                 .transpose()?
                 .unwrap_or_default(),
             start: t.get::<Option<bool>>("start")?.unwrap_or(false),
+            quit: t.get::<Option<bool>>("quit")?.unwrap_or(false),
             home: t.get::<Option<bool>>("home")?.unwrap_or(false),
             save,
             bad,
