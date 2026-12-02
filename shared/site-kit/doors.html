@@ -1,6 +1,10 @@
-<!-- RFD site kit, doors snippet v1.0.0. Contract: docs/four-doors.md in the hub repo.
+<!-- RFD site kit, doors snippet v1.0.1. Contract: docs/four-doors.md in the hub repo.
      Set data-door on <html> (consulting | blog | arcade | play); move the aria-current marker and
-     the you-are-here span to match. Link tokens.css, fonts.css, doors.css in <head>. -->
+     the you-are-here span to match. Link tokens.css, doors.css (and fonts.css if the door serves the
+     font files) in <head>. Theme: dark when the OS has no preference; the OS preference is followed;
+     visitors without JS follow the OS. The data-door attribute on each link is the link's door key
+     (lower-case door name) for analytics and tests; it is not read by the CSS.
+     data-door on <html> (or an ancestor of any data-theme element) sets the accent. -->
 <html lang="en" data-door="consulting" class="rfd-base-root">
 <head>
   <meta charset="utf-8">
@@ -36,8 +40,8 @@
       </ul>
     </nav>
     <a class="rfd-btn rfd-btn--primary" href="https://rfditservices.com/contact/">Contact</a>
-    <!-- Hidden until theme-toggle.js runs; without JS the theme follows the visitor's system setting. -->
-    <button class="rfd-theme-toggle" type="button" aria-label="Switch colour theme" aria-pressed="false" hidden>Theme</button>
+    <!-- Hidden until theme-toggle.js runs; without JS the theme follows the OS setting. aria-pressed is true while dark is active. -->
+    <button class="rfd-theme-toggle" type="button" aria-label="Theme" aria-pressed="false" hidden>Theme</button>
   </div>
 </header>
 

@@ -1,8 +1,17 @@
-/* RFD site kit, tokens v1.0.0. One token set for the four doors.
-   Dark is the default (also the no-JS default); light follows prefers-color-scheme,
-   and [data-theme="dark|light"] on <html> overrides both.
-   Set data-door="consulting|blog|arcade|play" on <html> to pick the accent.
-   Every colour pair is checked for WCAG AA by tests/test_site_kit.py. */
+/* RFD site kit, tokens v1.0.1. One token set for the four doors.
+   Theme: dark is the default when the OS has no preference. The OS preference
+   (prefers-color-scheme) is followed, so visitors without JS follow the OS too.
+   [data-theme="dark|light"] on <html>, or on any element, overrides it for that subtree.
+   Door: data-door="consulting|blog|arcade|play" picks the accent.
+
+   Cascade rule (why accents are not resolved on the door element): a custom property that
+   uses var() is resolved on the element that declares it, and descendants inherit the
+   RESOLVED value. If --rfd-accent were resolved on the data-door element, a nested
+   data-theme="light" scope would inherit the dark accent. So the door element only stores
+   BOTH literal accents (--rfd-accent-dark, --rfd-accent-light), and every theme selector
+   re-resolves --rfd-accent, --rfd-link and --rfd-focus in its own scope. Put data-door on the
+   same element as data-theme or on an ancestor of it (normally <html>).
+   Every colour pair is checked for WCAG AA by tests/test_site_kit.py, including nested scopes. */
 
 :root {
   color-scheme: dark;
@@ -19,11 +28,10 @@
   --rfd-ok: #5eead4;
   --rfd-warn: #fbbf24;
 
-  /* per-door accents, dark: one variable each */
-  --rfd-accent-consulting: #93b4ff;
-  --rfd-accent-blog: #8ed5ff;
-  --rfd-accent-arcade: #c4b5fd;
-  --rfd-accent-play: #fac775;
+  /* derived in every theme scope, see the cascade rule above */
+  --rfd-accent: var(--rfd-accent-dark);
+  --rfd-link: var(--rfd-accent);
+  --rfd-focus: var(--rfd-accent);
   --rfd-accent-ink: #0b1220; /* text on an accent-filled button */
 
   /* elevations */
@@ -44,10 +52,9 @@
     --rfd-danger: #b91c1c;
     --rfd-ok: #0f766e;
     --rfd-warn: #92400e;
-    --rfd-accent-consulting: #1e3a8a;
-    --rfd-accent-blog: #0369a1;
-    --rfd-accent-arcade: #6d28d9;
-    --rfd-accent-play: #92400e;
+    --rfd-accent: var(--rfd-accent-light);
+    --rfd-link: var(--rfd-accent);
+    --rfd-focus: var(--rfd-accent);
     --rfd-accent-ink: #ffffff;
     --rfd-shadow-1: 0 1px 2px rgb(15 23 42 / 0.08), 0 1px 3px rgb(15 23 42 / 0.06);
     --rfd-shadow-2: 0 8px 24px rgb(15 23 42 / 0.12), 0 2px 6px rgb(15 23 42 / 0.08);
@@ -66,10 +73,9 @@
   --rfd-danger: #b91c1c;
   --rfd-ok: #0f766e;
   --rfd-warn: #92400e;
-  --rfd-accent-consulting: #1e3a8a;
-  --rfd-accent-blog: #0369a1;
-  --rfd-accent-arcade: #6d28d9;
-  --rfd-accent-play: #92400e;
+  --rfd-accent: var(--rfd-accent-light);
+  --rfd-link: var(--rfd-accent);
+  --rfd-focus: var(--rfd-accent);
   --rfd-accent-ink: #ffffff;
   --rfd-shadow-1: 0 1px 2px rgb(15 23 42 / 0.08), 0 1px 3px rgb(15 23 42 / 0.06);
   --rfd-shadow-2: 0 8px 24px rgb(15 23 42 / 0.12), 0 2px 6px rgb(15 23 42 / 0.08);
@@ -87,28 +93,21 @@
   --rfd-danger: #fca5a5;
   --rfd-ok: #5eead4;
   --rfd-warn: #fbbf24;
-  --rfd-accent-consulting: #93b4ff;
-  --rfd-accent-blog: #8ed5ff;
-  --rfd-accent-arcade: #c4b5fd;
-  --rfd-accent-play: #fac775;
+  --rfd-accent: var(--rfd-accent-dark);
+  --rfd-link: var(--rfd-accent);
+  --rfd-focus: var(--rfd-accent);
   --rfd-accent-ink: #0b1220;
   --rfd-shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
   --rfd-shadow-2: 0 6px 20px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.4);
 }
 
-/* Door to accent. Default (no data-door) is consulting. */
+/* Door to accents: both literals live on the door element; theme scopes pick one.
+   Default (no data-door) is consulting. Later rules win on the same element. */
 :root,
-[data-door="consulting"] { --rfd-accent: var(--rfd-accent-consulting); }
-[data-door="blog"] { --rfd-accent: var(--rfd-accent-blog); }
-[data-door="arcade"] { --rfd-accent: var(--rfd-accent-arcade); }
-[data-door="play"] { --rfd-accent: var(--rfd-accent-play); }
-
-/* Roles derived from the accent, the same in both themes. */
-:root,
-[data-door] {
-  --rfd-link: var(--rfd-accent);
-  --rfd-focus: var(--rfd-accent);
-}
+[data-door="consulting"] { --rfd-accent-dark: #93b4ff; --rfd-accent-light: #1e3a8a; }
+[data-door="blog"] { --rfd-accent-dark: #8ed5ff; --rfd-accent-light: #0369a1; }
+[data-door="arcade"] { --rfd-accent-dark: #c4b5fd; --rfd-accent-light: #6d28d9; }
+[data-door="play"] { --rfd-accent-dark: #fac775; --rfd-accent-light: #92400e; }
 
 /* Theme-independent scales. */
 :root {
@@ -145,6 +144,11 @@
   --rfd-motion-base: 200ms;
   --rfd-motion-slow: 360ms;
   --rfd-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* font stacks: system fallbacks first-class, so a door can skip fonts.css (play does) */
+  --rfd-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rfd-font-display: "Sora", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rfd-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* layout */
   --rfd-container: 1080px;

@@ -13,5 +13,5 @@ with the licence text; the hub already ships `OFL.txt` beside its Inter files. E
 | jetbrains-mono-latin-400-normal.woff2 | 400 | code | same | 7c53386f55c866c1 |
 
 Hanken Grotesk (blog and arcade body today) is retired by this plan: Inter is the one body face.
-Play serves system-ui today ("no font files"); adopting these is the owner's call (see docs/site-kit/README.md).
+Play serves system-ui today ("no font files") and should skip fonts.css.
 Preload only `inter-latin-400-normal.woff2`.

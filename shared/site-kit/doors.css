@@ -1,4 +1,4 @@
-/* RFD site kit, doors v1.0.0: base, shared header, doors switcher, footer, buttons, cards.
+/* RFD site kit, doors v1.0.1: base, shared header, doors switcher, footer, buttons, cards.
    Keeps the four-doors contract class names (rfd-doors, rfd-doors-footer, rfd-door-here, rfd-skip).
    Needs tokens.css (and optionally fonts.css) first. The old --rfd-doors-* overrides still work. */
 
@@ -14,8 +14,10 @@
 .rfd-container { width: 100%; max-width: var(--rfd-container); margin-inline: auto;
   padding-inline: var(--rfd-gutter); }
 
-/* Focus: visible everywhere, never removed. */
-.rfd-base :focus-visible, .rfd-doors a:focus-visible, .rfd-doors-footer a:focus-visible {
+/* Focus: visible everywhere, never removed. Explicit on the interactive elements. */
+.rfd-base a:focus-visible, .rfd-base button:focus-visible, .rfd-base input:focus-visible,
+.rfd-base select:focus-visible, .rfd-base textarea:focus-visible, .rfd-base [tabindex]:focus-visible,
+.rfd-doors a:focus-visible, .rfd-doors-footer a:focus-visible {
   outline: 3px solid var(--rfd-focus); outline-offset: 2px; }
 
 /* Skip link */

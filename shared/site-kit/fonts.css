@@ -1,4 +1,5 @@
-/* RFD site kit, fonts v1.0.0. Self-hosted, latin subset, SIL OFL 1.1.
+/* RFD site kit, fonts v1.0.1. OPTIONAL: a door that serves no font files (play) skips this file
+   and uses the --rfd-font-* stacks from tokens.css. Self-hosted, latin subset, SIL OFL 1.1.
    Files are NOT committed here: see fonts/README.md for the list and where the copies live.
    Each door serves them from its own origin; fonts/ below is relative to this file. */
 
@@ -36,10 +37,4 @@
   font-weight: 400;
   font-display: swap;
   src: url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
-}
-
-:root {
-  --rfd-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --rfd-font-display: "Sora", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --rfd-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
