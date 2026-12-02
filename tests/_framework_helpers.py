@@ -2,18 +2,9 @@
 
 import json
 
-import pytest
+from studio.framework_runtime import framework_sources, run_lua
 
-from studio.framework_runtime import fengari_available, framework_sources, run_lua
-
-BACKEND_PARAMS = [
-    "lua53",
-    "lua54",
-    pytest.param(
-        "fengari",
-        marks=pytest.mark.skipif(not fengari_available(), reason="fengari not installed: run npm ci in ts/"),
-    ),
-]
+BACKEND_PARAMS = ["lua53", "lua54", "fengari"]
 
 SOURCES = framework_sources()
 

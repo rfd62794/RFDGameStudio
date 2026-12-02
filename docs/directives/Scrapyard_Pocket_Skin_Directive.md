@@ -103,3 +103,24 @@ after; `hosts/miyoo` 0 failed; the PC host builds; the last command prints nothi
 ## Report
 
 Head sha, the test result lines, files changed, the review frame paths, and anything not done.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Review |
+| Assigned to | devin |
+| Branch | directive/rfdgamestudio-scrapyard-pocket-skin-directive |
+| Base branch | docs/scrapyard-gba-g1 |
+| Base commit | 9713e2581cfabb086145e7cb9de42c348a3144ca |
+| Head commit | 351e72bf590a4601569a611c4e2cd4f58a486cb6 |
+| Head remote | rfd62794/rfdgamestudio |
+
+**Status log**
+- 2026-11-29 20:58 · robert-claude-laptop · none → Queued
+- 2026-11-29 20:59 · robert-claude-laptop · Queued → Approved
+- 2026-11-29 20:59 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-pocket-skin-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8N2VMKDHMD7K9X1KZRG2DMV
+- 2026-11-29 21:07 · dispatcher · launched pid=22252; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-pocket-skin-directive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (3 declared need(s), repo-scoped only))
+- 2026-11-29 22:03 · devin · In progress → Review — Pocket skin landed: View.skin parsed in contract.rs (absent=plain, "pocket"=new look, other names error naming the value); boxes/cursor in layout.rs+battle.rs+render.rs incl. notice box and pocket quit menu; skin_tests.rs covers pixel-identical plain output, unknown-skin error, edge colours, cursor move, widest label. head 351e72bf pushed. Tests: hosts/core 56 passed/0 failed/2 ignored; hosts/miyoo all pass incl. goldens; hosts/pc builds. Review frames at hosts/miyoo/out/review/skin/ (not committed). Note: pre-existing ignored helper battle::screen_tests::review_frames fails on this base (never said 'Foe HEAD takes' - stale vs Scrapyard demo 5 changes made after the test was written); unrelated to this change - my review_skin_frames passes. [origin] spent: devin 55 min est. n/a
+<!-- queue:end -->

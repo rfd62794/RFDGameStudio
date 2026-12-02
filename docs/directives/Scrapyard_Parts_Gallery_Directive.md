@@ -71,3 +71,24 @@ Expected: 0 failed, no new skips, more tests than the baseline; only the two fil
 ## Report
 
 Head sha, test result lines, files changed, failing golden steps if known, and anything not done.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Review |
+| Assigned to | devin |
+| Branch | directive/rfdgamestudio-scrapyard-parts-gallery-directive |
+| Base branch | docs/scrapyard-gallery |
+| Base commit | bf55a4c5c36acbe49f4968f1cfc9cef28b11ede3 |
+| Head commit | 6458bfeeecc8a857e2845ac78649103148f9778d |
+| Head remote | rfd62794/rfdgamestudio |
+
+**Status log**
+- 2026-11-29 21:28 · robert-claude-laptop · none → Queued
+- 2026-11-29 21:28 · robert-claude-laptop · Queued → Approved — lint override: tests/test_miyoo_scrapyard_screen.py exists on the base branch docs/scrapyard-gallery (checked with git cat-file); it is not on main yet
+- 2026-11-29 21:29 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-parts-gallery-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8N4HQEG8HEBR0HA27YW1WHN
+- 2026-11-29 21:36 · dispatcher · launched pid=27640; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-parts-gallery-directive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (2 declared need(s), repo-scoped only))
+- 2026-11-29 22:33 · devin · In progress → Review — Done. Title menu is now Play / How to play / Parts (Parts last; existing presses unchanged). New `gallery` mode in hosts/miyoo/screens/chimera_scrapyard.lua: one part per page, list built from data.parts grouped by family (pool order: Scrap, Trueflame, Icevault, Quicksilver) with parts inside a family in the rules' slot order — deterministic, consumes no RNG. Page shows only that part's picture + name (single-part figure), title carries family+kind words ("Scrap HEAD"), status carries "Tough N i/30", action boxes carry Health/Power and Fast/Aim numbers in easy words, footer explains L/R = page, U/D = family, B = back. L/R and A turn pages with wrap; U/D jump families with wrap; B returns to title with cursor on Parts. Tests: updated the one existing title-menu assertion (test_the_game_starts_on_a_title_with_play_highlighted) and added 5 gallery tests (entry/order/words, wrap + family jumps, A/B behaviour, run unaffected). Verification: `uv run pytest -q tests/test_miyoo_scrapyard_screen.py` -> 83 passed, 0 failed (was 77 on parent; +6 new), git status shows only the two in-scope files. Golden frames: expected NO diffs — the title frame draws only the two buttons around focus (Play/How to play), and the golden scenario never selects Parts, so all recorded steps render identically; not re-recorded per scope. [origin] spent: devin 56 min est. n/a
+<!-- queue:end -->
