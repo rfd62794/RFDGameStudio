@@ -2727,3 +2727,34 @@ def test_battle_text_is_in_the_lower_panel_below_the_press_line(runtime_name):
             assert items[1:] == [words]
         s.press("confirm")
     assert (wide, impact) == (3, 1)
+
+
+def test_a_missing_battle_view_block_or_key_is_an_error_at_the_start(runtime_name):
+    import copy
+
+    files = load_game_files("chimera_scrapyard")
+    s = Screen(runtime_name)
+    table = s.lua.table_from
+
+    def start(ui):
+        return s.screen.new(table(files.data, recursive=True), table(ui, recursive=True), table({}))
+
+    start(copy.deepcopy(files.ui))
+    without = {key: value for key, value in files.ui.items() if key != "battle_view"}
+    with pytest.raises(Exception, match="battle_view is missing"):
+        start(without)
+    for path in (
+        ("card_title",),
+        ("stances", "rest"),
+        ("stances", "lost"),
+        ("stances", "move", "head"),
+        ("stances", "move", "core"),
+        ("foreground", "rows"),
+    ):
+        broken = copy.deepcopy(files.ui)
+        node = broken["battle_view"]
+        for key in path[:-1]:
+            node = node[key]
+        del node[path[-1]]
+        with pytest.raises(Exception, match="battle_view." + ".".join(path)):
+            start(broken)
