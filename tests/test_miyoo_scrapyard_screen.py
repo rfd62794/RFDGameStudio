@@ -49,7 +49,7 @@ class Screen:
     """One screen in its own Lua state. It starts in the first fight of the first
     ladder, or with `at="title"` where the game itself starts."""
 
-    def __init__(self, runtime_name="lua54", seed=7, at="fight", saved=None):
+    def __init__(self, runtime_name="lua54", seed=7, at="fight", saved=None, talk_file=True):
         files = load_game_files("chimera_scrapyard")
         self.lua = _runtime(runtime_name)
         self.lua.execute(f"math.randomseed({seed}); SEED = {seed}")
@@ -62,6 +62,8 @@ class Screen:
         self.state = self.screen.new(table(files.data, recursive=True),
                                      table(files.ui, recursive=True),
                                      table(saved or {}))
+        if not talk_file:
+            self.run("s.speech = nil")
         if at == "fight":
             # PRESS START, New game, the help the first time, the first ladder,
             # then past what is said as the fight opens.
@@ -91,7 +93,7 @@ class Screen:
     def lose(self):
         """Loses the fight in hand and reads to its end."""
         self.run("s.run.player.core = 1; s.run.foe.core = 9999; s.run.foe.core_max = 9999")
-        for _ in range(500):
+        for _ in range(1000):
             if self.mode == "lost":
                 return
             self.press("confirm")
@@ -100,7 +102,7 @@ class Screen:
     def win(self):
         """Wins the fight in hand and reads to its end."""
         self.run("s.run.foe.core = 1; s.run.player.core = 9999; s.run.player.core_max = 9999")
-        for _ in range(500):
+        for _ in range(1000):
             if self.mode not in ("talk", "menu", "list", "targets", "events"):
                 return
             self.press("confirm")
@@ -227,6 +229,8 @@ def test_refit_shows_both_parts_and_equip_keeps_the_run(s):
     assert s.view().battle.panel.focus == 2
     s.press("focus_left", "confirm")
     assert s.run("return s.run.player.parts.chest.name") == offered
+    # The beaten one has a word about the part taken, then the camp.
+    assert s.hear() == ["It shakes at night."]
     assert s.mode == "camp"
 
 
@@ -248,8 +252,8 @@ def test_keeping_your_part_goes_on_to_the_next_fight(s):
     s.run("s.cursor = 1")
     s.press("confirm")
     assert s.view().battle.theirs.owner == "Clank 2/4"
-    (hello,) = s.hear()
-    assert hello in _pool("rust_yard", 2, "hello", "Clank")
+    # Clank's first meeting is told from the talk file, page by page.
+    assert s.hear() == ["CLANK SAW THE BOLT.", "You could just tell us.", "THEN YOU WOULD LEAVE."]
     assert s.message == "What will you do?"
 
 
@@ -357,6 +361,8 @@ def test_every_status_is_said_with_its_slot_and_amount(s):
         "Your CORE heals 12.",
         "Foe L ARM is stuck!",
         "You wobble!",
+        # The remark the healing earns, after the turn is told.
+        "There. Better.",
     ]
 
 
@@ -365,8 +371,8 @@ def test_the_end_says_the_turn_limit_and_names_no_skill_you_cannot_pick(s):
         "{ { type = 'fight_over', result = 'won', reason = 'turn_limit', turn = 60, unlocked = { 'reboot' } } }"
     )
     assert said[0] == "Time is up. YOU WIN!"
-    assert said[1] in _pool("rust_yard", 1, "beaten", "Wobble")
-    assert said[2:] == [STORIES["rust_yard"]["after"][1][1]]
+    # The first win's two pages, and no hint of a lost thing.
+    assert said[1:] == ["Good. Take what you need.", "...Did we ask?"]
 
 
 def test_a_real_last_hit_wins_and_offers_a_part(s):
@@ -379,7 +385,7 @@ def test_a_real_last_hit_wins_and_offers_a_part(s):
         if s.run("return s.run.phase") == "won":
             break
     assert said[-3] == "YOU WIN!"
-    assert said[-2] in _pool("rust_yard", 1, "beaten", "Wobble")
+    assert said[-2:] == ["Good. Take what you need.", "...Did we ask?"]
     assert s.message == "YOU WIN! Take a part?"
 
 
@@ -423,7 +429,7 @@ def test_a_refusal_is_said_once_and_keeps_the_run(s):
 
 
 def test_the_screen_version_moved_with_its_state(s):
-    assert s.screen.version == 7
+    assert s.screen.version == 8
 
 
 # ---- playback: the picture follows the words --------------------------------------
@@ -576,6 +582,8 @@ def test_a_whole_fight_is_won_salvaged_refitted_and_followed_by_the_next():
         screen.run("s.choice = 1")
         screen.press("confirm")
         assert screen.run(f"return s.run.player.parts.{slot}.id") == part
+        screen.hear()
+        assert screen.mode == "camp"
         screen.run("s.cursor = 1")
         screen.press("confirm")
         assert screen.run("return s.run.ladder.rung") == 2
@@ -960,9 +968,8 @@ def test_a_lost_fight_offers_try_again_first_and_meets_the_same_foes():
     assert s.message == "Good try! You got to fight 1."
     fights = s.run("return s.run.fight_no")
     s.press("confirm")
-    # The opponent says hello again; the story's opening is not repeated.
-    (hello,) = s.hear()
-    assert hello in _pool("rust_yard", 1, "hello", "Wobble")
+    # The next of the opponent's story beats; the opening is not repeated.
+    assert s.hear() == ["I practised being scary all week.", "Do you like it?", "..."]
     assert s.mode == "menu"
     assert list(s.view().battle.theirs.figure.names.values()) == first
     assert s.view().battle.theirs.owner == "Wobble 1/4"
@@ -1332,7 +1339,7 @@ def test_story_characters_keep_their_rungs_and_others_vary_by_run():
 @pytest.mark.parametrize("pick, zone", list(enumerate(["rust_yard", "cold_storage", "slag_row"], 1)))
 @pytest.mark.parametrize("seed", [3, 11])
 def test_each_ladder_tells_its_story_once_and_its_opponents_speak(pick, zone, seed):
-    s = Screen("lua54", seed, at="title")
+    s = Screen("lua54", seed, at="title", talk_file=False)
     _to_ladders(s)
     s.run(f"s.pick = {pick}")
     s.press("confirm")
@@ -1798,10 +1805,13 @@ def test_speech_marks_a_next_page_with_a_down_arrow(runtime_name):
             break
         s.press("confirm")
     assert s.mode == "talk"
-    assert s.view().battle.panel.can_down is True
-    # The arrow's own direction goes on to the next page.
-    s.press("focus_down")
-    assert s.mode == "talk"
+    pages = s.run("return #s.talk")
+    assert pages > 1
+    for _ in range(pages - 1):
+        assert s.view().battle.panel.can_down is True
+        # The arrow's own direction goes on to the next page.
+        s.press("focus_down")
+        assert s.mode == "talk"
     assert s.view().battle.panel.can_down is False
     s.press("confirm")  # the last page plays on
     assert s.mode == "menu"
@@ -1822,3 +1832,176 @@ def test_a_turn_read_out_marks_each_next_page(s):
     assert s.view().battle.panel.can_down is False
     s.press("confirm")
     assert s.mode == "menu"
+
+
+# ---- speech from the talk file --------------------------------------------------------
+
+
+def _opening(s):
+    """Every page said as a fight opens: speaker and lines."""
+    told = []
+    while s.mode == "talk":
+        panel = s.lines
+        assert len(panel) == PANEL_LINES and panel[-1] == "Press A", panel
+        _check(s, "speech")
+        told.append((s.speaker, [line for line in panel[:-1] if line]))
+        s.press("confirm")
+    return told
+
+
+def _first_fight(**kwargs):
+    s = Screen("lua54", at="title", **kwargs)
+    _to_ladders(s)
+    s.press("confirm")
+    return s
+
+
+def test_the_first_fight_tells_the_waking_words_then_the_meeting():
+    assert _opening(_first_fight()) == [
+        ("Handler", ["Easy now. I have the remote."]),
+        ("Handler", ["You walk. I steer.", "I think that is how we did it."]),
+        ("Wobble", ["BOO. I am the Scary One.", "...Have you seen a gold bolt?"]),
+        ("Handler", ["Not yet. Is it yours?"]),
+        ("Wobble", ["It was. Before I was this."]),
+    ]
+
+
+def test_what_was_heard_is_kept_in_the_record_for_the_next_game():
+    s = _first_fight()
+    _opening(s)
+    record = s.view().save.record
+    later = _first_fight(saved={"record": record})
+    assert later.run("return s.record.heard['handler.wake'] and s.record.heard['wobble.meet']")
+    # No waking words again: the next thing is the next beat.
+    assert [speaker for speaker, _ in _opening(later)] == ["Wobble", "Handler", "Wobble"]
+    assert later.run("return s.record.heard['wobble.trust']") is True
+
+
+def test_a_covered_ladder_says_none_of_the_screens_story_or_hellos():
+    s = Screen("lua54")
+    story = STORIES["rust_yard"]
+    old = {line for _, line in (
+        story["start"], story["done"], *story["after"].values(), *story["before"].values())}
+    for rung, (name, *_rest) in enumerate(FOES["rust_yard"], 1):
+        for kind in ("hello", "beaten", "wins"):
+            old.add(_pool("rust_yard", rung, kind, name)[0])
+    told = []
+    for _ in range(1500):
+        if s.mode == "cleared":
+            break
+        if s.speaker:
+            told.append((s.speaker, s.message))
+        if s.mode == "menu":
+            s.run("s.run.foe.core = 1; s.run.player.core = 9999; s.run.player.core_max = 9999")
+        s.press("confirm")
+    assert s.mode == "cleared"
+    assert old.isdisjoint(line for _, line in told), told
+    # The chapter ends with the Queen's question and then what the Handler finds.
+    assert [line for _, line in told][-5:] == [
+        "Little walker, who steers you?", "I do. I have the remote.",
+        "I see no one beside you.", "Look at your hand.", "I can't see it."]
+
+
+def test_a_remark_is_told_after_the_turn_and_not_again_at_once(s):
+    broke = "{ { type = 'part_destroyed', side = 'player', slot = 'left_arm' } }"
+    first = s.tell(broke)
+    s.press("confirm")
+    assert len(first) > 1
+    assert len(s.tell(broke)) == 1
+
+
+def test_a_rival_who_won_is_remembered_for_the_rematch(s):
+    s.lose()
+    assert s.run("return s.said['lost Wobble']") is True
+
+
+def test_the_camp_keeps_its_helpful_button_after_a_parting_word(s):
+    s.run("s.run.phase = 'won'; s.mode, s.pick = 'salvage', 2")
+    s.press("confirm")
+    # A spare for a broken part, so the camp should point at Swap.
+    s.run("s.run.player.parts.head.health = 0"
+          " s.run.bag.items[#s.run.bag.items + 1] = s.run.foe.parts.head; s.choice = 1")
+    s.press("confirm")
+    assert s.mode == "talk"
+    s.hear()
+    assert (s.mode, s.view().battle.panel.focus) == ("camp", 3)
+
+
+def test_a_reload_keeps_what_was_heard_bound_to_the_record():
+    old = _first_fight()
+    files = load_game_files("chimera_scrapyard")
+    table = old.lua.table_from
+    new = old.screen.new(table(files.data, recursive=True), table(files.ui, recursive=True))
+    old.screen.restore(new, old.state)
+    assert old.lua.eval("function(s) return s.speech.heard == s.record.heard end")(new)
+
+
+def test_the_same_move_is_remarked_on_once_in_a_fight(s):
+    said = []
+    for turn in range(1, 31):
+        s.run(f"s.run.turn_no = {turn}")
+        said += s.tell("{ { type = 'miss', side = 'player' } }")
+        assert s.mode == "menu"
+    assert said.count("Same move again.") == 1
+    assert s.run("return s.said.remarks['handler.same_move.1']") is True
+    # It goes with the saved run, so going on does not say it again.
+    later = Screen("lua54", at="title", saved=dict(s.view().save))
+    later.press("confirm", "confirm")
+    assert later.run("return s.said.remarks['handler.same_move.1']") is True
+    # The next fight starts afresh.
+    s.run("s.run.phase = 'won'; s.mode, s.cursor = 'camp', 1")
+    s.press("confirm")
+    assert s.run("return s.said.remarks") is None
+
+
+def _wobble_a_third_time(s):
+    """Wobble's two meetings heard, and the first ladder climbed afresh."""
+    s.run("s.record.heard['wobble.meet'] = true; s.record.heard['wobble.trust'] = true")
+    s.run("s.pick = 1")
+    s.press("confirm")
+    assert s.view().battle.theirs.owner == "Wobble 1/4"
+    said = [line for _, lines in _opening(s) for line in lines]
+    assert said, "Wobble says something"
+    return said
+
+
+def test_an_untouched_robot_is_not_told_it_wears_the_rivals_arm():
+    s = Screen("lua54", at="title")
+    _to_ladders(s)
+    s.run("for _, p in pairs(rung_foe(s.run, 'rust_yard', 1).parts) do"
+          " if p.slot == 'left_arm' or p.slot == 'right_arm' then"
+          " s.run.player.parts[p.slot] = p end end")
+    assert "That was my arm." not in _wobble_a_third_time(s)
+
+
+@pytest.mark.parametrize("slot, told", [("left_arm", True), ("right_arm", True), ("head", False)])
+def test_only_an_arm_taken_from_the_rival_and_worn_is_theirs(slot, told):
+    s = Screen("lua54")
+    s.run("s.run.phase = 'won'; s.mode, s.pick = 'salvage', 1")
+    at = s.run(f"for i, slot in ipairs(fight_status(s.run).salvageable) do"
+               f" if slot == '{slot}' then return i end end")
+    s.run(f"s.pick = {at}")
+    s.press("confirm")
+    assert s.run("return s.offer ~= nil")
+    s.run("s.choice = 1")
+    s.press("confirm")
+    s.hear()
+    assert s.run(f"return s.run.player.parts.{slot}.taken_from") == "Wobble"
+    s.run("s.run.phase, s.run.ladder = 'idle', nil; s.mode, s.jobs = 'ladders', {}")
+    assert ("That was my arm." in _wobble_a_third_time(s)) is told
+
+
+def test_a_win_tells_no_hint_of_a_lost_thing():
+    s = Screen("lua54")
+    s.run("s.record.heard['handler.first_win'] = true")
+    s.run("s.run.foe.core = 1; s.run.player.core = 999; s.run.player.core_max = 999")
+    said = []
+    for _ in range(200):
+        if s.mode == "salvage":
+            break
+        s.press("confirm")
+        if s.mode == "events" and s.speaker:
+            said.append(s.message)
+    assert s.mode == "salvage"
+    assert "Clank's clapper fell at night." not in said, said
+    assert not s.run("return s.record.heard['hint.clank']")
