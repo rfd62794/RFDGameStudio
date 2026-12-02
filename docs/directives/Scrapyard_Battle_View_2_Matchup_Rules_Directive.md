@@ -5,13 +5,14 @@
 
 | Field | Value |
 |---|---|
-| Status | Draft |
+| Status | Queued |
 | Assigned to | devin |
 | Branch | - |
 | Base branch | feature/scrapyard-picture-story |
 
 **Status log**
 - 2026-11-29 · claude-laptop · none → Draft — written after the owner's mockup review; not queued
+- 2026-12-02 09:11 · robert-claude-laptop · Draft → Queued
 <!-- queue:end -->
 
 **Base:** a builder branches from `feature/scrapyard-picture-story`, the branch that holds `hosts/core`, `hosts/miyoo`, the screens and the sprite gate. These documents must be merged into it (or into the branch the controller names) before dispatch.
