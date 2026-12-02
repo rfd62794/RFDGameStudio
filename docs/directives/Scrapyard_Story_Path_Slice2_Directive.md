@@ -5,17 +5,20 @@
 
 | Field | Value |
 |---|---|
-| Status | Blocked |
+| Status | Review |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-story-path-slice2-directive |
 | Base branch | main |
 | Base commit | 084c692a8128892019e6440511e5d45d29b0204b |
+| Head commit | b73e25d8f3f436136381b66fcfea2800503765c3 |
+| Head remote | rfd62794/rfdgamestudio |
 
 **Status log**
 - 2026-12-02 · claude-hometower-overseer · none → Draft — queue block added so the queue can read the status
 - 2026-12-02 11:30 · claude-hometower-overseer (delegated) · Draft → Queued — under delegate.envelope
 - 2026-12-02 11:33 · claude-hometower-overseer (delegated) · Queued → Approved — under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 - 2026-12-02 12:04 · claude-hometower-overseer (delegated) · Approved → Blocked — agy-laptop-overseer is building this on the laptop (claim 842224); one builder per branch. Hold the Tower dispatch.; under delegate.envelope
+- 2026-12-02 15:41 · agentflow-tick · Blocked → Review — already merged at 828ab661387cd50b64e1da3cfd9a816fcce0852d [origin] spent: nothing recorded
 <!-- queue:end -->
 
 **Size:** S to M.
