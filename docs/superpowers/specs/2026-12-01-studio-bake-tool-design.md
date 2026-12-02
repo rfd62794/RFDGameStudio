@@ -21,21 +21,28 @@ core (ADR-014), not a new repository.
 | Rig | slots plus a joint hierarchy | `chimeraTypes.ts` and body plans; a second character rig exists in another project and should be unified into the shared core later |
 | Pose and track data | named poses; keyframe tracks of part transforms | `chimeraAnimationEngine.ts` (pose angles, anticipation and snap per brand) |
 | FX | particles, rings, slashes, flashes, shake as draw lists | `ts/src/engine/fx` on the unmerged branch `origin/directive/battle-effects` (`72e9f013`); land it first, do not rewrite it |
-| Compositor | draws layers with offsets, steps and angles for one host | `hosts/core` (rows copied) and the web paper doll renderer |
+| Compositor | shared web/PC canvas draws layers; handheld keeps its Rust compositor | web paper doll renderer (`SC-08`); `hosts/core` reader/compositor (`SC-13`) |
 
 Each layer reads only the one above it, so any layer can be replaced or reused alone.
 
+| Asset | Allowed licences |
+|---|---|
+| Code | MIT, Apache-2.0, BSD or ISC |
+| Art | CC0 or CC-BY with credit |
+
+No share-alike, GPL or non-commercial licences.
+
 ## 3. What the bake tool does
 
-1. **Content-hash cache.** Output key = hash of (source recipe, parameters, tool version). An unchanged
-   part is never baked again; a changed recipe rebakes only its own outputs. The cache is a folder of
-   keyed files, safe to delete.
-2. **Approval gate stays.** The existing `hosts/miyoo/sprites/approved.json` checksums remain the gate
-   for anything packaged; the tool never writes them. Procedural shapes only: no AI-generated art, so no
-   generation cost and nothing to license.
+1. **Content-hash cache.** Output key = hash of source recipe, parameters, rasteriser/tool/dependency
+   versions, host profile and output format. An unchanged part is never baked again; a changed input
+   rebakes only its dependants. The cache is a folder of keyed files, safe to delete.
+2. **Approval gate stays.** A human must review the contact sheet before atlas generation and any device
+   work. The existing `hosts/miyoo/sprites/approved.json` checksums remain the gate for anything packaged;
+   the tool never writes them. Procedural shapes only: no AI-generated art.
 3. **Host profiles.** A profile says what a host needs: `web` and `pc` = no bake, live transforms;
-   `miyoo` = rotation atlas at N angles plus a rows-ready format (opaque rows for row copy); a future
-   host is another profile file, not new code.
+    `miyoo` = rotation atlas at N angles plus a rows-ready format (opaque rows for row copy). A profile
+    covers host settings and formats; each host still needs its own renderer and reader.
 4. **Incremental and on demand.** `bake --part head_iron` bakes only that part and its dependants;
    `bake --changed` uses the cache to find them.
 5. **Parallel.** Independent parts bake in parallel runs of the existing docker rasterizer
@@ -43,6 +50,9 @@ Each layer reads only the one above it, so any layer can be replaced or reused a
 6. **Report, not hide.** A budget breach (files, bytes) is reported, never silently raised.
 
 ## 4. Rotation choice for the Miyoo profile
+
+For each part and pose, bake N discrete rotation angles about the part's pivot and output one strip per
+part and pose. The same definition applies to every host profile that requests an atlas.
 
 | Option | Cost | Status |
 |---|---|---|
@@ -69,14 +79,30 @@ landing the unmerged battle-effects module first.
 
 ## 5. Build order
 
-1. Land the fx branch. 2. Directive 5 (attack data and tables) with the atlas step behind the interface
-above. 3. Move the interface into the shared core folder and add the cache. 4. Add the web profile.
-5. Unify other rigs later, one at a time, without changing any host.
+Follow the plan's slice order: SC-01 land fx; SC-02 skeleton and guards; SC-03 derived layers v1; SC-04
+bake cache; SC-05 rotation atlas; SC-06 part manifest and rig adapter; SC-07 track evaluator and first
+attack; SC-08 shared draw lists and web/PC canvas compositor; SC-09 health bar; SC-10 menu; SC-11 FX
+anchors and bake profile; SC-12 derived layers v2; SC-13 handheld tables and its Rust compositor/reader;
+SC-14 movement input; SC-15 second rig adapter; SC-16 retire a duplicate.
+
+The shared core owns visual data and tools plus the web/PC canvas compositor. The handheld host keeps its
+own Rust compositor and reader: SC-08 touches web/PC; SC-13 touches the handheld host.
+
+Contracts used by those slices:
+
+- Recipe API: stable recipe id and version; validated parameters in, deterministic RGBA pixels plus pivot
+  and named anchors out; no host dependencies.
+- Coordinates and transforms: pixel units; top-left origin, x right and y down; part-local pivot; positive
+  rotation clockwise; translations in pixels.
+- Interpolation and events: linear unless easing is named; pure evaluation at requested time; emit once
+  when advancing across an event timestamp, ordered by time then declaration order.
+- Packaged tables: versioned manifest plus row-major pixel payload; each asset records id, dimensions,
+  pivot, pixel format and payload offset/length; profile declares encoding and alpha handling.
 
 ## 6. Risks
 
 | Risk | Handling |
 |---|---|
 | Atlas files grow with parts and poses | packaged set limited to used entries; N tunable; report figures |
-| Cache gives a stale picture | key includes tool version; a clean rebuild check stays in the tests |
+| Cache gives a stale picture | key includes rasteriser/tool/dependency versions, host profile and output format; a clean rebuild check stays in the tests |
 | Another rig differs in shape | unify later behind the Rig layer; nothing is merged until it earns its place |
