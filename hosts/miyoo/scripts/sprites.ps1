@@ -18,10 +18,13 @@ function Invoke-Checked([scriptblock]$Command) {
     if ($LASTEXITCODE -ne 0) { throw "command failed with exit $LASTEXITCODE" }
 }
 
+# The files this script owns: those beside layout.json and the battle tree. The
+# named backdrop folders (title, story_*) come from other scripts.
 function SpriteNames([string]$Root) {
     @(Get-ChildItem $Root -Recurse -File |
         Where-Object { $_.Name -notin "approved.json", "README.md" } |
         ForEach-Object { $_.FullName.Substring($Root.Length + 1).Replace('\', '/') } |
+        Where-Object { $_ -notmatch '/' -or $_.StartsWith('battle/') } |
         Sort-Object)
 }
 
