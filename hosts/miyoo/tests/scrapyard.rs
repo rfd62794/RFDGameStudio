@@ -166,17 +166,76 @@ fn the_story_opens_and_the_opponent_says_hello_before_the_first_move() {
 
 #[test]
 fn fight_lists_moves_two_by_two_with_uses_and_source_part() {
-    let view = run("confirm");
-    for line in [
-        "Headbutt | 10/10 | Cracked Skull",
-        "Shore Up | 2/2 | Ribcage Plating",
-        "Rake | 12/12 | Scrap Arm",
-        "Piston Slam | 3/3 | Pile Driver",
-    ] {
-        assert!(view.iter().any(|l| l.get(1..) == Some(line)), "{line}: {view:?}");
+    fn cells(view: &[String]) -> Vec<&str> {
+        view.iter()
+            .filter_map(|line| line.contains(" | ").then_some(line.as_str()))
+            .collect()
     }
-    assert_eq!(view.iter().filter(|l| l.starts_with('*')).count(), 1, "{view:?}");
-    assert!(starts(&view, "Pick a move. B: back ("), "{view:?}");
+
+    // The rules queue gave every part an unlimited basic move ahead of its
+    // signature. The starter wears six parts, so the list is twelve part moves
+    // plus Ram. It opens on the page holding the best move, not necessarily the
+    // first page; Rake is that move for the opening fight.
+    let opened = run("confirm");
+    assert!(starts(&opened, "Pick a move. B: back (5-8 of 13)"), "{opened:?}");
+    assert_eq!(
+        cells(&opened),
+        [
+            " Swat |  | Scrap Arm",
+            "*Rake | 12/12 | Scrap Arm",
+            " Swat |  | Pile Driver",
+            " Piston Slam | 3/3 | Pile Driver",
+        ],
+        "{opened:?}"
+    );
+
+    // Up and down move a row (two cells) in the two-column grid; left and right
+    // move one cell. Pressing past an edge stays put, so enough ups reach the
+    // top row and one left reaches the first cell whether the best move started
+    // in the left or right column. From cell 1, two downs a page land on cells
+    // 5, 9 and 13.
+    let top = format!("confirm{},focus_left", ",focus_up".repeat(7));
+    let page = |presses: usize| run(&format!("{top}{}", ",focus_down".repeat(presses)));
+    let first = page(0);
+    assert!(starts(&first, "Pick a move. B: back (1-4 of 13)"), "{first:?}");
+    assert_eq!(
+        cells(&first),
+        [
+            "*Bonk |  | Cracked Skull",
+            " Headbutt | 10/10 | Cracked Skull",
+            " Bump |  | Ribcage Plating",
+            " Shore Up | 2/2 | Ribcage Plating",
+        ],
+        "{first:?}"
+    );
+    let second = page(2);
+    assert!(starts(&second, "Pick a move. B: back (5-8 of 13)"), "{second:?}");
+    assert_eq!(
+        cells(&second),
+        [
+            "*Swat |  | Scrap Arm",
+            " Rake | 12/12 | Scrap Arm",
+            " Swat |  | Pile Driver",
+            " Piston Slam | 3/3 | Pile Driver",
+        ],
+        "{second:?}"
+    );
+    let third = page(4);
+    assert!(starts(&third, "Pick a move. B: back (9-12 of 13)"), "{third:?}");
+    assert_eq!(
+        cells(&third),
+        [
+            "*Boot |  | Salvage Leg",
+            " Kick | 12/12 | Salvage Leg",
+            " Boot |  | Sprint Coil",
+            " Dash | 8/8 | Sprint Coil",
+        ],
+        "{third:?}"
+    );
+    // Six downs reach Ram; the seventh presses past the end and stays there.
+    let fourth = page(7);
+    assert!(starts(&fourth, "Pick a move. B: back (13-13 of 13)"), "{fourth:?}");
+    assert_eq!(cells(&fourth), ["*Ram |  | Core"], "{fourth:?}");
     assert!(has(&run("confirm,cancel"), "*Fight"));
 }
 
