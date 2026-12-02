@@ -43,8 +43,8 @@ links. **Do not touch** `hosts/`, `games/`, or the screen scripts: another run i
 ## What NOT to do
 
 - Pillow is the only new dependency, and it goes in the `dev` dependency-group (never in `dependencies`):
-  add `pillow==11.3.0` to the `dev` group in `pyproject.toml` by editing the file, then run `uv sync` once so
-  the lock file updates. (Overseer amendment, owner-approved: the original `--with pillow==11.3.0` plan is
+  add `pillow==11.3.0` to the `dev` group in `pyproject.toml` by editing the file; the first
+  plain `uv run` re-locks and syncs implicitly (`uv sync` itself is ungrantable in the sandbox). (Overseer amendment, owner-approved: the original `--with pillow==11.3.0` plan is
   impossible inside the dispatch sandbox — the validator refuses `uv run --with` as arbitrary-python and
   `uv pip install` as environment mutation, both deterministically. A pinned dev-group entry is the only
   compliant path; dev deps never ship in a build.)
@@ -54,13 +54,13 @@ links. **Do not touch** `hosts/`, `games/`, or the screen scripts: another run i
 
 ## Verification
 
-- `uv run pytest tests/test_scenekit.py -q` (after the one-time dev-dep `uv sync`): 0 failed, no skips. It covers: every box of
+- `uv run pytest tests/test_scenekit.py -q` (the first `uv run` after the pyproject edit re-locks+syncs implicitly): 0 failed, no skips. It covers: every box of
   `scenes.yaml` renders; unknown actor, part or prop is a clear error; export matches the checksums; frames to GIF
   keeps frame order.
 
 ## Rules for this run
 
-- Non-interactive: no installs or reads outside the worktree beyond the dev-group `uv sync` above; if a command is
+- Non-interactive: no installs or reads outside the worktree beyond the dev-group pillow pin above; if a command is
   refused, stop and write why in the Status row.
 - Commit on the directive branch in small steps. Never commit to main, push, merge or deploy.
 - Create no scratch files outside `.devin-scratch/`.
@@ -77,16 +77,16 @@ Head sha, test tail, one sample command's output, and anything you could not rep
 
 ## Sandbox needs
 
-- Exec(uv sync)
 - Exec(uv run pytest)
 - Exec(uv run python -m scenekit)
 - Exec(git status)
 - Exec(git diff)
 - Exec(git log)
 
-Note for the agent (overseer amendment): do NOT use `uv run --with` or `uv pip install` — the sandbox
-validator refuses both. Edit `pyproject.toml` to add `pillow==11.3.0` to the `dev` dependency-group, run
-`uv sync` once, then `uv run pytest` / `uv run python -m scenekit` work directly.
+Note for the agent (overseer amendment): do NOT use `uv run --with`, `uv pip install` or `uv sync` — the
+sandbox validator refuses all three (`uv sync` is ungrantable outright). Instead: edit `pyproject.toml` to
+add `pillow==11.3.0` to the `dev` dependency-group, then simply run `uv run pytest` — plain `uv run`
+re-locks and syncs the environment implicitly when pyproject/lock is stale, no separate sync step needed.
 - Exec(git add)
 - Exec(git commit)
 
