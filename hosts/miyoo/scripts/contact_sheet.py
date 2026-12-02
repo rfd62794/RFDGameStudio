@@ -7,8 +7,10 @@ layout positions), so a sheet shows the pixels the screen will show.
         [--sprites DIR] [--before DIR]
 
 Writes to OUT: parts.png (every part in every pose), bodies.png (each brand's
-whole body and a sample of mixed chimeras), checksums.json (what an approval
-would record) and, with --before, before-after.png.
+whole body and a sample of mixed chimeras), the battle view sheets
+battle-s55.png, battle-s75.png, battle-scene.png and, for reference only,
+battle-s100.png, checksums.json (what an approval would record, with the
+`sheets` digest of each battle group) and, with --before, before-after.png.
 """
 
 import argparse
@@ -16,7 +18,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 BACKGROUND = (16, 20, 24, 255)
 CELL = (22, 29, 38, 255)
@@ -183,6 +185,136 @@ def checksums(folder: Path):
     return {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in files}
 
 
+# The wide battle view: sizes, stances the game uses, and the scene.
+BATTLE_STARTER = ("head_basic", "chest_basic", "arm_basic", "arm_pile", "leg_basic", "leg_sprint")
+BATTLE_OTHER = ("head_iron", "chest_light", "arm_basic", "arm_pile", "leg_basic", "leg_sprint")
+SCREEN = (640, 480)
+
+
+class BattleSize:
+    def __init__(self, folder: Path):
+        self.folder = folder
+        self.layout = json.loads((folder / "layout.json").read_text(encoding="utf-8"))
+        self.size = (self.layout["canvas"]["width"], self.layout["canvas"]["height"])
+        self.origin = tuple(self.layout["origin"])
+        self.parts = self.layout["parts"]
+
+    def layer(self, canvas, entry):
+        picture = Image.open(self.folder / entry["file"]).convert("RGBA")
+        canvas.alpha_composite(picture, (entry["x"], entry["y"]))
+
+    def figure(self, ids, stance, background=CELL):
+        """The parts `ids` in `stance` on the size's canvas, shadow first."""
+        canvas = Image.new("RGBA", self.size, background)
+        self.layer(canvas, self.layout["shadow"][stance])
+        for slot in self.layout["draw_order"][stance]:
+            for part in ids:
+                if self.parts[part]["slot"] == slot:
+                    self.layer(canvas, self.parts[part]["views"]["front"][stance])
+        return canvas
+
+    def place(self, screen, ids, stance, at, mirrored=False):
+        """Puts a figure on a screen picture with its floor point at `at`."""
+        canvas = self.figure(ids, stance, background=(0, 0, 0, 0))
+        origin_x = self.origin[0]
+        if mirrored:
+            canvas = ImageOps.mirror(canvas)
+            origin_x = self.size[0] - 1 - origin_x
+        screen.paste(canvas, (at[0] - origin_x, at[1] - self.origin[1]), canvas)
+
+
+def battle_cells(size, stances):
+    cells = []
+    for stance in stances:
+        cells.append((f"{stance}: starter body", size.figure(BATTLE_STARTER, stance)))
+        cells.append((f"{stance}: iron/light body", size.figure(BATTLE_OTHER, stance)))
+        for part in sorted(size.parts):
+            cells.append((f"{stance}: {part}", size.figure([part], stance)))
+    return cells
+
+
+def group_digest(sprites: Path, group: str, used: dict) -> str:
+    """The SHA-256 of the sorted `<path> <file SHA-256>` lines of a group's files."""
+    battle = sprites / "battle"
+    paths = {"battle/used.json", f"battle/{group}/layout.json"}
+    layout = json.loads((battle / group / "layout.json").read_text(encoding="utf-8"))
+    if group == "scene":
+        paths |= {f"battle/scene/{layer['file']}" for layer in layout["layers"].values()}
+    else:
+        for stance in used[group]:
+            paths.add(f"battle/{group}/{layout['shadow'][stance]['file']}")
+            for part in layout["parts"].values():
+                paths.add(f"battle/{group}/{part['views']['front'][stance]['file']}")
+    lines = "".join(
+        f"{path} {hashlib.sha256((sprites / path).read_bytes()).hexdigest()}\n" for path in sorted(paths)
+    )
+    return hashlib.sha256(lines.encode("utf-8")).hexdigest()
+
+
+def stamp(sheet, text):
+    """Writes a group digest under the sheet's title."""
+    ImageDraw.Draw(sheet).text((GAP, 28), text, INK, font(12))
+    return sheet
+
+
+def scene_sheet(battle: Path, sizes: dict, digest: str):
+    layers = json.loads((battle / "scene" / "layout.json").read_text(encoding="utf-8"))["layers"]
+
+    def load(name):
+        return Image.open(battle / "scene" / layers[name]["file"]).convert("RGBA")
+
+    def burst(screen, name, centre):
+        ox, oy = layers[name]["origin"]
+        screen.alpha_composite(load(name), (centre[0] - ox, centre[1] - oy))
+
+    foreground = layers["foreground-a"]
+    wide = load("backdrop-wide")
+    sizes["s55"].place(wide, BATTLE_STARTER, "jab", (300, 362))
+    sizes["s55"].place(wide, BATTLE_OTHER, "hit", (480, 362), mirrored=True)
+    wide.alpha_composite(load("foreground-a"), (foreground["x"], foreground["y"]))
+    burst(wide, "burst-hit", (420, 290))
+
+    pit = load("backdrop-pit")
+    sizes["s75"].place(pit, BATTLE_STARTER, "cross", (240, 398))
+    sizes["s75"].place(pit, BATTLE_OTHER, "struck", (400, 398), mirrored=True)
+    burst(pit, "burst-glance", (330, 290))
+
+    card = load("backdrop-pit")
+    sizes["s75"].place(card, BATTLE_STARTER, "guard", (98, 356))
+    sizes["s75"].place(card, BATTLE_OTHER, "guard", (542, 356), mirrored=True)
+
+    cells = []
+    for label, picture in [(name, load(name)) for name in layers] + [
+        ("wide shot (s55)", wide), ("pit shot (s75)", pit), ("comparison card (s75)", card),
+    ]:
+        cell = Image.new("RGBA", SCREEN, CELL)
+        cell.alpha_composite(picture, (0, 0) if picture.size == SCREEN else (20, 20))
+        cells.append((label, cell))
+    sheet = grid(cells, 3, "Battle scene: backgrounds, foreground figure, bursts and the three shots")
+    return stamp(sheet, f"scene digest {digest}")
+
+
+def battle_sheets(sprites: Path, out: Path):
+    """Writes the four battle sheets; returns the digest of each group that needs approval."""
+    battle = sprites / "battle"
+    if not (battle / "used.json").exists():
+        return {}
+    used = json.loads((battle / "used.json").read_text(encoding="utf-8"))
+    sizes = {name: BattleSize(battle / name) for name in ("s55", "s75", "s100")}
+    digests = {group: group_digest(sprites, group, used) for group in ("s55", "s75", "scene")}
+    for name in ("s55", "s75"):
+        title = f"{name}: every part in every used stance, at screen size"
+        sheet = grid(battle_cells(sizes[name], used[name]), 7, title)
+        stamp(sheet, f"{name} digest {digests[name]}").convert("RGB").save(out / f"battle-{name}.png")
+    every = list(sizes["s100"].layout["draw_order"])
+    reference = grid(
+        battle_cells(sizes["s100"], every), 5, "s100: every stance, reference only (not approved, not packaged)"
+    )
+    reference.convert("RGB").save(out / "battle-s100.png")
+    scene_sheet(battle, sizes, digests["scene"]).convert("RGB").save(out / "battle-scene.png")
+    return digests
+
+
 def main():
     here = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
@@ -196,8 +328,10 @@ def main():
     bodies_sheet(sprites).convert("RGB").save(args.out / "bodies.png")
     if args.before:
         before_after(Sprites(args.before), sprites).convert("RGB").save(args.out / "before-after.png")
+    sheets = battle_sheets(args.sprites, args.out)
     (args.out / "checksums.json").write_text(
-        json.dumps({"sprites": checksums(args.sprites)}, indent=1) + "\n", encoding="utf-8"
+        json.dumps({"sprites": checksums(args.sprites), "sheets": sheets}, indent=1) + "\n",
+        encoding="utf-8",
     )
     print("sheets written to", args.out)
 
