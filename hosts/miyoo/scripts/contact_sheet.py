@@ -180,9 +180,17 @@ def before_after(before, after):
     return sheet
 
 
+def file_digest(path: Path) -> str:
+    """SHA-256 of a file; a .json file has CRLF read as LF so every checkout agrees."""
+    data = path.read_bytes()
+    if path.suffix == ".json":
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
+
+
 def checksums(folder: Path):
     files = sorted(folder.glob("*.png")) + [folder / "layout.json"]
-    return {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in files}
+    return {path.name: file_digest(path) for path in files}
 
 
 # The wide battle view: sizes, stances the game uses, and the scene.
@@ -246,7 +254,7 @@ def group_digest(sprites: Path, group: str, used: dict) -> str:
             for part in layout["parts"].values():
                 paths.add(f"battle/{group}/{part['views']['front'][stance]['file']}")
     lines = "".join(
-        f"{path} {hashlib.sha256((sprites / path).read_bytes()).hexdigest()}\n" for path in sorted(paths)
+        f"{path} {file_digest(sprites / path)}\n" for path in sorted(paths)
     )
     return hashlib.sha256(lines.encode("utf-8")).hexdigest()
 
