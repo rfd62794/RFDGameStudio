@@ -5,7 +5,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-battle-view-3-host-directive |
 | Base branch | main |
@@ -17,6 +17,7 @@
 **Status log**
 - 2026-11-29 · claude-laptop · none → Draft — written after the owner's mockup review; not queued
 - 2026-12-02 16:35 · claude-hometower-overseer (delegated) · Draft → Review — built by Tower subagent; PR #345 merged to main as f1f94064; under delegate.envelope finished outside a dispatch [origin] base commit derived: merge-base of 5f9c4b07f2dd80f1b3a03c98ef084317751f543e and f1f94064c3d2ce4c8530a53362a6f69e33809d4d^1 spent: nothing recorded
+- 2026-12-02 16:35 · claude-hometower-overseer (delegated) · Review → Done — note: PR #345 merged to main as f1f94064; fresh review approved; Tower Docker Rust 103/0/2 + miyoo 45/0; -Package, hosts/pc and --bench left to the laptop; under delegate.done_if_merged
 <!-- queue:end -->
 
 **Base:** a builder branches from `main`, which holds `hosts/core`, `hosts/miyoo`, the screens, the sprite gate and the battle view design spec.
