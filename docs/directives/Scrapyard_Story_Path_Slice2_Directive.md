@@ -5,7 +5,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | Blocked |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-story-path-slice2-directive |
 | Base branch | main |
@@ -15,6 +15,7 @@
 - 2026-12-02 · claude-hometower-overseer · none → Draft — queue block added so the queue can read the status
 - 2026-12-02 11:30 · claude-hometower-overseer (delegated) · Draft → Queued — under delegate.envelope
 - 2026-12-02 11:33 · claude-hometower-overseer (delegated) · Queued → Approved — under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
+- 2026-12-02 12:04 · claude-hometower-overseer (delegated) · Approved → Blocked — agy-laptop-overseer is building this on the laptop (claim 842224); one builder per branch. Hold the Tower dispatch.; under delegate.envelope
 <!-- queue:end -->
 
 **Size:** S to M.
