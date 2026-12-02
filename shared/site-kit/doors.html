@@ -1,4 +1,4 @@
-<!-- RFD site kit, doors snippet v1.0.3. Contract: docs/four-doors.md in the hub repo.
+<!-- RFD site kit, doors snippet v1.0.4. Contract: docs/four-doors.md in the hub repo.
      Set data-door on <html> (consulting | blog | arcade | play); move the aria-current marker and
      the you-are-here span to match. Link tokens.css, doors.css (and fonts.css if the door serves the
      font files) in <head>. Theme: dark when the OS has no preference; the OS preference is followed;
@@ -6,7 +6,7 @@
      (lower-case door name) for analytics and tests; it is not read by the CSS.
      data-door on <html> sets the accent. In browsers with light-dark() any nesting of data-door and
      data-theme works; older engines get the documented fallback (tokens.css, @supports not), which
-     covers the common nestings and otherwise degrades to a valid accent. -->
+     covers the common nestings and otherwise degrades to a valid accent (possibly the light one on a dark surface; see tokens.css). -->
 <html lang="en" data-door="consulting" class="rfd-base-root">
 <head>
   <meta charset="utf-8">

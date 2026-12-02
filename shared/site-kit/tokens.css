@@ -1,4 +1,4 @@
-/* RFD site kit, tokens v1.0.3. One token set for the four doors.
+/* RFD site kit, tokens v1.0.4. One token set for the four doors.
    Theme: dark is the default when the OS has no preference. The OS preference
    (prefers-color-scheme) is followed, so visitors without JS follow the OS too.
    [data-theme="dark|light"] on <html>, or on any element, overrides it for that subtree.
@@ -111,8 +111,13 @@
    LITERAL hex per nearest theme scope: the old selector matrix, kept inside @supports-not only.
    Supported nestings: door and theme on one element, door outside theme, theme outside door, and
    OS-only (dark default, prefers-color-scheme: light). Deeper mixes (a theme under another theme with
-   a door inside, or several nested doors) get a valid colour from the nearest matching rule, which
-   can be the other theme's accent: documented degrade, never an invalid value. */
+   a door inside, or several nested doors) always get a VALID colour, but at equal specificity the
+   LATER rule in source wins, and the light-theme rules come later, so the accent can be a light-theme
+   one on a dark surface. Worst cases: light > dark > blog (no outer door) gives #0369a1 on #0b1220,
+   3.16:1; a light consulting door > dark > door gives #1e3a8a on dark, 1.81:1, and the focus ring is
+   nearly invisible. Documented degrade; do not nest like that for engines older than the Baseline.
+   SOURCE ORDER: this block MUST stay after the light-dark() rule above (":root, [data-door]"), because
+   its rules tie that rule's specificity and win only by coming later. tests/test_site_kit.py checks it. */
 @supports not (color: light-dark(#000, #fff)) {
   :root,
   [data-theme="dark"] { --rfd-accent: #93b4ff; --rfd-link: #93b4ff; --rfd-focus: #93b4ff; }

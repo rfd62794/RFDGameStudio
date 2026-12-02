@@ -480,6 +480,11 @@ def fallback_scopes():
         yield (f"os-only {door}/{th}", [{"data-door": door}], light, th, door, True)
         yield (f"os-only door-inside {door}/{th}", [{}, {"data-door": door}], light, th, door, True)
         yield (f"os-only theme-inside {door}/{th}", [{"data-door": door}, {"data-theme": th}], light, th, door, True)
+    yield ("top-level no data-door os-dark", [{}], False, "dark", "consulting", True)
+    yield ("top-level no data-door os-light", [{}], True, "light", "consulting", True)
+    # documented degrades (valid colour only; later rule wins, so the light accent can land on dark)
+    yield ("degrade light>dark>blog", [{"data-theme": "light"}, {"data-theme": "dark"}, {"data-door": "blog"}], False, "dark", "blog", False)
+    yield ("degrade light-door>dark>door", [{"data-door": "consulting", "data-theme": "light"}, {"data-theme": "dark"}, {"data-door": "consulting"}], False, "dark", "consulting", False)
     yield ("degrade two nested doors", [{"data-door": "blog"}, {"data-door": "arcade"}, {"data-theme": "light"}], False, "light", "arcade", False)
 
 
@@ -517,3 +522,21 @@ def test_model_fails_loudly_on_unmodelled_selectors():
         compound_parts(":is(a)")
     with pytest.raises(AssertionError):
         parse_rules("@media (min-width: 1px) { a { color: red; } }")
+
+
+def test_fallback_block_stays_after_the_light_dark_rule():
+    """The @supports-not rules tie the light-dark() rule's specificity and win only by source order."""
+    raw = strip_comments(read("tokens.css"))
+    ld = raw.index("light-dark(var(--rfd-accent-light), var(--rfd-accent-dark))")
+    fb = raw.index("@supports not (color: light-dark(#000, #fff))")
+    assert ld < fb
+    assert "MUST stay after" in read("tokens.css")
+
+
+def test_degrade_wording_matches_the_cascade():
+    """Equal specificity: the later (light) rule wins, as the docs now say."""
+    v = computed([{"data-theme": "light"}, {"data-theme": "dark"}, {"data-door": "blog"}], False, light_dark=False)
+    assert v["--rfd-accent"].lower() == DOOR_ACCENTS["blog"]["light"].lower()
+    assert round(ratio(v["--rfd-accent"], v["--rfd-bg"]), 2) == 3.16
+    v = computed([{"data-door": "consulting", "data-theme": "light"}, {"data-theme": "dark"}, {"data-door": "consulting"}], False, light_dark=False)
+    assert round(ratio(v["--rfd-accent"], v["--rfd-bg"]), 2) == 1.81
