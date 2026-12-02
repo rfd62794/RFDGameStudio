@@ -89,10 +89,39 @@ if ($Package) {
     Copy-Item "$HostDir/screens/$Game.lua" "$App/content/screens/"
     New-Item -ItemType Directory -Force "$App/content/sprites" | Out-Null
     Copy-Item "$HostDir/sprites/*.png", "$HostDir/sprites/layout.json" "$App/content/sprites/"
-    # The named pictures a view's backdrop names, each in its own folder.
-    foreach ($folder in Get-ChildItem "$HostDir/sprites" -Directory) {
+    # The named pictures a view's backdrop names, each in its own folder. The
+    # battle tree is selective: only the scene and the stances used.json names.
+    foreach ($folder in Get-ChildItem "$HostDir/sprites" -Directory | Where-Object { $_.Name -ne "battle" }) {
         New-Item -ItemType Directory -Force "$App/content/sprites/$($folder.Name)" | Out-Null
         Copy-Item "$($folder.FullName)/*.png" "$App/content/sprites/$($folder.Name)/"
+    }
+    $Battle = Join-Path "$HostDir/sprites" "battle"
+    if (Test-Path $Battle) {
+        $BattleOut = Join-Path "$App/content/sprites" "battle"
+        New-Item -ItemType Directory -Force $BattleOut | Out-Null
+        Copy-Item (Join-Path $Battle "used.json") $BattleOut
+        Copy-Item -Recurse (Join-Path $Battle "scene") (Join-Path $BattleOut "scene")
+        $used = Get-Content -Raw (Join-Path $Battle "used.json") | ConvertFrom-Json
+        foreach ($size in "s55", "s75", "s100") {
+            $stances = @($used.$size)
+            if ($stances.Count -eq 0) { continue }
+            $sizeDir = Join-Path $Battle $size
+            $sizeOut = Join-Path $BattleOut $size
+            New-Item -ItemType Directory -Force $sizeOut | Out-Null
+            Copy-Item (Join-Path $sizeDir "layout.json") $sizeOut
+            $sizeLayout = Get-Content -Raw (Join-Path $sizeDir "layout.json") | ConvertFrom-Json
+            $files = @()
+            foreach ($stance in $stances) {
+                $files += $sizeLayout.shadow.$stance.file
+                foreach ($part in $sizeLayout.parts.PSObject.Properties) {
+                    $layer = $part.Value.views.front.$stance
+                    if ($null -ne $layer) { $files += $layer.file }
+                }
+            }
+            foreach ($file in @($files | Sort-Object -Unique)) {
+                Copy-Item (Join-Path $sizeDir $file) $sizeOut
+            }
+        }
     }
     Write-Host "Packaged: $App"
 }

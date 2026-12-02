@@ -1,6 +1,24 @@
 # Directive: Scrapyard story path as data, and Quit Game (short story, slice 2 remainder)
 
-**Assignee:** devin. **Size:** S to M. **Status:** Draft.
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Blocked |
+| Assigned to | devin |
+| Branch | directive/rfdgamestudio-scrapyard-story-path-slice2-directive |
+| Base branch | main |
+| Base commit | 084c692a8128892019e6440511e5d45d29b0204b |
+
+**Status log**
+- 2026-12-02 · claude-hometower-overseer · none → Draft — queue block added so the queue can read the status
+- 2026-12-02 11:30 · claude-hometower-overseer (delegated) · Draft → Queued — under delegate.envelope
+- 2026-12-02 11:33 · claude-hometower-overseer (delegated) · Queued → Approved — under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
+- 2026-12-02 12:04 · claude-hometower-overseer (delegated) · Approved → Blocked — agy-laptop-overseer is building this on the laptop (claim 842224); one builder per branch. Hold the Tower dispatch.; under delegate.envelope
+<!-- queue:end -->
+
+**Size:** S to M.
 
 **Read first:** `docs/design/Scrapyard_Short_Story_MVP_Design.md` (sections 7 and 9),
 `docs/directives/Scrapyard_Save_And_Continue_Directive.md`, `docs/directives/Scrapyard_Title_Start_Menu_Directive.md`,
@@ -35,7 +53,7 @@ their code is on main. The overseer reconciles those rows, not this run.
 
 ## Scope
 
-1. Path as data: a generator `scripts/scrapyard_story_path.py` reads `docs/design/scrapyard_mvp/scenes.yaml` (reuse
+1. Path as data: a new generator, new file `scripts/scrapyard_story_path.py`, reads `docs/design/scrapyard_mvp/scenes.yaml` (reuse
    `pages()` from `hosts/miyoo/scripts/story_art.py`; do not duplicate its counting) and writes
    `games/chimera_scrapyard/story_path.lua`, marked GENERATED like `talks.lua`. It holds the ordered steps (scene with
    first and last picture, or fight with its foe id) and `pages`. The screen loads it instead of `SCENE_PICTURES`, the
