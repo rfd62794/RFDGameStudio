@@ -41,8 +41,16 @@ def block_after(css, header):
         k += 1
 
 
-def parse_rules(css, in_light_media=False):
-    """Flat rules [(selector, decls, order, in_light_media)] for tokens.css (one nesting level: @media)."""
+KNOWN_AT_RULES = {
+    "@media (prefers-color-scheme: light)": "light_media",
+    "@media (prefers-reduced-motion: reduce)": "reduced_motion",
+    "@supports not (color: light-dark(#000, #fff))": "fallback",
+}
+
+
+def parse_rules(css, flags=frozenset()):
+    """Flat rules [(selector, decls, order, flags)] in source order. Unknown at-rules raise (the
+    model must fail loudly, never skip silently)."""
     out, i = [], 0
     while i < len(css):
         j = css.find("{", i)
@@ -57,56 +65,88 @@ def parse_rules(css, in_light_media=False):
                 break
             k += 1
         body = css[j + 1:k]
-        if head.startswith("@media"):
-            out += parse_rules(body, in_light_media=("prefers-color-scheme: light" in head))
-        elif not head.startswith("@"):
-            out.append((head, decls(body), None, in_light_media))
+        if head.startswith("@"):
+            assert head in KNOWN_AT_RULES, f"cascade model cannot handle {head}"
+            out += parse_rules(body, flags | {KNOWN_AT_RULES[head]})
+        else:
+            out.append((head, decls(body), None, flags))
         i = k + 1
-    return [(s, d, n, m) for n, (s, d, _, m) in enumerate(out)]
+    return [(s_, d, n, f) for n, (s_, d, _, f) in enumerate(out)]
 
 
 TOK = strip_comments(read("tokens.css"))
 RULES = parse_rules(TOK)
 
+# MODEL LIMITS: selectors are descendant chains of compounds; a compound is built from :root,
+# :where(compound), :not([attr]), :not([attr="v"]), [attr], [attr="v"]. Child/sibling combinators and
+# anything else raise. reduced-motion rules only touch motion tokens and are never applied here.
+COMPOUND = re.compile(
+    r':root|:where\((?:[^()]|\([^()]*\))*\)|:not\(\[[\w-]+(?:="[\w-]+")?\]\)|\[[\w-]+="[\w-]+"\]|\[[\w-]+\]')
 
-def sel_matches(sel, attrs, is_root):
-    """Compound selectors only: :root, [a], [a="v"], :not([a="v"])."""
-    parts = re.findall(r':root|:not\(\[[\w-]+="[\w-]+"\]\)|\[[\w-]+="[\w-]+"\]|\[[\w-]+\]', sel)
-    assert "".join(parts) == sel.strip(), f"selector not modelled: {sel}"
-    for p in parts:
+
+def compound_parts(compound):
+    parts = COMPOUND.findall(compound)
+    assert "".join(parts) == compound, f"selector not modelled: {compound}"
+    return parts
+
+
+def compound_matches(compound, attrs, is_root):
+    for p in compound_parts(compound):
         if p == ":root":
             if not is_root:
                 return False
-            continue
-        neg = p.startswith(":not(")
-        m = re.search(r'\[([\w-]+)="([\w-]+)"\]', p)
-        if not m:  # bare [attr]
-            if (re.search(r"\[([\w-]+)\]", p).group(1) in attrs) == neg:
+        elif p.startswith(":where("):
+            if not compound_matches(p[len(":where("):-1], attrs, is_root):
                 return False
-            continue
-        a, v = m.groups()
-        if (attrs.get(a) == v) == neg:
-            return False
+        else:
+            neg = p.startswith(":not(")
+            m = re.search(r'\[([\w-]+)="([\w-]+)"\]', p)
+            if m:
+                hit = attrs.get(m.group(1)) == m.group(2)
+            else:
+                hit = re.search(r"\[([\w-]+)\]", p).group(1) in attrs
+            if hit == neg:
+                return False
     return True
 
 
+def sel_matches(sel, chain, idx):
+    assert not re.search(r"[>+~]", sel), f"combinator not modelled: {sel}"
+    compounds = sel.split()
+    if not compound_matches(compounds[-1], chain[idx], idx == 0):
+        return False
+    rest = compounds[:-1]
+    if not rest:
+        return True
+    return any(sel_matches(" ".join(rest), chain, j) for j in range(idx))
+
+
 def specificity(sel):
-    return len(re.findall(r':root|\[[\w-]+(?:="[\w-]+")?\]', sel))
+    def one(compound):
+        n = 0
+        for p in compound_parts(compound):
+            if p.startswith(":where("):
+                continue
+            n += 1
+        return n
+    return sum(one(c) for c in sel.split())
 
 
-def computed(chain, os_light=False):
-    """chain = list of attribute dicts, outermost is <html>. Returns resolved custom properties of the
-    innermost element. Inheritance carries RESOLVED values, like real custom properties."""
+def computed(chain, os_light=False, light_dark=True):
+    """chain = attribute dicts, outermost is <html>. Returns resolved custom properties and color-scheme
+    of the innermost element. Inheritance carries RESOLVED values, like real custom properties.
+    light_dark=False models an engine without light-dark(): fallback rules apply."""
     inherited = {}
-    for depth, attrs in enumerate(chain):
-        raw = {}
-        matched = []
-        for sel, d, order, light_media in RULES:
-            if light_media and not os_light:
+    for depth in range(len(chain)):
+        raw, matched = {}, []
+        for sel, d, order, flags in RULES:
+            if "reduced_motion" in flags or ("light_media" in flags and not os_light):
+                continue
+            if "fallback" in flags and light_dark:
                 continue
             for one in sel.split(","):
-                if sel_matches(one, attrs, depth == 0):
-                    matched.append((specificity(one), order, d))
+                if sel_matches(one.strip(), chain, depth):
+                    matched.append((specificity(one.strip()), order, d))
         for _, _, d in sorted(matched, key=lambda x: (x[0], x[1])):
             raw.update(d)
 
@@ -341,7 +381,7 @@ r.click(); out.afterClick = { pressed: r.btn.attrs['aria-pressed'], theme: r.att
 r = run({ attrs: { 'data-theme': 'light' } }); r.os(false);
 out.authorKept = { theme: r.attrs['data-theme'] };
 r = run({ storageBroken: true }); r.click(); r.os(false);
-out.scriptSetRemoved = { theme: r.attrs['data-theme'] || null };
+out.brokenStorageKeeps = { theme: r.attrs['data-theme'] || null, pressed: r.btn.attrs['aria-pressed'] };
 r = run({}); r.os(true);
 out.osFollowed = { pressed: r.btn.attrs['aria-pressed'], theme: r.attrs['data-theme'] || null };
 r = run({ stored: { 'rfd-theme': 'dark' }, osLight: true }); r.os(true);
@@ -361,7 +401,8 @@ def test_toggle_script_behaviour():
     assert o["start"] == {"hidden": False, "pressed": "true", "theme": None}  # OS dark, nothing set
     assert o["afterClick"] == {"pressed": "false", "theme": "light", "stored": "light"}
     assert o["authorKept"]["theme"] == "light"  # an author-set data-theme is never removed
-    assert o["scriptSetRemoved"]["theme"] is None  # only a script-set one follows the OS again
+    # an explicit click is kept for the session even when localStorage write fails; no silent flip
+    assert o["brokenStorageKeeps"] == {"theme": "light", "pressed": "false"}
     assert o["osFollowed"] == {"pressed": "false", "theme": None}
     assert o["storedWins"] == {"theme": "dark", "pressed": "true"}
     assert o["noRename"]
@@ -370,7 +411,9 @@ def test_toggle_script_behaviour():
 def test_focus_styles_present_and_never_removed():
     css = strip_comments(read("doors.css"))
     assert not re.search(r"outline\s*:\s*(none|0)\b", css)
-    rules = re.findall(r"([^{}]+)\{[^{}]*outline:\s*3px[^{}]*\}", css)
+    assert not re.search(r"outline\s*:\s*\d+px\s+solid", css), "outline shorthand drops the ring when the colour is invalid"
+    rules = re.findall(
+        r"([^{}]+)\{[^{}]*outline-style:\s*solid;\s*outline-width:\s*3px;\s*outline-color:\s*var\(--rfd-focus\)[^{}]*\}", css)
     focus_sel = " ".join(r for r in rules if ":focus-visible" in r)
     for el in ("a", "button", "input"):
         assert re.search(rf"(^|[\s,]){el}:focus-visible", focus_sel), f"no :focus-visible rule for {el}"
@@ -415,3 +458,62 @@ def test_fonts_folder_has_no_big_binaries_and_states_the_licence():
         f.stat().st_size <= 100 * 1024 for f in files)
     text = (KIT / "fonts" / "README.md").read_text(encoding="utf-8")
     assert "SIL Open Font License" in text
+
+
+# --- engines without light-dark(): the @supports-not fallback must give valid colours everywhere ---
+
+HEX = re.compile(r"#[0-9a-fA-F]{6}")
+
+
+def fallback_scopes():
+    """(label, chain, os_light, expected_theme, door, contrast_checked)"""
+    for door, theme in product(DOORS, THEME_NAMES):
+        yield (f"same-element {door}/{theme}", [{"data-door": door, "data-theme": theme}], False, theme, door, True)
+        yield (f"door-outer theme-inner {door}/{theme}", [{"data-door": door}, {"data-theme": theme}], False, theme, door, True)
+        yield (f"theme-outer door-inner {door}/{theme}", [{"data-theme": theme}, {"data-door": door}], False, theme, door, True)
+        yield (f"theme-only-top {door}/{theme}", [{"data-theme": theme}], False, theme, "consulting", True)
+        other = "light" if theme == "dark" else "dark"
+        yield (f"degrade theme-under-theme {door}/{theme}",
+               [{"data-door": door, "data-theme": other}, {"data-theme": theme}, {"data-door": door}], False, theme, door, False)
+    for door, light in product(DOORS, [False, True]):
+        th = "light" if light else "dark"
+        yield (f"os-only {door}/{th}", [{"data-door": door}], light, th, door, True)
+        yield (f"os-only door-inside {door}/{th}", [{}, {"data-door": door}], light, th, door, True)
+        yield (f"os-only theme-inside {door}/{th}", [{"data-door": door}, {"data-theme": th}], light, th, door, True)
+    yield ("degrade two nested doors", [{"data-door": "blog"}, {"data-door": "arcade"}, {"data-theme": "light"}], False, "light", "arcade", False)
+
+
+FB = list(fallback_scopes())
+
+
+@pytest.mark.parametrize("label,chain,os_light,theme,door,checked", FB, ids=[f[0] for f in FB])
+def test_without_light_dark_every_accent_is_a_valid_colour(label, chain, os_light, theme, door, checked):
+    v = computed(chain, os_light, light_dark=False)
+    for role in ("--rfd-accent", "--rfd-link", "--rfd-focus"):
+        assert HEX.fullmatch(v[role]), (label, role, v[role])  # no light-dark(), no unresolved var()
+    assert "light-dark" not in " ".join(v.values())
+    if not checked:
+        return
+    accent = v["--rfd-accent"]
+    assert accent.lower() == DOOR_ACCENTS[door][theme].lower(), label
+    assert v["--rfd-link"] == v["--rfd-focus"] == accent
+    for surf in SURFACES:
+        assert ratio(accent, v[surf]) >= 4.5, (label, surf)  # link and focus text/ring colour
+    assert ratio(v["--rfd-accent-ink"], accent) >= 4.5, label  # button label on its fill
+
+
+def test_without_light_dark_buttons_and_focus_use_valid_properties():
+    css = strip_comments(read("doors.css"))
+    assert re.search(r"\.rfd-btn--primary[^{}]*\{[^{}]*background:\s*var\(--rfd-accent\);\s*color:\s*var\(--rfd-accent-ink\)", css)
+    # the button background is a valid literal in every modelled scope (checked above); the focus
+    # outline is longhands so an invalid colour could not remove it (checked in the focus test).
+    assert "outline: 3px" not in css
+
+
+def test_model_fails_loudly_on_unmodelled_selectors():
+    with pytest.raises(AssertionError):
+        sel_matches("a > b", [{}], 0)
+    with pytest.raises(AssertionError):
+        compound_parts(":is(a)")
+    with pytest.raises(AssertionError):
+        parse_rules("@media (min-width: 1px) { a { color: red; } }")

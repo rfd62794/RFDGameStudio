@@ -8,7 +8,7 @@ HTML that Hugo, WordPress and a Node server all consume, so it sits in a separat
 `shared/` folder, still inside this repo (no new repository, per the owner rule). If a later ADR wants it
 under `kit/`, moving the folder is one rename plus the paths below.
 
-Version: `1.0.2` (header comment of each file). This is a public repo (MIT). Names of private repos below (hub, ElderIchor) are context for the reader only; nothing from them is copied here except values the owner already publishes on the live sites.
+Version: `1.0.3` (header comment of each file). This is a public repo (MIT). Names of private repos below (hub, ElderIchor) are context for the reader only; nothing from them is copied here except values the owner already publishes on the live sites.
 
 ## Files
 
@@ -17,14 +17,15 @@ Version: `1.0.2` (header comment of each file). This is a public repo (MIT). Nam
 | `tokens.css` | Colour roles for dark (default) and light, 4 door accents, spacing, type, radii, elevations, motion |
 | `fonts.css` | OPTIONAL. `@font-face` for Inter, Sora, JetBrains Mono. Binaries are referenced, not committed (`fonts/README.md`). The `--rfd-font-*` stacks live in `tokens.css`, so a door that serves no font files skips this file |
 | `doors.css` / `doors.html` | Base, header, the four-doors switcher, footer strip, buttons, cards; page skeleton snippet |
-| `theme-toggle.js` | Optional. Reveals the toggle button ("Dark mode", `aria-pressed` true while dark is active) and stores the choice; follows OS changes until a choice is stored; never removes a `data-theme` the page author set. Without it the theme follows the OS |
+| `theme-toggle.js` | Optional. Reveals the toggle button ("Dark mode", `aria-pressed` true while dark is active) and stores the choice; sets `data-theme` only for an explicit choice (kept for the session even if storage fails) and never removes one, so OS changes are followed until a choice is made. Without it the theme follows the OS |
 | `mark.svg` | Optional brand mark: four arched doors drawn from shapes, `currentColor` |
 | `preview.html` | Open in a browser: every door accent in both themes, scales, header, footer |
 
 ## Rules
 
 - Theme: dark is the default when the OS has no preference. The OS preference (`prefers-color-scheme`) is followed, so visitors without JS follow the OS. `data-theme="dark|light"` on `<html>` (or any element) wins for that subtree. **The hub changes here:** its no-preference default is light today and becomes dark.
-- Door: `data-door="consulting|blog|arcade|play"` goes on `<html>`. Any nesting works: door outside or inside a `data-theme` scope, or both on one element. Each door element stores both literal accents and declares `--rfd-accent` as `light-dark(light, dark)`, which the browser evaluates from the `color-scheme` of the element where the colour is used (every theme scope sets it). `light-dark()` is Baseline 2024 (Chrome 123, Safari 17.5, Firefox 120). `tests/test_site_kit.py` models the cascade for every nesting (24+ chains, including door-inside-theme and door-inside-another-door) and checks the resolved accent and its contrast.
+- Door: `data-door="consulting|blog|arcade|play"` goes on `<html>`. In browsers with `light-dark()` (Baseline 2024: Chrome 123, Safari 17.5, Firefox 120) any nesting works: door outside or inside a `data-theme` scope, or both on one element. Each door element stores both literal accents and declares `--rfd-accent` as `light-dark(light, dark)`, evaluated from the `color-scheme` of the element where the colour is used.
+- Older engines (no `light-dark()`) get the documented fallback inside `@supports not (...)` in `tokens.css`: literal accents per nearest theme scope. It covers door and theme on one element, door outside theme, theme outside door, and OS-only. Deeper mixes (a theme under another theme with a door inside, several nested doors) degrade to a valid accent that may be the other theme's one. The focus ring uses `outline-*` longhands, so even an invalid colour falls back to `currentColor` instead of removing the ring. `tests/test_site_kit.py` models the cascade in both modes and checks the resolved accent, button label/fill and surface contrast.
 - Per-link `data-door` attributes (on the doors nav links, e.g. `data-door="blog"`): the link's door key, the lower-case door name, matching the hub's `data/nav.yaml`. The CSS does not read them; they are for analytics, tests and hooks, and the hub's partial already emits them.
 - Door labels are Consulting, Blog, Arcade, Play (the four-doors contract). The hub is `consulting` here.
 - Class names kept from the contract: `rfd-doors`, `rfd-doors-footer`, `rfd-door-here`, `rfd-skip`. The old `--rfd-doors-text/current/line` overrides still work.

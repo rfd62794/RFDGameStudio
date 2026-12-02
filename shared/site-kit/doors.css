@@ -1,4 +1,4 @@
-/* RFD site kit, doors v1.0.2: base, shared header, doors switcher, footer, buttons, cards.
+/* RFD site kit, doors v1.0.3: base, shared header, doors switcher, footer, buttons, cards.
    Keeps the four-doors contract class names (rfd-doors, rfd-doors-footer, rfd-door-here, rfd-skip).
    Needs tokens.css (and optionally fonts.css) first. The old --rfd-doors-* overrides still work. */
 
@@ -14,18 +14,19 @@
 .rfd-container { width: 100%; max-width: var(--rfd-container); margin-inline: auto;
   padding-inline: var(--rfd-gutter); }
 
-/* Focus: visible everywhere, never removed. Explicit on the interactive elements. */
+/* Focus: visible everywhere, never removed. Longhands, so an invalid colour falls back to currentColor
+   instead of dropping the whole outline. */
 .rfd-base a:focus-visible, .rfd-base button:focus-visible, .rfd-base input:focus-visible,
 .rfd-base select:focus-visible, .rfd-base textarea:focus-visible, .rfd-base [tabindex]:focus-visible,
 .rfd-doors a:focus-visible, .rfd-doors-footer a:focus-visible {
-  outline: 3px solid var(--rfd-focus); outline-offset: 2px; }
+  outline-style: solid; outline-width: 3px; outline-color: var(--rfd-focus); outline-offset: 2px; }
 
 /* Skip link */
 .rfd-skip { position: absolute; left: -9999px; }
 .rfd-skip:focus { left: var(--rfd-space-4); top: var(--rfd-space-2); z-index: 100;
   padding: var(--rfd-space-2) var(--rfd-space-3); border-radius: var(--rfd-radius-1);
   background: var(--rfd-doors-skip-bg, var(--rfd-bg)); color: var(--rfd-doors-skip-text, var(--rfd-text));
-  outline: 3px solid var(--rfd-focus); }
+  outline-style: solid; outline-width: 3px; outline-color: var(--rfd-focus); }
 
 /* Header: brand, doors, own pages, contact, toggle. Wraps; no horizontal scroll at 320px. */
 .rfd-header { background: var(--rfd-surface); border-bottom: 1px solid var(--rfd-border); }
