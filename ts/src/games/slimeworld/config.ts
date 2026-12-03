@@ -12,6 +12,7 @@ export const slimeworldConfig: GameConfig = {
   arcadeSection: 'featured',
   genre:       'creature-collector',
   tags:        ['territory-control', 'genetics'],
+  relatedGames: ['slimegarden', 'slimebreeder'],
   component:   React.lazy(() => import('./App')),
 };
 
