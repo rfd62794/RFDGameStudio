@@ -16,6 +16,7 @@ use std::time::Instant;
 
 use yaml_rust2::{Yaml, YamlLoader};
 
+use crate::battle_fallback::{self, Palette};
 use crate::battle_view::{Battle, Shot};
 use crate::contract::{Figure, Result};
 use crate::layout::{HEIGHT, WIDTH};
@@ -97,8 +98,15 @@ struct Entry {
     foot: Option<(usize, usize)>,
 }
 
+/// The colours of a stand-in and the size of the slot's own picture in each stance.
+type StandIn = (Palette, HashMap<String, (usize, usize)>);
+
 struct PartEntry {
     slot: String,
+    /// Set for a part with no art: the colours of its stand-in and the size of
+    /// the slot's own picture in each stance. Its entries borrow that picture's
+    /// place and anchors, and name no file.
+    stand_in: Option<StandIn>,
     /// By stance; only stances `used.json` lists.
     stances: HashMap<String, Entry>,
 }
@@ -221,7 +229,7 @@ fn read_size(dir: PathBuf, stances: Vec<String>) -> Result<Size> {
                 found.insert(stance.clone(), entry(drawn)?);
             }
         }
-        parts.insert(id.to_string(), PartEntry { slot: slot.to_string(), stances: found });
+        parts.insert(id.to_string(), PartEntry { slot: slot.to_string(), stand_in: None, stances: found });
     }
     Ok(Size {
         dir,
@@ -234,6 +242,31 @@ fn read_size(dir: PathBuf, stances: Vec<String>) -> Result<Size> {
         held: HashMap::new(),
         shadows: HashMap::new(),
     })
+}
+
+impl Size {
+    /// The stand-in for a part with no art: `None` when its id does not say a
+    /// brand and a slot. It takes the place, anchors and size of the first
+    /// part of that slot by id, in every stance.
+    fn stand_in(&self, id: &str) -> Result<Option<PartEntry>> {
+        let Some((palette, slot)) = battle_fallback::of_id(id) else {
+            return Ok(None);
+        };
+        let Some(model) = self.parts.iter().filter(|(_, part)| part.slot == slot && part.stand_in.is_none()).min_by_key(|(id, _)| id.as_str()).map(|(_, part)| part)
+        else {
+            return Ok(None);
+        };
+        let mut sizes = HashMap::new();
+        let mut stances = HashMap::new();
+        for (stance, entry) in &model.stances {
+            sizes.insert(stance.clone(), battle_fallback::png_size(&self.dir.join(&entry.file))?);
+            stances.insert(
+                stance.clone(),
+                Entry { file: String::new(), x: entry.x, y: entry.y, middle: entry.middle, hand: entry.hand, foot: entry.foot },
+            );
+        }
+        Ok(Some(PartEntry { slot: slot.to_string(), stand_in: Some((palette, sizes)), stances }))
+    }
 }
 
 impl BattleArt {
@@ -345,8 +378,20 @@ impl BattleArt {
         for (name, size) in &mut self.sizes {
             size.held.retain(|(part, _), _| worn.contains(part));
             for id in &worn {
+                if !size.parts.contains_key(*id) {
+                    match size.stand_in(id) {
+                        Ok(Some(part)) => {
+                            news.push(format!("no battle sprite for {id} ({name}): drawing its stand-in"));
+                            size.parts.insert((*id).clone(), part);
+                        }
+                        Ok(None) => {
+                            news.push(format!("no battle sprite for {id} ({name})"));
+                            continue;
+                        }
+                        Err(e) => return Err(e),
+                    }
+                }
                 let Some(part) = size.parts.get(*id) else {
-                    news.push(format!("no battle sprite for {id} ({name})"));
                     continue;
                 };
                 for stance in &size.stances {
@@ -358,6 +403,15 @@ impl BattleArt {
                         news.push(format!("no battle sprite for {id} ({name} {stance})"));
                         continue;
                     };
+                    if let Some((palette, sizes)) = &part.stand_in {
+                        let Some(&drawn) = sizes.get(stance) else {
+                            continue;
+                        };
+                        let sprite = battle_fallback::sprite(&part.slot, *palette, (entry.x, entry.y), drawn, entry.hand, entry.foot, entry.middle);
+                        report.bytes += sprite.rgba.len();
+                        size.held.insert(key, sprite);
+                        continue;
+                    }
                     let mut sprite = picture(&size.dir.join(&entry.file))?;
                     (sprite.x, sprite.y) = (entry.x, entry.y);
                     report.files += 1;
