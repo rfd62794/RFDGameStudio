@@ -393,8 +393,7 @@ console.log(JSON.stringify(out));
 
 def test_toggle_script_behaviour():
     node = shutil.which("node")
-    if not node:
-        pytest.skip("node not available")
+    assert node, "node not installed"
     res = subprocess.run([node, "-e", HARNESS, str(KIT / "theme-toggle.js")], capture_output=True, text=True, timeout=30)
     assert res.returncode == 0, res.stderr
     o = json.loads(res.stdout)
