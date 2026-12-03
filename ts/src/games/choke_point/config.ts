@@ -8,7 +8,7 @@ export const chokePointConfig: GameConfig = {
   label: 'Choke Point',
   description: 'Turn-based tactical grid defense. Preview enemy movement and attacks, and deploy perfect blockers.',
   color: '#f87171',
-  status: 'broken',
+  status: 'dev',
   arcadeSection: 'development',
   genre: 'tower-defense',
   tags: ['turn-based', 'tactical'],
