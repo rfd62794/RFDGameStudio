@@ -11,7 +11,8 @@ export const slimeCoinConfig: GameConfig = {
   label: 'SlimeCoin',
   description: SLIME_COIN_BLURB,
   color: '#a855f7',
-  status: 'dev',
+  status: 'broken',
+  arcadeSection: 'development',
   // No `genre` — genuinely doesn't fit the curated 11-value taxonomy.
   // Real-time arcade coin-pusher physics has no honest match among
   // the existing values. Reported as a real taxonomy gap.

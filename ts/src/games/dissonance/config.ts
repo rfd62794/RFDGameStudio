@@ -8,6 +8,7 @@ const config: GameConfig = {
   description: 'A turn-based deckbuilding roguelike — Culture-based card combinations, gated Build Archetype synergies, and a 5-floor descent through a fracturing station AI.',
   color: '#ef4444',
   status: 'dev',
+  arcadeSection: 'featured',
   genre: 'roguelike',
   tags: ['deckbuilding', 'turn-based'],
   component: React.lazy(() => import('./App')),
