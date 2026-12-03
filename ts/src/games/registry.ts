@@ -9,7 +9,7 @@ import { collectConfigs } from './collectConfigs';
  */
 export const GAME_REGISTRY: GameConfig[] = collectConfigs(
   import.meta.glob<{ default: GameConfig }>(
-    ['./*/config.ts', '!./brewfield/config.ts', '!./early_learning_buddy/config.ts'],
+    ['./*/config.ts', '!./brewfield/config.ts', '!./chimera_wilds/config.ts', '!./early_learning_buddy/config.ts'],
     { eager: true },
   ),
 );
