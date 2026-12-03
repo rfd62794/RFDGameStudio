@@ -221,7 +221,9 @@ pub(crate) fn grid_in(plan: &mut Plan, cells: &[Cell], focus: usize, panel: Rect
         let note = Rect::new(x + MARGIN + inside - note_width, title.y, note_width, 16);
         plan.right(note, colour, &cell.note);
         let detail = if focused { TEXT } else { DIM };
-        plan.left(Rect::new(x + MARGIN, y + CELL_DETAIL_Y, inside, 16), detail, &cell.detail);
+        // A short cell lifts its detail line so that it ends inside the cell.
+        let detail_y = CELL_DETAIL_Y.min(height.saturating_sub(17));
+        plan.left(Rect::new(x + MARGIN, y + detail_y, inside, 16), detail, &cell.detail);
     }
 }
 

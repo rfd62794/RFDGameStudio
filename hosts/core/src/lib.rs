@@ -5,6 +5,7 @@
 pub mod app;
 mod battle;
 pub mod battle_art;
+pub mod battle_fallback;
 pub mod battle_view;
 pub mod bench;
 pub mod contract;
