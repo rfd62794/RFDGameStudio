@@ -1,122 +1,378 @@
 <!doctype html>
-<html lang="en" data-door="consulting">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RFD site kit preview</title>
+<title>RFD site kit v2 preview</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="doors.css">
 <style>
-.panel{background:var(--rfd-bg);color:var(--rfd-text);padding:var(--rfd-space-4);border:1px solid var(--rfd-border);border-radius:var(--rfd-radius-3);font-family:var(--rfd-font-body)}
-.panel a{color:var(--rfd-link)}
-.panel a.rfd-btn--primary{color:var(--rfd-accent-ink)}
-.panel a.rfd-btn--ghost{color:var(--rfd-text)}
-.panel h3{font-family:var(--rfd-font-display);margin:0 0 var(--rfd-space-2)}
-.panel .dim{color:var(--rfd-text-dim)}
-.panel.hf{padding:0;overflow:hidden;margin-bottom:var(--rfd-space-4)}
-.grid{display:grid;gap:var(--rfd-space-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
-.spacing i{display:inline-block;background:var(--rfd-accent);height:12px;margin-right:6px;vertical-align:middle}
-.radii span{display:inline-block;width:48px;height:48px;background:var(--rfd-surface-2);border:1px solid var(--rfd-border-strong);margin-right:8px}
+/* preview scaffolding only (pv- classes); every component and mock page below uses kit classes only */
+.pv-pair { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.pv-panel { padding: 16px; border: 1px solid var(--rfd-border); border-radius: 12px; }
+.pv-page { border: 1px solid var(--rfd-border); border-radius: 12px; overflow: hidden; }
+.pv-block { margin-top: 32px; }
+.pv-label { font-family: var(--rfd-font-mono); font-size: 0.8rem; margin: 0 0 8px; }
 </style>
 </head>
 <body class="rfd-base">
 <a class="rfd-skip" href="#preview">Skip to content</a>
 <main id="preview" class="rfd-container">
-<h1>RFD site kit preview</h1>
-<p class="rfd-doors-hint">Static page. Page theme follows your system setting. Each panel below is a data-theme element nested under a data-door wrapper (the cascade case); the header strips set both on one element. Light panels must show the light accent.</p>
-<h2>Accents, four doors by two themes</h2>
-<div class="grid">
-<div data-door="consulting"><section class="panel" data-theme="dark">
-  <h3>Consulting, dark</h3>
-  <p>Body text with a <a href="#preview">link</a> and <span class="dim">dim text</span>.</p>
-  <p><a class="rfd-btn rfd-btn--primary" href="#preview">Contact</a> <a class="rfd-btn rfd-btn--ghost" href="#preview">Ghost</a></p>
-  <p class="status"><span style="color:var(--rfd-ok)">ok</span> <span style="color:var(--rfd-warn)">warn</span> <span style="color:var(--rfd-danger)">danger</span></p>
-  <div class="rfd-card"><strong>Card</strong><br><span class="dim">Surface with border and elevation 1.</span></div>
-</section></div>
-<div data-door="blog"><section class="panel" data-theme="dark">
-  <h3>Blog, dark</h3>
-  <p>Body text with a <a href="#preview">link</a> and <span class="dim">dim text</span>.</p>
-  <p><a class="rfd-btn rfd-btn--primary" href="#preview">Contact</a> <a class="rfd-btn rfd-btn--ghost" href="#preview">Ghost</a></p>
-  <p class="status"><span style="color:var(--rfd-ok)">ok</span> <span style="color:var(--rfd-warn)">warn</span> <span style="color:var(--rfd-danger)">danger</span></p>
-  <div class="rfd-card"><strong>Card</strong><br><span class="dim">Surface with border and elevation 1.</span></div>
-</section></div>
-<div data-door="arcade"><section class="panel" data-theme="dark">
-  <h3>Arcade, dark</h3>
-  <p>Body text with a <a href="#preview">link</a> and <span class="dim">dim text</span>.</p>
-  <p><a class="rfd-btn rfd-btn--primary" href="#preview">Contact</a> <a class="rfd-btn rfd-btn--ghost" href="#preview">Ghost</a></p>
-  <p class="status"><span style="color:var(--rfd-ok)">ok</span> <span style="color:var(--rfd-warn)">warn</span> <span style="color:var(--rfd-danger)">danger</span></p>
-  <div class="rfd-card"><strong>Card</strong><br><span class="dim">Surface with border and elevation 1.</span></div>
-</section></div>
-<div data-door="play"><section class="panel" data-theme="dark">
-  <h3>Play, dark</h3>
-  <p>Body text with a <a href="#preview">link</a> and <span class="dim">dim text</span>.</p>
-  <p><a class="rfd-btn rfd-btn--primary" href="#preview">Contact</a> <a class="rfd-btn rfd-btn--ghost" href="#preview">Ghost</a></p>
-  <p class="status"><span style="color:var(--rfd-ok)">ok</span> <span style="color:var(--rfd-warn)">warn</span> <span style="color:var(--rfd-danger)">danger</span></p>
-  <div class="rfd-card"><strong>Card</strong><br><span class="dim">Surface with border and elevation 1.</span></div>
-</section></div>
-<div data-door="consulting"><section class="panel" data-theme="light">
-  <h3>Consulting, light</h3>
-  <p>Body text with a <a href="#preview">link</a> and <span class="dim">dim text</span>.</p>
-  <p><a class="rfd-btn rfd-btn--primary" href="#preview">Contact</a> <a class="rfd-btn rfd-btn--ghost" href="#preview">Ghost</a></p>
-  <p class="status"><span style="color:var(--rfd-ok)">ok</span> <span style="color:var(--rfd-warn)">warn</span> <span style="color:var(--rfd-danger)">danger</span></p>
-  <div class="rfd-card"><strong>Card</strong><br><span class="dim">Surface with border and elevation 1.</span></div>
-</section></div>
-<div data-door="blog"><section class="panel" data-theme="light">
-  <h3>Blog, light</h3>
-  <p>Body text with a <a href="#preview">link</a> and <span class="dim">dim text</span>.</p>
-  <p><a class="rfd-btn rfd-btn--primary" href="#preview">Contact</a> <a class="rfd-btn rfd-btn--ghost" href="#preview">Ghost</a></p>
-  <p class="status"><span style="color:var(--rfd-ok)">ok</span> <span style="color:var(--rfd-warn)">warn</span> <span style="color:var(--rfd-danger)">danger</span></p>
-  <div class="rfd-card"><strong>Card</strong><br><span class="dim">Surface with border and elevation 1.</span></div>
-</section></div>
-<div data-door="arcade"><section class="panel" data-theme="light">
-  <h3>Arcade, light</h3>
-  <p>Body text with a <a href="#preview">link</a> and <span class="dim">dim text</span>.</p>
-  <p><a class="rfd-btn rfd-btn--primary" href="#preview">Contact</a> <a class="rfd-btn rfd-btn--ghost" href="#preview">Ghost</a></p>
-  <p class="status"><span style="color:var(--rfd-ok)">ok</span> <span style="color:var(--rfd-warn)">warn</span> <span style="color:var(--rfd-danger)">danger</span></p>
-  <div class="rfd-card"><strong>Card</strong><br><span class="dim">Surface with border and elevation 1.</span></div>
-</section></div>
-<div data-door="play"><section class="panel" data-theme="light">
-  <h3>Play, light</h3>
-  <p>Body text with a <a href="#preview">link</a> and <span class="dim">dim text</span>.</p>
-  <p><a class="rfd-btn rfd-btn--primary" href="#preview">Contact</a> <a class="rfd-btn rfd-btn--ghost" href="#preview">Ghost</a></p>
-  <p class="status"><span style="color:var(--rfd-ok)">ok</span> <span style="color:var(--rfd-warn)">warn</span> <span style="color:var(--rfd-danger)">danger</span></p>
-  <div class="rfd-card"><strong>Card</strong><br><span class="dim">Surface with border and elevation 1.</span></div>
-</section></div>
+<h1>RFD site kit v2 preview</h1>
+<p class="rfd-lead">One accent, one type system, one component set, one header for all four doors. Static page, no scripts. The page theme follows your system setting; the panels below force a theme with data-theme.</p>
+<h2>Components, dark and light</h2>
+<div class="pv-pair">
+<div class="rfd-base pv-panel" data-theme="dark" id="gallery-dark">
+<div class="rfd-stack rfd-stack--lg">
+<section class="rfd-stack"><p class="rfd-eyebrow">Typography, dark</p>
+  <h1>Heading one in Sora</h1><h2>Heading two in Sora</h2><h3>Heading three in Sora</h3><h4>Heading four in Inter</h4><h5>Heading five</h5><h6>Heading six</h6>
+  <div class="rfd-prose"><p>Body text in Inter with a <a href="#gallery-dark">link</a>, <strong>strong</strong> text, <code>inline code</code> and <kbd>Ctrl</kbd> + <kbd>K</kbd>. The same text colour, link colour and line height appear on every door.</p>
+  <ul><li>An unordered list item</li><li>Another item with <a href="#gallery-dark">a link</a></li></ul><ol><li>First ordered item</li><li>Second ordered item</li></ol>
+  <blockquote><p>A blockquote for a pull quote or a short testimonial.</p></blockquote>
+  <pre><code>uv run pytest tests/test_site_kit.py -q</code></pre></div>
+  <p class="rfd-muted">Muted text uses text-dim.</p></section>
+<section class="rfd-stack"><p class="rfd-eyebrow">Buttons</p>
+  <div class="rfd-cluster"><a class="rfd-btn rfd-btn--primary" href="#gallery-dark">Primary</a><a class="rfd-btn rfd-btn--secondary" href="#gallery-dark">Secondary</a><a class="rfd-btn rfd-btn--ghost" href="#gallery-dark">Ghost</a><button class="rfd-btn rfd-btn--primary" type="button" disabled>Disabled</button></div>
+  <div class="rfd-cluster"><a class="rfd-btn rfd-btn--primary rfd-btn--sm" href="#gallery-dark">Small</a><a class="rfd-btn rfd-btn--primary" href="#gallery-dark">Medium</a><a class="rfd-btn rfd-btn--primary rfd-btn--lg" href="#gallery-dark">Large</a><button class="rfd-btn rfd-btn--secondary rfd-btn--icon" type="button" aria-label="Menu">+</button></div></section>
+<section class="rfd-stack"><p class="rfd-eyebrow">Tags and pills</p>
+  <div class="rfd-cluster"><span class="rfd-tag">Neutral</span><span class="rfd-tag rfd-tag--accent">Accent</span><span class="rfd-tag rfd-tag--ok">Open</span><span class="rfd-tag rfd-tag--warn">In testing</span><span class="rfd-tag rfd-tag--danger">Closed</span></div></section>
+<section class="rfd-stack"><p class="rfd-eyebrow">Cards: surface, link (hover and focus), media top, meta, tags, footer</p>
+  <div class="rfd-grid-cards">
+    <article class="rfd-card"><div class="rfd-card__body"><h3 class="rfd-card__title">Plain card</h3><p class="rfd-card__text">Surface, border, elevation 1.</p></div></article>
+    <article class="rfd-card rfd-card--link"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><circle cx="48" cy="48" r="22" fill="currentColor" opacity="0.5"/><rect x="84" y="30" width="52" height="30" rx="6" fill="currentColor" opacity="0.8"/></svg></div><div class="rfd-card__body"><ul class="rfd-card__tags"><li class="rfd-tag">Category</li></ul><h3 class="rfd-card__title"><a href="#gallery-dark">Link card with media</a></h3><p class="rfd-card__text">The whole card is the link; tab to see the focus ring.</p><ul class="rfd-card__meta"><li>Dec 1, 2026</li><li>5 min read</li></ul></div><div class="rfd-card__footer"><span class="rfd-muted">Footer row</span></div></article>
+    <article class="rfd-card rfd-card--raised"><div class="rfd-card__body"><h3 class="rfd-card__title">Raised card</h3><p class="rfd-card__text">Surface 2 and elevation 2.</p></div></article>
+  </div></section>
+<section class="rfd-stack"><p class="rfd-eyebrow">Forms</p>
+  <form class="rfd-form">
+    <div class="rfd-field"><label class="rfd-label" for="n-dark">Name</label><input class="rfd-input" id="n-dark" type="text" placeholder="Your name"></div>
+    <div class="rfd-field"><label class="rfd-label" for="e-dark">Email</label><input class="rfd-input" id="e-dark" type="email" value="not-an-email" aria-invalid="true" aria-describedby="e-dark-err"><p class="rfd-error" id="e-dark-err">Enter a valid email address.</p></div>
+    <div class="rfd-field"><label class="rfd-label" for="s-dark">Topic</label><select class="rfd-select" id="s-dark"><option>Dialer automation</option><option>DNC compliance</option></select></div>
+    <div class="rfd-field"><label class="rfd-label rfd-label--optional" for="m-dark">Message</label><textarea class="rfd-textarea" id="m-dark" placeholder="What are you working on?"></textarea><p class="rfd-help">I reply within two working days.</p></div>
+    <label class="rfd-check"><input type="checkbox"> Send me a copy</label>
+    <div><button class="rfd-btn rfd-btn--primary" type="button">Send</button></div>
+  </form></section>
+<section class="rfd-stack"><p class="rfd-eyebrow">Prose with buttons and tags inside</p>
+  <div class="rfd-prose"><p>Plain prose link: <a href="#gallery-dark">a normal link</a>. Buttons and tags inside prose keep their own colours and have no underline:</p>
+  <p><a class="rfd-btn rfd-btn--primary" href="#gallery-dark">Primary in prose</a> <a class="rfd-btn rfd-btn--secondary" href="#gallery-dark">Secondary in prose</a> <a class="rfd-tag rfd-tag--accent" href="#gallery-dark">Tag in prose</a></p></div></section>
+<section class="rfd-stack"><p class="rfd-eyebrow">Alerts</p>
+  <div class="rfd-alert" role="status"><p class="rfd-alert__title">Note</p><p>Neutral information.</p></div>
+  <div class="rfd-alert rfd-alert--ok" role="status"><p class="rfd-alert__title">Sent</p><p>Your message was sent.</p></div>
+  <div class="rfd-alert rfd-alert--warn" role="status"><p class="rfd-alert__title">Heads up</p><p>Invite only for now.</p></div>
+  <div class="rfd-alert rfd-alert--danger" role="alert"><p class="rfd-alert__title">Error</p><p>Something failed; try again.</p></div></section>
+<section class="rfd-stack"><p class="rfd-eyebrow">Table and code block</p>
+  <div class="rfd-table-wrap"><table class="rfd-table"><thead><tr><th>Door</th><th>Stack</th><th>Mode</th></tr></thead><tbody><tr><td>Consulting</td><td>Hugo</td><td>dark, light</td></tr><tr><td>Blog</td><td>WordPress</td><td>dark, light</td></tr><tr><td>Arcade</td><td>Hugo</td><td>dark, light</td></tr></tbody></table></div>
+  <pre class="rfd-code">def scrub(numbers):
+    return [n for n in numbers if n not in dnc]</pre></section>
+</div></div>
+<div class="rfd-base pv-panel" data-theme="light" id="gallery-light">
+<div class="rfd-stack rfd-stack--lg">
+<section class="rfd-stack"><p class="rfd-eyebrow">Typography, light</p>
+  <h1>Heading one in Sora</h1><h2>Heading two in Sora</h2><h3>Heading three in Sora</h3><h4>Heading four in Inter</h4><h5>Heading five</h5><h6>Heading six</h6>
+  <div class="rfd-prose"><p>Body text in Inter with a <a href="#gallery-light">link</a>, <strong>strong</strong> text, <code>inline code</code> and <kbd>Ctrl</kbd> + <kbd>K</kbd>. The same text colour, link colour and line height appear on every door.</p>
+  <ul><li>An unordered list item</li><li>Another item with <a href="#gallery-light">a link</a></li></ul><ol><li>First ordered item</li><li>Second ordered item</li></ol>
+  <blockquote><p>A blockquote for a pull quote or a short testimonial.</p></blockquote>
+  <pre><code>uv run pytest tests/test_site_kit.py -q</code></pre></div>
+  <p class="rfd-muted">Muted text uses text-dim.</p></section>
+<section class="rfd-stack"><p class="rfd-eyebrow">Buttons</p>
+  <div class="rfd-cluster"><a class="rfd-btn rfd-btn--primary" href="#gallery-light">Primary</a><a class="rfd-btn rfd-btn--secondary" href="#gallery-light">Secondary</a><a class="rfd-btn rfd-btn--ghost" href="#gallery-light">Ghost</a><button class="rfd-btn rfd-btn--primary" type="button" disabled>Disabled</button></div>
+  <div class="rfd-cluster"><a class="rfd-btn rfd-btn--primary rfd-btn--sm" href="#gallery-light">Small</a><a class="rfd-btn rfd-btn--primary" href="#gallery-light">Medium</a><a class="rfd-btn rfd-btn--primary rfd-btn--lg" href="#gallery-light">Large</a><button class="rfd-btn rfd-btn--secondary rfd-btn--icon" type="button" aria-label="Menu">+</button></div></section>
+<section class="rfd-stack"><p class="rfd-eyebrow">Tags and pills</p>
+  <div class="rfd-cluster"><span class="rfd-tag">Neutral</span><span class="rfd-tag rfd-tag--accent">Accent</span><span class="rfd-tag rfd-tag--ok">Open</span><span class="rfd-tag rfd-tag--warn">In testing</span><span class="rfd-tag rfd-tag--danger">Closed</span></div></section>
+<section class="rfd-stack"><p class="rfd-eyebrow">Cards: surface, link (hover and focus), media top, meta, tags, footer</p>
+  <div class="rfd-grid-cards">
+    <article class="rfd-card"><div class="rfd-card__body"><h3 class="rfd-card__title">Plain card</h3><p class="rfd-card__text">Surface, border, elevation 1.</p></div></article>
+    <article class="rfd-card rfd-card--link"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><circle cx="48" cy="48" r="22" fill="currentColor" opacity="0.5"/><rect x="84" y="30" width="52" height="30" rx="6" fill="currentColor" opacity="0.8"/></svg></div><div class="rfd-card__body"><ul class="rfd-card__tags"><li class="rfd-tag">Category</li></ul><h3 class="rfd-card__title"><a href="#gallery-light">Link card with media</a></h3><p class="rfd-card__text">The whole card is the link; tab to see the focus ring.</p><ul class="rfd-card__meta"><li>Dec 1, 2026</li><li>5 min read</li></ul></div><div class="rfd-card__footer"><span class="rfd-muted">Footer row</span></div></article>
+    <article class="rfd-card rfd-card--raised"><div class="rfd-card__body"><h3 class="rfd-card__title">Raised card</h3><p class="rfd-card__text">Surface 2 and elevation 2.</p></div></article>
+  </div></section>
+<section class="rfd-stack"><p class="rfd-eyebrow">Forms</p>
+  <form class="rfd-form">
+    <div class="rfd-field"><label class="rfd-label" for="n-light">Name</label><input class="rfd-input" id="n-light" type="text" placeholder="Your name"></div>
+    <div class="rfd-field"><label class="rfd-label" for="e-light">Email</label><input class="rfd-input" id="e-light" type="email" value="not-an-email" aria-invalid="true" aria-describedby="e-light-err"><p class="rfd-error" id="e-light-err">Enter a valid email address.</p></div>
+    <div class="rfd-field"><label class="rfd-label" for="s-light">Topic</label><select class="rfd-select" id="s-light"><option>Dialer automation</option><option>DNC compliance</option></select></div>
+    <div class="rfd-field"><label class="rfd-label rfd-label--optional" for="m-light">Message</label><textarea class="rfd-textarea" id="m-light" placeholder="What are you working on?"></textarea><p class="rfd-help">I reply within two working days.</p></div>
+    <label class="rfd-check"><input type="checkbox"> Send me a copy</label>
+    <div><button class="rfd-btn rfd-btn--primary" type="button">Send</button></div>
+  </form></section>
+<section class="rfd-stack"><p class="rfd-eyebrow">Prose with buttons and tags inside</p>
+  <div class="rfd-prose"><p>Plain prose link: <a href="#gallery-light">a normal link</a>. Buttons and tags inside prose keep their own colours and have no underline:</p>
+  <p><a class="rfd-btn rfd-btn--primary" href="#gallery-light">Primary in prose</a> <a class="rfd-btn rfd-btn--secondary" href="#gallery-light">Secondary in prose</a> <a class="rfd-tag rfd-tag--accent" href="#gallery-light">Tag in prose</a></p></div></section>
+<section class="rfd-stack"><p class="rfd-eyebrow">Alerts</p>
+  <div class="rfd-alert" role="status"><p class="rfd-alert__title">Note</p><p>Neutral information.</p></div>
+  <div class="rfd-alert rfd-alert--ok" role="status"><p class="rfd-alert__title">Sent</p><p>Your message was sent.</p></div>
+  <div class="rfd-alert rfd-alert--warn" role="status"><p class="rfd-alert__title">Heads up</p><p>Invite only for now.</p></div>
+  <div class="rfd-alert rfd-alert--danger" role="alert"><p class="rfd-alert__title">Error</p><p>Something failed; try again.</p></div></section>
+<section class="rfd-stack"><p class="rfd-eyebrow">Table and code block</p>
+  <div class="rfd-table-wrap"><table class="rfd-table"><thead><tr><th>Door</th><th>Stack</th><th>Mode</th></tr></thead><tbody><tr><td>Consulting</td><td>Hugo</td><td>dark, light</td></tr><tr><td>Blog</td><td>WordPress</td><td>dark, light</td></tr><tr><td>Arcade</td><td>Hugo</td><td>dark, light</td></tr></tbody></table></div>
+  <pre class="rfd-code">def scrub(numbers):
+    return [n for n in numbers if n not in dnc]</pre></section>
+</div></div>
 </div>
-<h2>Door inside a theme scope</h2>
-<div class="grid">
-<div class="panel" data-theme="dark"><p>data-theme="dark" outside, data-door inside:</p><div data-door="consulting"><a class="rfd-btn rfd-btn--primary" href="#preview">consulting</a></div> <div data-door="blog"><a class="rfd-btn rfd-btn--primary" href="#preview">blog</a></div> <div data-door="arcade"><a class="rfd-btn rfd-btn--primary" href="#preview">arcade</a></div> <div data-door="play"><a class="rfd-btn rfd-btn--primary" href="#preview">play</a></div> </div>
-<div class="panel" data-theme="light"><p>data-theme="light" outside, data-door inside:</p><div data-door="consulting"><a class="rfd-btn rfd-btn--primary" href="#preview">consulting</a></div> <div data-door="blog"><a class="rfd-btn rfd-btn--primary" href="#preview">blog</a></div> <div data-door="arcade"><a class="rfd-btn rfd-btn--primary" href="#preview">arcade</a></div> <div data-door="play"><a class="rfd-btn rfd-btn--primary" href="#preview">play</a></div> </div>
-</div>
-<h2>Header and footer strip</h2>
-<div class="panel hf" data-theme="dark" data-door="blog">
-  <header class="rfd-header"><div class="rfd-container rfd-header__row">
-    <a class="rfd-brand" href="#preview"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><path d="M4 40V20a5 5 0 0 1 10 0v20z"/><path d="M14.5 40V14a5 5 0 0 1 10 0v26z" opacity="0.8"/><path d="M25 40V14a5 5 0 0 1 10 0v26z" opacity="0.6"/><path d="M35.5 40V20a5 5 0 0 1 10 0v20z" opacity="0.4"/></g></svg><span>RFD IT Services</span></a>
-    <nav class="rfd-doors" aria-label="Ecosystem dark blog"><ul><li><a href="#preview" data-door="consulting">Consulting</a></li><li><a href="#preview" data-door="blog" aria-current="true">Blog</a></li><li><a href="#preview" data-door="arcade">Arcade</a></li><li><a href="#preview" data-door="play">Play</a></li></ul></nav>
+<h2>One layout per door, dark and light</h2>
+<p class="rfd-muted">Each mock page below is built only from kit classes. Compare the headers and footers: they are the same on every door.</p>
+<section class="pv-block"><h3 class="pv-label">consulting layout, dark</h3>
+<div class="rfd-base pv-page" data-theme="dark" id="mock-consulting-dark">
+<header class="rfd-header">
+  <div class="rfd-container rfd-header__bar">
+    <a class="rfd-brand" href="#mock-consulting-dark"><svg class="rfd-brand__mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M4 40V20a5 5 0 0 1 10 0v20z"/><path d="M14.5 40V14a5 5 0 0 1 10 0v26z" opacity="0.8"/><path d="M25 40V14a5 5 0 0 1 10 0v26z" opacity="0.6"/><path d="M35.5 40V20a5 5 0 0 1 10 0v20z" opacity="0.4"/></g></svg><span class="rfd-brand__text"><span class="rfd-brand__name">Robert Floyd Dugger</span><span class="rfd-brand__sub">RFD IT Services</span></span></a>
+    <nav class="rfd-doors" aria-label="Ecosystem mock-consulting-dark"><ul><li><a href="#mock-consulting-dark" data-door="consulting" aria-current="true">Consulting</a></li><li><a href="#mock-consulting-dark" data-door="blog">Blog</a></li><li><a href="#mock-consulting-dark" data-door="arcade">Arcade</a></li><li><a href="#mock-consulting-dark" data-door="play">Play</a></li></ul></nav>
     <span class="rfd-header__spacer"></span>
-    <a class="rfd-btn rfd-btn--primary" href="#preview">Contact</a>
-  </div></header>
-  <footer class="rfd-footer" style="margin-top:0"><div class="rfd-container"><div class="rfd-doors-footer"><ul><li><a href="#preview">Consulting</a></li><li><span class="rfd-door-here">Blog (you are here)</span></li><li><a href="#preview">Arcade</a></li><li><a href="#preview">Play</a></li></ul></div>Footer strip</div></footer>
-</div>
-<div class="panel hf" data-theme="light" data-door="play">
-  <header class="rfd-header"><div class="rfd-container rfd-header__row">
-    <a class="rfd-brand" href="#preview"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><path d="M4 40V20a5 5 0 0 1 10 0v20z"/><path d="M14.5 40V14a5 5 0 0 1 10 0v26z" opacity="0.8"/><path d="M25 40V14a5 5 0 0 1 10 0v26z" opacity="0.6"/><path d="M35.5 40V20a5 5 0 0 1 10 0v20z" opacity="0.4"/></g></svg><span>RFD IT Services</span></a>
-    <nav class="rfd-doors" aria-label="Ecosystem light play"><ul><li><a href="#preview" data-door="consulting">Consulting</a></li><li><a href="#preview" data-door="blog">Blog</a></li><li><a href="#preview" data-door="arcade">Arcade</a></li><li><a href="#preview" data-door="play" aria-current="true">Play</a></li></ul></nav>
-    <span class="rfd-header__spacer"></span>
-    <a class="rfd-btn rfd-btn--primary" href="#preview">Contact</a>
-  </div></header>
-  <footer class="rfd-footer" style="margin-top:0"><div class="rfd-container"><div class="rfd-doors-footer"><ul><li><a href="#preview">Consulting</a></li><li><a href="#preview">Blog</a></li><li><a href="#preview">Arcade</a></li><li><span class="rfd-door-here">Play (you are here)</span></li></ul></div>Footer strip</div></footer>
-</div>
-
-<h2>Type scale (Sora display, Inter body, JetBrains Mono code)</h2>
-<div class="rfd-card"><p style="font-size:var(--rfd-text-xs);margin:0">text-xs: The quick brown fox</p><p style="font-size:var(--rfd-text-sm);margin:0">text-sm: The quick brown fox</p><p style="font-size:var(--rfd-text-base);margin:0">text-base: The quick brown fox</p><p style="font-size:var(--rfd-text-lg);margin:0">text-lg: The quick brown fox</p><p style="font-size:var(--rfd-text-xl);margin:0">text-xl: The quick brown fox</p><p style="font-size:var(--rfd-text-2xl);margin:0">text-2xl: The quick brown fox</p><p style="font-size:var(--rfd-text-3xl);margin:0">text-3xl: The quick brown fox</p><p><code>code sample: --rfd-font-mono</code></p></div>
-<h2>Spacing</h2>
-<div class="rfd-card spacing"><p style="margin:4px 0"><i style="width:var(--rfd-space-1)"></i>space-1</p><p style="margin:4px 0"><i style="width:var(--rfd-space-2)"></i>space-2</p><p style="margin:4px 0"><i style="width:var(--rfd-space-3)"></i>space-3</p><p style="margin:4px 0"><i style="width:var(--rfd-space-4)"></i>space-4</p><p style="margin:4px 0"><i style="width:var(--rfd-space-5)"></i>space-5</p><p style="margin:4px 0"><i style="width:var(--rfd-space-6)"></i>space-6</p><p style="margin:4px 0"><i style="width:var(--rfd-space-7)"></i>space-7</p><p style="margin:4px 0"><i style="width:var(--rfd-space-8)"></i>space-8</p></div>
-<h2>Radii and elevations</h2>
-<div class="rfd-card radii"><span style="border-radius:var(--rfd-radius-1)"></span><span style="border-radius:var(--rfd-radius-2)"></span><span style="border-radius:var(--rfd-radius-3)"></span><span style="border-radius:var(--rfd-radius-pill)"></span></div>
-<div class="grid" style="margin-top:16px"><div class="rfd-card">Elevation 1</div><div class="rfd-card rfd-card--raised">Elevation 2</div></div>
+    <div class="rfd-header__actions"><a class="rfd-btn rfd-btn--primary rfd-btn--sm" href="#mock-consulting-dark">Contact</a><button class="rfd-theme-toggle" type="button" aria-label="Dark mode" aria-pressed="true"><span class="rfd-theme-toggle__icon" aria-hidden="true"></span><span class="rfd-sr">Dark mode</span></button></div>
+  </div>
+  <div class="rfd-header__subbar"><div class="rfd-container"><nav class="rfd-doornav" aria-label="Primary mock-consulting-dark"><ul><li><a href="#mock-consulting-dark" aria-current="page">Work</a></li><li><a href="#mock-consulting-dark">Services</a></li><li><a href="#mock-consulting-dark">Writing</a></li><li><a href="#mock-consulting-dark">About</a></li><li><a href="#mock-consulting-dark">Resume</a></li></ul></nav></div></div>
+</header>
+<main class="rfd-container">
+  <section class="rfd-hero rfd-split">
+    <div class="rfd-stack">
+      <p class="rfd-eyebrow">Automation engineer, contact-center systems, West Palm Beach, FL</p>
+      <h1>I automate the manual work inside contact centers.</h1>
+      <p class="rfd-lead">I moved from phone sales into IT, and I replace manual contact-center work with code: DNC compliance automation, real-time dialer automation and browser extensions.</p>
+      <div class="rfd-cluster"><a class="rfd-btn rfd-btn--primary rfd-btn--lg" href="#mock-consulting-dark">Get in touch</a><a class="rfd-btn rfd-btn--secondary rfd-btn--lg" href="#mock-consulting-dark">Read the case studies</a></div>
+    </div>
+    <div class="rfd-card rfd-card--raised"><div class="rfd-card__body">
+      <p class="rfd-eyebrow">Follow the proof</p>
+      <h2 class="rfd-card__title">DNC Compliance Automation</h2>
+      <p class="rfd-card__text">Scrubbing across multiple dialer platforms from one command instead of a manual export-scrub-reimport loop.</p>
+      <ul class="rfd-card__meta"><li>Case study</li><li>Dec 1, 2026</li></ul>
+    </div></div>
+  </section>
+  <div class="rfd-alert"><p class="rfd-alert__title">Built in production</p><p>A tested dialer automation suite, DNC compliance across three platforms, and browser extensions on the Chrome Web Store.</p></div>
+  <section class="rfd-section rfd-stack">
+    <h2>Four doors, one shop</h2>
+    <div class="rfd-grid-cards">
+      <article class="rfd-card rfd-card--link"><div class="rfd-card__body"><h3 class="rfd-card__title"><a href="#mock-consulting-dark">Consulting</a></h3><p class="rfd-card__text">Automation consulting for contact-center teams: DNC compliance, dialer ops and builds.</p><ul class="rfd-card__tags"><li class="rfd-tag rfd-tag--accent">You are here</li></ul></div></article>
+      <article class="rfd-card rfd-card--link"><div class="rfd-card__body"><h3 class="rfd-card__title"><a href="#mock-consulting-dark">Blog</a></h3><p class="rfd-card__text">Write-ups on what shipped, what broke, and the tools built to fix it.</p><ul class="rfd-card__meta"><li>Latest: TCPA calling hours by state</li></ul></div></article>
+      <article class="rfd-card rfd-card--link"><div class="rfd-card__body"><h3 class="rfd-card__title"><a href="#mock-consulting-dark">Arcade</a></h3><p class="rfd-card__text">Playable games and the studio behind them.</p><ul class="rfd-card__meta"><li>Updated Oct 4, 2026</li></ul></div></article>
+    </div>
+  </section>
 </main>
-<footer class="rfd-footer"><div class="rfd-container">Preview only. No scripts, no network.</div></footer>
+<footer class="rfd-footer"><div class="rfd-container">
+  <div class="rfd-doors-footer"><ul><li><span class="rfd-door-here">Consulting (you are here)</span></li><li><a href="#mock-consulting-dark" data-door="blog">Blog</a></li><li><a href="#mock-consulting-dark" data-door="arcade">Arcade</a></li><li><a href="#mock-consulting-dark" data-door="play">Play</a></li></ul></div>
+  <div class="rfd-footer__cols">
+    <div><h2 class="rfd-footer__title">Consulting</h2><ul class="rfd-footer__list"><li><a href="#mock-consulting-dark">Services</a></li><li><a href="#mock-consulting-dark">Work</a></li></ul></div>
+    <div><h2 class="rfd-footer__title">Building</h2><ul class="rfd-footer__list"><li><a href="#mock-consulting-dark">Games</a></li><li><a href="#mock-consulting-dark">Notes</a></li></ul></div>
+    <div><h2 class="rfd-footer__title">Elsewhere</h2><ul class="rfd-footer__list"><li><a href="#mock-consulting-dark">GitHub</a></li><li><a href="#mock-consulting-dark">Privacy</a></li></ul></div>
+  </div>
+  <p class="rfd-footer__legal">Robert Floyd Dugger, RFD IT Services</p>
+</div></footer>
+</div></section>
+<section class="pv-block"><h3 class="pv-label">blog layout, dark</h3>
+<div class="rfd-base pv-page" data-theme="dark" id="mock-blog-dark">
+<header class="rfd-header">
+  <div class="rfd-container rfd-header__bar">
+    <a class="rfd-brand" href="#mock-blog-dark"><svg class="rfd-brand__mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M4 40V20a5 5 0 0 1 10 0v20z"/><path d="M14.5 40V14a5 5 0 0 1 10 0v26z" opacity="0.8"/><path d="M25 40V14a5 5 0 0 1 10 0v26z" opacity="0.6"/><path d="M35.5 40V20a5 5 0 0 1 10 0v20z" opacity="0.4"/></g></svg><span class="rfd-brand__text"><span class="rfd-brand__name">Robert Floyd Dugger</span><span class="rfd-brand__sub">RFD IT Services</span></span></a>
+    <nav class="rfd-doors" aria-label="Ecosystem mock-blog-dark"><ul><li><a href="#mock-blog-dark" data-door="consulting">Consulting</a></li><li><a href="#mock-blog-dark" data-door="blog" aria-current="true">Blog</a></li><li><a href="#mock-blog-dark" data-door="arcade">Arcade</a></li><li><a href="#mock-blog-dark" data-door="play">Play</a></li></ul></nav>
+    <span class="rfd-header__spacer"></span>
+    <div class="rfd-header__actions"><a class="rfd-btn rfd-btn--primary rfd-btn--sm" href="#mock-blog-dark">Contact</a><button class="rfd-theme-toggle" type="button" aria-label="Dark mode" aria-pressed="true"><span class="rfd-theme-toggle__icon" aria-hidden="true"></span><span class="rfd-sr">Dark mode</span></button></div>
+  </div>
+  <div class="rfd-header__subbar"><div class="rfd-container"><nav class="rfd-doornav" aria-label="Primary mock-blog-dark"><ul><li><a href="#mock-blog-dark" aria-current="page">Latest</a></li><li><a href="#mock-blog-dark">Consulting notes</a></li><li><a href="#mock-blog-dark">Building notes</a></li><li><a href="#mock-blog-dark">About</a></li></ul></nav></div></div>
+</header>
+<main class="rfd-container">
+  <section class="rfd-hero rfd-stack"><h1>Notes</h1><p class="rfd-lead">Notes from a contact-center automation engineer who also ships games.</p>
+    <ul class="rfd-card__tags"><li><a class="rfd-tag rfd-tag--accent" href="#mock-blog-dark">All</a></li><li><a class="rfd-tag" href="#mock-blog-dark">AI and Automation</a></li><li><a class="rfd-tag" href="#mock-blog-dark">Contact Center</a></li><li><a class="rfd-tag" href="#mock-blog-dark">Developer Life</a></li><li><a class="rfd-tag" href="#mock-blog-dark">Game Development</a></li></ul></section>
+  <div class="rfd-grid-cards"><article class="rfd-card rfd-card--link"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><circle cx="48" cy="48" r="22" fill="currentColor" opacity="0.5"/><rect x="84" y="30" width="52" height="30" rx="6" fill="currentColor" opacity="0.8"/></svg></div><div class="rfd-card__body"><ul class="rfd-card__tags"><li class="rfd-tag">AI and Automation</li></ul><h3 class="rfd-card__title"><a href="#mock-blog-dark">9,778 Commits in 36 Days. Half of Them Were the Queue Talking to Itself.</a></h3><p class="rfd-card__text">My agent harness made 9,778 commits in 36 days. About half were the queue moving its own files.</p><ul class="rfd-card__meta"><li>Dec 1, 2026</li><li>6 min read</li></ul></div></article><article class="rfd-card rfd-card--link"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><path d="M20 70 L60 24 L92 56 L116 36 L140 70 Z" fill="currentColor" opacity="0.7"/></svg></div><div class="rfd-card__body"><ul class="rfd-card__tags"><li class="rfd-tag">Game Development</li></ul><h3 class="rfd-card__title"><a href="#mock-blog-dark">Designing a Game With AI as the Builder and Me as the Captain</a></h3><p class="rfd-card__text">I set the design for my fish game, an AI agent priced it against the code, and six days later the plan had changed.</p><ul class="rfd-card__meta"><li>Nov 29, 2026</li><li>6 min read</li></ul></div></article><article class="rfd-card rfd-card--link"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><rect x="24" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.8"/><rect x="64" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.55"/><rect x="104" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.3"/></svg></div><div class="rfd-card__body"><ul class="rfd-card__tags"><li class="rfd-tag">Contact Center</li></ul><h3 class="rfd-card__title"><a href="#mock-blog-dark">How to Enforce TCPA Calling Hours by State in Your Dialer</a></h3><p class="rfd-card__text">Federal TCPA hours are 8 a.m. to 9 p.m. at the called party's location. Florida is 8 to 8 with a cap.</p><ul class="rfd-card__meta"><li>Nov 24, 2026</li><li>6 min read</li></ul></div></article></div>
+</main>
+<footer class="rfd-footer"><div class="rfd-container">
+  <div class="rfd-doors-footer"><ul><li><a href="#mock-blog-dark" data-door="consulting">Consulting</a></li><li><span class="rfd-door-here">Blog (you are here)</span></li><li><a href="#mock-blog-dark" data-door="arcade">Arcade</a></li><li><a href="#mock-blog-dark" data-door="play">Play</a></li></ul></div>
+  <div class="rfd-footer__cols">
+    <div><h2 class="rfd-footer__title">Consulting</h2><ul class="rfd-footer__list"><li><a href="#mock-blog-dark">Services</a></li><li><a href="#mock-blog-dark">Work</a></li></ul></div>
+    <div><h2 class="rfd-footer__title">Building</h2><ul class="rfd-footer__list"><li><a href="#mock-blog-dark">Games</a></li><li><a href="#mock-blog-dark">Notes</a></li></ul></div>
+    <div><h2 class="rfd-footer__title">Elsewhere</h2><ul class="rfd-footer__list"><li><a href="#mock-blog-dark">GitHub</a></li><li><a href="#mock-blog-dark">Privacy</a></li></ul></div>
+  </div>
+  <p class="rfd-footer__legal">Robert Floyd Dugger, RFD IT Services</p>
+</div></footer>
+</div></section>
+<section class="pv-block"><h3 class="pv-label">arcade layout, dark</h3>
+<div class="rfd-base pv-page" data-theme="dark" id="mock-arcade-dark">
+<header class="rfd-header">
+  <div class="rfd-container rfd-header__bar">
+    <a class="rfd-brand" href="#mock-arcade-dark"><svg class="rfd-brand__mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M4 40V20a5 5 0 0 1 10 0v20z"/><path d="M14.5 40V14a5 5 0 0 1 10 0v26z" opacity="0.8"/><path d="M25 40V14a5 5 0 0 1 10 0v26z" opacity="0.6"/><path d="M35.5 40V20a5 5 0 0 1 10 0v20z" opacity="0.4"/></g></svg><span class="rfd-brand__text"><span class="rfd-brand__name">Robert Floyd Dugger</span><span class="rfd-brand__sub">RFD IT Services</span></span></a>
+    <nav class="rfd-doors" aria-label="Ecosystem mock-arcade-dark"><ul><li><a href="#mock-arcade-dark" data-door="consulting">Consulting</a></li><li><a href="#mock-arcade-dark" data-door="blog">Blog</a></li><li><a href="#mock-arcade-dark" data-door="arcade" aria-current="true">Arcade</a></li><li><a href="#mock-arcade-dark" data-door="play">Play</a></li></ul></nav>
+    <span class="rfd-header__spacer"></span>
+    <div class="rfd-header__actions"><a class="rfd-btn rfd-btn--primary rfd-btn--sm" href="#mock-arcade-dark">Contact</a><button class="rfd-theme-toggle" type="button" aria-label="Dark mode" aria-pressed="true"><span class="rfd-theme-toggle__icon" aria-hidden="true"></span><span class="rfd-sr">Dark mode</span></button></div>
+  </div>
+  <div class="rfd-header__subbar"><div class="rfd-container"><nav class="rfd-doornav" aria-label="Primary mock-arcade-dark"><ul><li><a href="#mock-arcade-dark" aria-current="page">Games</a></li><li><a href="#mock-arcade-dark">Studio</a></li><li><a href="#mock-arcade-dark">Legacy</a></li><li><a href="#mock-arcade-dark">About</a></li></ul></nav></div></div>
+</header>
+<main class="rfd-container">
+  <section class="rfd-hero rfd-stack"><p class="rfd-eyebrow">RFDGameStudio</p><h1>RFD Studio</h1><p class="rfd-lead">Playable games from RFDGameStudio and earlier projects. Every build listed here passed an automated load-and-render check.</p></section>
+  <section class="rfd-stack"><h2>Featured</h2><div class="rfd-grid-cards"><article class="rfd-card rfd-card--link"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><circle cx="48" cy="48" r="22" fill="currentColor" opacity="0.5"/><rect x="84" y="30" width="52" height="30" rx="6" fill="currentColor" opacity="0.8"/></svg></div><div class="rfd-card__body"><ul class="rfd-card__tags"><li class="rfd-tag rfd-tag--warn">Beta</li></ul><h3 class="rfd-card__title"><a href="#mock-arcade-dark">Snake Roguelike</a></h3><p class="rfd-card__text">Slither.io meets roguelike. Steal segments, collect evolution cards, dominate the arena.</p></div><div class="rfd-card__footer"><a class="rfd-btn rfd-btn--secondary rfd-btn--sm" href="#mock-arcade-dark">Play now</a></div></article><article class="rfd-card rfd-card--link"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><path d="M20 70 L60 24 L92 56 L116 36 L140 70 Z" fill="currentColor" opacity="0.7"/></svg></div><div class="rfd-card__body"><ul class="rfd-card__tags"><li class="rfd-tag rfd-tag--warn">Beta</li></ul><h3 class="rfd-card__title"><a href="#mock-arcade-dark">SlimeWorld</a></h3><p class="rfd-card__text">Breed, dispatch and conquer planet nodes with slime specimens.</p></div><div class="rfd-card__footer"><a class="rfd-btn rfd-btn--secondary rfd-btn--sm" href="#mock-arcade-dark">Play now</a></div></article><article class="rfd-card rfd-card--link"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><rect x="24" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.8"/><rect x="64" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.55"/><rect x="104" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.3"/></svg></div><div class="rfd-card__body"><ul class="rfd-card__tags"><li class="rfd-tag rfd-tag--ok">Stable</li></ul><h3 class="rfd-card__title"><a href="#mock-arcade-dark">Shoal</a></h3><p class="rfd-card__text">A continuous steering-based reef ecosystem: fish graze, shark hunt, algae rises and sinks.</p></div><div class="rfd-card__footer"><a class="rfd-btn rfd-btn--secondary rfd-btn--sm" href="#mock-arcade-dark">Play now</a></div></article><article class="rfd-card rfd-card--link"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><circle cx="48" cy="48" r="22" fill="currentColor" opacity="0.5"/><rect x="84" y="30" width="52" height="30" rx="6" fill="currentColor" opacity="0.8"/></svg></div><div class="rfd-card__body"><ul class="rfd-card__tags"><li class="rfd-tag rfd-tag--ok">Stable</li></ul><h3 class="rfd-card__title"><a href="#mock-arcade-dark">Succession</a></h3><p class="rfd-card__text">Whisper rumors, present evidence, and deliver indictments to sway court figures against a rival AI.</p></div><div class="rfd-card__footer"><a class="rfd-btn rfd-btn--secondary rfd-btn--sm" href="#mock-arcade-dark">Play now</a></div></article></div></section>
+</main>
+<footer class="rfd-footer"><div class="rfd-container">
+  <div class="rfd-doors-footer"><ul><li><a href="#mock-arcade-dark" data-door="consulting">Consulting</a></li><li><a href="#mock-arcade-dark" data-door="blog">Blog</a></li><li><span class="rfd-door-here">Arcade (you are here)</span></li><li><a href="#mock-arcade-dark" data-door="play">Play</a></li></ul></div>
+  <div class="rfd-footer__cols">
+    <div><h2 class="rfd-footer__title">Consulting</h2><ul class="rfd-footer__list"><li><a href="#mock-arcade-dark">Services</a></li><li><a href="#mock-arcade-dark">Work</a></li></ul></div>
+    <div><h2 class="rfd-footer__title">Building</h2><ul class="rfd-footer__list"><li><a href="#mock-arcade-dark">Games</a></li><li><a href="#mock-arcade-dark">Notes</a></li></ul></div>
+    <div><h2 class="rfd-footer__title">Elsewhere</h2><ul class="rfd-footer__list"><li><a href="#mock-arcade-dark">GitHub</a></li><li><a href="#mock-arcade-dark">Privacy</a></li></ul></div>
+  </div>
+  <p class="rfd-footer__legal">Robert Floyd Dugger, RFD IT Services</p>
+</div></footer>
+</div></section>
+<section class="pv-block"><h3 class="pv-label">play layout, dark</h3>
+<div class="rfd-base pv-page" data-theme="dark" id="mock-play-dark">
+<header class="rfd-header">
+  <div class="rfd-container rfd-header__bar">
+    <a class="rfd-brand" href="#mock-play-dark"><svg class="rfd-brand__mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M4 40V20a5 5 0 0 1 10 0v20z"/><path d="M14.5 40V14a5 5 0 0 1 10 0v26z" opacity="0.8"/><path d="M25 40V14a5 5 0 0 1 10 0v26z" opacity="0.6"/><path d="M35.5 40V20a5 5 0 0 1 10 0v20z" opacity="0.4"/></g></svg><span class="rfd-brand__text"><span class="rfd-brand__name">Robert Floyd Dugger</span><span class="rfd-brand__sub">RFD IT Services</span></span></a>
+    <nav class="rfd-doors" aria-label="Ecosystem mock-play-dark"><ul><li><a href="#mock-play-dark" data-door="consulting">Consulting</a></li><li><a href="#mock-play-dark" data-door="blog">Blog</a></li><li><a href="#mock-play-dark" data-door="arcade">Arcade</a></li><li><a href="#mock-play-dark" data-door="play" aria-current="true">Play</a></li></ul></nav>
+    <span class="rfd-header__spacer"></span>
+    <div class="rfd-header__actions"><a class="rfd-btn rfd-btn--primary rfd-btn--sm" href="#mock-play-dark">Contact</a><button class="rfd-theme-toggle" type="button" aria-label="Dark mode" aria-pressed="true"><span class="rfd-theme-toggle__icon" aria-hidden="true"></span><span class="rfd-sr">Dark mode</span></button></div>
+  </div>
+  <div class="rfd-header__subbar"><div class="rfd-container"><nav class="rfd-doornav" aria-label="Primary mock-play-dark"><ul><li><a href="#mock-play-dark" aria-current="page">Games</a></li><li><a href="#mock-play-dark">Town</a></li><li><a href="#mock-play-dark">About</a></li></ul></nav></div></div>
+</header>
+<main class="rfd-container rfd-container--narrow">
+  <section class="rfd-hero rfd-stack"><h1>ElderIchor</h1><p class="rfd-lead">Small games. Play alone, or join the town.</p></section>
+  <section class="rfd-stack rfd-stack--lg">
+    <article class="rfd-card rfd-card--feature"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><path d="M20 70 L60 24 L92 56 L116 36 L140 70 Z" fill="currentColor" opacity="0.7"/></svg></div><div class="rfd-card__body">
+      <h2 class="rfd-card__title">ElderIchor</h2><p class="rfd-card__text">A living town. Walk, gather, craft and build with a few other people.</p>
+      <ul class="rfd-card__tags"><li class="rfd-tag rfd-tag--warn">In testing</li><li class="rfd-tag">Play together</li></ul>
+      <ul class="rfd-card__meta"><li>0 of 4 places taken</li><li>Invite only for now</li></ul>
+      <a class="rfd-btn rfd-btn--primary rfd-btn--lg rfd-btn--block" href="#mock-play-dark">Sign in with Google</a>
+      <form class="rfd-form"><div class="rfd-field"><label class="rfd-label" for="inv-mock-play-dark">Invite code</label><input class="rfd-input" id="inv-mock-play-dark" type="text" placeholder="Paste your code"><p class="rfd-help">Ask for an invite if you do not have one.</p></div><div><button class="rfd-btn rfd-btn--secondary" type="button">Use code</button></div></form>
+    </div></article>
+    <div class="rfd-stack"><article class="rfd-card rfd-card--row"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><circle cx="48" cy="48" r="22" fill="currentColor" opacity="0.5"/><rect x="84" y="30" width="52" height="30" rx="6" fill="currentColor" opacity="0.8"/></svg></div><div class="rfd-card__body"><h3 class="rfd-card__title">Herding <span class="rfd-tag">Prototype</span></h3><p class="rfd-card__text">Drive ducks, sheep and pigs into their own pens before time runs out.</p><ul class="rfd-card__meta"><li><span class="rfd-tag rfd-tag--ok">Open</span></li><li>3 min, play alone</li></ul><div><a class="rfd-btn rfd-btn--secondary rfd-btn--sm" href="#mock-play-dark">Play</a></div></div></article><article class="rfd-card rfd-card--row"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><path d="M20 70 L60 24 L92 56 L116 36 L140 70 Z" fill="currentColor" opacity="0.7"/></svg></div><div class="rfd-card__body"><h3 class="rfd-card__title">Lantern Run <span class="rfd-tag">Prototype</span></h3><p class="rfd-card__text">Light every lantern before the clock runs out.</p><ul class="rfd-card__meta"><li><span class="rfd-tag rfd-tag--ok">Open</span></li><li>1.5 min, play alone</li></ul><div><a class="rfd-btn rfd-btn--secondary rfd-btn--sm" href="#mock-play-dark">Play</a></div></div></article><article class="rfd-card rfd-card--row"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><rect x="24" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.8"/><rect x="64" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.55"/><rect x="104" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.3"/></svg></div><div class="rfd-card__body"><h3 class="rfd-card__title">Ready Hands <span class="rfd-tag">Prototype</span></h3><p class="rfd-card__text">Walk up to a rock, a tree or a skeleton and the right tool swings by itself.</p><ul class="rfd-card__meta"><li><span class="rfd-tag rfd-tag--ok">Open</span></li><li>play alone</li></ul><div><a class="rfd-btn rfd-btn--secondary rfd-btn--sm" href="#mock-play-dark">Play</a></div></div></article></div>
+  </section>
+</main>
+<footer class="rfd-footer"><div class="rfd-container">
+  <div class="rfd-doors-footer"><ul><li><a href="#mock-play-dark" data-door="consulting">Consulting</a></li><li><a href="#mock-play-dark" data-door="blog">Blog</a></li><li><a href="#mock-play-dark" data-door="arcade">Arcade</a></li><li><span class="rfd-door-here">Play (you are here)</span></li></ul></div>
+  <div class="rfd-footer__cols">
+    <div><h2 class="rfd-footer__title">Consulting</h2><ul class="rfd-footer__list"><li><a href="#mock-play-dark">Services</a></li><li><a href="#mock-play-dark">Work</a></li></ul></div>
+    <div><h2 class="rfd-footer__title">Building</h2><ul class="rfd-footer__list"><li><a href="#mock-play-dark">Games</a></li><li><a href="#mock-play-dark">Notes</a></li></ul></div>
+    <div><h2 class="rfd-footer__title">Elsewhere</h2><ul class="rfd-footer__list"><li><a href="#mock-play-dark">GitHub</a></li><li><a href="#mock-play-dark">Privacy</a></li></ul></div>
+  </div>
+  <p class="rfd-footer__legal">Robert Floyd Dugger, RFD IT Services</p>
+</div></footer>
+</div></section>
+<section class="pv-block"><h3 class="pv-label">consulting layout, light</h3>
+<div class="rfd-base pv-page" data-theme="light" id="mock-consulting-light">
+<header class="rfd-header">
+  <div class="rfd-container rfd-header__bar">
+    <a class="rfd-brand" href="#mock-consulting-light"><svg class="rfd-brand__mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M4 40V20a5 5 0 0 1 10 0v20z"/><path d="M14.5 40V14a5 5 0 0 1 10 0v26z" opacity="0.8"/><path d="M25 40V14a5 5 0 0 1 10 0v26z" opacity="0.6"/><path d="M35.5 40V20a5 5 0 0 1 10 0v20z" opacity="0.4"/></g></svg><span class="rfd-brand__text"><span class="rfd-brand__name">Robert Floyd Dugger</span><span class="rfd-brand__sub">RFD IT Services</span></span></a>
+    <nav class="rfd-doors" aria-label="Ecosystem mock-consulting-light"><ul><li><a href="#mock-consulting-light" data-door="consulting" aria-current="true">Consulting</a></li><li><a href="#mock-consulting-light" data-door="blog">Blog</a></li><li><a href="#mock-consulting-light" data-door="arcade">Arcade</a></li><li><a href="#mock-consulting-light" data-door="play">Play</a></li></ul></nav>
+    <span class="rfd-header__spacer"></span>
+    <div class="rfd-header__actions"><a class="rfd-btn rfd-btn--primary rfd-btn--sm" href="#mock-consulting-light">Contact</a><button class="rfd-theme-toggle" type="button" aria-label="Dark mode" aria-pressed="true"><span class="rfd-theme-toggle__icon" aria-hidden="true"></span><span class="rfd-sr">Dark mode</span></button></div>
+  </div>
+  <div class="rfd-header__subbar"><div class="rfd-container"><nav class="rfd-doornav" aria-label="Primary mock-consulting-light"><ul><li><a href="#mock-consulting-light" aria-current="page">Work</a></li><li><a href="#mock-consulting-light">Services</a></li><li><a href="#mock-consulting-light">Writing</a></li><li><a href="#mock-consulting-light">About</a></li><li><a href="#mock-consulting-light">Resume</a></li></ul></nav></div></div>
+</header>
+<main class="rfd-container">
+  <section class="rfd-hero rfd-split">
+    <div class="rfd-stack">
+      <p class="rfd-eyebrow">Automation engineer, contact-center systems, West Palm Beach, FL</p>
+      <h1>I automate the manual work inside contact centers.</h1>
+      <p class="rfd-lead">I moved from phone sales into IT, and I replace manual contact-center work with code: DNC compliance automation, real-time dialer automation and browser extensions.</p>
+      <div class="rfd-cluster"><a class="rfd-btn rfd-btn--primary rfd-btn--lg" href="#mock-consulting-light">Get in touch</a><a class="rfd-btn rfd-btn--secondary rfd-btn--lg" href="#mock-consulting-light">Read the case studies</a></div>
+    </div>
+    <div class="rfd-card rfd-card--raised"><div class="rfd-card__body">
+      <p class="rfd-eyebrow">Follow the proof</p>
+      <h2 class="rfd-card__title">DNC Compliance Automation</h2>
+      <p class="rfd-card__text">Scrubbing across multiple dialer platforms from one command instead of a manual export-scrub-reimport loop.</p>
+      <ul class="rfd-card__meta"><li>Case study</li><li>Dec 1, 2026</li></ul>
+    </div></div>
+  </section>
+  <div class="rfd-alert"><p class="rfd-alert__title">Built in production</p><p>A tested dialer automation suite, DNC compliance across three platforms, and browser extensions on the Chrome Web Store.</p></div>
+  <section class="rfd-section rfd-stack">
+    <h2>Four doors, one shop</h2>
+    <div class="rfd-grid-cards">
+      <article class="rfd-card rfd-card--link"><div class="rfd-card__body"><h3 class="rfd-card__title"><a href="#mock-consulting-light">Consulting</a></h3><p class="rfd-card__text">Automation consulting for contact-center teams: DNC compliance, dialer ops and builds.</p><ul class="rfd-card__tags"><li class="rfd-tag rfd-tag--accent">You are here</li></ul></div></article>
+      <article class="rfd-card rfd-card--link"><div class="rfd-card__body"><h3 class="rfd-card__title"><a href="#mock-consulting-light">Blog</a></h3><p class="rfd-card__text">Write-ups on what shipped, what broke, and the tools built to fix it.</p><ul class="rfd-card__meta"><li>Latest: TCPA calling hours by state</li></ul></div></article>
+      <article class="rfd-card rfd-card--link"><div class="rfd-card__body"><h3 class="rfd-card__title"><a href="#mock-consulting-light">Arcade</a></h3><p class="rfd-card__text">Playable games and the studio behind them.</p><ul class="rfd-card__meta"><li>Updated Oct 4, 2026</li></ul></div></article>
+    </div>
+  </section>
+</main>
+<footer class="rfd-footer"><div class="rfd-container">
+  <div class="rfd-doors-footer"><ul><li><span class="rfd-door-here">Consulting (you are here)</span></li><li><a href="#mock-consulting-light" data-door="blog">Blog</a></li><li><a href="#mock-consulting-light" data-door="arcade">Arcade</a></li><li><a href="#mock-consulting-light" data-door="play">Play</a></li></ul></div>
+  <div class="rfd-footer__cols">
+    <div><h2 class="rfd-footer__title">Consulting</h2><ul class="rfd-footer__list"><li><a href="#mock-consulting-light">Services</a></li><li><a href="#mock-consulting-light">Work</a></li></ul></div>
+    <div><h2 class="rfd-footer__title">Building</h2><ul class="rfd-footer__list"><li><a href="#mock-consulting-light">Games</a></li><li><a href="#mock-consulting-light">Notes</a></li></ul></div>
+    <div><h2 class="rfd-footer__title">Elsewhere</h2><ul class="rfd-footer__list"><li><a href="#mock-consulting-light">GitHub</a></li><li><a href="#mock-consulting-light">Privacy</a></li></ul></div>
+  </div>
+  <p class="rfd-footer__legal">Robert Floyd Dugger, RFD IT Services</p>
+</div></footer>
+</div></section>
+<section class="pv-block"><h3 class="pv-label">blog layout, light</h3>
+<div class="rfd-base pv-page" data-theme="light" id="mock-blog-light">
+<header class="rfd-header">
+  <div class="rfd-container rfd-header__bar">
+    <a class="rfd-brand" href="#mock-blog-light"><svg class="rfd-brand__mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M4 40V20a5 5 0 0 1 10 0v20z"/><path d="M14.5 40V14a5 5 0 0 1 10 0v26z" opacity="0.8"/><path d="M25 40V14a5 5 0 0 1 10 0v26z" opacity="0.6"/><path d="M35.5 40V20a5 5 0 0 1 10 0v20z" opacity="0.4"/></g></svg><span class="rfd-brand__text"><span class="rfd-brand__name">Robert Floyd Dugger</span><span class="rfd-brand__sub">RFD IT Services</span></span></a>
+    <nav class="rfd-doors" aria-label="Ecosystem mock-blog-light"><ul><li><a href="#mock-blog-light" data-door="consulting">Consulting</a></li><li><a href="#mock-blog-light" data-door="blog" aria-current="true">Blog</a></li><li><a href="#mock-blog-light" data-door="arcade">Arcade</a></li><li><a href="#mock-blog-light" data-door="play">Play</a></li></ul></nav>
+    <span class="rfd-header__spacer"></span>
+    <div class="rfd-header__actions"><a class="rfd-btn rfd-btn--primary rfd-btn--sm" href="#mock-blog-light">Contact</a><button class="rfd-theme-toggle" type="button" aria-label="Dark mode" aria-pressed="true"><span class="rfd-theme-toggle__icon" aria-hidden="true"></span><span class="rfd-sr">Dark mode</span></button></div>
+  </div>
+  <div class="rfd-header__subbar"><div class="rfd-container"><nav class="rfd-doornav" aria-label="Primary mock-blog-light"><ul><li><a href="#mock-blog-light" aria-current="page">Latest</a></li><li><a href="#mock-blog-light">Consulting notes</a></li><li><a href="#mock-blog-light">Building notes</a></li><li><a href="#mock-blog-light">About</a></li></ul></nav></div></div>
+</header>
+<main class="rfd-container">
+  <section class="rfd-hero rfd-stack"><h1>Notes</h1><p class="rfd-lead">Notes from a contact-center automation engineer who also ships games.</p>
+    <ul class="rfd-card__tags"><li><a class="rfd-tag rfd-tag--accent" href="#mock-blog-light">All</a></li><li><a class="rfd-tag" href="#mock-blog-light">AI and Automation</a></li><li><a class="rfd-tag" href="#mock-blog-light">Contact Center</a></li><li><a class="rfd-tag" href="#mock-blog-light">Developer Life</a></li><li><a class="rfd-tag" href="#mock-blog-light">Game Development</a></li></ul></section>
+  <div class="rfd-grid-cards"><article class="rfd-card rfd-card--link"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><circle cx="48" cy="48" r="22" fill="currentColor" opacity="0.5"/><rect x="84" y="30" width="52" height="30" rx="6" fill="currentColor" opacity="0.8"/></svg></div><div class="rfd-card__body"><ul class="rfd-card__tags"><li class="rfd-tag">AI and Automation</li></ul><h3 class="rfd-card__title"><a href="#mock-blog-light">9,778 Commits in 36 Days. Half of Them Were the Queue Talking to Itself.</a></h3><p class="rfd-card__text">My agent harness made 9,778 commits in 36 days. About half were the queue moving its own files.</p><ul class="rfd-card__meta"><li>Dec 1, 2026</li><li>6 min read</li></ul></div></article><article class="rfd-card rfd-card--link"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><path d="M20 70 L60 24 L92 56 L116 36 L140 70 Z" fill="currentColor" opacity="0.7"/></svg></div><div class="rfd-card__body"><ul class="rfd-card__tags"><li class="rfd-tag">Game Development</li></ul><h3 class="rfd-card__title"><a href="#mock-blog-light">Designing a Game With AI as the Builder and Me as the Captain</a></h3><p class="rfd-card__text">I set the design for my fish game, an AI agent priced it against the code, and six days later the plan had changed.</p><ul class="rfd-card__meta"><li>Nov 29, 2026</li><li>6 min read</li></ul></div></article><article class="rfd-card rfd-card--link"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><rect x="24" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.8"/><rect x="64" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.55"/><rect x="104" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.3"/></svg></div><div class="rfd-card__body"><ul class="rfd-card__tags"><li class="rfd-tag">Contact Center</li></ul><h3 class="rfd-card__title"><a href="#mock-blog-light">How to Enforce TCPA Calling Hours by State in Your Dialer</a></h3><p class="rfd-card__text">Federal TCPA hours are 8 a.m. to 9 p.m. at the called party's location. Florida is 8 to 8 with a cap.</p><ul class="rfd-card__meta"><li>Nov 24, 2026</li><li>6 min read</li></ul></div></article></div>
+</main>
+<footer class="rfd-footer"><div class="rfd-container">
+  <div class="rfd-doors-footer"><ul><li><a href="#mock-blog-light" data-door="consulting">Consulting</a></li><li><span class="rfd-door-here">Blog (you are here)</span></li><li><a href="#mock-blog-light" data-door="arcade">Arcade</a></li><li><a href="#mock-blog-light" data-door="play">Play</a></li></ul></div>
+  <div class="rfd-footer__cols">
+    <div><h2 class="rfd-footer__title">Consulting</h2><ul class="rfd-footer__list"><li><a href="#mock-blog-light">Services</a></li><li><a href="#mock-blog-light">Work</a></li></ul></div>
+    <div><h2 class="rfd-footer__title">Building</h2><ul class="rfd-footer__list"><li><a href="#mock-blog-light">Games</a></li><li><a href="#mock-blog-light">Notes</a></li></ul></div>
+    <div><h2 class="rfd-footer__title">Elsewhere</h2><ul class="rfd-footer__list"><li><a href="#mock-blog-light">GitHub</a></li><li><a href="#mock-blog-light">Privacy</a></li></ul></div>
+  </div>
+  <p class="rfd-footer__legal">Robert Floyd Dugger, RFD IT Services</p>
+</div></footer>
+</div></section>
+<section class="pv-block"><h3 class="pv-label">arcade layout, light</h3>
+<div class="rfd-base pv-page" data-theme="light" id="mock-arcade-light">
+<header class="rfd-header">
+  <div class="rfd-container rfd-header__bar">
+    <a class="rfd-brand" href="#mock-arcade-light"><svg class="rfd-brand__mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M4 40V20a5 5 0 0 1 10 0v20z"/><path d="M14.5 40V14a5 5 0 0 1 10 0v26z" opacity="0.8"/><path d="M25 40V14a5 5 0 0 1 10 0v26z" opacity="0.6"/><path d="M35.5 40V20a5 5 0 0 1 10 0v20z" opacity="0.4"/></g></svg><span class="rfd-brand__text"><span class="rfd-brand__name">Robert Floyd Dugger</span><span class="rfd-brand__sub">RFD IT Services</span></span></a>
+    <nav class="rfd-doors" aria-label="Ecosystem mock-arcade-light"><ul><li><a href="#mock-arcade-light" data-door="consulting">Consulting</a></li><li><a href="#mock-arcade-light" data-door="blog">Blog</a></li><li><a href="#mock-arcade-light" data-door="arcade" aria-current="true">Arcade</a></li><li><a href="#mock-arcade-light" data-door="play">Play</a></li></ul></nav>
+    <span class="rfd-header__spacer"></span>
+    <div class="rfd-header__actions"><a class="rfd-btn rfd-btn--primary rfd-btn--sm" href="#mock-arcade-light">Contact</a><button class="rfd-theme-toggle" type="button" aria-label="Dark mode" aria-pressed="true"><span class="rfd-theme-toggle__icon" aria-hidden="true"></span><span class="rfd-sr">Dark mode</span></button></div>
+  </div>
+  <div class="rfd-header__subbar"><div class="rfd-container"><nav class="rfd-doornav" aria-label="Primary mock-arcade-light"><ul><li><a href="#mock-arcade-light" aria-current="page">Games</a></li><li><a href="#mock-arcade-light">Studio</a></li><li><a href="#mock-arcade-light">Legacy</a></li><li><a href="#mock-arcade-light">About</a></li></ul></nav></div></div>
+</header>
+<main class="rfd-container">
+  <section class="rfd-hero rfd-stack"><p class="rfd-eyebrow">RFDGameStudio</p><h1>RFD Studio</h1><p class="rfd-lead">Playable games from RFDGameStudio and earlier projects. Every build listed here passed an automated load-and-render check.</p></section>
+  <section class="rfd-stack"><h2>Featured</h2><div class="rfd-grid-cards"><article class="rfd-card rfd-card--link"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><circle cx="48" cy="48" r="22" fill="currentColor" opacity="0.5"/><rect x="84" y="30" width="52" height="30" rx="6" fill="currentColor" opacity="0.8"/></svg></div><div class="rfd-card__body"><ul class="rfd-card__tags"><li class="rfd-tag rfd-tag--warn">Beta</li></ul><h3 class="rfd-card__title"><a href="#mock-arcade-light">Snake Roguelike</a></h3><p class="rfd-card__text">Slither.io meets roguelike. Steal segments, collect evolution cards, dominate the arena.</p></div><div class="rfd-card__footer"><a class="rfd-btn rfd-btn--secondary rfd-btn--sm" href="#mock-arcade-light">Play now</a></div></article><article class="rfd-card rfd-card--link"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><path d="M20 70 L60 24 L92 56 L116 36 L140 70 Z" fill="currentColor" opacity="0.7"/></svg></div><div class="rfd-card__body"><ul class="rfd-card__tags"><li class="rfd-tag rfd-tag--warn">Beta</li></ul><h3 class="rfd-card__title"><a href="#mock-arcade-light">SlimeWorld</a></h3><p class="rfd-card__text">Breed, dispatch and conquer planet nodes with slime specimens.</p></div><div class="rfd-card__footer"><a class="rfd-btn rfd-btn--secondary rfd-btn--sm" href="#mock-arcade-light">Play now</a></div></article><article class="rfd-card rfd-card--link"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><rect x="24" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.8"/><rect x="64" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.55"/><rect x="104" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.3"/></svg></div><div class="rfd-card__body"><ul class="rfd-card__tags"><li class="rfd-tag rfd-tag--ok">Stable</li></ul><h3 class="rfd-card__title"><a href="#mock-arcade-light">Shoal</a></h3><p class="rfd-card__text">A continuous steering-based reef ecosystem: fish graze, shark hunt, algae rises and sinks.</p></div><div class="rfd-card__footer"><a class="rfd-btn rfd-btn--secondary rfd-btn--sm" href="#mock-arcade-light">Play now</a></div></article><article class="rfd-card rfd-card--link"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><circle cx="48" cy="48" r="22" fill="currentColor" opacity="0.5"/><rect x="84" y="30" width="52" height="30" rx="6" fill="currentColor" opacity="0.8"/></svg></div><div class="rfd-card__body"><ul class="rfd-card__tags"><li class="rfd-tag rfd-tag--ok">Stable</li></ul><h3 class="rfd-card__title"><a href="#mock-arcade-light">Succession</a></h3><p class="rfd-card__text">Whisper rumors, present evidence, and deliver indictments to sway court figures against a rival AI.</p></div><div class="rfd-card__footer"><a class="rfd-btn rfd-btn--secondary rfd-btn--sm" href="#mock-arcade-light">Play now</a></div></article></div></section>
+</main>
+<footer class="rfd-footer"><div class="rfd-container">
+  <div class="rfd-doors-footer"><ul><li><a href="#mock-arcade-light" data-door="consulting">Consulting</a></li><li><a href="#mock-arcade-light" data-door="blog">Blog</a></li><li><span class="rfd-door-here">Arcade (you are here)</span></li><li><a href="#mock-arcade-light" data-door="play">Play</a></li></ul></div>
+  <div class="rfd-footer__cols">
+    <div><h2 class="rfd-footer__title">Consulting</h2><ul class="rfd-footer__list"><li><a href="#mock-arcade-light">Services</a></li><li><a href="#mock-arcade-light">Work</a></li></ul></div>
+    <div><h2 class="rfd-footer__title">Building</h2><ul class="rfd-footer__list"><li><a href="#mock-arcade-light">Games</a></li><li><a href="#mock-arcade-light">Notes</a></li></ul></div>
+    <div><h2 class="rfd-footer__title">Elsewhere</h2><ul class="rfd-footer__list"><li><a href="#mock-arcade-light">GitHub</a></li><li><a href="#mock-arcade-light">Privacy</a></li></ul></div>
+  </div>
+  <p class="rfd-footer__legal">Robert Floyd Dugger, RFD IT Services</p>
+</div></footer>
+</div></section>
+<section class="pv-block"><h3 class="pv-label">play layout, light</h3>
+<div class="rfd-base pv-page" data-theme="light" id="mock-play-light">
+<header class="rfd-header">
+  <div class="rfd-container rfd-header__bar">
+    <a class="rfd-brand" href="#mock-play-light"><svg class="rfd-brand__mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M4 40V20a5 5 0 0 1 10 0v20z"/><path d="M14.5 40V14a5 5 0 0 1 10 0v26z" opacity="0.8"/><path d="M25 40V14a5 5 0 0 1 10 0v26z" opacity="0.6"/><path d="M35.5 40V20a5 5 0 0 1 10 0v20z" opacity="0.4"/></g></svg><span class="rfd-brand__text"><span class="rfd-brand__name">Robert Floyd Dugger</span><span class="rfd-brand__sub">RFD IT Services</span></span></a>
+    <nav class="rfd-doors" aria-label="Ecosystem mock-play-light"><ul><li><a href="#mock-play-light" data-door="consulting">Consulting</a></li><li><a href="#mock-play-light" data-door="blog">Blog</a></li><li><a href="#mock-play-light" data-door="arcade">Arcade</a></li><li><a href="#mock-play-light" data-door="play" aria-current="true">Play</a></li></ul></nav>
+    <span class="rfd-header__spacer"></span>
+    <div class="rfd-header__actions"><a class="rfd-btn rfd-btn--primary rfd-btn--sm" href="#mock-play-light">Contact</a><button class="rfd-theme-toggle" type="button" aria-label="Dark mode" aria-pressed="true"><span class="rfd-theme-toggle__icon" aria-hidden="true"></span><span class="rfd-sr">Dark mode</span></button></div>
+  </div>
+  <div class="rfd-header__subbar"><div class="rfd-container"><nav class="rfd-doornav" aria-label="Primary mock-play-light"><ul><li><a href="#mock-play-light" aria-current="page">Games</a></li><li><a href="#mock-play-light">Town</a></li><li><a href="#mock-play-light">About</a></li></ul></nav></div></div>
+</header>
+<main class="rfd-container rfd-container--narrow">
+  <section class="rfd-hero rfd-stack"><h1>ElderIchor</h1><p class="rfd-lead">Small games. Play alone, or join the town.</p></section>
+  <section class="rfd-stack rfd-stack--lg">
+    <article class="rfd-card rfd-card--feature"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><path d="M20 70 L60 24 L92 56 L116 36 L140 70 Z" fill="currentColor" opacity="0.7"/></svg></div><div class="rfd-card__body">
+      <h2 class="rfd-card__title">ElderIchor</h2><p class="rfd-card__text">A living town. Walk, gather, craft and build with a few other people.</p>
+      <ul class="rfd-card__tags"><li class="rfd-tag rfd-tag--warn">In testing</li><li class="rfd-tag">Play together</li></ul>
+      <ul class="rfd-card__meta"><li>0 of 4 places taken</li><li>Invite only for now</li></ul>
+      <a class="rfd-btn rfd-btn--primary rfd-btn--lg rfd-btn--block" href="#mock-play-light">Sign in with Google</a>
+      <form class="rfd-form"><div class="rfd-field"><label class="rfd-label" for="inv-mock-play-light">Invite code</label><input class="rfd-input" id="inv-mock-play-light" type="text" placeholder="Paste your code"><p class="rfd-help">Ask for an invite if you do not have one.</p></div><div><button class="rfd-btn rfd-btn--secondary" type="button">Use code</button></div></form>
+    </div></article>
+    <div class="rfd-stack"><article class="rfd-card rfd-card--row"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><circle cx="48" cy="48" r="22" fill="currentColor" opacity="0.5"/><rect x="84" y="30" width="52" height="30" rx="6" fill="currentColor" opacity="0.8"/></svg></div><div class="rfd-card__body"><h3 class="rfd-card__title">Herding <span class="rfd-tag">Prototype</span></h3><p class="rfd-card__text">Drive ducks, sheep and pigs into their own pens before time runs out.</p><ul class="rfd-card__meta"><li><span class="rfd-tag rfd-tag--ok">Open</span></li><li>3 min, play alone</li></ul><div><a class="rfd-btn rfd-btn--secondary rfd-btn--sm" href="#mock-play-light">Play</a></div></div></article><article class="rfd-card rfd-card--row"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><path d="M20 70 L60 24 L92 56 L116 36 L140 70 Z" fill="currentColor" opacity="0.7"/></svg></div><div class="rfd-card__body"><h3 class="rfd-card__title">Lantern Run <span class="rfd-tag">Prototype</span></h3><p class="rfd-card__text">Light every lantern before the clock runs out.</p><ul class="rfd-card__meta"><li><span class="rfd-tag rfd-tag--ok">Open</span></li><li>1.5 min, play alone</li></ul><div><a class="rfd-btn rfd-btn--secondary rfd-btn--sm" href="#mock-play-light">Play</a></div></div></article><article class="rfd-card rfd-card--row"><div class="rfd-card__media"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0" y="0" width="160" height="90" fill="currentColor" opacity="0.12"/><rect x="24" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.8"/><rect x="64" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.55"/><rect x="104" y="22" width="30" height="46" rx="15" fill="currentColor" opacity="0.3"/></svg></div><div class="rfd-card__body"><h3 class="rfd-card__title">Ready Hands <span class="rfd-tag">Prototype</span></h3><p class="rfd-card__text">Walk up to a rock, a tree or a skeleton and the right tool swings by itself.</p><ul class="rfd-card__meta"><li><span class="rfd-tag rfd-tag--ok">Open</span></li><li>play alone</li></ul><div><a class="rfd-btn rfd-btn--secondary rfd-btn--sm" href="#mock-play-light">Play</a></div></div></article></div>
+  </section>
+</main>
+<footer class="rfd-footer"><div class="rfd-container">
+  <div class="rfd-doors-footer"><ul><li><a href="#mock-play-light" data-door="consulting">Consulting</a></li><li><a href="#mock-play-light" data-door="blog">Blog</a></li><li><a href="#mock-play-light" data-door="arcade">Arcade</a></li><li><span class="rfd-door-here">Play (you are here)</span></li></ul></div>
+  <div class="rfd-footer__cols">
+    <div><h2 class="rfd-footer__title">Consulting</h2><ul class="rfd-footer__list"><li><a href="#mock-play-light">Services</a></li><li><a href="#mock-play-light">Work</a></li></ul></div>
+    <div><h2 class="rfd-footer__title">Building</h2><ul class="rfd-footer__list"><li><a href="#mock-play-light">Games</a></li><li><a href="#mock-play-light">Notes</a></li></ul></div>
+    <div><h2 class="rfd-footer__title">Elsewhere</h2><ul class="rfd-footer__list"><li><a href="#mock-play-light">GitHub</a></li><li><a href="#mock-play-light">Privacy</a></li></ul></div>
+  </div>
+  <p class="rfd-footer__legal">Robert Floyd Dugger, RFD IT Services</p>
+</div></footer>
+</div></section>
+</main>
 </body>
 </html>
