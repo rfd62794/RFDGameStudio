@@ -8,7 +8,7 @@ export const chimeraWildsConfig: GameConfig = {
   label: 'Chimera Wilds',
   description: 'Face a single randomly-assembled six-part enemy in a one-roll D20 encounter',
   color: '#14b8a6',
-  status: 'broken',
+  status: 'dev',
   arcadeSection: 'development',
   genre: 'combat-arena',
   tags: ['d20', 'single-encounter'],
