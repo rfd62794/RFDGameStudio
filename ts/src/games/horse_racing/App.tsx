@@ -316,6 +316,7 @@ export default function App({ session }: GameRendererProps) {
         ...prev,
         current_race: { ...luaRaceToTs(race), ai_only: true },
       } : prev);
+      setActiveTab('betting');
     }
   }, [session, gameState]);
 
@@ -370,7 +371,7 @@ export default function App({ session }: GameRendererProps) {
       const updatedHorses = prev.horses.map(h => {
         const r = results.find(res => res.horse_id === h.id);
         if (!r) return h;
-        const updated = call(session!, 'update_horse_after_race', h, r.rank, horseEarnings[h.id] ?? 0) as unknown as Record<string, unknown>;
+        const updated = call(session!, 'update_horse_after_race', h, r.rank, horseEarnings[h.id] ?? 0)[0] as Record<string, unknown>;
         return { ...luaHorseToTs(updated), cooldown_until: cooldownUntil };
       });
       let next = {
@@ -411,7 +412,7 @@ export default function App({ session }: GameRendererProps) {
     if (!session || !gameState) return;
     const horse = gameState.horses.find(h => h.id === id);
     if (!horse) return;
-    const price = call(session, 'calculate_horse_price', horse) as unknown as number;
+    const price = call(session, 'calculate_horse_price', horse)[0] as number;
     setGameState(prev => {
       if (!prev) return prev;
       return {
@@ -433,7 +434,7 @@ export default function App({ session }: GameRendererProps) {
     const coatColors = data['coat_colors'];
     const silkColors = data['silk_colors'];
     const options = { min_stat: minStat, max_stat: maxStat, generation: 1, player_owned: true, gender };
-    const raw = call(session, 'generate_horse', options, coatColors, silkColors, prefixes, suffixes) as unknown as Record<string, unknown>;
+    const raw = call(session, 'generate_horse', options, coatColors, silkColors, prefixes, suffixes)[0] as Record<string, unknown>;
     const horse = luaHorseToTs({ ...raw, player_owned: true, id: `horse_${Date.now()}` });
     setGameState(prev => {
       if (!prev) return prev;

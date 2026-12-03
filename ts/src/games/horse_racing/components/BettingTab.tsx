@@ -34,11 +34,11 @@ export default function BettingTab({ race, funds, horses, unlockedSlots, lastRac
   const bettingCfg = (data['betting'] as Record<string, unknown>) ?? {};
 
   const getPlaceOdds = useCallback((winOdds: number): number => {
-    return call(session, 'calculate_place_odds', winOdds, bettingCfg) as unknown as number;
+    return call(session, 'calculate_place_odds', winOdds, bettingCfg)[0] as number;
   }, [session, bettingCfg]);
 
   const getShowOdds = useCallback((winOdds: number): number => {
-    return call(session, 'calculate_show_odds', winOdds, bettingCfg) as unknown as number;
+    return call(session, 'calculate_show_odds', winOdds, bettingCfg)[0] as number;
   }, [session, bettingCfg]);
 
   const handleBetChange = useCallback((horseId: string, type: 'win' | 'place' | 'show', amount: number) => {
@@ -76,8 +76,9 @@ export default function BettingTab({ race, funds, horses, unlockedSlots, lastRac
       progress: 0,
     }));
 
-    const simResults = call(session, 'simulate_race', luaParticipants, { distance: race.distance }) as
-      Array<Record<string, unknown>>;
+    // call() returns the Lua return values as an array; the results table is the first one.
+    const simResults = call(session, 'simulate_race', luaParticipants, { distance: race.distance })[0] as
+      Array<Record<string, unknown>> | Record<string, Record<string, unknown>>;
 
     const rawArr = (Array.isArray(simResults) ? simResults : Object.values(simResults)) as Array<Record<string, unknown>>;
     const ordered = rawArr
