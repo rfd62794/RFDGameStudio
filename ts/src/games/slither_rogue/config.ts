@@ -7,7 +7,7 @@ export const slitherRogueConfig: GameConfig = {
   label:       'Snake Roguelike',
   description: 'Slither.io meets roguelike. Steal segments, collect evolution cards, dominate the arena.',
   color:       '#34d399',   // green
-  status:      'broken',
+  status:      'beta',
   arcadeSection: 'development',
   genre:       'roguelike',
   tags:        ['io-style', 'evolution-cards'],
