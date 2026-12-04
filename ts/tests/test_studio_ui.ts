@@ -116,3 +116,12 @@ describe('enrollment', () => {
     g.destroy();
   });
 });
+
+describe('manifest discovery', () => {
+  it('finds games by studio-ui.ts and ignores unknown ids', async () => {
+    const { manifestFor, enrolledGameIds } = await import('../src/mobile/manifests');
+    expect(manifestFor('no_such_game')).toBeUndefined();
+    expect(manifestFor(undefined)).toBeUndefined();
+    for (const id of enrolledGameIds()) expect(manifestFor(id)?.gameId).toBe(id);
+  });
+});
