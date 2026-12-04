@@ -8,7 +8,7 @@
 @source "./ui/**/*.tsx";
 @source "./engine/**/*.tsx";
 @import './ui/tokens.css';
-@import './ui/base.css';
+@import './ui/base.css' layer(base);
 @import './games/horse_racing/styles.css';
 
 @layer utilities {
