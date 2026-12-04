@@ -142,7 +142,13 @@ def sparkle(img, x, y, r=10, colour="#fff3c4"):
     d.line([x, y - r, x, y + r], fill=colour, width=3)
 
 
-def crown(img, x, y):
+def crown(img, x, y, s=1.0):
+    if s != 1.0:
+        layer = Image.new("RGBA", (100, 50))
+        crown(layer, 50, 46)
+        small = layer.resize((max(1, int(100 * s)), max(1, int(50 * s))), Image.Resampling.NEAREST)
+        img.alpha_composite(small, (int(x - 50 * s), int(y - 46 * s)))
+        return
     d = ImageDraw.Draw(img)
     d.polygon([(x - 44, y), (x - 44, y - 34), (x - 22, y - 16), (x, y - 42), (x + 22, y - 16),
                (x + 44, y - 34), (x + 44, y)], fill="#ffd23f", outline=INK)
@@ -150,12 +156,73 @@ def crown(img, x, y):
         d.ellipse([x + gx - 5, y - 11, x + gx + 5, y - 1], fill="#d0453a", outline=INK)
 
 
-def bath(img, cx, top):
+def bath(img, cx, top, s=1.0):
+    if s != 1.0:
+        layer = Image.new("RGBA", (300, 120))
+        bath(layer, 150, 8)
+        small = layer.resize((int(300 * s), int(120 * s)), Image.Resampling.NEAREST)
+        img.alpha_composite(small, (int(cx - 150 * s), int(top - 8 * s)))
+        return
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([cx - 130, top, cx + 130, top + 78], radius=36, fill="#d9d4c8", outline=INK, width=5)
     d.rectangle([cx - 140, top - 6, cx + 140, top + 10], fill="#f4f0e4", outline=INK, width=3)
     for x in (-96, 96):
         d.polygon([(cx + x - 14, top + 76), (cx + x + 14, top + 76), (cx + x, top + 104)], fill="#b08a3a", outline=INK)
+
+
+
+# The Junk Queen's heap (owner playtest, 2026-12-03: the plain heap "looks like a
+# mountain"): a mound clearly made of collected things, every piece a shape.
+JUNK = ("#8a4a32", "#a8714a", "#5a6274", "#6e5a78", "#d0453a", "#3a8a8a")
+
+
+def junk_heap(img, outline, seed, fill="#2e1534", rim="#a94a62"):
+    from PIL import ImageChops
+    mask = Image.new("L", img.size)
+    ImageDraw.Draw(mask).polygon(outline, fill=255)
+    pile = Image.new("RGBA", img.size)
+    d = ImageDraw.Draw(pile)
+    d.polygon(outline, fill=fill)
+    x0, y0, x1, y1 = mask.getbbox()
+    r = random.Random(seed)
+    spots = []
+    while len(spots) < (x1 - x0) * (y1 - y0) // 700:
+        x, y = r.randrange(x0, x1), r.randrange(y0, y1)
+        if mask.getpixel((x, y)):
+            spots.append((y, x, r.random(), r.random(), r.choice(JUNK)))
+    for y, x, kind, size, colour in sorted(spots):
+        if kind < .2:
+            k = 9 + int(size * 9)
+            d.ellipse([x - k, y - k * 2 // 3, x + k, y + k * 2 // 3], fill="#26222e", outline=INK, width=3)
+            d.ellipse([x - k // 2, y - k // 3, x + k // 2, y + k // 3], fill=fill, outline="#4a4458", width=2)
+        elif kind < .4:
+            k = 20 + int(size * 16)
+            d.rectangle([x - k // 2, y - k // 2, x + k // 2, y + k // 2], fill="#8a5a3a", outline=INK, width=3)
+            d.line([x - k // 2 + 3, y - k // 2 + 3, x + k // 2 - 3, y + k // 2 - 3], fill="#5a3a26", width=3)
+        elif kind < .55:
+            k, a = 18 + int(size * 22), r.choice((-1, 1)) * (4 + int(size * 10))
+            d.line([x - k, y + a, x + k, y - a], fill=INK, width=11)
+            d.line([x - k, y + a, x + k, y - a], fill="#5a6274", width=7)
+        elif kind < .7:
+            gear(d, x, y, 6 + int(size * 6), "#5a5468", fill)
+        elif kind < .82:
+            k = 6 + int(size * 4)
+            d.rectangle([x - k // 2, y - k, x + k // 2, y + k], fill=colour, outline=INK, width=2)
+        elif kind < .92:
+            d.line([x - 9, y + 6, x + 3, y - 2], fill="#c9ccd6", width=3)
+            d.ellipse([x + 1, y - 8, x + 11, y], fill="#e4e6ee", outline=INK, width=2)
+        else:
+            k = 5 + int(size * 4)
+            d.polygon([(x, y - k), (x + k, y), (x, y + k), (x - k, y)],
+                      fill=r.choice(("#ffd23f", "#7ff2e0")), outline=INK)
+    pile.putalpha(ImageChops.multiply(pile.getchannel("A"), mask))
+    edge = ImageDraw.Draw(pile)
+    edge.line(outline, fill=INK, width=5)
+    edge.line(outline, fill=rim, width=2)
+    img.alpha_composite(pile)
+    for y, x, kind, size, colour in spots[::7]:
+        if kind >= .92:
+            sparkle(img, x + 8, y - 10, 7, "#fff3c4")
 
 
 def crate(img, x, y, w=96, open_=False):
