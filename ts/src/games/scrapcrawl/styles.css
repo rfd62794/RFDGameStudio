@@ -1,4 +1,6 @@
 /* scrapcrawl/styles.css — Phase A.1 redesign
+/* Unified theme (Dec 2026): mono stack -> var(--font-mono). The --sc-surface
+   near-black canvas palette is deliberately game-local and kept. */
    Uses shared tokens from ui/tokens.css. The only deliberate hex override is
    the ScrapCrawl signature background, chosen to match the original
    examples/scrapcrawl near-black canvas (#07090d) while staying inside the
@@ -619,7 +621,7 @@
   background: var(--sc-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-mono);
 }
 
 .sc-trace-body {
