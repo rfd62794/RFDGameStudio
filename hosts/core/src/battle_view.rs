@@ -5,6 +5,10 @@ use mlua::Table;
 
 use crate::contract::{figure, more, strings, Figure, More, Result};
 
+/// The most a creature may be dimmed: a screen asking for more is held to it, so the
+/// dimmed side is never lost on the dark screen.
+pub const DIM_MOST: u8 = 80;
+
 pub struct Battle {
     /// Drawn on the left.
     pub mine: Combatant,
@@ -86,6 +90,9 @@ pub struct Combatant {
     /// The animation this creature plays for what is being told: the place the
     /// animation tables will plug in.
     pub clip: Option<String>,
+    /// 0 to 100: how much darker this creature is drawn, so that the other one is
+    /// the one to look at (the speaker in a talk). Absent or 0: drawn as it is.
+    pub dim: u8,
 }
 
 pub struct Core {
@@ -149,6 +156,7 @@ fn combatant(table: &Table) -> Result<Combatant> {
         })?,
         marked: table.get("marked")?,
         clip: table.get("clip")?,
+        dim: table.get::<Option<u8>>("dim")?.unwrap_or(0).min(DIM_MOST),
     })
 }
 

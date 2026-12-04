@@ -85,13 +85,26 @@ impl Canvas {
     /// `blend` for a canvas whose corner may lie off the screen: the layer is
     /// clipped on all four sides.
     pub fn blend_at(&mut self, at: (isize, isize), layer: &Layer) {
+        self.blend_dimmed(at, layer, 0);
+    }
+
+    /// `blend_at` with the layer's colours darkened by `dim` percent (0 to 100): the
+    /// pixels are scaled before they go over the canvas, so alpha is its own.
+    pub fn blend_dimmed(&mut self, at: (isize, isize), layer: &Layer, dim: u8) {
+        let keep = 100 - u32::from(dim.min(100));
         let (left, top) = (at.0 + layer.x as isize, at.1 + layer.y as isize);
         let rows = (-top).max(0) as usize..layer.height().min((HEIGHT as isize - top).max(0) as usize);
         let cols = (-left).max(0) as usize..layer.width().min((WIDTH as isize - left).max(0) as usize);
         for row in rows {
             let start = (top + row as isize) as usize * WIDTH;
             for col in cols.clone() {
-                self.over(start + (left + col as isize) as usize, layer.pixel(col, row));
+                let mut p = layer.pixel(col, row);
+                if keep < 100 {
+                    for channel in &mut p[..3] {
+                        *channel = (u32::from(*channel) * keep / 100) as u8;
+                    }
+                }
+                self.over(start + (left + col as isize) as usize, p);
             }
         }
     }
@@ -379,7 +392,7 @@ impl Canvas {
         }
         for placed in &plan.placed {
             for layer in &placed.art.layers {
-                self.blend_at(placed.at, layer);
+                self.blend_dimmed(placed.at, layer, placed.dim);
             }
         }
         for staged in &plan.figures {
