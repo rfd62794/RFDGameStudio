@@ -273,6 +273,37 @@ local CREDITS = {
 -- story_NN, drawn by hosts/miyoo/scripts/story_art.py from the same file.
 local STORY_STEPS, STORY_PAGES = STORY_PATH.steps, STORY_PATH.pages
 local STORY_NAMES = { clank = "Clank", zip = "Zip", queen = "Junk Queen" }
+-- The story's scenes as the gallery lists them, in story order. A scene is
+-- seen once its last picture was shown; that is kept in the record's `heard`
+-- set under "story.<scene>", beside the talk ids (no save version of its own).
+local STORY_BEATS = {}
+for _, row in ipairs(STORY_STEPS) do
+  if row.kind == "scene" then STORY_BEATS[#STORY_BEATS + 1] = row end
+end
+-- Dev only: a host or test may set SCRAPYARD_DEV = { show_all_beats = true } to
+-- list every beat, seen or not. Nothing sets it in the shipped game.
+local function show_all_beats()
+  return type(SCRAPYARD_DEV) == "table" and SCRAPYARD_DEV.show_all_beats == true
+end
+local function beat_key(row) return "story." .. row.scene end
+-- The beats the gallery may list: only those already seen (all, in dev).
+local function seen_beats(s)
+  local rows = {}
+  for _, row in ipairs(STORY_BEATS) do
+    if show_all_beats() or s.record.heard[beat_key(row)] == true then rows[#rows + 1] = row end
+  end
+  return rows
+end
+-- Notes the scene on screen as seen once its last picture is up.
+local function see_beat(s)
+  if s.mode ~= "story" then return end
+  for _, row in ipairs(STORY_BEATS) do
+    if s.page == row.last then
+      s.record.heard[beat_key(row)] = true
+      return
+    end
+  end
+end
 -- A part's picture id; defined further down, the crowd's bots need it first.
 local picture
 -- Whether a part the story says is not there is never shown; defined further
@@ -1615,6 +1646,9 @@ local function gallery_rows(s)
     end
     rows[i] = string.format("%s %d/%d", family.word, found, whole)
   end
+  -- The story's beats join the list once one has been seen.
+  local beats = #seen_beats(s)
+  if beats > 0 then rows[#rows + 1] = string.format("Story beats %d", beats) end
   return rows
 end
 
@@ -1623,15 +1657,46 @@ end
 -- through the poses (left and right). B goes back a level, then to the title.
 function handlers.gallery(s, intent)
   if s.glevel == "list" then
-    local rows = #s.families
+    local rows = #gallery_rows(s)
     if intent == "focus_up" or intent == "focus_down" then
       s.gcursor = turned(s.gcursor, intent, rows)
     elseif intent == "confirm" or intent == "start" then
-      s.glevel, s.gmodel, s.gitem, s.gpose = "model", s.gcursor, 0, 1
+      if s.gcursor > #s.families then
+        s.glevel, s.bcursor = "beats", 1
+      else
+        s.glevel, s.gmodel, s.gitem, s.gpose = "model", s.gcursor, 0, 1
+      end
     elseif intent == "cancel" then
       -- B returns to the menu page, on the Gallery row.
       to_title(s, 2)
       s.cursor = 3
+    end
+    return
+  end
+  if s.glevel == "beats" then
+    local beats = seen_beats(s)
+    if intent == "focus_up" or intent == "focus_down" then
+      s.bcursor = turned(s.bcursor, intent, #beats)
+    elseif intent == "confirm" or intent == "start" then
+      s.glevel, s.bpage = "beat", beats[s.bcursor].first
+    elseif intent == "cancel" then
+      s.glevel, s.gcursor = "list", #s.families + 1
+    end
+    return
+  end
+  if s.glevel == "beat" then
+    local row = seen_beats(s)[s.bcursor]
+    if intent == "confirm" or intent == "start" or intent == "focus_right" then
+      -- A reads on; past the last picture it is back to the beats.
+      if s.bpage < row.last then
+        s.bpage = s.bpage + 1
+      elseif intent ~= "focus_right" then
+        s.glevel = "beats"
+      end
+    elseif intent == "focus_left" then
+      s.bpage = math.max(row.first, s.bpage - 1)
+    elseif intent == "cancel" then
+      s.glevel = "beats"
     end
     return
   end
@@ -2127,6 +2192,7 @@ function screen.handle(s, intent)
   else
     handlers[s.mode](s, intent)
   end
+  see_beat(s)
   keep(s)
 end
 
@@ -2718,11 +2784,53 @@ local function gallery_list_view(s)
   }
 end
 
+-- The most beat titles the menu box shows at once.
+local BEAT_ROWS = 5
+
+-- The seen beats, a window of BEAT_ROWS around the cursor; the prompt says
+-- which chapter the highlighted one is in.
+local function beats_view(s)
+  local beats = seen_beats(s)
+  local first = math.max(1, math.min(s.bcursor - 2, #beats - BEAT_ROWS + 1))
+  local items = {}
+  for at = first, math.min(#beats, first + BEAT_ROWS - 1) do items[#items + 1] = beats[at].title end
+  return {
+    title = s.title,
+    status = "",
+    footer = "",
+    actions = {},
+    focus = 0,
+    backdrop = "title",
+    crowd = s.crowd,
+    start = true,
+    menu = {
+      items = items, focus = s.bcursor - first + 1, dim = {},
+      can_up = first > 1, can_down = first + BEAT_ROWS - 1 < #beats,
+    },
+    prompt = beats[s.bcursor].chapter,
+  }
+end
+
+-- One picture of a seen beat, the way the story shows it.
+local function beat_view(s)
+  return {
+    title = s.title,
+    status = "",
+    footer = "",
+    actions = {},
+    focus = 0,
+    backdrop = string.format("story_%02d", s.bpage),
+    start = true,
+  }
+end
+
 -- One page of a model: the whole figure (item 0) or one part by name. A part
 -- not found yet stands in as the slot's shadow, named ???; the whole figure
 -- shows only what has been found.
 local function gallery_view(s)
   if s.glevel == "list" then return gallery_list_view(s) end
+  if s.glevel == "beats" then return beats_view(s) end
+  if s.glevel == "beat" then return beat_view(s) end
   local family, parts, whole = model_of(s)
   local found = function(part) return s.record.discovered[part.id] == true end
   local seen = 0

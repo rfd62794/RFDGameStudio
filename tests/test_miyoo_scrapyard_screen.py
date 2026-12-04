@@ -5,6 +5,7 @@ hosts/core/src/contract.rs loads them.
 """
 
 import hashlib
+import json
 import importlib
 import random
 from pathlib import Path
@@ -1048,6 +1049,113 @@ def test_left_and_right_step_the_pose_and_b_goes_back_a_level():
     assert s.mode == "gallery" and s.view().menu.focus == 3
     s.press("cancel")
     assert s.mode == "title" and s.view().menu.focus == 3
+
+
+# ---- the gallery's story beats: hidden until seen --------------------------------------
+
+BEAT_TITLES = ["The Fall", "Meet Clank", "After Clank", "Meet Zip", "After Zip",
+               "Meet the Queen", "The Ending", "The Reveal", "The End"]
+
+
+def _list_items(s):
+    menu = s.view().menu
+    return list(menu["items"].values()) if menu is not None else []
+
+
+def _read_story_to(s, page):
+    """New game from the title, then A through the pictures up to `page`."""
+    s.press("confirm", "confirm")
+    assert s.mode == "story"
+    while s.run("return s.page") < page:
+        s.press("confirm")
+        assert s.mode == "story", "a fight came first"
+
+
+def test_a_fresh_game_lists_no_story_beats_and_shows_no_picture_of_one():
+    s = Screen(at="title")
+    _open_gallery(s)
+    assert not any("Story" in item for item in _list_items(s))
+    # Pressing past the last row only wraps; no beat page can be reached.
+    s.press("focus_up", "focus_up", "confirm")
+    assert s.run("return s.glevel") == "model"
+    assert s.run("return s.record.heard['story.opening']") is None
+
+
+def test_reading_a_scene_to_its_last_picture_marks_it_seen_and_the_gallery_lists_it():
+    s = Screen(at="title")
+    _read_story_to(s, 4)
+    assert s.run("return s.record.heard['story.opening']") is None  # one picture short
+    s.press("confirm")
+    assert s.run("return s.record.heard['story.opening']") is True
+    assert s.run("return s.record.heard['story.meet_clank']") is None
+    s.run("s.mode = 'title'; s.page = 2; s.cursor = 3")
+    s.press("confirm")
+    assert s.mode == "gallery"
+    items = _list_items(s)
+    assert items[-1] == "Story beats 1"
+    s.press("focus_up", "confirm")  # the last row
+    assert s.run("return s.glevel") == "beats"
+    assert _list_items(s) == ["The Fall"]
+    assert s.view().prompt == "Opening"
+
+
+def test_a_beat_is_read_with_its_pictures_and_b_goes_back():
+    s = Screen(at="title")
+    _read_story_to(s, 5)
+    s.run("s.mode = 'title'; s.page = 2; s.cursor = 3")
+    s.press("confirm", "focus_up", "confirm", "confirm")
+    assert s.run("return s.glevel") == "beat"
+    seen = [s.view().backdrop]
+    for _ in range(4):
+        s.press("confirm")
+        seen.append(s.view().backdrop)
+    assert seen == [f"story_{n:02}" for n in range(1, 6)]
+    s.press("focus_left")
+    assert s.view().backdrop == "story_04"
+    s.press("cancel")
+    assert s.run("return s.glevel") == "beats"
+    s.press("confirm", "focus_right", "focus_right", "focus_right", "focus_right", "confirm")
+    assert s.run("return s.glevel") == "beats"  # A past the last picture is back to the list
+    s.press("cancel")
+    assert s.run("return s.glevel") == "list" and s.view().menu.focus == 5
+    s.press("cancel")
+    assert s.mode == "title" and s.view().menu.focus == 3
+
+
+def test_seen_beats_are_kept_in_the_record_without_a_new_save_version():
+    s = Screen(at="title")
+    _read_story_to(s, 5)
+    record = s.view().save.record
+    later = Screen(at="title", saved={"record": record})
+    assert later.run("return s.record.heard['story.opening']") is True
+    later.press("confirm", "focus_down", "confirm")
+    assert _list_items(later)[-1] == "Story beats 1"
+    # Still the version the v4 fixture is: seen beats are ids in `heard`.
+    assert json.loads(record)["version"] == json.loads((FIXTURES / "record" / "v4.save").read_text())["version"] == 4
+    # An old record with no beats loads and lists none.
+    old = Screen(at="title", saved={"record": (FIXTURES / "record" / "v4.save").read_text()})
+    old.press("confirm", "focus_down", "confirm")
+    assert not any("Story" in item for item in _list_items(old))
+
+
+def test_the_dev_setting_lists_every_beat_in_windows_of_five():
+    s = Screen(at="title")
+    s.run("SCRAPYARD_DEV = { show_all_beats = true }")
+    _open_gallery(s)
+    assert _list_items(s)[-1] == f"Story beats {len(BEAT_TITLES)}"
+    s.press("focus_up", "confirm")
+    assert _list_items(s) == BEAT_TITLES[:5]
+    shown = []
+    for _ in range(len(BEAT_TITLES)):
+        items = _list_items(s)
+        assert len(items) <= 5
+        shown.append(items[s.view().menu.focus - 1])
+        s.press("focus_down")
+    assert shown == BEAT_TITLES
+    # Without the setting the same record lists none.
+    plain = Screen(at="title")
+    _open_gallery(plain)
+    assert not any("Story" in item for item in _list_items(plain))
 
 
 def test_looking_at_the_gallery_leaves_a_run_alone():
