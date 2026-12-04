@@ -8,8 +8,8 @@
   --text: #e8eaf0;
   --text-muted: #8a8fa8;
   --muted: #8a8fa8;
-  /* Accent — Emerald. Derived from the shared nav tokens
-     (https://rfditservices.com/nav-tokens.css, loaded in ts/index.html);
+  /* Accent — Emerald. Derived from the shared site tokens
+     (https://rfditservices.com/site-tokens.css, loaded in ts/index.html);
      the var() fallbacks are the same Emerald values, so the arcade stays
      Emerald until that file is live. Replaces the old blue #6c8ef7. */
   --accent: var(--nav-accent, #34d399);

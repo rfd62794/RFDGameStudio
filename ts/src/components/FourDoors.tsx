@@ -5,7 +5,7 @@
 // on the current door; the footer names the four doors again and marks the
 // current one "(you are here)".
 //
-// Styling comes from the shared nav tokens (https://rfditservices.com/nav-tokens.css,
+// Styling comes from the shared site tokens (https://rfditservices.com/site-tokens.css,
 // loaded in ts/index.html); the CSS in ts/src/ui/base.css uses var(--nav-*, …)
 // fallbacks with the same Emerald values, so the nav still renders correctly
 // until that file is live. Rendered above the existing headers in GameSelector,
