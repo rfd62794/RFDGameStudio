@@ -388,10 +388,10 @@ export default function App({ onRestart }: AppProps) {
       gameLabel="GrainWorks"
       gameId="grainworks"
       phase="GRAINWORKS"
-      className="bg-[#070913] text-slate-200 font-sans"
+      className="bg-[#070913] text-slate-200 font-sans min-h-[100svh]"
       mainClassName="game-shell-main--scrollable"
     >
-      <div className="flex flex-col w-full h-full bg-[#070913] overflow-hidden select-none text-slate-200">
+      <div className="flex flex-col w-full h-full flex-1 min-h-0 bg-[#070913] overflow-hidden select-none text-slate-200">
         {/* Top Header */}
         <Header
           currentTier={currentTier}
@@ -413,7 +413,7 @@ export default function App({ onRestart }: AppProps) {
         />
 
         {/* Main Sandbox Area: Dynamic Viewport + Right Build Panel */}
-        <div className="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+        <div className="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
           {/* Central Dynamic Canvas Viewport */}
           <div
             ref={containerRef}
@@ -510,7 +510,7 @@ export default function App({ onRestart }: AppProps) {
           </div>
 
           {/* Right Sidebar (320px wide) */}
-          <div className="w-full md:w-80 h-72 md:h-full flex flex-col relative z-20">
+          <div className="w-full lg:w-80 h-72 md:h-80 lg:h-auto lg:self-stretch flex flex-col relative z-20">
             {/* If Tier 4: Show navigation tab bar to switch between Construction and Cosmic Reconstruction */}
             {currentTier === 4 && (
               <div className="flex bg-[#080b15] border-l border-b border-[#1f293d] p-1 gap-1">

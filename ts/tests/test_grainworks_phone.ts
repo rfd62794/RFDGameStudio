@@ -46,12 +46,22 @@ describe('GrainWorks phone input and layout', () => {
     expect(read('hooks/useCanvasInput.ts')).toContain("if (toolMode === 'PAN') {");
   });
 
-  it('stacks the panel under the canvas on phones and beside it from md up', () => {
+  it('stacks the panel under the canvas on phones and portrait tablets and beside it from lg up', () => {
     const app = read('App.tsx');
-    expect(app).toContain('flex-1 flex flex-col md:flex-row overflow-hidden relative');
-    expect(app).toContain('w-full md:w-80 h-72 md:h-full');
-    expect(read('components/BuildPanel.tsx')).toContain('w-full md:w-80');
-    expect(read('components/ReconstructionCatalog.tsx')).toContain('w-full md:w-80');
+    expect(app).toContain('flex-1 flex flex-col lg:flex-row overflow-hidden relative');
+    expect(app).toContain('w-full lg:w-80 h-72 md:h-80 lg:h-auto lg:self-stretch');
+    // the run fills the screen: the shell is at least the viewport tall and the game column flexes into it
+    expect(app).toContain('min-h-[100svh]');
+    expect(app).toContain('w-full h-full flex-1 min-h-0');
+    expect(read('components/BuildPanel.tsx')).toContain('w-full lg:w-80');
+    expect(read('components/ReconstructionCatalog.tsx')).toContain('w-full lg:w-80');
+  });
+
+  it('header wraps the goal and swipes the controls on phones; touch wording for the grid hint', () => {
+    const header = read('components/Header.tsx');
+    expect(header).toContain('flex flex-wrap items-center gap-x-3 gap-y-2 max-w-full');
+    expect(header).toContain('max-sm:overflow-x-auto');
+    expect(read('components/InspectPanel.tsx')).toContain('pointer-coarse:inline');
   });
 
   it('shows a dismissible first-goal card at Tier 1 before any solid is stored', () => {
