@@ -1,0 +1,13 @@
+{
+  "_": "The ONE place the battle art sizes are set. Change `wide` to another size id (or a size's scale) and rebuild with hosts/miyoo/scripts/sprites.ps1; tests/test_miyoo_art_tools.py fails if hosts/core/src/battle_art.rs disagrees. Canvas and floor point are derived from the design box (480x360, floor 128,302 after the 112,40 offset): canvas = design x scale, origin = (floor x + 112, floor y + 40) x scale, rounded.",
+  "design": { "x": -112, "y": -40, "width": 480, "height": 360, "floor": [128, 302] },
+  "wide": "s65",
+  "near": "s75",
+  "sizes": {
+    "s65": { "scale": 0.65, "outline": 1.8, "ink": 1.3, "plain": true,
+      "stances": ["guard", "jab", "cross", "kick", "ram", "duck", "hit", "down", "triumph"] },
+    "s75": { "scale": 0.75, "outline": 2, "ink": 1.2, "plain": false,
+      "stances": ["guard", "jab", "cross", "kick", "ram", "struck"] },
+    "s100": { "scale": 1, "outline": 2.5, "ink": 1, "plain": false, "stances": [] }
+  }
+}
