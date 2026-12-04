@@ -8,3 +8,13 @@ export {
   type BestScore,
   type RoundsRecord,
 } from './bestRecord';
+
+export {
+  impulse as shakeImpulse,
+  tick as tickShake,
+  tickDt as tickShakeDt,
+  offset as shakeOffset,
+  prefersReducedMotion,
+  createShake,
+  type ShakeOffset,
+} from './shake';
