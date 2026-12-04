@@ -26,6 +26,8 @@
   --accent-strong: #10b981;
   --accent-dim: #059669;
   --accent-soft: rgba(52, 211, 153, 0.08);
+  /* --accent-bg: alias used by main's FourDoors work (#360); same value as --accent-soft. */
+  --accent-bg: var(--accent-soft);
   --accent-glow: rgba(52, 211, 153, 0.45);
   --accent-glow-soft: rgba(52, 211, 153, 0.22);
   /* Text on an accent background. #0b1220 on #34d399 is ~7:1. */
@@ -37,6 +39,9 @@
   /* ── Colour: status ──
      --red stays a button-background red (#f87171), NOT the kit's danger text
      colour (#fca5a5): white/dark text on #fca5a5 would fail contrast. */
+  /* The pre-Emerald arcade blue, kept as a named colour: the person generator's ruler palette
+     (engine/shared/personGenerator/archetypes.ts) is pinned to it, and its test reads it here. */
+  --legacy-blue: #6c8ef7;
   --green: #34d399;
   --red: #f87171;
   --yellow: #fbbf24;

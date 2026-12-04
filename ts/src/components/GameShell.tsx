@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { navigateHome, isEmbed } from '../arcade/routing';
+import { FourDoors } from './FourDoors';
 import { getGlossary, GlossaryPanel, glossaryPanelRequested } from '../foundation/glossary';
 import { ErrorBoundary } from '../ui/components/ErrorBoundary';
 import { installGlobalDiagnostics } from '../engine/diagnostics/diagnostics';
@@ -57,6 +58,7 @@ export function GameShell({
 
   return (
     <div className={`game-shell ${className}`}>
+      {!isEmbed() && <FourDoors />}
       <header className="game-shell-header">
         <div className="game-shell-header-inner">
           <div className="game-shell-back-group">
@@ -83,7 +85,7 @@ export function GameShell({
         </div>
       </header>
 
-      <div className={`game-shell-main ${mainClassName}`}>
+      <div className={`game-shell-main ${mainClassName}`} id="main">
         <ErrorBoundary gameId={gameId}>{children}</ErrorBoundary>
       </div>
 

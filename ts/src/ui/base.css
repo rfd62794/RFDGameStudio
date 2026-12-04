@@ -953,3 +953,140 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   .game-shell-title { font-size: var(--font-size-md); letter-spacing: 0.12em; }
   .game-shell-status { display: none; }
 }
+
+/* ── Four doors cross-site nav ────────────────────────────────── */
+/* Markup: ts/src/components/FourDoors.tsx, per docs/four-doors.md in
+   RFD_IT_Services_Site. Styling comes from the shared site tokens
+   (https://rfditservices.com/site-tokens.css, loaded in ts/index.html);
+   every var() below carries the same Emerald value as a fallback, so the nav
+   still renders correctly until that file is live. Matches Play's front.css
+   nav rules (same max-width, sizes, pill links, Contact button).
+   NOTE: var() cannot be used in a media query, so the 600px breakpoint below
+   is hardcoded to match --nav-mobile-breakpoint. */
+
+.rfd-skip {
+  position: absolute;
+  left: -999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.rfd-skip:focus {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: auto;
+  height: auto;
+  padding: 8px 12px;
+  background: var(--surface);
+  color: var(--text);
+  z-index: 100;
+}
+
+.site-head {
+  max-width: var(--nav-max-width, 1040px);
+  margin: var(--nav-margin, 0 auto 12px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nav-gap, 8px 12px);
+  padding: 0 1rem;
+  font-family: var(--nav-font, system-ui, sans-serif);
+  position: var(--nav-position, static);
+}
+
+.rfd-brand {
+  font-size: var(--nav-brand-size, 16px);
+  font-weight: var(--nav-brand-weight, 700);
+  color: var(--nav-accent, #34d399);
+  margin-right: auto;
+  text-decoration: none;
+}
+
+.rfd-doors ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nav-gap, 8px 12px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rfd-doors a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--nav-link-min-height, 28px);
+  padding: var(--nav-link-padding, 2px 10px);
+  border-radius: var(--nav-link-radius, 999px);
+  font-size: var(--nav-link-size, 13px);
+  font-weight: var(--nav-link-weight, 600);
+  line-height: 1.2;
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.rfd-doors a:hover {
+  text-decoration: underline;
+  color: var(--nav-accent, #34d399);
+}
+
+.rfd-doors a[aria-current="true"] {
+  color: var(--nav-accent, #34d399);
+  border-color: var(--nav-accent, #34d399);
+}
+
+.rfd-brand:focus-visible,
+.rfd-doors a:focus-visible,
+.rfd-contact:focus-visible {
+  outline: 3px solid var(--nav-accent, #34d399);
+  outline-offset: 2px;
+}
+
+.rfd-contact {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--nav-contact-min-height, 44px);
+  padding: var(--nav-contact-padding, 6px 16px);
+  border-radius: var(--nav-contact-radius, 12px);
+  background: var(--nav-accent, #34d399);
+  color: #10161c;
+  font-weight: var(--nav-contact-weight, 700);
+  font-size: var(--nav-link-size, 13px);
+  text-decoration: none;
+}
+
+.rfd-doors-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  list-style: none;
+  margin: 0;
+  padding: 1rem 2rem;
+  font-family: var(--nav-font, system-ui, sans-serif);
+  font-size: var(--nav-link-size, 13px);
+  border-top: 1px solid var(--border);
+}
+
+.rfd-doors-footer a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.rfd-doors-footer a:hover {
+  color: var(--nav-accent, #34d399);
+  text-decoration: underline;
+}
+
+.rfd-door-here {
+  color: var(--nav-accent, #34d399);
+}
+
+@media (max-width: 600px) {
+  .rfd-doors {
+    order: 3;
+    flex: 0 0 100%;
+  }
+}

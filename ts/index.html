@@ -8,6 +8,11 @@
     <link rel="preload" as="font" type="font/woff2" crossorigin href="https://rfditservices.com/site-kit/fonts/inter-latin-400-normal.woff2" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="https://rfditservices.com/site-kit/fonts/sora-latin-700-normal.woff2" />
     <title>RFDGameStudio Arcade</title>
+    <!-- Shared site tokens (Emerald theme): https://rfditservices.com/site-tokens.css
+         (RFD_IT_Services_Site PR #40). Loaded before the bundle so the --nav-*
+         variables are available to the four-doors nav; the local var() fallbacks
+         in tokens.css/base.css keep the nav Emerald until that file is live. -->
+    <link rel="stylesheet" href="https://rfditservices.com/site-tokens.css" />
   </head>
   <body>
     <div id="root"></div>
