@@ -16,8 +16,9 @@ from pathlib import Path
 
 import yaml
 
+# contact_sheet (and so Pillow) is imported only where a sheet is drawn, so the data side,
+# models(), runs without Pillow.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import contact_sheet as cs  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[3]
 SPRITES = REPO / "hosts" / "miyoo" / "sprites"
@@ -38,6 +39,8 @@ def models(game, repo=REPO):
 
 
 def sheet(size, name, ids, stances):
+    import contact_sheet as cs
+
     cells = []
     for stance in stances:
         cells.append((f"{stance}: {name} (whole)", size.figure(ids, stance)))
@@ -54,13 +57,19 @@ def main(argv=None):
     parser.add_argument("--size", action="append")
     parser.add_argument("--model", action="append")
     args = parser.parse_args(argv)
+    import contact_sheet as cs
+
     battle = args.sprites / "battle"
     used = json.loads((battle / "used.json").read_text(encoding="utf-8"))
+    unknown = [s for s in args.size or [] if s not in used]
+    if unknown:
+        raise SystemExit(f"unknown size {unknown}; sizes in use: {sorted(used)}")
     args.out.mkdir(parents=True, exist_ok=True)
     count = 0
+    all_models = models(args.game)
     for size_id in args.size or [s for s, st in used.items() if st]:
         size = cs.BattleSize(battle / size_id)
-        for name, ids in models(args.game).items():
+        for name, ids in all_models.items():
             if args.model and name not in args.model:
                 continue
             sheet(size, name, ids, used[size_id] or list(size.layout["draw_order"])).convert("RGB").save(

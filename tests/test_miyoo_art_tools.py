@@ -77,3 +77,10 @@ def test_a_model_sheet_is_written_for_every_size_and_model(tmp_path):
     sheet.main([str(tmp_path), "--model", "Quicksilver"])
     names = sorted(p.name for p in tmp_path.iterdir())
     assert names == ["s65-Quicksilver.png", "s75-Quicksilver.png"]
+
+
+def test_a_model_sheet_for_an_unknown_size_says_which_sizes_exist(tmp_path):
+    pytest.importorskip("PIL")
+    sheet = _load("model_sheet")
+    with pytest.raises(SystemExit, match="unknown size.*s65"):
+        sheet.main([str(tmp_path), "--size", "s999"])

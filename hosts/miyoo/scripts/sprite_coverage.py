@@ -2,8 +2,8 @@
 
 Fails (exit 1) when a part a game can field has no battle layer for a stance a
 packaged size uses, or a layer's file is missing. Games and sizes come from the
-data, not from this script: a game is every folder under games/ whose data.yaml
-lists `parts`, a size is every entry of battle/used.json with stances.
+data, not from this script: a game is one of NATIVE_GAMES (the games the Miyoo host
+plays; pass --game to name others), its parts read from its data.yaml, a size is every entry of battle/used.json with stances.
 
     uv run --no-project --with pyyaml python hosts/miyoo/scripts/sprite_coverage.py
         [--game NAME ...] [--battle DIR]
