@@ -12,7 +12,7 @@
 @import './games/horse_racing/styles.css';
 
 @layer utilities {
-  h-screen { height: 100svh; }
-  min-h-screen { min-height: 100svh; }
-  max-h-screen { max-height: 100svh; }
+  .h-screen { height: 100svh; }
+  .min-h-screen { min-height: 100svh; }
+  .max-h-screen { max-height: 100svh; }
 }
