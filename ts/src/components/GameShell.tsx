@@ -6,7 +6,8 @@ import { getGlossary, GlossaryPanel, glossaryPanelRequested } from '../foundatio
 import { ErrorBoundary } from '../ui/components/ErrorBoundary';
 import { installGlobalDiagnostics } from '../engine/diagnostics/diagnostics';
 import { devTuningEnabled } from '../engine/tuning';
-import { mountMobileShell } from '../mobile';
+import { mountMobileShell, enrollGame } from '../mobile';
+import { manifestFor } from '../mobile/manifests';
 
 const TuningPanel = lazy(() => import('./TuningPanel'));
 
@@ -61,9 +62,12 @@ export function GameShell({
   // this header's own back button so it never covers the page header on a phone.
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const shell = mountMobileShell(window, document);
+    // A game with ts/src/games/<gameId>/studio-ui.ts is enrolled in the Studio UI framework (HUD zones, input layer,
+    // manifest classes); every other game gets the light shell exactly as before.
+    const manifest = manifestFor(gameId);
+    const shell = manifest ? enrollGame(manifest) : mountMobileShell(window, document);
     return () => shell.destroy();
-  }, []);
+  }, [gameId]);
 
   return (
     <div className={`game-shell ${className}`}>
