@@ -183,7 +183,7 @@ fn legacy_problems(dir: &Path, manifest: &str) -> Vec<String> {
 fn sheet_problems(dir: &Path, manifest: &str) -> Vec<String> {
     let listed = approved_sheets(manifest);
     let mut problems = Vec::new();
-    for group in ["s55", "s75", "scene"] {
+    for group in ["s65", "s75", "scene"] {
         let paths = group_paths(dir, group);
         let missing: Vec<String> = paths
             .iter()
@@ -239,26 +239,26 @@ fn the_committed_manifest_names_only_sprite_files_that_exist() {
 }
 
 fn write_battle_fixture(dir: &Path) {
-    fs::create_dir_all(dir.join("battle/s55")).expect("s55 folder");
+    fs::create_dir_all(dir.join("battle/s65")).expect("s65 folder");
     fs::create_dir_all(dir.join("battle/s75")).expect("s75 folder");
     fs::create_dir_all(dir.join("battle/scene")).expect("scene folder");
     fs::write(
         dir.join("battle/used.json"),
-        br#"{"s55":["guard"],"s75":[],"s100":[]}"#,
+        br#"{"s65":["guard"],"s75":[],"s100":[]}"#,
     )
     .expect("used");
     fs::write(
-        dir.join("battle/s55/layout.json"),
+        dir.join("battle/s65/layout.json"),
         br#"{"shadow":{"guard":{"file":"shadow-guard.png"}},"parts":{}}"#,
     )
-    .expect("s55 layout");
-    fs::write(dir.join("battle/s55/shadow-guard.png"), b"abc").expect("shadow");
+    .expect("s65 layout");
+    fs::write(dir.join("battle/s65/shadow-guard.png"), b"abc").expect("shadow");
     fs::write(dir.join("battle/s75/layout.json"), br#"{"shadow":{},"parts":{}}"#).expect("s75 layout");
     fs::write(dir.join("battle/scene/layout.json"), br#"{"layers":{}}"#).expect("scene layout");
 }
 
 fn approved_manifest(dir: &Path, legacy: &str) -> String {
-    let sheets = ["s55", "s75", "scene"]
+    let sheets = ["s65", "s75", "scene"]
         .iter()
         .map(|group| {
             let paths = group_paths(dir, group);
@@ -320,21 +320,21 @@ fn an_unapproved_a_changed_and_a_missing_sheet_are_each_refused() {
     assert_eq!(
         sheet_problems(&dir, r#"{"sprites":{},"sheets":{}}"#),
         [
-            "battle s55: sheet not approved",
+            "battle s65: sheet not approved",
             "battle s75: sheet not approved",
             "battle scene: sheet not approved"
         ]
     );
 
-    fs::write(dir.join("battle/s55/shadow-guard.png"), b"abd").expect("sheet file changes");
+    fs::write(dir.join("battle/s65/shadow-guard.png"), b"abd").expect("sheet file changes");
     assert_eq!(
         sheet_problems(&dir, &approved),
-        ["battle s55: sheet changed since it was approved"]
+        ["battle s65: sheet changed since it was approved"]
     );
 
-    fs::remove_file(dir.join("battle/s55/shadow-guard.png")).expect("sheet file goes");
+    fs::remove_file(dir.join("battle/s65/shadow-guard.png")).expect("sheet file goes");
     assert_eq!(
         sheet_problems(&dir, &approved),
-        ["battle s55: listed picture missing: battle/s55/shadow-guard.png"]
+        ["battle s65: listed picture missing: battle/s65/shadow-guard.png"]
     );
 }

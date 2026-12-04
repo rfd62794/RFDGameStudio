@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use yaml_rust2::{Yaml, YamlLoader};
 
-const SIZES: [&str; 3] = ["s55", "s75", "s100"];
+const SIZES: [&str; 3] = ["s65", "s75", "s100"];
 const STANCES: [&str; 10] = [
     "guard", "jab", "cross", "kick", "ram", "duck", "hit", "struck", "down", "triumph",
 ];
@@ -162,7 +162,7 @@ fn the_anchors_sit_on_their_layers() {
 #[test]
 fn the_used_stances_stand_on_the_floor_point() {
     let used = used();
-    for size in ["s55", "s75"] {
+    for size in ["s65", "s75"] {
         let (layout, folder) = layers(size);
         let origin = pair(&layout["origin"]);
         for stance in used[size].as_vec().expect("stances") {
@@ -219,10 +219,10 @@ fn the_foreground_figure_never_covers_a_fighter() {
         "the foreground figure is too small"
     );
     let used = used();
-    for stance in used["s55"].as_vec().expect("stances") {
+    for stance in used["s65"].as_vec().expect("stances") {
         let stance = stance.as_str().expect("stance");
         for (at, mirrored) in [((300, 362), false), ((480, 362), true)] {
-            for (name, set) in placed("s55", stance, at, mirrored) {
+            for (name, set) in placed("s65", stance, at, mirrored) {
                 if name.starts_with("shadow") {
                     continue;
                 }
