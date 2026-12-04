@@ -100,6 +100,15 @@ describe('enrollment', () => {
     expect(document.querySelector('.mk-pad')).toBeNull();
     expect(document.getElementById(HUD_ROOT_ID)).toBeNull();
   });
+  it('reports the scheme and forwards onScheme', () => {
+    const onScheme = vi.fn();
+    const g = enrollGame({ gameId: 'padder', controls: 'pad' }, { override: 'touch', onScheme });
+    expect(g.scheme()).toBe('touch');
+    g.destroy();
+    const t = enrollGame({ gameId: 'tapper2', controls: 'tap' }, { override: 'mouse' });
+    expect(t.scheme()).toBe('mouse');
+    t.destroy();
+  });
   it('a tap game gets the light shell and no pad', () => {
     const g = enrollGame({ gameId: 'tapper', controls: 'tap' }, { override: 'touch' });
     expect(document.querySelector('.mk-pad')).toBeNull();

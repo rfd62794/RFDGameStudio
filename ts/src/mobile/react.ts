@@ -9,6 +9,7 @@ export function useStudioUi(manifest: StudioUiManifest, opts: Omit<EnrollOptions
   useEffect(() => {
     const g = enrollGame(manifest, {
       override: ref.current.override,
+      onScheme: (s) => ref.current.onScheme?.(s),
       onAction: (...a) => ref.current.onAction?.(...a),
       onVector: (...a) => ref.current.onVector?.(...a),
     });

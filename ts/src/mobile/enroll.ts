@@ -1,7 +1,7 @@
 // Enrollment: one declarative manifest per game, one call. See docs/design/studio-ui-framework.md.
 //   export const STUDIO_UI: StudioUiManifest = { gameId: 'facility_escape', controls: 'tap', hud: { coach: 'Tap a cell' } };
 //   const ui = enrollGame(STUDIO_UI);  ...  ui.destroy();
-import { mountMobileKit, mountMobileShell } from './index';
+import { mountMobileKit, mountMobileShell, type Scheme } from './index';
 import type { ActionDef } from './movePad';
 import { createInput, type InputAction, type InputHandle, type ActionPhase } from './input';
 import { createHud, type HudHandle } from './hud';
@@ -28,12 +28,16 @@ export interface EnrollOptions {
   doc?: Document;
   onAction?: (id: string, phase: ActionPhase, source: 'key' | 'pad') => void;
   onVector?: (x: number, y: number) => void;
+  /** called when the touch/mouse scheme flips (pad games only) */
+  onScheme?: (s: Scheme) => void;
   /** force a scheme (tests) */
   override?: 'auto' | 'touch' | 'mouse';
 }
 
 export interface EnrolledGame {
   manifest: StudioUiManifest;
+  /** current touch/mouse scheme (always 'mouse' for games that do not use the pad) */
+  scheme: () => Scheme;
   input: InputHandle;
   hud: HudHandle;
   destroy: () => void;
@@ -76,7 +80,7 @@ export function enrollGame(m: StudioUiManifest, o: EnrollOptions = {}): Enrolled
 
   const usesPad = m.controls === 'pad' || m.controls === 'pad+actions';
   const shell = usesPad
-    ? mountMobileKit({ win, doc, movePad: true, actions: kitButtons(m), override: o.override, onVector: undefined })
+    ? mountMobileKit({ win, doc, movePad: true, actions: kitButtons(m), override: o.override, onScheme: o.onScheme })
     : mountMobileShell(win, doc);
   const input = createInput({ win, actions: m.actions ?? [], onAction: o.onAction, onVector: o.onVector });
   const hud = createHud({ doc });
@@ -86,6 +90,7 @@ export function enrollGame(m: StudioUiManifest, o: EnrollOptions = {}): Enrolled
 
   return {
     manifest: m,
+    scheme: () => ('scheme' in shell ? (shell as { scheme: () => Scheme }).scheme() : root.classList.contains('mk-touch') ? 'touch' : 'mouse'),
     input,
     hud,
     destroy() {
