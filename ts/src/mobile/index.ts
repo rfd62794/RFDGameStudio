@@ -16,6 +16,9 @@ export * from './hudZones';
 export * from './movePad';
 export * from './arcadeBack';
 export * from './styles';
+export * from './input';
+export * from './hud';
+export * from './enroll';
 
 export interface MobileKitOptions {
   win?: Window;
