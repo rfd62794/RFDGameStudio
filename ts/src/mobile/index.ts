@@ -108,5 +108,23 @@ export function mountMobileShell(win: Window = window, doc: Document = document)
   injectMobileStyles(doc);
   const vp = mountViewport(win, doc);
   const ret = adoptArcadeReturn(doc);
-  return { destroy: () => { vp.destroy(); ret.destroy(); } };
+  // html.mk-touch / html.mk-mouse so a page can word its hints for fingers; follows the last real pointer.
+  const root = doc.documentElement;
+  const override = readOverride(win);
+  let scheme: Scheme = detectFromWindow(win, override).scheme;
+  const paint = () => { root.classList.toggle('mk-touch', scheme === 'touch'); root.classList.toggle('mk-mouse', scheme !== 'touch'); };
+  paint();
+  const onPointer = (e: PointerEvent) => {
+    if (override !== 'auto') return;
+    const next = schemeForPointer(scheme, e.pointerType);
+    if (next !== scheme) { scheme = next; paint(); }
+  };
+  win.addEventListener('pointerdown', onPointer, true);
+  return {
+    destroy: () => {
+      win.removeEventListener('pointerdown', onPointer, true);
+      vp.destroy();
+      ret.destroy();
+    },
+  };
 }

@@ -4,7 +4,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import {
   detect, screenClass, schemeForPointer, stickToKeys, stickVector, classifyPress,
   viewportGap, ensureViewportMeta, pickPreset, zoneRects, overlaps, controlSize,
-  syncHeld, createMovePad, createActionButtons, mountMobileKit, adoptArcadeReturn, injectMobileStyles,
+  syncHeld, createMovePad, createActionButtons, mountMobileKit, mountMobileShell, adoptArcadeReturn, injectMobileStyles,
 } from '../src/mobile';
 
 afterEach(() => {
@@ -167,5 +167,11 @@ describe('arcade return pill and mount', () => {
     expect(document.documentElement.classList.contains('mk-touch')).toBe(true);
     kit.destroy();
     expect(document.querySelector('.mk-pad')).toBeNull();
+  });
+  it('the light shell sets the scheme class and adds no pad', () => {
+    const sh = mountMobileShell(window, document);
+    expect(document.documentElement.classList.contains('mk-mouse')).toBe(true);
+    expect(document.querySelector('.mk-pad')).toBeNull();
+    sh.destroy();
   });
 });
