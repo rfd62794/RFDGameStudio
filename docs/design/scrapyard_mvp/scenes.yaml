@@ -3,7 +3,8 @@
 #
 # actors  : id -> {name, parts}. `handler` has no body: it is the prop `controller`.
 # story   : steps in order; a step is a scene or a fight.
-# scene   : backdrop, stage (who stands or what lies where), boxes (one text box each).
+# scene   : title (the gallery's name for it, 18 letters at most), chapter (what it is listed under),
+#           backdrop, stage (who stands or what lies where), boxes (one text box each).
 #   at    : left | right | center | sky | held (the controller in the hand, lower middle)
 #           | summit (on top of the Junk Queen's heap, smaller and higher)
 #   do    : walk_in | fall | appear | leave      (motion when the box opens)
@@ -24,6 +25,8 @@ actors:
 
 story:
   - scene: opening
+    title: The Fall
+    chapter: Opening
     backdrop: night
     boxes:
       - {lines: ["Something falls out of the dark."], stage: [{who: you, at: sky, pose: beaten, do: fall}]}
@@ -36,6 +39,8 @@ story:
       - {who: handler, lines: ["The Queen sits on all that falls.", "Maybe she kept who you were."],
          stage: [{who: you, at: left}, {prop: heap, at: right}]}
   - scene: meet_clank
+    title: Meet Clank
+    chapter: Clank
     backdrop: yard
     boxes:
       - {who: clank, lines: ["CLANK SAW THE BOLT.", "CLANK TELLS FOR A FIGHT."],
@@ -45,6 +50,8 @@ story:
   - fight: clank
     backdrop: yard
   - scene: after_clank
+    title: After Clank
+    chapter: Clank
     backdrop: yard
     boxes:
       - {who: clank, lines: ["CLANK! Queen took it. CLANK!"],
@@ -52,6 +59,8 @@ story:
       - {who: handler, lines: ["Good. Take what you need.", "...Did we ask?"],
          effect: {take_part: {part: arm_pile, from: clank, to: you}}}
   - scene: meet_zip
+    title: Meet Zip
+    chapter: Zip
     backdrop: road
     boxes:
       - {who: zip, lines: ["Message for you!", "No name. Probably you."],
@@ -61,11 +70,15 @@ story:
   - fight: zip
     backdrop: road
   - scene: after_zip
+    title: After Zip
+    chapter: Zip
     backdrop: road
     boxes:
       - {who: zip, lines: ["It's for the Queen.", "She never opens these."],
          stage: [{who: you, at: left}, {who: zip, at: right}, {prop: letter, at: center}]}
   - scene: meet_queen
+    title: Meet the Queen
+    chapter: Queen
     backdrop: throne
     boxes:
       - {who: queen, lines: ["ALL SHINY THINGS ARE MINE!"],
@@ -75,6 +88,8 @@ story:
   - fight: queen
     backdrop: throne
   - scene: ending
+    title: The Ending
+    chapter: Ending
     backdrop: throne
     boxes:
       - {who: queen, lines: ["A letter. Read it.", "My eyes are... rusty."],
@@ -92,6 +107,8 @@ story:
       - {who: handler, lines: ["I do. I have the remote."]}
       - {who: queen, lines: ["I see no one beside you."]}
   - scene: reveal
+    title: The Reveal
+    chapter: Ending
     backdrop: night
     boxes:
       - {who: handler, lines: ["Look at your hand."], effect: flicker,
@@ -99,6 +116,8 @@ story:
       - {who: handler, lines: ["Where did the remote go?"], effect: dissolve}
       - {lines: ["I can't see it.", "I can't see any of me."], effect: flex}
   - scene: the_end
+    title: The End
+    chapter: Ending
     backdrop: yard
     boxes:
       - {card: ["THE END", "Designer: Robert Dugger", "Engineers: Claude & Devin"],

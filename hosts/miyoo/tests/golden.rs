@@ -49,6 +49,14 @@ fn gallery() -> Scenario {
     }
 }
 
+fn beats() -> Scenario {
+    Scenario {
+        dir: host().join("tests/golden_beats"),
+        game: "chimera_scrapyard",
+        root: host().join("../.."),
+    }
+}
+
 /// A new, empty folder under `target/tmp`.
 fn scratch(name: &str) -> PathBuf {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
@@ -249,6 +257,11 @@ fn battle_frames_match_the_goldens() {
 #[test]
 fn gallery_frames_match_the_goldens() {
     check(&gallery(), "golden-gallery");
+}
+
+#[test]
+fn story_beat_frames_match_the_goldens() {
+    check(&beats(), "golden-beats");
 }
 
 #[test]
