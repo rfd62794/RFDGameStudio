@@ -1,51 +1,174 @@
-/* tokens.css — Design token custom properties. Single source of truth for all colour, spacing, and typography values. */
+/* tokens.css — Design token custom properties. Single source of truth for all colour, spacing, and typography values.
+   Unified site theme (Dec 3, 2026; Robert approved all 7 recommendations): the Consulting site kit's
+   system with the Emerald accent. Kit neutrals, kit fluid type scale, kit spacing/radii/motion.
+   Dark is the default; light via [data-theme="light"] or prefers-color-scheme: light.
+   Per-game card hues (--card-color) are NOT flattened: each game keeps its own hue, and the
+   default when a game sets none is the Emerald accent. */
+
 :root {
-  --bg: #0f1117;
-  --surface: #1a1d27;
-  --surface2: #22263a;
-  --surface3: #2a2f45;
-  --border: #2e3350;
-  --text: #e8eaf0;
-  --text-muted: #8a8fa8;
-  --muted: #8a8fa8;
-  /* Accent — Emerald. Derived from the shared site tokens
-     (https://rfditservices.com/site-tokens.css, loaded in ts/index.html);
-     the var() fallbacks are the same Emerald values, so the arcade stays
-     Emerald until that file is live. Replaces the old blue #6c8ef7. */
-  --accent: var(--nav-accent, #34d399);
-  --accent-dim: var(--nav-accent-dim, #059669);
-  --accent-bg: var(--nav-accent-bg, rgba(52, 211, 153, 0.08));
+  /* ── Colour: neutrals (kit values) ── */
+  --bg: #0b1220;
+  --surface: #111a2e;
+  --surface2: #1a2540;
+  /* Arcade-only third surface; kit has two. Kept as an alias of --surface2 so
+     hover states that used it still read as "one step up" from --surface. */
+  --surface3: #1a2540;
+  --surface-raised: #1a2540;
+  --border: #2b3858;
+  --border-strong: #6f7fa3;
+  --text: #e5e9f2;
+  --text-muted: #a3aec6;
+  /* --muted is a deprecated alias of --text-muted (same value, both were used). */
+  --muted: #a3aec6;
+
+  /* ── Colour: Emerald accent (dark) ── */
+  --accent: #34d399;
+  --accent-strong: #10b981;
+  --accent-dim: #059669;
+  --accent-soft: rgba(52, 211, 153, 0.08);
+  /* --accent-bg: alias used by main's FourDoors work (#360); same value as --accent-soft. */
+  --accent-bg: var(--accent-soft);
+  --accent-glow: rgba(52, 211, 153, 0.45);
+  --accent-glow-soft: rgba(52, 211, 153, 0.22);
+  /* Text on an accent background. #0b1220 on #34d399 is ~7:1. */
+  --accent-ink: #0b1220;
+  --on-accent: #0b1220;
+  --link: var(--accent);
+  --focus: var(--accent);
+
+  /* ── Colour: status ──
+     --red stays a button-background red (#f87171), NOT the kit's danger text
+     colour (#fca5a5): white/dark text on #fca5a5 would fail contrast. */
+  /* The pre-Emerald arcade blue, kept as a named colour: the person generator's ruler palette
+     (engine/shared/personGenerator/archetypes.ts) is pinned to it, and its test reads it here. */
+  --legacy-blue: #6c8ef7;
   --green: #34d399;
   --red: #f87171;
   --yellow: #fbbf24;
   --amber: #f59e0b;
 
+  /* ── Radius (kit: 4 / 8 / 12 / 999) ── */
   --radius: 8px;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
-  --radius-full: 9999px;
+  --radius-full: 999px;
 
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-12: 3rem;
+  /* ── Spacing (0.25rem steps; 7/9/11 filled in Dec 2026) ── */
+  --space-1: 0.25rem;  --space-2: 0.5rem;  --space-3: 0.75rem;
+  --space-4: 1rem;     --space-5: 1.25rem; --space-6: 1.5rem;
+  --space-7: 1.75rem;  --space-8: 2rem;    --space-9: 2.25rem;
+  --space-10: 2.5rem;  --space-11: 2.75rem; --space-12: 3rem;
 
-  --font: 'Segoe UI', system-ui, sans-serif;
-  --font-display: Impact, 'Arial Black', 'Helvetica Neue', sans-serif;
-  --font-mono: 'Cascadia Mono', Consolas, 'Fira Code', monospace;
+  /* ── Fonts (shared site set; loaded by ui/fonts.css) ──
+     Display was Impact; Robert approved replacing it with Sora 700. */
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Sora', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --font-size-xs: 0.7rem;
-  --font-size-sm: 0.8rem;
-  --font-size-md: 0.95rem;
-  --font-size-lg: 1.25rem;
-  --font-size-xl: 1.75rem;
-  --font-size-2xl: 2.5rem;
+  /* ── Type scale (kit fluid clamps, 320–1200px) ──
+     --font-size-md is the body size (16–17px). */
+  --font-size-xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
+  --font-size-sm: clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
+  --font-size-md: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --font-size-lg: clamp(1.125rem, 1.06rem + 0.33vw, 1.3125rem);
+  --font-size-xl: clamp(1.3125rem, 1.18rem + 0.66vw, 1.6875rem);
+  --font-size-2xl: clamp(2rem, 1.6rem + 2vw, 3.125rem);
 
-  --marquee-glow: 0 0 20px var(--nav-accent-glow, rgba(52, 211, 153, 0.45)), 0 0 45px var(--nav-accent-glow-soft, rgba(52, 211, 153, 0.22));
+  /* ── Line height ── */
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-body: 1.6;
+
+  /* ── Motion (kit) ── */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 360ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ── Shadows (arcade-local values, kept from the pre-unification look) ── */
+  --shadow-1: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-2: 0 20px 60px rgba(0, 0, 0, 0.4);
+
+  /* ── Layout ── */
+  --z-modal: 1000;
+
+  /* ── Breakpoints (shared with Tailwind via @theme in index.css) ── */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+
+  --marquee-glow: 0 0 20px rgba(52, 211, 153, 0.45),
+                  0 0 45px rgba(52, 211, 153, 0.22);
+}
+
+/* ── Light theme (kit pattern; Emerald deepened so small text keeps contrast:
+   #047857 on white is ~4.6:1; #34d399 on white would be ~2.1:1) ── */
+[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #f8fafc;
+  --surface2: #eef2f7;
+  --surface3: #e2e8f0;
+  --surface-raised: #eef2f7;
+  --border: #e2e8f0;
+  --border-strong: #64748b;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --muted: #475569;
+
+  --accent: #047857;
+  --accent-strong: #059669;
+  --accent-dim: #065f46;
+  --accent-soft: rgba(4, 120, 87, 0.08);
+  --accent-glow: rgba(4, 120, 87, 0.35);
+  --accent-glow-soft: rgba(4, 120, 87, 0.18);
+  --accent-ink: #ffffff;
+  --on-accent: #ffffff;
+
+  --green: #0f766e;
+  --red: #b91c1c;
+  --yellow: #92400e;
+  --amber: #b45309;
+
+  --shadow-1: 0 8px 24px rgba(15, 23, 42, 0.18);
+  --shadow-2: 0 20px 60px rgba(15, 23, 42, 0.22);
+
+  --marquee-glow: 0 0 20px rgba(4, 120, 87, 0.35),
+                  0 0 45px rgba(4, 120, 87, 0.18);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --surface2: #eef2f7;
+    --surface3: #e2e8f0;
+    --surface-raised: #eef2f7;
+    --border: #e2e8f0;
+    --border-strong: #64748b;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --muted: #475569;
+
+    --accent: #047857;
+    --accent-strong: #059669;
+    --accent-dim: #065f46;
+    --accent-soft: rgba(4, 120, 87, 0.08);
+    --accent-glow: rgba(4, 120, 87, 0.35);
+    --accent-glow-soft: rgba(4, 120, 87, 0.18);
+    --accent-ink: #ffffff;
+    --on-accent: #ffffff;
+
+    --green: #0f766e;
+    --red: #b91c1c;
+    --yellow: #92400e;
+    --amber: #b45309;
+
+    --shadow-1: 0 8px 24px rgba(15, 23, 42, 0.18);
+    --shadow-2: 0 20px 60px rgba(15, 23, 42, 0.22);
+
+    --marquee-glow: 0 0 20px rgba(4, 120, 87, 0.35),
+                    0 0 45px rgba(4, 120, 87, 0.18);
+  }
 }
