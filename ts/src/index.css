@@ -1,4 +1,4 @@
-﻿/* index.css -- DO NOT ADD STYLES HERE
+/* index.css -- DO NOT ADD STYLES HERE
    This file will be deleted in Phase 2f.4.
    Import from ui/tokens.css, ui/base.css, or games/{id}/styles.css */
 @import "tailwindcss";
@@ -7,9 +7,49 @@
 @source "./arcade/**/*.tsx";
 @source "./ui/**/*.tsx";
 @source "./engine/**/*.tsx";
+@import './ui/fonts.css';
 @import './ui/tokens.css';
 @import './ui/base.css';
-@import './games/horse_racing/styles.css';
+/* NOTE: './games/horse_racing/styles.css' was imported here globally, which
+   loaded one game's styles (including redefined shared .btn-* classes) on
+   every page. It is now imported game-locally by horse_racing/App.tsx only,
+   like every other game's styles.css. Do not re-add a global game import. */
+
+/* Tailwind v4 theme wiring (unified site theme, Dec 2026): maps the shared
+   tokens into Tailwind so TSX utilities can use them (bg-accent, font-display,
+   text-muted, …). Before this, Tailwind ran 100% on defaults and a token swap
+   changed nothing in TSX. `inline` keeps the utilities referencing the
+   var(--…) tokens, so [data-theme="light"] recolours utilities too. */
+@theme inline {
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-dim: var(--accent-dim);
+  --color-accent-soft: var(--accent-soft);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface2);
+  --color-surface-3: var(--surface3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-ok: var(--green);
+  --color-danger: var(--red);
+  --color-warn: var(--yellow);
+  --font-sans: var(--font);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+  --text-xs: var(--font-size-xs);
+  --text-sm: var(--font-size-sm);
+  --text-base: var(--font-size-md);
+  --text-lg: var(--font-size-lg);
+  --text-xl: var(--font-size-xl);
+  --text-2xl: var(--font-size-2xl);
+  --breakpoint-sm: var(--breakpoint-sm);
+  --breakpoint-md: var(--breakpoint-md);
+  --breakpoint-lg: var(--breakpoint-lg);
+  --breakpoint-xl: var(--breakpoint-xl);
+}
 
 @layer utilities {
   h-screen { height: 100svh; }
