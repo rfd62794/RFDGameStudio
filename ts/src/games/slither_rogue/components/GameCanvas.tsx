@@ -3,6 +3,7 @@ import type { GameSession } from '../../../engine/types';
 import { call } from '../../../engine/runtime';
 import { useGameLoop } from '../../../hooks';
 import { sound } from '../utils/sound';
+import type { ControlType } from '../types';
 
 interface PlayerRender {
   segs_x: number[]; segs_y: number[]; segs_a: number[];
@@ -32,7 +33,7 @@ interface RenderState {
 
 interface GameCanvasProps {
   session: GameSession;
-  controlType: 'mouse' | 'keyboard';
+  controlType: ControlType;
   gameDuration: number;
   isPaused: boolean;
   activeEvolutions: Record<string, number>;
@@ -103,10 +104,17 @@ export default function GameCanvas({
     };
     const onDown = (e: KeyboardEvent) => { stateRef.current.keys[e.key.toLowerCase()] = true; };
     const onUp   = (e: KeyboardEvent) => { stateRef.current.keys[e.key.toLowerCase()] = false; };
+    // Touch Follow: a finger on the canvas steers like the mouse; the last point is kept when it lifts.
+    const onPointer = (e: PointerEvent) => { if (e.pointerType !== 'mouse') { e.preventDefault(); onMove(e); } };
+    const cv = canvasRef.current;
+    cv?.addEventListener('pointerdown', onPointer);
+    cv?.addEventListener('pointermove', onPointer);
     window.addEventListener('mousemove', onMove);
     window.addEventListener('keydown', onDown);
     window.addEventListener('keyup', onUp);
     return () => {
+      cv?.removeEventListener('pointerdown', onPointer);
+      cv?.removeEventListener('pointermove', onPointer);
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('keydown', onDown);
       window.removeEventListener('keyup', onUp);
@@ -118,7 +126,7 @@ export default function GameCanvas({
     if (!s.initialized || !canvasRef.current) return;
 
     const rs = call(session, 'tick_game', dt, {
-      control_type: controlType,
+      control_type: controlType === 'keyboard' ? 'keyboard' : 'mouse',
       mouse_x: s.mouseX,
       mouse_y: s.mouseY,
       keys: {

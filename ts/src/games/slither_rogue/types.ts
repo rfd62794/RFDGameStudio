@@ -56,3 +56,6 @@ export interface HighScore {
   evolutionsCollected: number;
   date: string;
 }
+
+/** How the snake is steered. 'touch' (Touch Follow) steers toward the finger and reaches the engine as 'mouse'. */
+export type ControlType = 'mouse' | 'keyboard' | 'touch';

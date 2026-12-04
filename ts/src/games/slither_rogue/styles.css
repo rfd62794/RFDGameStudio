@@ -62,6 +62,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none; /* Touch Follow: a drag steers instead of scrolling the page */
 }
 
 .sr-border-warning {
@@ -1201,4 +1202,17 @@
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+
+/* Phones and tablets: the shell is only as tall as its content (#root has a min-height, not a height), which left
+   the arena a 195 px strip on a 390x844 phone. Let the run fill the screen; the arena takes what the HUD leaves. */
+.game-shell:has(.sr-game-wrap) {
+  min-height: 100svh;
+}
+.sr-game-wrap {
+  flex: 1;
+  min-height: 0;
+}
+.sr-shell:has(.sr-game-wrap) {
+  min-height: 0;
 }
