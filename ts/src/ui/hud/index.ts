@@ -51,3 +51,5 @@ export {
   type ShareRunOpts,
   type ShareCardLook,
 } from './share';
+
+export { createCoach, createOnceHint, type CoachStep } from './coach';
