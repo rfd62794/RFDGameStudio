@@ -951,89 +951,103 @@ def _found_all(s):
     s.run("for id in pairs(s.by_id) do s.record.discovered[id] = true end")
 
 
-def test_gallery_opens_from_the_menu_and_b_returns_to_it(runtime_name):
-    s = Screen(runtime_name, at="title")
-    _found_all(s)
+def _open_gallery(s):
     s.press("confirm", "focus_down", "confirm")
     assert s.mode == "gallery"
+
+
+def _model_names():
+    return [family.capitalize() for family in dict.fromkeys(p.get("pool", "scrap") for p in _gallery_order())]
+
+
+def test_gallery_opens_a_list_of_models_and_b_returns_to_the_menu(runtime_name):
+    s = Screen(runtime_name, at="title")
+    _found_all(s)
+    _open_gallery(s)
     view = s.view()
     assert view.battle is None and view.focus == 0
-    assert list(view.figure.parts.values()) == ["head_basic"]
+    assert list(view.menu["items"].values()) == [f"{n} {6 if n != 'Scrap' else 6}/6" for n in _model_names()]
+    assert view.prompt == "Look at a model"
+    _check(s, "gallery list")
     s.press("cancel")
     assert s.mode == "title" and s.view().menu.focus == 3
     s.press("focus_up", "confirm")
     assert s.mode == "story"
 
 
-def test_the_gallery_hides_a_part_not_found_yet():
+def test_the_list_counts_found_parts_of_each_whole_figure():
     s = Screen(at="title")
-    s.press("confirm", "focus_down", "confirm")
-    assert s.mode == "gallery"
-    view = s.view()
-    # An empty record shows only a shadow and a name to find.
-    assert list(view.figure.parts.values()) == []
-    assert list(view.figure.names.values()) == ["???"]
-    assert view.status == "Found 0/30"
-    assert list(view.actions.values()) == ["Not found yet."]
-    _found_all(s)
-    s.run("s.page = 14")
-    view = s.view()
-    assert view.status == "Found 30/30"
+    _open_gallery(s)
+    assert list(s.view().menu["items"].values()) == [f"{n} 0/6" for n in _model_names()]
+    s.run("s.record.discovered.Trueflame_head = true; s.record.discovered.Trueflame_chest = true")
+    assert list(s.view().menu["items"].values())[1] == "Trueflame 2/6"
 
 
-def test_the_gallery_shows_every_part_once_in_family_and_slot_order():
+def test_a_model_shows_its_whole_figure_then_each_part_by_name():
     s = Screen(at="title")
     _found_all(s)
-    s.press("confirm", "focus_down", "confirm")
-    assert s.mode == "gallery"
-    wanted = _gallery_order()
-    assert s.run("return #s.gallery") == len(wanted) == 30
+    _open_gallery(s)
+    s.press("focus_down", "confirm")  # Trueflame
+    view = s.view()
+    assert view.title == "Trueflame whole"
+    assert list(view.figure.parts.values()) == [f"Trueflame_{k}" for k in
+                                                ("head", "chest", "left_arm", "right_arm", "left_leg", "right_leg")]
+    assert len(list(view.figure.names.values())) == 6
+    assert list(view.actions.values()) == ["Found 6/6", "Pose: Standing"]
+    assert (view.page, view.pages) == (1, 7)
+    _check(s, "whole")
+    wanted = [p for p in _gallery_order() if p.get("pool") == "Trueflame"]
     for i, part in enumerate(wanted, 1):
-        _check(s, f"part {i} {part['id']}")
+        s.press("focus_down")
         view = s.view()
-        assert list(view.figure.parts.values()) == [part["id"]]
+        assert list(view.figure.parts.values()) == [part["id"]], part["id"]
         assert list(view.figure.names.values()) == [part["name"]]
-        family = part.get("pool", "scrap").capitalize()
-        assert view.title == f"{family} {KIND[part['slot']]}"
-        assert view.status == "Found 30/30"
+        assert view.title == f"Trueflame {KIND[part['slot']]}"
         assert list(view.actions.values()) == [
             f"Health {part['health']} Power {part['power']}",
             f"Fast {part['speed']} Aim {part['accuracy']}",
         ]
-        s.press("confirm" if i % 2 else "focus_right")
-    assert s.run("return s.page") == 1
+        assert view.page == i + 1
+        _check(s, f"part {part['id']}")
+    s.press("focus_down")  # wraps to the whole figure
+    assert s.view().title == "Trueflame whole"
+    s.press("focus_up")
+    assert s.view().title == "Trueflame R LEG"
 
 
-def test_left_and_right_wrap_and_up_and_down_jump_families():
+def test_a_model_page_hides_what_is_not_found_yet():
     s = Screen(at="title")
-    s.press("confirm", "focus_down", "confirm")
-    wanted = _gallery_order()
-    firsts = [i for i, part in enumerate(wanted, 1)
-              if i == 1 or part["pool"] != wanted[i - 2]["pool"]]
-    assert firsts == [1, 13, 19, 25]
-    assert s.run("return s.page") == 1
+    _open_gallery(s)
+    s.press("focus_down", "confirm")
+    view = s.view()
+    assert list(view.figure.parts.values()) == [] and list(view.actions.values())[0] == "Found 0/6"
+    s.press("focus_down")
+    view = s.view()
+    assert list(view.figure.parts.values()) == []
+    assert list(view.figure.names.values()) == ["???"]
+    assert list(view.actions.values()) == ["Not found yet."]
+    assert view.status == "Found 0/30"
+    _found_all(s)
+    assert s.view().status == "Found 30/30"
+
+
+def test_left_and_right_step_the_pose_and_b_goes_back_a_level():
+    s = Screen(at="title")
+    _found_all(s)
+    _open_gallery(s)
+    s.press("focus_down", "focus_down", "confirm")  # Icevault
+    poses = []
+    for _ in range(3):
+        s.press("focus_right")
+        poses.append(s.view().figure.pose)
+    assert poses == ["beaten", "triumph", "idle"]
     s.press("focus_left")
-    assert s.run("return s.page") == 30
-    s.press("focus_right", "focus_right")
-    assert s.run("return s.page") == 2
-    for first in firsts[1:] + firsts[:1]:
-        s.press("focus_down")
-        assert s.run("return s.page") == first
-    for first in firsts[::-1]:
-        s.press("focus_up")
-        assert s.run("return s.page") == first
-
-
-def test_a_turns_a_page_and_b_returns_to_the_menu_on_gallery():
-    s = Screen(at="title")
-    s.press("confirm", "focus_down", "confirm")
-    s.press("confirm")
-    assert s.run("return s.page") == 2
+    assert s.view().figure.pose == "triumph"
+    assert list(s.view().actions.values())[1] == "Pose: Cheering"
     s.press("cancel")
-    assert s.mode == "title"
-    assert s.view().menu.focus == 3
-    s.press("confirm")
-    assert s.mode == "gallery"
+    assert s.mode == "gallery" and s.view().menu.focus == 3
+    s.press("cancel")
+    assert s.mode == "title" and s.view().menu.focus == 3
 
 
 def test_looking_at_the_gallery_leaves_a_run_alone():
@@ -1042,7 +1056,7 @@ def test_looking_at_the_gallery_leaves_a_run_alone():
         s = Screen("lua54", 13, at="title")
         if browsed:
             s.press("confirm", "focus_down", "confirm")  # the Gallery
-            s.press(*(["focus_right"] * 7), "focus_down", "focus_left", "cancel")
+            s.press("confirm", "focus_down", "focus_right", "focus_down", "cancel", "cancel", "cancel")
             s.press("focus_up")  # back to New game, past the dim row
         else:
             s.press("confirm")
@@ -1795,6 +1809,7 @@ def test_the_record_survives_a_new_game():
     assert _found(again) >= found  # the book only grows
     again.press("home")  # drop the run
     again.press("focus_down", "confirm")  # Gallery
+    again.press("confirm", "focus_down")  # the first model's first part
     assert again.view().status == f"Found {_found(again)}/30"
 
 
@@ -1957,16 +1972,6 @@ def test_the_help_pages_count_and_point_sideways(runtime_name):
     # Up and down do nothing on a sideways-paged view.
     s.press("focus_up", "focus_down")
     assert s.run("return s.page") == 3
-
-
-def test_the_gallery_counts_its_pages_and_shows_arrows(runtime_name):
-    s = Screen(runtime_name, at="title")
-    s.press("confirm", "focus_down", "confirm")
-    assert s.mode == "gallery"
-    view = s.view()
-    assert (view.page, view.pages) == (1, 30)
-    assert view.can_left and view.can_right
-    assert view.can_up and view.can_down
 
 
 def test_speech_marks_a_next_page_with_a_down_arrow(runtime_name):
