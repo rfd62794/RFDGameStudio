@@ -64,9 +64,9 @@ export const Header: React.FC<HeaderProps> = ({
   const pct = Math.min(100, Math.floor((tierGoalProgress.current / tierGoalProgress.goal) * 100));
 
   return (
-    <header className="bg-[#0b0f19] border-b border-[#1f293d] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 select-none text-xs text-slate-300">
-      {/* Brand & Tier Status */}
-      <div className="flex items-center gap-3">
+    <header className="bg-[#0b0f19] border-b border-[#1f293d] px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3 select-none text-xs text-slate-300 max-w-full">
+      {/* Brand & Tier Status (wraps on phones so the goal is never cut off) */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 max-w-full">
         <div className="flex items-center gap-2">
           <div className="w-6 h-6 rounded bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">
             VR
@@ -138,8 +138,8 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Sim Controls & Actions */}
-      <div className="flex items-center gap-2">
+      {/* Sim Controls & Actions (one swipe row on phones instead of running off the right edge) */}
+      <div className="flex items-center gap-2 max-w-full max-sm:overflow-x-auto max-sm:[scrollbar-width:none] [&>*]:shrink-0">
         {/* Speed Controls */}
         <div className="flex items-center bg-[#13192a] p-0.5 rounded border border-[#222d46]">
           <button
