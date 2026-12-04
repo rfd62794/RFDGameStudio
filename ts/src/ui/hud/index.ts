@@ -53,3 +53,5 @@ export {
 } from './share';
 
 export { createCoach, createOnceHint, type CoachStep } from './coach';
+
+export { createToasts, TOAST_STYLE, TOAST_DEFAULT_MS, type ToastItem, type ToastTone } from './toast';
