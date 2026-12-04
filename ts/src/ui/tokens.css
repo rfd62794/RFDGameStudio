@@ -8,8 +8,13 @@
   --text: #e8eaf0;
   --text-muted: #8a8fa8;
   --muted: #8a8fa8;
-  --accent: #6c8ef7;
-  --accent-dim: #3d4f99;
+  /* Accent — Emerald. Derived from the shared nav tokens
+     (https://rfditservices.com/nav-tokens.css, loaded in ts/index.html);
+     the var() fallbacks are the same Emerald values, so the arcade stays
+     Emerald until that file is live. Replaces the old blue #6c8ef7. */
+  --accent: var(--nav-accent, #34d399);
+  --accent-dim: var(--nav-accent-dim, #059669);
+  --accent-bg: var(--nav-accent-bg, rgba(52, 211, 153, 0.08));
   --green: #34d399;
   --red: #f87171;
   --yellow: #fbbf24;
@@ -42,5 +47,5 @@
   --font-size-xl: 1.75rem;
   --font-size-2xl: 2.5rem;
 
-  --marquee-glow: 0 0 20px rgba(108, 142, 247, 0.45), 0 0 45px rgba(108, 142, 247, 0.22);
+  --marquee-glow: 0 0 20px var(--nav-accent-glow, rgba(52, 211, 153, 0.45)), 0 0 45px var(--nav-accent-glow-soft, rgba(52, 211, 153, 0.22));
 }
