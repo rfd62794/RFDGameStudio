@@ -223,7 +223,7 @@ export default function App({ session }: GameRendererProps) {
       mainClassName="game-shell-main--scrollable"
       headerExtra={
         <div className="flex items-center gap-3 min-w-0">
-          <div className="bg-amber-500/10 p-2 rounded-lg border border-amber-500/30 text-amber-400 shrink-0">
+          <div className="max-sm:hidden bg-amber-500/10 p-2 rounded-lg border border-amber-500/30 text-amber-400 shrink-0">
             <Shield className="w-5 h-5" />
           </div>
           {user && (
@@ -276,13 +276,12 @@ export default function App({ session }: GameRendererProps) {
           ) : guest ? (
             <div id="hok-guest-badge" className="text-xs text-sky-300 flex items-center gap-1 bg-sky-500/10 px-2.5 py-1 rounded-md border border-sky-500/30 shrink-0">
               <UserIcon className="w-3.5 h-3.5" />
-              Guest
+              <span className="max-sm:sr-only">Guest</span>
             </div>
           ) : (
             <div className="text-xs text-amber-400 flex items-center gap-1 bg-amber-500/10 px-2.5 py-1 rounded-md border border-amber-500/20 shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span className="max-sm:hidden">Sign In Required</span>
-              <span className="sm:hidden">Sign in</span>
+              <span className="max-sm:sr-only">Sign In Required</span>
             </div>
           )}
         </div>
