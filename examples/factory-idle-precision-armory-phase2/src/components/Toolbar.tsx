@@ -83,7 +83,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   ];
 
   return (
-    <div className="bg-slate-950/95 border-b border-slate-800 px-4 py-2 flex flex-wrap items-center justify-between gap-3 select-none text-xs backdrop-blur-md">
+    <div id="fi-toolbar" className="bg-slate-950/95 border-b border-slate-800 px-4 py-2 flex flex-wrap items-center justify-between gap-3 select-none text-xs backdrop-blur-md">
       {/* Category 1: Tools & Inspect */}
       <div className="flex items-center gap-1.5 border-r border-slate-800 pr-3">
         <button

@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { FEEL } from '../../../../ts/src/mobile';
 import { 
   GameState, 
   GridTile, 
@@ -78,6 +79,48 @@ export const SvgWorkshopGrid: React.FC<SvgWorkshopGridProps> = ({
     onTileClick(x, y);
   };
 
+  // Touch: a tap places / selects like a click, a drag paints conveyors (or clears) tile by tile, and a held
+  // finger rotates the tile like a right-click. Uses the shared mobile kit's press timing.
+  const touchRef = useRef<{ id: number; x0: number; y0: number; moved: boolean; timer: number | null } | null>(null);
+  const tileAt = (cx: number, cy: number): { x: number; y: number } | null => {
+    const el = document.elementFromPoint(cx, cy)?.closest('[data-tile]') as HTMLElement | SVGElement | null;
+    const v = el?.getAttribute('data-tile');
+    if (!v) return null;
+    const [x, y] = v.split(',').map(Number);
+    return { x, y };
+  };
+  const onSvgPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (e.pointerType === 'mouse') return;
+    const t = tileAt(e.clientX, e.clientY);
+    if (!t) return;
+    e.preventDefault();
+    try { (e.currentTarget as Element).setPointerCapture(e.pointerId); } catch { /* not capturable */ }
+    setIsMouseDown(true);
+    setDragStartTile(t);
+    onTileClick(t.x, t.y);
+    const timer = window.setTimeout(() => {
+      const cur = touchRef.current;
+      if (cur && !cur.moved) onTileRightClick(t.x, t.y, { preventDefault() {} } as React.MouseEvent);
+    }, FEEL.pressMs + 100);
+    touchRef.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, timer };
+  };
+  const onSvgPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const cur = touchRef.current;
+    if (!cur || cur.id !== e.pointerId) return;
+    if (Math.hypot(e.clientX - cur.x0, e.clientY - cur.y0) > FEEL.tapMove) cur.moved = true;
+    const t = tileAt(e.clientX, e.clientY);
+    if (t) handleMouseEnter(t.x, t.y);
+  };
+  const onSvgPointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    const cur = touchRef.current;
+    if (!cur || cur.id !== e.pointerId) return;
+    if (cur.timer) window.clearTimeout(cur.timer);
+    touchRef.current = null;
+    setIsMouseDown(false);
+    setDragStartTile(null);
+    setHoveredTile(null);
+  };
+
   const handleMouseEnter = (x: number, y: number) => {
     setHoveredTile({ x, y });
     if (isMouseDown && dragStartTile) {
@@ -109,15 +152,20 @@ export const SvgWorkshopGrid: React.FC<SvgWorkshopGridProps> = ({
   };
 
   return (
-    <div className="flex-1 bg-slate-950 flex flex-col items-center justify-center p-4 overflow-auto relative select-none">
+    <div id="fi-grid-wrap" className="flex-1 min-h-0 bg-slate-950 flex flex-col items-center justify-center p-4 overflow-auto relative select-none">
       {/* Blueprint Grid Canvas */}
       <div className="relative rounded-xl border border-slate-800 bg-slate-950/90 shadow-2xl p-2">
         <svg
           width={gridWidthPx}
           height={gridHeightPx}
           viewBox={`0 0 ${gridWidthPx} ${gridHeightPx}`}
-          className="cursor-crosshair overflow-visible"
+          id="fi-grid-svg"
+          className={`cursor-crosshair overflow-visible${toolMode !== 'inspect' ? ' fi-touch-build' : ''}`}
           onContextMenu={(e) => e.preventDefault()}
+          onPointerDown={onSvgPointerDown}
+          onPointerMove={onSvgPointerMove}
+          onPointerUp={onSvgPointerUp}
+          onPointerCancel={onSvgPointerUp}
         >
           <defs>
             {/* Blueprint Grid Pattern */}
@@ -212,6 +260,7 @@ export const SvgWorkshopGrid: React.FC<SvgWorkshopGridProps> = ({
               return (
                 <g
                   key={`tile_${x}_${y}`}
+                  data-tile={`${x},${y}`}
                   onMouseDown={(e) => handleMouseDown(x, y, e)}
                   onContextMenu={(e) => onTileRightClick(x, y, e)}
                   onMouseEnter={() => handleMouseEnter(x, y)}
@@ -791,18 +840,18 @@ export const SvgWorkshopGrid: React.FC<SvgWorkshopGridProps> = ({
       </div>
 
       {/* Grid Floor Quick Guide */}
-      <div className="mt-3 flex items-center gap-6 text-xs text-slate-400 font-mono">
+      <div id="fi-grid-guide" className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-xs text-slate-400 font-mono">
         <span className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-cyan-400"></span>
-          <span>Click & Drag to Draw Conveyors</span>
+          <span className="fi-mouse-only">Click & Drag to Draw Conveyors</span><span className="fi-touch-only">Drag to draw belts</span>
         </span>
         <span className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span>Right-Click to Rotate</span>
+          <span className="fi-mouse-only">Right-Click to Rotate</span><span className="fi-touch-only">Hold to rotate</span>
         </span>
         <span className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span>Click Tile to Inspect / Upgrade Mk</span>
+          <span className="fi-mouse-only">Click Tile to Inspect / Upgrade Mk</span><span className="fi-touch-only">Tap to inspect</span>
         </span>
       </div>
     </div>

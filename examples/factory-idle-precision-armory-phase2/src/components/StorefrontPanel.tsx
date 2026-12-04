@@ -79,9 +79,9 @@ export const StorefrontPanel: React.FC<StorefrontPanelProps> = ({
   if (isPrecisionUnlocked) availableParts.push('optic');
 
   return (
-    <aside className="w-full lg:w-80 xl:w-88 flex-shrink-0 bg-slate-900/95 border-r border-slate-800 flex flex-col h-full overflow-hidden select-none z-10 shadow-xl">
+    <aside id="fi-panel" className="w-full lg:w-80 xl:w-88 flex-shrink-0 bg-slate-900/95 border-t lg:border-t-0 lg:border-r border-slate-800 flex flex-col h-[40%] lg:h-full order-last lg:order-none overflow-hidden select-none z-10 shadow-xl">
       {/* Top Navigation Tabs */}
-      <div className="flex border-b border-slate-800 bg-slate-950/80 p-1 gap-1">
+      <div className="flex border-b border-slate-800 bg-slate-950/80 p-1 gap-1 overflow-x-auto">
         <button
           onClick={() => setActiveTab('inspect')}
           className={`flex-1 py-1.5 px-2 rounded-md text-[11px] font-semibold flex items-center justify-center gap-1 transition-all ${
