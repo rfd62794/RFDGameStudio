@@ -1,0 +1,6 @@
+# The gallery from the title with a saved run: the list of models, Scrap's whole figure in
+# three poses, its head, chest and left arm by name, then Trueflame (not found yet) whole and
+# one part, and out through the title's Quit Game. The step-NN.png files beside this one are
+# its frames. Rewrite them with: scripts/build.ps1 -UpdateGolden
+seed 151
+script confirm,focus_down,confirm,confirm,focus_right,focus_right,focus_left,focus_left,focus_down,focus_down,focus_down,cancel,focus_down,confirm,focus_down,cancel,cancel,focus_down,focus_down,confirm
