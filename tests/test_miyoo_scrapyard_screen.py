@@ -2662,11 +2662,11 @@ def test_every_sent_stance_is_packaged(runtime_name):
         one[k] for k in ("rest", "braced", "guard_move", "skill_attack", "miss_defender", "hurt", "won", "lost")
     } | moves
     impact = moves | {one["skill_attack"], one["impact_defender"], one["rest"]}
-    assert wide <= set(used["s55"]), wide - set(used["s55"])
+    assert wide <= set(used["s65"]), wide - set(used["s65"])
     assert impact <= set(used["s75"]), impact - set(used["s75"])
     assert {one["rest"]} <= set(used["s75"])
     # And what is sent while playing, shot by shot.
-    sizes = {"wide": set(used["s55"]), "card": set(used["s75"]), "impact": set(used["s75"])}
+    sizes = {"wide": set(used["s65"]), "card": set(used["s75"]), "impact": set(used["s75"])}
     seen = set()
     for seed in (3, 7, 11, 219):
         s = Screen(runtime_name, seed=seed, at="title")

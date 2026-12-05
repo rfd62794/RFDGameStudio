@@ -8,7 +8,7 @@ layout positions), so a sheet shows the pixels the screen will show.
 
 Writes to OUT: parts.png (every part in every pose), bodies.png (each brand's
 whole body and a sample of mixed chimeras), the battle view sheets
-battle-s55.png, battle-s75.png, battle-scene.png and, for reference only,
+battle-s65.png, battle-s75.png, battle-scene.png and, for reference only,
 battle-s100.png, checksums.json (what an approval would record, with the
 `sheets` digest of each battle group) and, with --before, before-after.png.
 """
@@ -277,8 +277,8 @@ def scene_sheet(battle: Path, sizes: dict, digest: str):
 
     foreground = layers["foreground-a"]
     wide = load("backdrop-wide")
-    sizes["s55"].place(wide, BATTLE_STARTER, "jab", (300, 362))
-    sizes["s55"].place(wide, BATTLE_OTHER, "hit", (480, 362), mirrored=True)
+    sizes["s65"].place(wide, BATTLE_STARTER, "jab", (300, 362))
+    sizes["s65"].place(wide, BATTLE_OTHER, "hit", (480, 362), mirrored=True)
     wide.alpha_composite(load("foreground-a"), (foreground["x"], foreground["y"]))
     burst(wide, "burst-hit", (420, 290))
 
@@ -293,7 +293,7 @@ def scene_sheet(battle: Path, sizes: dict, digest: str):
 
     cells = []
     for label, picture in [(name, load(name)) for name in layers] + [
-        ("wide shot (s55)", wide), ("pit shot (s75)", pit), ("comparison card (s75)", card),
+        ("wide shot (s65)", wide), ("pit shot (s75)", pit), ("comparison card (s75)", card),
     ]:
         cell = Image.new("RGBA", SCREEN, CELL)
         cell.alpha_composite(picture, (0, 0) if picture.size == SCREEN else (20, 20))
@@ -308,9 +308,9 @@ def battle_sheets(sprites: Path, out: Path):
     if not (battle / "used.json").exists():
         return {}
     used = json.loads((battle / "used.json").read_text(encoding="utf-8"))
-    sizes = {name: BattleSize(battle / name) for name in ("s55", "s75", "s100")}
-    digests = {group: group_digest(sprites, group, used) for group in ("s55", "s75", "scene")}
-    for name in ("s55", "s75"):
+    sizes = {name: BattleSize(battle / name) for name in ("s65", "s75", "s100")}
+    digests = {group: group_digest(sprites, group, used) for group in ("s65", "s75", "scene")}
+    for name in ("s65", "s75"):
         title = f"{name}: every part in every used stance, at screen size"
         sheet = grid(battle_cells(sizes[name], used[name]), 7, title)
         stamp(sheet, f"{name} digest {digests[name]}").convert("RGB").save(out / f"battle-{name}.png")
