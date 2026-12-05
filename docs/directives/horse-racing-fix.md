@@ -42,3 +42,17 @@ Dream -> "Foal Born!" (Vanguard Dream, Gen 2) with Claim Foal. No console errors
 
 ## Reverse
 `git revert <merge sha>`
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | claude |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-05 11:38 · agentflow-tick · none → Queued — suggested by heartbeat: Grok-authored fix appears in tree; needs independent review + headless verify + merge-state check
+<!-- queue:end -->
