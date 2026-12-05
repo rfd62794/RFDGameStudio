@@ -821,3 +821,155 @@ fn an_unknown_foreground_or_shot_is_a_view_error() {
     let error = battle_view::battle(&table).err().expect("unknown shot").to_string();
     assert!(error.contains("sideways"), "{error}");
 }
+
+const BRAND_SETS: [[&str; 6]; 3] = [
+    ["Trueflame_head", "Trueflame_chest", "Trueflame_left_arm", "Trueflame_right_arm", "Trueflame_left_leg", "Trueflame_right_leg"],
+    ["Icevault_head", "Icevault_chest", "Icevault_left_arm", "Icevault_right_arm", "Icevault_left_leg", "Icevault_right_leg"],
+    ["Quicksilver_head", "Quicksilver_chest", "Quicksilver_left_arm", "Quicksilver_right_arm", "Quicksilver_left_leg", "Quicksilver_right_leg"],
+];
+
+/// Every part id the game data names.
+fn game_part_ids() -> Vec<String> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/chimera_scrapyard/data.yaml");
+    let text = fs::read_to_string(&path).expect("data.yaml");
+    let data = YamlLoader::load_from_str(&text).expect("parses").remove(0);
+    data["parts"].as_vec().expect("parts").iter().map(|part| part["id"].as_str().expect("an id").to_string()).collect()
+}
+
+/// The layers `figure` draws, as (part id, whether any pixel is opaque).
+fn drawn(sprites: &Sprites, size: &str, figure: &Figure, stance: &str) -> Vec<(String, bool)> {
+    let art = sprites.battle_art().expect("art").art(size, figure, stance);
+    art.layers
+        .iter()
+        .filter_map(|layer| {
+            let id = layer.part.clone()?;
+            let solid = (0..layer.height()).any(|row| (0..layer.width()).any(|col| layer.pixel(col, row)[3] == 255));
+            Some((id, solid))
+        })
+        .collect()
+}
+
+#[test]
+fn every_part_id_of_the_game_resolves_to_a_sprite_or_a_stand_in_in_every_stance() {
+    let ids = game_part_ids();
+    assert_eq!(ids.len(), 30, "{ids:?}");
+    let mut sprites = load();
+    for chunk in ids.chunks(6) {
+        let parts: Vec<&str> = chunk.iter().map(String::as_str).collect();
+        let view = plain_battle(Shot::Wide, &parts, &parts, ["guard", "guard"], false);
+        sprites.show_battle(&view).expect("loads");
+        for (size, name) in [(WIDE, WIDE), (NEAR, NEAR)] {
+            for stance in used(name) {
+                let figure = figure(&parts, &stance, false);
+                let layers = drawn(&sprites, size, &figure, &stance);
+                for id in &parts {
+                    let found = layers.iter().find(|(layer, _)| layer == id);
+                    assert!(matches!(found, Some((_, true))), "{id} is not drawn at {size} in {stance}");
+                }
+                for slot in SLOTS {
+                    for id in &parts {
+                        if sprites.battle_art().expect("art").slot_of(id) == Some(slot) {
+                            assert!(sprites.battle_art().expect("art").offset(size, &figure, &stance, slot, crate::battle_art::Aim::Middle).is_some(), "{id} has no aim point at {size} in {stance}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_fight_with_every_rival_set_draws_all_six_slots_and_never_loses_a_part() {
+    let mut sprites = load();
+    for set in BRAND_SETS {
+        for pose in ["guard", "jab", "hit"] {
+            let view = plain_battle(Shot::Wide, &STARTER, &set, ["guard", pose], false);
+            sprites.show_battle(&view).expect("loads");
+            let rival = figure(&set, pose, true);
+            let layers = drawn(&sprites, WIDE, &rival, pose);
+            assert_eq!(layers.len(), 6, "{set:?} in {pose}");
+            assert!(layers.iter().all(|(_, solid)| *solid), "{set:?} in {pose}");
+            let slots: Vec<&str> = set.iter().map(|id| sprites.battle_art().expect("art").slot_of(id).expect("a slot")).collect();
+            assert_eq!(slots, SLOTS);
+            let mine = drawn(&sprites, WIDE, &figure(&STARTER, "guard", false), "guard");
+            assert_eq!(mine.len(), 6);
+        }
+    }
+}
+
+#[test]
+fn a_stand_in_frame_is_the_same_every_time_and_differs_from_the_figure_without_it() {
+    let set = BRAND_SETS[0];
+    let mut sprites = load();
+    let view = plain_battle(Shot::Wide, &STARTER, &set, ["guard", "guard"], false);
+    sprites.show_battle(&view).expect("loads");
+    let first = rgb(&draw(&plan(&view, &sprites, Skin::Pocket)));
+    let mut again = load();
+    again.show_battle(&view).expect("loads");
+    assert_eq!(first, rgb(&draw(&plan(&view, &again, Skin::Pocket))));
+    // Each of the six parts changes the frame: take it off and some pixel differs.
+    for (at, slot) in SLOTS.iter().enumerate() {
+        let mut fewer: Vec<&str> = set.to_vec();
+        fewer.remove(at);
+        let view = plain_battle(Shot::Wide, &STARTER, &fewer, ["guard", "guard"], false);
+        sprites.show_battle(&view).expect("loads");
+        assert_ne!(first, rgb(&draw(&plan(&view, &sprites, Skin::Pocket))), "the {slot} stand-in is not drawn");
+    }
+}
+
+#[test]
+fn twelve_stand_in_parts_worn_at_once_stay_inside_the_part_layer_budget() {
+    let mut sprites = load();
+    let view = plain_battle(Shot::Wide, &BRAND_SETS[0], &BRAND_SETS[1], ["guard", "guard"], false);
+    sprites.show_battle(&view).expect("loads");
+    sprites.show_battle(&plain_battle(Shot::Impact, &BRAND_SETS[1], &BRAND_SETS[2], ["jab", "struck"], false)).expect("loads");
+    let art = sprites.battle_art().expect("art");
+    println!("twelve stand-in parts in every listed stance: {} bytes", art.part_bytes());
+    assert!(art.part_bytes() <= 4 * MIB + MIB / 2, "{}", art.part_bytes());
+    assert!(sprites.held_bytes() <= 16 * MIB, "{}", sprites.held_bytes());
+}
+
+#[test]
+fn a_part_that_is_not_a_brand_slot_id_stays_missing_without_an_error() {
+    let mut sprites = load();
+    let view = plain_battle(Shot::Wide, &["head_basic", "Nobody_head"], &OTHER, ["guard", "guard"], false);
+    sprites.show_battle(&view).expect("loads");
+    let layers = drawn(&sprites, WIDE, &figure(&["head_basic", "Nobody_head"], "guard", false), "guard");
+    assert_eq!(layers.len(), 1);
+}
+
+#[test]
+fn the_stand_in_rivals_match_their_golden_frames() {
+    let mut sprites = load();
+    for (name, set) in ["trueflame", "icevault", "quicksilver"].into_iter().zip(BRAND_SETS) {
+        let mut view = plain_battle(Shot::Wide, &STARTER, &set, ["guard", "guard"], false);
+        view.panel = buttons(&["Fight", "Skill", "Inspect"]);
+        view.message = "What will you do?".into();
+        sprites.show_battle(&view).expect("loads");
+        golden(&format!("wide-stand-in-{name}"), &draw(&plan(&view, &sprites, Skin::Pocket)));
+    }
+    let mut view = plain_battle(Shot::Impact, &STARTER, &BRAND_SETS[1], ["jab", "struck"], false);
+    view.impact = Some(impact(false, "right_arm", "head", false, false));
+    view.message = "Pile Driver! Foe HEAD takes 12.".into();
+    sprites.show_battle(&view).expect("loads");
+    golden("impact-stand-in-icevault", &draw(&plan(&view, &sprites, Skin::Pocket)));
+}
+
+#[test]
+fn the_page_count_sits_above_the_wide_panel_and_the_grid_ends_inside_its_edge() {
+    let mut view = plain_battle(Shot::Wide, &STARTER, &OTHER, ["guard", "guard"], false);
+    view.panel = match grid(false) {
+        Panel::Grid { cells, focus, .. } => Panel::Grid { cells, focus, more: More { down: true, page: Some(1), pages: Some(2), ..More::default() } },
+        _ => unreachable!(),
+    };
+    let sprites = shared();
+    let plan = plan(&view, sprites, Skin::Pocket);
+    assert_eq!(plan.counts.len(), 1);
+    let at = plan.counts[0].at;
+    assert!(at.1 + crate::layout::GLYPH < crate::shots::FULL.y, "{at:?}");
+    assert!(at.0 + 3 * crate::layout::GLYPH <= crate::shots::FULL.x + crate::shots::FULL.w, "{at:?}");
+    let floor = crate::shots::FULL.y + crate::shots::FULL.h - crate::layout::BOX_EDGE;
+    for text in plan.texts.iter().filter(|t| t.y + 16 > crate::shots::FULL.y && t.y < floor + 16 && t.scale == 2) {
+        assert!(text.y + 16 <= floor, "{} ends at {}", text.text, text.y + 16);
+    }
+}
