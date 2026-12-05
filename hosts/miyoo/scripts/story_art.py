@@ -25,7 +25,10 @@ SCRIPT = DESIGN / "scenes.yaml"
 SPRITES = HOST / "sprites"
 
 # Where a figure stands, and the ground it stands on.
-PLACES = {"left": 170, "center": 320, "right": 470}
+PLACES = {"left": 170, "center": 320, "right": 470, "summit": 320}
+# On top of her heap (owner playtest, 2026-12-03): the Queen smaller and higher, so
+# the heap shows under her bath. Matches SUMMIT in docs/design/scrapyard_mvp/export_art.py.
+SUMMIT_GROUND, SUMMIT_SCALE = 212, .55
 # A little above the storyboard's 346, so the name tag hides no feet.
 GROUND = 330
 # The Queen sits a little higher, in her bath.
@@ -37,7 +40,7 @@ CARD_GROUND = 450
 MOVED = {"letter": (78, 248, 8)}
 OPEN_CRATES = ((70, 262), (456, 236), (532, 272))
 # Props drawn behind the figures; the rest are drawn over them.
-BEHIND = ("heap", "crates", "crates_open")
+BEHIND = ("heap", "crates", "crates_open", "throne_heap")
 # The controller's way out of view, as (share dissolved, fingers curled).
 DISSOLVE = ((.25, 0), (.5, 0), (.75, 0), (1, 0))
 FLEX = ((1, 0), (1, 16))
@@ -205,7 +208,7 @@ class Studio:
         for name in props:
             if name in BEHIND:
                 self.prop(img, name)
-        figures, crowned = [], []
+        figures, crowned, summit_crowns = [], [], []
         for item in stage:
             if "who" not in item:
                 continue
@@ -215,12 +218,18 @@ class Studio:
                 continue
             cx, mirror = PLACES[item["at"]], item["at"] == "right"
             ground = CARD_GROUND if page["card"] else BATH_GROUND if "bath" in props else GROUND
-            figure = self.board["bot"](parts, pose, mirror=mirror)
+            scale = 1.0
+            if item["at"] == "summit":
+                ground, scale = SUMMIT_GROUND, SUMMIT_SCALE
+            figure = self.board["bot"](parts, pose, mirror=mirror, scale=scale)
             self.board["place"](img, figure, cx, ground)
             foot = int(self.layout["ground"] * figure.height / 320)
             figures.append((figure, (cx - figure.width // 2, ground - foot)))
             if "crown" in self.actors[item["who"]].get("wears", []):
-                crowned.append((parts, pose, mirror, cx, ground))
+                if scale != 1.0:
+                    summit_crowns.append((cx, int(ground - 254 * scale), scale))
+                else:
+                    crowned.append((parts, pose, mirror, cx, ground))
         for worn in crowned:
             self.crown(img, *worn)
         for name in props:
@@ -228,6 +237,8 @@ class Studio:
                 self.held(img, figures)
             elif name not in BEHIND:
                 self.prop(img, name)
+        for x, y, scale in summit_crowns:
+            self.board["crown"](img, x, y, scale)
         if page["taken"]:
             self.new_part(img, page)
         if page["card"]:

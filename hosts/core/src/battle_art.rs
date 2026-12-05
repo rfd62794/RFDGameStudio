@@ -22,7 +22,7 @@ use crate::layout::{HEIGHT, WIDTH};
 use crate::sprites::{picture, Art, Layer, Sprite};
 
 /// The size of art the wide shot draws, and the size the other two shots draw.
-pub const WIDE: &str = "s55";
+pub const WIDE: &str = "s65";
 pub const NEAR: &str = "s75";
 /// The scene layers the shots always use.
 const WIDE_BACKDROP: &str = "backdrop-wide";

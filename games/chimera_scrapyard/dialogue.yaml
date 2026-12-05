@@ -258,9 +258,9 @@ talks:
      pages: [[junk_queen, "Open the boxes."],
              [junk_queen, "Whoever knows what is inside", "may have it. No curtsy needed."]]}
   - {id: junk_queen.arrive, who: junk_queen, kind: moment, when: arrive,
-     pages: [[junk_queen, "Wipe your feet.", "Someone may want that floor."]]}
+     pages: [[junk_queen, "Mind the climb. Every step", "is somebody's lost thing."]]}
   - {id: junk_queen.hello.1, who: junk_queen, kind: moment, when: hello,
-     pages: [[junk_queen, "Mind the throne. It is a bath.", "A very royal bath."]]}
+     pages: [[junk_queen, "Mind the throne. It is a bath.", "On a very royal heap."]]}
   - {id: junk_queen.hello.2, who: junk_queen, kind: moment, when: hello,
      pages: [[junk_queen, "Have you come to collect?", "...No. Of course. En garde."]]}
   - {id: junk_queen.they_win, who: junk_queen, kind: moment, when: they_win,
