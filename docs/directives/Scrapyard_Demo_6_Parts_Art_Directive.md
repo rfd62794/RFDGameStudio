@@ -84,3 +84,17 @@ happens, STOP and report. Do not install anything.
 Pull request body: sheet file names, weak parts by your own look, size and timing figures.
 Controller afterwards: visual check by eye, record checksums in `approved.json` on this branch,
 package, then merge. A rejected part goes back with the reason.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | claude |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-02 14:16 · agentflow-tick · none → Queued — suggested by heartbeat: Reconcile only: demo 6 sprites appear already built; verify merge state and criteria, do not dispatch a rebuild.
+<!-- queue:end -->

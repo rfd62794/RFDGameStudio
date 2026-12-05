@@ -1,5 +1,9 @@
 /* base.css — Resets, typography, and global element defaults.
-   Depends on tokens.css for custom properties. */
+   Depends on tokens.css for custom properties.
+   Unified site theme (Dec 2026): Emerald accent, kit type scale, Inter/Sora/
+   JetBrains Mono. Hard-coded blue rgba(108,142,247,…) literals are gone —
+   tints now come from --accent-soft or color-mix() off the tokens, so a
+   token swap recolours the whole file. */
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -7,15 +11,63 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  font-size: 14px;
+  font-size: var(--font-size-md);
+  line-height: var(--leading-body);
+  font-weight: 400;
   min-height: 100svh;
+}
+
+/* Global link rule (none existed — links rendered as plain inherited text).
+   Kit pattern: accent + underline, hover accent-strong + thicker underline.
+   .arcade-card is excluded: cards are <a> elements and must not underline. */
+a:not(.arcade-card) {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+a:not(.arcade-card):hover {
+  color: var(--accent-strong);
+  text-decoration-thickness: 2px;
+}
+a:not(.arcade-card):visited { color: var(--link); }
+
+/* Global focus + selection (only two buttons had any focus treatment). */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 #root { display: flex; flex-direction: column; min-height: 100svh; }
 
-h1 { font-size: 1.5rem; font-weight: 700; }
-h2 { font-size: 1.1rem; font-weight: 600; }
-h3 { font-size: 0.95rem; font-weight: 600; }
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+}
+h1 { font-size: var(--font-size-2xl); }
+h2 { font-size: var(--font-size-xl); }
+h3 { font-size: var(--font-size-lg); }
+h4, h5, h6 {
+  font-family: var(--font);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+h4 { font-size: var(--font-size-lg); }
+h5 { font-size: var(--font-size-md); }
+h6 { font-size: var(--font-size-sm); color: var(--text-muted); }
 
 button {
   cursor: pointer;
@@ -25,7 +77,7 @@ button {
   font-family: var(--font);
   font-size: 0.9rem;
   font-weight: 600;
-  transition: opacity 0.15s;
+  transition: opacity var(--duration-fast);
 }
 button:hover:not(:disabled) { opacity: 0.85; }
 button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -67,7 +119,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
 .arcade-logo {
   font-family: var(--font-display);
   font-size: var(--font-size-2xl);
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: 0.1em;
   line-height: 1;
   text-transform: uppercase;
@@ -114,7 +166,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   padding: var(--space-5);
   text-align: left;
   cursor: pointer;
-  transition: transform 0.1s, border-color 0.15s;
+  transition: transform var(--duration-fast), border-color var(--duration-fast);
   overflow: hidden;
 }
 
@@ -130,7 +182,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   opacity: 0.45;
-  transition: opacity 0.15s;
+  transition: opacity var(--duration-fast);
   pointer-events: none;
 }
 
@@ -221,7 +273,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
 
 .arcade-card-id {
   font-size: var(--font-size-xs);
-  color: var(--border);
+  color: var(--text-muted);
   font-family: var(--font-mono);
   letter-spacing: 0.08em;
 }
@@ -257,7 +309,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   font-size: var(--font-size-xs);
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition: border-color var(--duration-fast), color var(--duration-fast);
 }
 
 .arcade-card-details-btn:hover,
@@ -283,11 +335,11 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   background: var(--surface);
   border-radius: inherit;
   border: 1px solid var(--card-color, var(--accent));
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-1);
   opacity: 0;
   pointer-events: none;
   transform: translateY(4px);
-  transition: opacity 0.15s, transform 0.15s;
+  transition: opacity var(--duration-fast), transform var(--duration-fast);
   overflow: auto;
 }
 
@@ -338,7 +390,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   font-family: var(--font-mono);
   font-size: var(--font-size-xs);
   color: var(--text-muted);
-  background: var(--surface-raised, rgba(255, 255, 255, 0.04));
+  background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--radius-full);
   padding: 2px 8px;
@@ -365,7 +417,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   font-size: var(--font-size-xs);
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition: border-color var(--duration-fast), color var(--duration-fast);
 }
 
 .arcade-card-preview-toggle-btn:hover,
@@ -395,7 +447,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   color: var(--muted);
   text-decoration: none;
   letter-spacing: 0.04em;
-  transition: color 0.15s;
+  transition: color var(--duration-fast);
 }
 
 .arcade-back-to-site:hover {
@@ -422,7 +474,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s, background 0.15s;
+  transition: color var(--duration-fast), border-color var(--duration-fast), background var(--duration-fast);
 }
 
 .arcade-back-to-lobby:hover {
@@ -438,7 +490,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   align-items: center;
   justify-content: center;
   min-height: 100svh;
-  font-size: 24px;
+  font-size: var(--font-size-xl);
   color: var(--muted);
 }
 
@@ -500,7 +552,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   background: none;
   cursor: pointer;
   border-bottom: 2px solid transparent;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--duration-fast), border-color var(--duration-fast);
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -516,7 +568,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
 .tab-manager-shortcut {
   font-size: var(--font-size-xs);
   opacity: 0.5;
-  font-family: monospace;
+  font-family: var(--font-mono);
 }
 
 .tab-manager-content {
@@ -537,6 +589,13 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   overflow: hidden;
 }
 
+.game-shell-header {
+  flex-shrink: 0;
+  padding: var(--space-2) var(--space-6);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
+}
+
 .game-shell-main {
   flex: 1;
   overflow: hidden;
@@ -551,13 +610,6 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
 .game-shell-footer {
   flex-shrink: 0;
   border-top: 1px solid var(--border);
-}
-
-.game-shell-header {
-  flex-shrink: 0;
-  padding: var(--space-2) var(--space-6);
-  background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
-  border-bottom: 1px solid var(--border);
 }
 
 .game-shell-header-inner {
@@ -588,7 +640,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s, background 0.15s;
+  transition: color var(--duration-fast), border-color var(--duration-fast), background var(--duration-fast);
 }
 
 .game-shell-back:hover {
@@ -607,7 +659,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
 .game-shell-title {
   font-family: var(--font-display);
   font-size: var(--font-size-lg);
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: 0.18em;
   line-height: 1;
   text-transform: uppercase;
@@ -635,7 +687,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   border-radius: var(--radius-full);
   color: var(--accent);
   border: 1px solid var(--accent-dim);
-  background: var(--accent-bg);
+  background: var(--accent-soft);
 }
 
 .game-shell-status {
@@ -663,12 +715,12 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   font-size: var(--font-size-sm);
   font-weight: 600;
   cursor: pointer;
-  transition: filter 0.15s, border-color 0.15s, background 0.15s;
+  transition: filter var(--duration-fast), border-color var(--duration-fast), background var(--duration-fast);
 }
 
 .btn-primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .btn-secondary {
@@ -679,7 +731,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
 
 .btn-danger {
   background: var(--red);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .btn-neutral {
@@ -721,12 +773,12 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   white-space: nowrap;
 }
 
-.badge-player { color: var(--accent); background: var(--accent-bg); }
-.badge-green  { color: var(--green); background: rgba(52, 211, 153, 0.08); }
-.badge-red    { color: var(--red); background: rgba(248, 113, 113, 0.08); }
-.badge-yellow { color: var(--yellow); background: rgba(251, 191, 36, 0.08); }
-.badge-amber  { color: var(--amber); background: rgba(245, 158, 11, 0.08); }
-.badge-muted  { color: var(--text-muted); background: rgba(138, 143, 168, 0.08); }
+.badge-player { color: var(--accent); background: var(--accent-soft); }
+.badge-green  { color: var(--green); background: color-mix(in srgb, var(--green) 8%, transparent); }
+.badge-red    { color: var(--red); background: color-mix(in srgb, var(--red) 8%, transparent); }
+.badge-yellow { color: var(--yellow); background: color-mix(in srgb, var(--yellow) 8%, transparent); }
+.badge-amber  { color: var(--amber); background: color-mix(in srgb, var(--amber) 8%, transparent); }
+.badge-muted  { color: var(--text-muted); background: color-mix(in srgb, var(--text-muted) 8%, transparent); }
 
 /* ── StatBar ────────────────────────────────────────────── */
 
@@ -755,7 +807,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   height: 100%;
   background: var(--accent);
   border-radius: var(--radius-full);
-  transition: width 0.2s ease-out;
+  transition: width var(--duration-base) ease-out;
 }
 
 /* ── Card / Panel ───────────────────────────────────────── */
@@ -786,7 +838,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
 }
 
 .error-box {
-  background: rgba(248, 113, 113, 0.08);
+  background: color-mix(in srgb, var(--red) 8%, transparent);
   border: 1px solid var(--red);
   border-radius: var(--radius-md);
   padding: var(--space-4);
@@ -808,8 +860,8 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(15, 17, 23, 0.85);
-  z-index: 1000;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  z-index: var(--z-modal);
   padding: var(--space-4);
 }
 
@@ -821,7 +873,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   max-width: 90vw;
   max-height: 90svh;
   overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-2);
 }
 
 .modal-header {
@@ -880,7 +932,7 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   font-weight: 500;
   padding: var(--space-2) var(--space-4);
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s, background 0.15s;
+  transition: color var(--duration-fast), border-color var(--duration-fast), background var(--duration-fast);
 }
 
 .tab-btn:hover,
@@ -890,7 +942,12 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
 .mobile-tab-btn.active {
   color: var(--accent);
   border-bottom-color: var(--accent);
-  background: var(--accent-bg);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+@media (max-width: 1024px) {
+  .arcade-main { padding: var(--space-6); }
+  .arcade-header { padding: var(--space-8) var(--space-6) var(--space-4); }
 }
 
 @media (max-width: 640px) {

@@ -43,10 +43,25 @@ fn skin_on(session: &Session, skin: &str) {
         .expect("wrap runs");
 }
 
+/// A frame of the screen's view at the full size: the Scrapyard screen sends the
+/// shots of the battle art in its fights, which `full_size` takes back to the
+/// full-size look these tests are about.
 fn frame(session: &Session, sprites: &Sprites, pause: Option<Pause>) -> Canvas {
-    let view = session.view().expect("view");
+    let mut view = session.view().expect("view");
+    shared::full_size(&mut view);
     let mut canvas = Canvas::new();
     canvas.draw(&layout::plan(&view, sprites, None), pause);
+    canvas
+}
+
+/// A frame of the view exactly as the host draws it, with its shot's art made ready.
+fn host_frame(session: &Session, sprites: &mut Sprites) -> Canvas {
+    let view = session.view().expect("view");
+    if let Some(battle) = view.battle.as_ref().filter(|b| b.shot.is_some()) {
+        sprites.show_battle(battle).expect("the battle art");
+    }
+    let mut canvas = Canvas::new();
+    canvas.draw(&layout::plan(&view, sprites, None), None);
     canvas
 }
 
@@ -67,11 +82,12 @@ fn old_help(session: &Session) {
     help.call::<()>(session.state.clone()).expect("helper runs");
 }
 
-/// Presses A until a fight offers its buttons.
+/// Presses A until a fight offers its buttons: its menu, past the card before it.
 fn to_buttons(session: &Session) {
     for _ in 0..40 {
         let view = session.view().expect("view");
-        if matches!(view.battle.as_ref().map(|b| &b.panel), Some(Panel::Buttons { .. })) {
+        let card = view.battle.as_ref().is_some_and(|b| b.shot == Some(crate::battle_view::Shot::Card));
+        if !card && matches!(view.battle.as_ref().map(|b| &b.panel), Some(Panel::Buttons { .. })) {
             return;
         }
         press(session, &["confirm"]);
@@ -100,7 +116,7 @@ fn the_scrapyard_reference_frame_is_what_the_screen_draws() {
     let (root, screens) = (shared::host().join("../.."), shared::host().join("screens"));
     let session = contract::load_saved(&root, &screens, "chimera_scrapyard", 151, Some(&saved))
         .expect("the game loads");
-    let sprites = shared::sprites();
+    let mut sprites = shared::sprites();
     // The golden scenario through the start-over, the story skip and Continue,
     // into the first fixed fight's menu.
     press(
@@ -112,7 +128,7 @@ fn the_scrapyard_reference_frame_is_what_the_screen_draws() {
     );
     let golden = std::fs::read(shared::host().join("tests/golden_scrapyard/step-13.png"))
         .expect("golden frame");
-    assert_eq!(frame(&session, &sprites, None).to_png().expect("png"), golden);
+    assert_eq!(host_frame(&session, &mut sprites).to_png().expect("png"), golden);
 }
 
 #[test]
@@ -198,7 +214,8 @@ fn a_speaker_gets_a_name_box_over_the_panel() {
         }
         press(&scrap, &["confirm"]);
     }
-    let view = scrap.view().expect("view");
+    let mut view = scrap.view().expect("view");
+    shared::full_size(&mut view);
     let name = view.battle.as_ref().and_then(|b| b.speaker.clone()).expect("someone talks");
     let area = name_box(&name);
     // It rests on the panel, so its lower corners show the panel's edge: only
@@ -251,7 +268,8 @@ fn the_widest_label_fits_its_cell_without_touching_the_cursor() {
     skin_on(&scrap, "pocket");
     old_help(&scrap);
     to_buttons(&scrap);
-    let view = scrap.view().expect("view");
+    let mut view = scrap.view().expect("view");
+    shared::full_size(&mut view);
     check_labels(&layout::plan(&view, &sprites, None), "menu");
     // The moves grid, every cell of both pages.
     press(&scrap, &["confirm"]);
@@ -259,7 +277,8 @@ fn the_widest_label_fits_its_cell_without_touching_the_cursor() {
         if !step.is_empty() {
             press(&scrap, &[step]);
         }
-        let view = scrap.view().expect("view");
+        let mut view = scrap.view().expect("view");
+        shared::full_size(&mut view);
         check_labels(&layout::plan(&view, &sprites, None), &format!("grid {step}"));
     }
     // The plain view's actions, widest first.

@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::battle_view::Panel;
-use crate::contract::{self, Session};
+use crate::contract::{self, Session, View};
 use crate::layout::Mark;
 use crate::sprites::Sprites;
 use crate::layout::{self, screen_tests as shared};
@@ -127,7 +127,11 @@ fn show(session: &Session, mine: &[String], theirs: &[String], phase: &str, heal
 /// Both creatures inside their halves, every word whole, at the full size, on the
 /// screen, and clear of the other words and of the creatures.
 fn check(session: &Session, sprites: &Sprites, what: &str) {
-    let view = session.view().unwrap_or_else(|e| panic!("{what}: {e}"));
+    let mut view = session.view().unwrap_or_else(|e| panic!("{what}: {e}"));
+    if view.battle.as_ref().is_some_and(|b| b.shot.is_some()) {
+        shot_fits(&view, what);
+    }
+    shared::full_size(&mut view);
     let Some(battle) = view.battle.as_ref() else {
         if view.backdrop.is_some() {
             // The title's pages: the yard's picture and its bots at half size.
@@ -213,6 +217,43 @@ fn check(session: &Session, sprites: &Sprites, what: &str) {
     assert!(plan.texts.iter().all(|t| t.scale == 2), "{what}: shrunk text {written:?}");
 }
 
+/// The words of a shot the screen sends are on the screen, whole where they
+/// can be, and clear of each other, drawn on the committed battle art.
+fn shot_fits(view: &View, what: &str) {
+    use std::sync::Mutex;
+    static ART: Mutex<Option<Sprites>> = Mutex::new(None);
+    let battle = view.battle.as_ref().expect("a battle");
+    let shot = battle.shot.expect("a shot");
+    let mut held = ART.lock().unwrap_or_else(|e| e.into_inner());
+    let sprites = held.get_or_insert_with(shared::sprites);
+    sprites.show_battle(battle).unwrap_or_else(|e| panic!("{what}: {e}"));
+    let plan = crate::shots::plan(battle, shot, sprites, view.skin);
+    assert!(!plan.placed.is_empty(), "{what}: no creature drawn");
+    let rects: Vec<(Rect, &str, u32)> = plan
+        .texts
+        .iter()
+        .filter(|t| !t.text.is_empty())
+        .map(|t| (t.rect(), t.text.as_str(), t.colour))
+        .collect();
+    for (rect, text, _) in &rects {
+        assert!(shared::inside(*rect, shared::SCREEN), "{what}: {text:?} runs off the screen: {rect:?}");
+    }
+    for (n, (a, ta, ca)) in rects.iter().enumerate() {
+        for (b, tb, cb) in &rects[n + 1..] {
+            if *ca == layout::PROMPT_EDGE || *cb == layout::PROMPT_EDGE {
+                continue;
+            }
+            assert!(!shared::overlap(*a, *b), "{what}: {ta:?} {a:?} overlaps {tb:?} {b:?}");
+        }
+    }
+    let written: Vec<&str> = rects.iter().map(|(_, text, _)| *text).collect();
+    if shot != crate::battle_view::Shot::Card {
+        for side in [&battle.mine, &battle.theirs] {
+            assert!(written.contains(&side.owner.as_str()), "{what}: {} is missing", side.owner);
+        }
+    }
+}
+
 #[test]
 fn every_screen_of_a_fight_fits_for_every_mix_on_both_sides() {
     let (session, sprites) = (session(), shared::sprites());
@@ -241,7 +282,8 @@ fn each_pip_is_on_the_side_where_its_part_is_drawn() {
     for ids in &mixes() {
         for phase in ["fight", "won", "lost"] {
             show(&session, ids, ids, phase, 100);
-            let view = session.view().expect("view");
+            let mut view = session.view().expect("view");
+            shared::full_size(&mut view);
             let battle = view.battle.as_ref().expect("battle");
             let plan = layout::plan(&view, &sprites, None);
             for (at, side) in [&battle.mine, &battle.theirs].into_iter().enumerate() {
@@ -281,7 +323,8 @@ fn the_mirrored_creature_is_the_front_art_turned_round() {
     let (session, sprites) = (session(), shared::sprites());
     let ids = &mixes()[0];
     show(&session, ids, ids, "fight", 100);
-    let view = session.view().expect("view");
+    let mut view = session.view().expect("view");
+    shared::full_size(&mut view);
     let plan = layout::plan(&view, &sprites, None);
     let (mine, theirs) = (&plan.figures[0].art, &plan.figures[1].art);
     assert_eq!(mine.layers.len(), theirs.layers.len());
@@ -306,7 +349,8 @@ fn the_chosen_target_is_marked_on_the_rival_and_the_core_once_it_is_chosen() {
     session.handle("confirm").expect("fight");
     session.handle("confirm").expect("move");
     tweak(&session, "s.aim = 1");
-    let view = session.view().expect("view");
+    let mut view = session.view().expect("view");
+    shared::full_size(&mut view);
     let battle = view.battle.as_ref().expect("battle");
     assert_eq!(battle.theirs.marked.as_ref(), Some(&ids[0]));
     assert_eq!(battle.mine.marked, None);
@@ -322,7 +366,8 @@ fn the_chosen_target_is_marked_on_the_rival_and_the_core_once_it_is_chosen() {
 
     // One step back from the first target is the core, refused while covered.
     session.handle("focus_left").expect("core");
-    let view = session.view().expect("view");
+    let mut view = session.view().expect("view");
+    shared::full_size(&mut view);
     let plan = layout::plan(&view, &sprites, None);
     let (mark, _) = plan.figures[1].mark.as_ref().expect("a mark");
     let Mark::Core((x, y)) = mark else {
@@ -421,6 +466,12 @@ fn message(session: &Session) -> String {
         {
             lines[1].clone()
         }
+        // An impact frame's press line is its message, and the words alone are the panel's.
+        (_, crate::battle_view::Panel::Lines { lines, .. })
+            if battle.shot == Some(crate::battle_view::Shot::Impact) =>
+        {
+            lines[0].clone()
+        }
         (Some(_), crate::battle_view::Panel::Lines { lines, .. }) => lines[0].clone(),
         _ => battle.message,
     }
@@ -487,7 +538,7 @@ fn a_win_offers_a_part_and_goes_on_to_the_next_rival() {
         let battle = view.battle.expect("battle");
         assert_eq!(
             (battle.mine.figure.pose.as_str(), battle.theirs.figure.pose.as_str()),
-            ("triumph", "beaten")
+            ("triumph", "down")
         );
         assert_eq!(battle.mine.clip.as_deref(), Some("victory"));
         assert_eq!(battle.theirs.clip.as_deref(), Some("faint"));
@@ -784,6 +835,10 @@ fn what_is_said_marks_a_next_page_and_down_reads_it() {
             break;
         }
     }
+    press(&session, &["confirm"]);
+    // The talk ends on the comparison card, which Fight leaves for the menu.
+    let card = session.view().expect("view").battle.expect("battle").shot;
+    assert_eq!(card, Some(crate::battle_view::Shot::Card));
     press(&session, &["confirm"]);
     assert_eq!(message(&session), "What will you do?");
 }
