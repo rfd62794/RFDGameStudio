@@ -96,4 +96,5 @@ Include: the hot-spot measurement, the lever(s) chosen and why, before/after dur
 - 2026-12-06 12:12 · devin-overseer (delegated) · Draft → Queued — under delegate.envelope
 - 2026-12-06 12:12 · devin-overseer (delegated) · Queued → Approved — under delegate.band-normal, delegate.rate-limit
 - 2026-12-06 12:30 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-balance-test-speedup-directive; lane=explicit; model=swe-2-1-high; perm=smart; persona=steady-builder; agent_id=01M966FJ8AVFCRCA2ZXJW6EKME
+- 2026-12-06 12:31 · dispatcher · launched pid=12584; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-balance-test-speedup-directive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (3 declared need(s), repo-scoped only))
 <!-- queue:end -->
