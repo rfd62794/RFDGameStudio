@@ -118,6 +118,8 @@ Planning map for moving demos into the Studio over time (ADR-034: slow, one shar
 
 Inference notes: only Lantern Crossing, Community Garden, Cairn Trail, Footpath, Shared Bridge, Constellation Walk and the two "Later" items (merged into one row above) are in §17 itself. The Silent Collab 1-7 rows and the Ready Hands nearest-row are this map's inference from the directives and the Ready Hands report.
 
+Open: two inventory PRs (#395 and #396) add the same inventory file; the owner picks which is authoritative.
+
 Not checked: whether any of these demos has been given a town system in a document I did not read (`docs/DECISIONS.md` body and `docs/roadmap.yaml` were not read); the Silent Collab 1-3 and 7 directive bodies (queue status lines only); no test was run.
 
 ### Graphics & Styles

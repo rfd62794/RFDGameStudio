@@ -4,7 +4,7 @@
 
 ## 1. Finding: nothing live exists, but the parts do
 
-Neither repo has a working prefab format. The word `prefab` appears only in dead code (`archive/rpgCore`) and in an empty `prefab_address` field copied from an upstream table in Elder Ichor (`content/village/paving_tile_desc.json`). Several formats are close, and some that sound close are not:
+Neither repo has a working prefab format. No live prefab format exists. The word `prefab` appears in dead code (`archive/rpgCore`), research docs, a `PrefabRoom` name in `examples/systemic-extract` and in an empty `prefab_address` field copied from an upstream table in Elder Ichor (`content/village/paving_tile_desc.json`). Several formats are close, and some that sound close are not:
 
 | Candidate | Where | Verdict |
 |---|---|---|
