@@ -516,7 +516,7 @@ fn a_stance_outside_used_json_is_never_loaded() {
         assert!(listed.iter().any(|s| s == stance), "{file} is of a stance used.json does not list for {size}");
     }
     assert!(!art.opened().iter().any(|f| f.starts_with("s75/") && ["-down", "-triumph", "-duck", "-hit"].iter().any(|s| f.contains(s))), "{:?}", art.opened());
-    assert!(!art.opened().iter().any(|f| f.starts_with("s55/") && f.contains("-struck")), "{:?}", art.opened());
+    assert!(!art.opened().iter().any(|f| f.starts_with("s65/") && f.contains("-struck")), "{:?}", art.opened());
     // Asked for in a size that does not list it, a stance draws nothing.
     assert!(art.art(NEAR, &view.theirs.figure, "triumph").layers.is_empty());
     assert!(art.art(WIDE, &view.mine.figure, "struck").layers.is_empty());

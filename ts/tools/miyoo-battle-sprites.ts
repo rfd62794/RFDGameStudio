@@ -1,6 +1,6 @@
 /**
  * Writes the SVG sources of the wide battle view sprites: every registered
- * Chimera Wilds part in every fighting stance at three vector-rendered sizes,
+ * Chimera Wilds part and Chimera Scrapyard brand part in every fighting stance at three vector-rendered sizes,
  * plus the arena, foreground and impact burst layers. `jobs.json` in each
  * folder tells the rasteriser how to crop and index them.
  *
@@ -17,6 +17,7 @@ import { BATTLE_STANCES, STANCE_NAMES } from './miyoo-art/battle-stances';
 import { BATTLE_SIZES, DESIGN, USED_STANCES, type BattleSize } from './miyoo-art/battle-sizes';
 import { burstGlance, burstHit } from './miyoo-art/burst';
 import { foregroundA } from './miyoo-art/foreground';
+import { BRAND_PARTS } from './miyoo-art/brand-parts';
 import { PARTS } from './miyoo-art/parts';
 import { gradient, type Point } from './miyoo-art/shapes';
 
@@ -58,7 +59,7 @@ function writeSize(out: string, size: BattleSize): number {
   const jobs: SizeJob[] = [];
   for (const stanceName of STANCE_NAMES) {
     const stance = BATTLE_STANCES[stanceName];
-    for (const [id, part] of Object.entries(PARTS)) {
+    for (const [id, part] of Object.entries({ ...PARTS, ...BRAND_PARTS })) {
       const placed = placeBattle(
         part,
         stance,

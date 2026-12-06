@@ -13,12 +13,13 @@ import yaml
 
 ROOT = Path(__file__).parent.parent
 BATTLE = ROOT / "hosts" / "miyoo" / "sprites" / "battle"
-DATA = yaml.safe_load((ROOT / "games" / "chimera_wilds" / "data.yaml").read_text(encoding="utf-8"))
+# Every part either game can field: the 12 Chimera Wilds parts and the 18 Scrapyard brand parts.
+DATA = yaml.safe_load((ROOT / "games" / "chimera_scrapyard" / "data.yaml").read_text(encoding="utf-8"))
 PART_IDS = sorted(p["id"] for p in DATA["parts"])
 STANCES = ["guard", "jab", "cross", "kick", "ram", "duck", "hit", "struck", "down", "triumph"]
-SIZES = {"s55": (264, 198, (132, 188)), "s75": (360, 270, (180, 257)), "s100": (480, 360, (240, 342))}
+SIZES = {"s65": (312, 234, (156, 222)), "s75": (360, 270, (180, 257)), "s100": (480, 360, (240, 342))}
 USED = {
-    "s55": ["guard", "jab", "cross", "kick", "ram", "duck", "hit", "down", "triumph"],
+    "s65": ["guard", "jab", "cross", "kick", "ram", "duck", "hit", "down", "triumph"],
     "s75": ["guard", "jab", "cross", "kick", "ram", "struck"],
     "s100": [],
 }
@@ -53,7 +54,7 @@ def _area(size, ids, stance):
 
 
 def test_every_part_has_every_stance_at_every_size():
-    assert len(PART_IDS) == 12
+    assert len(PART_IDS) == 30
     for size, (width, height, origin) in SIZES.items():
         layout = _layout(size)
         assert layout["canvas"] == {"width": width, "height": height}, size
@@ -128,7 +129,7 @@ def _packaged():
 
 def test_package_set_is_exactly_the_three_groups():
     expected = {BATTLE / "used.json"}
-    for group in ("s55", "s75"):
+    for group in ("s65", "s75"):
         expected.add(BATTLE / group / "layout.json")
     packaged = _packaged()
     assert expected <= packaged
@@ -140,15 +141,15 @@ def test_package_set_is_exactly_the_three_groups():
         for stance in STANCES
     )
     # One layer per part and shadow for each used stance, plus the layouts.
-    count = 1 + 2 + sum(len(s) * 13 for s in USED.values()) + len(SCENE) + 1
+    count = 1 + 2 + sum(len(s) * (len(PART_IDS) + 1) for s in USED.values()) + len(SCENE) + 1
     assert len(packaged) == count
 
 
 def test_sprite_budgets():
-    # Two figures at s55, worst pair of used stances.
+    # Two figures at s65, worst pair of used stances.
     worst55 = max(
-        _area("s55", STARTER, a) + _area("s55", OTHER, b)
-        for a, b in product(USED["s55"], repeat=2)
+        _area("s65", STARTER, a) + _area("s65", OTHER, b)
+        for a, b in product(USED["s65"], repeat=2)
     )
     assert worst55 <= 70_000, worst55
     guard = _area("s75", STARTER, "guard") + _area("s75", OTHER, "guard")
@@ -172,9 +173,53 @@ def test_sprite_budgets():
             for stance in stances
         )
 
-    used_bytes = decoded("s55", USED["s55"]) + decoded("s75", USED["s75"])
+    # The host decodes only the parts the two fighters wear (battle_art.rs), so
+    # the memory budget is two worst-case loadouts: per slot, the part whose
+    # used stances at both packaged sizes cost the most. With the 18 brand parts
+    # added (owner playtest, 2026-12-03) the whole catalogue no longer fits
+    # 4.5 MiB, and it never has to.
+    def worn(size, part):
+        entry = _layout(size)["parts"][part]["views"]["front"]
+        return sum(_size(BATTLE / size / entry[s]["file"])[0] * _size(BATTLE / size / entry[s]["file"])[1] * 4
+                   for s in USED[size])
+
+    slots = {}
+    for part, entry in _layout("s65")["parts"].items():
+        slots.setdefault(entry["slot"], []).append(worn("s65", part) + worn("s75", part))
+    used_bytes = 2 * sum(max(costs) for costs in slots.values())
     assert used_bytes <= 4.5 * MIB, used_bytes
+    # Every part in every stance at every size: a repository bound, never decoded at once.
     every = sum(decoded(size, STANCES) for size in SIZES)
-    assert every <= 12 * MIB, every
+    assert every <= 28 * MIB, every
     disk = sum(p.stat().st_size for p in _packaged())
     assert disk <= 5_000_000, disk
+
+
+def _fieldable_parts():
+    """Every part id either Miyoo game can put on a fighter: the player's parts
+    and the foe tables of Chimera Scrapyard, and the parts of Chimera Wilds."""
+    ids = set()
+    for game in ("chimera_scrapyard", "chimera_wilds"):
+        data = yaml.safe_load((ROOT / "games" / game / "data.yaml").read_text(encoding="utf-8"))
+        ids |= {p["id"] for p in data.get("parts", [])}
+        foe = data.get("foe_parts") or {}
+        ids |= set(foe if isinstance(foe, dict) else [])
+    return sorted(ids)
+
+
+def test_every_fieldable_part_has_a_pose_at_every_used_size():
+    # The owner's Miyoo playtest (2026-12-03): the brand parts had no battle art at
+    # s55/s75, so fighters wearing them drew with missing limbs. This fails for
+    # any part a game can field that lacks a layer for a stance a screen uses.
+    missing = []
+    for size, stances in _json(BATTLE / "used.json").items():
+        if not stances:
+            continue
+        parts = _layout(size)["parts"]
+        for part in _fieldable_parts():
+            views = parts.get(part, {}).get("views", {}).get("front", {})
+            for stance in stances:
+                layer = views.get(stance)
+                if layer is None or not (BATTLE / size / layer["file"]).is_file():
+                    missing.append(f"{size}/{part}-{stance}")
+    assert not missing, missing
