@@ -11,6 +11,7 @@ const config: GameConfig = {
   arcadeSection: 'featured',
   genre: 'roguelike',
   tags: ['deckbuilding', 'turn-based'],
+  relatedGames: ['dissonance_prototype'],
   component: React.lazy(() => import('./App')),
 };
 
