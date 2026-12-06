@@ -36,6 +36,14 @@ export default function GameBoard({
 }: GameBoardProps) {
   const size = grid.length;
 
+  // Tile floor: 40px touch target on desktop, but never wider than the grid
+  // track itself. A 7-col board on a 360px phone leaves ~35px per track
+  // (main p-2, #fe-board border, container p-4, grid border-4 + p-2 and
+  // gap-1.5 tracks all come out of 100vw), so a fixed 40px min-width made
+  // tiles clip inside the grid's overflow-hidden. min(40px, 100%) resolves
+  // against the track and yields to it; fixed-px tile content (8px labels,
+  // 32px guard/player tokens) stays legible at the ~35px floor.
+
   // Pre-calculate all sightline cells and check if they are in shoot intent
   const sightlineTiles = new Map<string, { isShoot: boolean; guardId: string; facing: string }>();
   
@@ -227,7 +235,7 @@ export default function GameBoard({
                 key={`${x}-${y}`}
                 onClick={() => !isWall && (!isGatedLocked || !!activeCarrierAction) && onTileClick(x, y)}
                 className={`relative flex flex-col items-center justify-center border rounded-lg transition-all duration-200 select-none ${bgClasses} ${borderClasses} ${cursorClasses}`}
-                style={{ minWidth: '40px', minHeight: '40px' }}
+                style={{ minWidth: 'min(40px, 100%)', minHeight: 'min(40px, 100%)' }}
               >
                 {/* Visual coordinate details in background (subtle mono) */}
                 <span className="absolute top-0.5 left-1 text-[8px] font-mono text-slate-600 pointer-events-none">
