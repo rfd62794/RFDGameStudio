@@ -82,10 +82,11 @@ Include: the hot-spot measurement, the lever(s) chosen and why, before/after dur
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-balance-test-speedup-directive |
 | Base branch | main |
+| Base commit | e8fda9cdec6177bb25e7598bbe113ccfa8b7a1bd |
 | Head remote | rfd62794/rfdgamestudio |
 | Model | swe-2-1-high |
 | Kind | fix |
@@ -94,4 +95,5 @@ Include: the hot-spot measurement, the lever(s) chosen and why, before/after dur
 - 2026-12-06 · devin-laptop-overseer · none → Draft — slow-test ledger entry #1 (owner rule 12-06, mails #861443/#861500): test_scrapyard_balance.py = 4319 s of a ~93 min suite; dominant unit test_same_seed_same_report_text_and_json ~60 min (full legal-build enumeration via Lua sim, run 3x). Priority HIGH - cuts Studio full-suite time ~2/3.
 - 2026-12-06 12:12 · devin-overseer (delegated) · Draft → Queued — under delegate.envelope
 - 2026-12-06 12:12 · devin-overseer (delegated) · Queued → Approved — under delegate.band-normal, delegate.rate-limit
+- 2026-12-06 12:30 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-balance-test-speedup-directive; lane=explicit; model=swe-2-1-high; perm=smart; persona=steady-builder; agent_id=01M966FJ8AVFCRCA2ZXJW6EKME
 <!-- queue:end -->
