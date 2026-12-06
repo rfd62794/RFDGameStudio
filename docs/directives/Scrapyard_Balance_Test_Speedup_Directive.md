@@ -82,7 +82,7 @@ Include: the hot-spot measurement, the lever(s) chosen and why, before/after dur
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-balance-test-speedup-directive |
 | Base branch | main |
@@ -93,4 +93,5 @@ Include: the hot-spot measurement, the lever(s) chosen and why, before/after dur
 **Status log**
 - 2026-12-06 · devin-laptop-overseer · none → Draft — slow-test ledger entry #1 (owner rule 12-06, mails #861443/#861500): test_scrapyard_balance.py = 4319 s of a ~93 min suite; dominant unit test_same_seed_same_report_text_and_json ~60 min (full legal-build enumeration via Lua sim, run 3x). Priority HIGH - cuts Studio full-suite time ~2/3.
 - 2026-12-06 12:12 · devin-overseer (delegated) · Draft → Queued — under delegate.envelope
+- 2026-12-06 12:12 · devin-overseer (delegated) · Queued → Approved — under delegate.band-normal, delegate.rate-limit
 <!-- queue:end -->
