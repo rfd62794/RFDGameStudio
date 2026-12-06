@@ -73,13 +73,15 @@ pub trait AudioSink: Send {
 
 - Open `/tmp/audio_fifo_server` for writing only, never creating it; confirm it is a FIFO; open non-blocking first so a missing server is an error and not a hang, then switch to blocking. Write 4096-byte blocks. A write error ends audio and is logged and shown; the app keeps running.
 - At start send SPEED (`0xC0045002`) = 48000 and CHANNELS (`0xC0045006`) = 2 to `/tmp/audio_fifo_ioctl_req`: int32 cmd, 16 bytes value, int32 argument length 4; read the 28-byte reply from `_res` with a timeout. Failure is logged, not fatal. These persist across programs and are left at 48000/2.
-- Volume is cmd -1 with int32 dB and no reply. That it uses the same 24-byte record is inferred: confirm against the proof that worked before coding.
-- Restore: if the app changed the volume, send the restore value when the sink drops (quit or error, not a kill or power-off). No way to read the current volume is known, so restore -41 dB, the after-boot level.
+- Volume has its own layout (proven 2026-12-05): 24 bytes = int32 -1, int32 dB, 16 zero bytes, in one write to `_req`; no reply. It is not the setup record above.
+- Restore: if the app changed the volume, send -41 dB (the after-boot level; no way to read the current one is known) on exit. The sink does it when it drops; a kill or power-off skips it.
 - Record builders and the mixer are plain functions, tested on the PC.
 
 ### Menu coexistence: first device check
 
-The server does not mix, and a second writer (MainUI) stutters. Whether MainUI is gone when an app is launched from the menu is untested. The Test Studio `launch.sh` writes `ps` to `run.log` before starting the host. If MainUI is still running, stop before slice 3 and ask the owner; do not kill or pause it on a guess.
+The server does not mix, and a second writer (MainUI) stutters. Whether MainUI is gone when an app is launched from the menu is untested. The Test Studio `launch.sh` writes `ps` to `run.log` before starting the host. 
+
+If it is still running, the adapter pauses it (`SIGSTOP`) before opening audio and MUST resume it (`SIGCONT`) on every exit path; never kill it. Pausing and resuming was done by hand on 2026-12-05 and the menu resumed fine. The sink's drop covers quit and errors. For a crash or kill, `launch.sh` sends `SIGCONT` after the host exits and on its own exit trap, and a separate background watchdog sends it once the host or `launch.sh` is gone. The watchdog must be in place before the first pause. A hung host, or all of these killed at once, leaves the menu paused until a power cycle.
 
 ### Packaging
 
@@ -91,9 +93,11 @@ The server does not mix, and a second writer (MainUI) stutters. Whether MainUI i
 
 ## Left to the builder
 
-Page wording and layout, tone frequency and effect notes, envelope shape (a few ms of fade to avoid clicks), threading details, how the player idles with no voices (stopping writes is assumed fine; listen for pops), and whether to shrink the FIFO buffer. A default 64 KiB pipe would add about 0.34 s of delay (inferred): measure press-to-sound and, if slow, try `F_SETPIPE_SZ` or pacing.
+Page wording and layout, tone frequency and effect notes, envelope shape (a few ms of fade to avoid clicks), threading details, how the player idles with no voices (stopping writes is assumed fine; listen for pops), and whether to shrink the FIFO buffer. That no second buffer delay exists (FIFO or server) is unproven: the 5.00 s timing does not rule it out. A full default 64 KiB pipe would add about 0.34 s (inferred): measure press-to-sound and, if slow, try `F_SETPIPE_SZ` or pacing.
 
 ## Decisions
+
+Settled under the owner's standing rule to take the recommendation and record it.
 
 | Decision | Why | Reverse or change |
 |---|---|---|
@@ -101,10 +105,11 @@ Page wording and layout, tone frequency and effect notes, envelope shape (a few 
 | Separate app folder `RFDTestStudio` | Installing it never replaces a game | Package with `-Game`-style swap into `RFDStudio` |
 | Sound as keyed view fields | `view` is read repeatedly; matches `figure.key`; screens stay pure | Add a screen callback that returns events |
 | Mix in the host, one writer | The server does not mix | None while the stock server is used |
-| Server volume, 6 dB steps, -36 to -6, start -12 | Tests the real control; -6 is the loudest level heard so far | Edit the list in `data.yaml` |
-| Restore to -41 dB | No known read | Change the constant, or read the stock setting once one is proven |
+| Server volume, 6 dB steps, -36 to -6, start -12 | Tests the real control; the owner hears -6 clearly | Raise the cap in `data.yaml`; the stock maximum is about -3 dB |
+| Restore to -41 dB on exit | No known read of the current volume | Change the constant, or read the stock setting once one is proven |
+| Pause a still-running MainUI, resume with a watchdog | A second writer causes stutter; pause and resume worked by hand | Drop the adapter step |
 | PC has no sink | No audio library; tests use a recording sink | Add a PC adapter later |
-| Raw key labels for a diagnostic view only | "Show pressed buttons" cannot be done with intents; ADR-025 clause 8 still binds games | Remove the flag and show intents; or record the exception in a new ADR |
+| Raw key names on the Input page: an exception to ADR-025 clause 8 for this test app only, recorded here, no new ADR | "Show pressed buttons" cannot be done with intents; clause 8 still binds games | Remove the flag and show intents |
 | Input page: the same L1 or R1 twice in a row changes page | One press must be visible | Change in the page file |
 
 ## Build slices
@@ -113,6 +118,6 @@ Each is one PR. Done always includes: new tests pass, `build.ps1 -Test` has 0 fa
 
 1. **Shell and Display (no sound).** `--games`, `view.draw`, packaging, colour bars and text sizes. Done: headless frames from PC and Miyoo builds; on the device the app opens and quits, and `run.log` answers the MainUI question.
 2. **Core audio.** `audio.rs`, `view.sound`, `volume_db`, `AudioSink`. Done: tests show sample count per duration, determinism, saturation, one play per key, no sink opened for existing games.
-3. **Miyoo adapter and Audio page.** Done: record-layout tests; on the device the owner hears tone, steps and effect with no stutter, and the volume is restored after quit.
+3. **Miyoo adapter and Audio page.** Done: record-layout tests; on the device the owner hears tone, steps and effect with no stutter, the volume is restored after quit, and a paused menu resumes after both a quit and a killed host.
 4. **Frame time.** Done: headless run ends; the device shows draw and present numbers that match `run.log`.
 5. **Input page.** Intents plus raw labels. Done: tests with a fake `Front`; on the device every button shows its own name, including X apart from SELECT, and quitting still works.
