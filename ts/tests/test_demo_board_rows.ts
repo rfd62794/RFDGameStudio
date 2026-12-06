@@ -18,6 +18,10 @@ describe('buildDemoRows', () => {
     }]);
   });
 
+  it('maps broken game status to blocked project status', () => {
+    expect(buildDemoRows([demo({ status: 'broken' })], {})[0]).toMatchObject({ status: 'blocked' });
+  });
+
   it('skips games with no source', () => {
     expect(buildDemoRows([demo({ source: undefined })], {})).toEqual([]);
   });
