@@ -9,7 +9,7 @@
 @source "./engine/**/*.tsx";
 @import './ui/fonts.css';
 @import './ui/tokens.css';
-@import './ui/base.css';
+@import './ui/base.css' layer(base);
 /* NOTE: './games/horse_racing/styles.css' was imported here globally, which
    loaded one game's styles (including redefined shared .btn-* classes) on
    every page. It is now imported game-locally by horse_racing/App.tsx only,
@@ -54,7 +54,7 @@
 }
 
 @layer utilities {
-  h-screen { height: 100svh; }
-  min-h-screen { min-height: 100svh; }
-  max-h-screen { max-height: 100svh; }
+  .h-screen { height: 100svh; }
+  .min-h-screen { min-height: 100svh; }
+  .max-h-screen { max-height: 100svh; }
 }
