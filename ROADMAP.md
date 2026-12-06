@@ -96,6 +96,32 @@ Actionable after "Now" items are resolved, or pending a design decision.
 - **ADR-026, native clients.** Rust core with embedded Lua; Bevy for desktop and Android; a software renderer for the Miyoo.
 - **Device-harness package.** Put a build on a device, replay a recorded session, collect evidence, write the proof record. Extracted from existing harnesses once two share real code (ADR-014).
 
+### Elder Ichor demos: which demo feeds which town system
+
+Planning map for moving demos into the Studio over time (ADR-034: slow, one shared piece per job). Source: Elder Ichor `docs/superpowers/specs/2026-11-29-silent-collab-demo-design.md` §17 "Demo-to-system map" and the directives named below, read 2026-12-06 on `integrate/next` at `d9e49679`. Only that design doc maps demos to town systems; for the three shipped demos the docs name none, shown as "unstated". Move order and rules: `docs/directives/Ready_Hands_Move_To_Studio_Directive.md` (Draft). Reuse facts: `docs/reuse/INVENTORY-ENGINE-GAMES-HOSTS-2026-12-05.md`.
+
+| Demo | State in Elder Ichor | Town system it feeds | Move to Studio |
+|---|---|---|---|
+| Lantern Run (solo arcade) | Built (prototype) | Unstated; framework proof game | Crossing A1 (with the four classic-JS kit files), then group B |
+| Herding | Built (stages 1-2; touch/offline and second player not built) | Unstated; shares animals and movement with the town game | Group B, after Lantern Run |
+| Ready Hands | Built. Camp Defence S1 merged; S2 is open draft PR #369; S3-S5 design only | Unstated; its report lists 7 town touch points (action queue, target pickers, content catalogue, reach, creatures/combat, touch controls, rollout). Nearest map row: combat ("Later: practice ring") | First demo after A1; merge #369 first (see move directive) |
+| Silent Collab 1-4 (SSE writer, stream cap, intent gate, SpaceSessions) | Built (Done) | Multiplayer core | Not demos; lifted core pieces. Not scheduled |
+| Silent Collab 7, Lantern Crossing solo ramp (`lanternramp.js`, `agents/demo/lantern.html`) | Built (Done) | Fog, quality and view distance | Not scheduled |
+| Silent Collab 5, shared space demo (SharedSpace, lantern-path server, own process) | Directive only, DRAFT, not queued; none of its files exist | Multiplayer core (Lantern Crossing). Private playground only | Not scheduled; needs SC6 first |
+| Silent Collab 6, space store (`spacestore.ts`, `spacestorefile.ts`) | Directive only, DRAFT, not queued; no files exist | Persistence for traces (feeds Community Garden's growth + persistence) | Not scheduled; order is SC4, then SC6, then SC5 |
+| Community Garden | Design only | Growth, growth art, persistence | Not scheduled |
+| Cairn Trail | Design only | Placement and build mode | Not scheduled |
+| Footpath | Design only | Path cost and preferred paths | Not scheduled |
+| Shared Bridge | Design only | Crafting and building chains | Not scheduled |
+| Constellation Walk | Design only | Day-night, particles, sound, map | Not scheduled |
+| Later: practice ring, companion walk | Design only | Combat; villager/NPC behaviour | Not scheduled |
+
+Inference notes: only Lantern Crossing, Community Garden, Cairn Trail, Footpath, Shared Bridge, Constellation Walk and the two "Later" items (merged into one row above) are in §17 itself. The Silent Collab 1-7 rows and the Ready Hands nearest-row are this map's inference from the directives and the Ready Hands report.
+
+Open: two inventory PRs (#395 and #396) add the same inventory file; the owner picks which is authoritative.
+
+Not checked: whether any of these demos has been given a town system in a document I did not read (`docs/DECISIONS.md` body and `docs/roadmap.yaml` were not read); the Silent Collab 1-3 and 7 directive bodies (queue status lines only); no test was run.
+
 ### Graphics & Styles
 
 In plan order ([`docs/superpowers/specs/2026-09-24-graphics-and-styles-plan.md`](docs/superpowers/specs/2026-09-24-graphics-and-styles-plan.md)). Each step merges on its own, and games that don't adopt it are unchanged.
