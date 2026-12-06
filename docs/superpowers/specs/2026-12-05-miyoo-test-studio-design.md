@@ -121,3 +121,10 @@ Each is one PR. Done always includes: new tests pass, `build.ps1 -Test` has 0 fa
 3. **Miyoo adapter and Audio page.** Done: record-layout tests; on the device the owner hears tone, steps and effect with no stutter, the volume is restored after quit, and a paused menu resumes after both a quit and a killed host.
 4. **Frame time.** Done: headless run ends; the device shows draw and present numbers that match `run.log`.
 5. **Input page.** Intents plus raw labels. Done: tests with a fake `Front`; on the device every button shows its own name, including X apart from SELECT, and quitting still works.
+
+## Settled after the builder check (overseer's call; change by editing this section)
+
+- Input page, raw mode: raw key labels replace intents for every key except MENU. MENU shows its label and also
+  opens the pause menu; the pause menu runs on intents as usual. START only shows its label.
+- Done check for any slice that touches `hosts/core` or `hosts/pc`: also run `cargo test` and `cargo clippy` in
+  `hosts/pc` (`build.ps1 -Test` covers only core and miyoo).
