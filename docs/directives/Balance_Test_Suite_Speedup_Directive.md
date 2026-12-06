@@ -63,6 +63,16 @@ edit and the monkeypatching are Forbidden Actions here (§4–5). Two directives
 chase the same test file with opposite scopes; the stale draft should be retired/closed
 rather than queued.
 
+### Known risk: intermittent bridge segfault (observed once, unproven)
+
+Cloud Build `9b4a646b` (Linux, Studio main, verbose) died exit 139 at ~69% inside
+`tests/test_scrapyard_balance.py`: it passed the 5:00 faulthandler timeout around
+`test_turn_stats_reported_for_fixed_seed` with the stack in `studio/executor.py`
+`_to_lua`/`_to_python`, then segfaulted. The same code finished on an earlier run, so
+treat as intermittent; cause not proven. If the builder hits it: rerun once before
+investigating; if it reproduces, capture the faulthandler dump and report — do not
+paper over it with a retry loop in the test code.
+
 ## 2. Scope
 
 One file: `tests/test_scrapyard_balance.py`. Nothing else is edited — no production
