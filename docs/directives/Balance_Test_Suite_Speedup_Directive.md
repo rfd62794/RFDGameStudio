@@ -44,10 +44,24 @@ The original brief also named `tests/test_chimera_scrapyard.py::test_balance_*` 
 (`test_balance_greedy_win_rate_move_use_and_turn_limit` at line 1137,
 `test_balance_on_a_second_seed_range` at line 1156) never call `bc.run_report`. They
 play real fights through `_play` on the existing module-scope `c` fixture (lines
-29–36): seeds 0–999 in the first test, 5000–5299 in the second. The seed ranges are
+34–36): seeds 0–999 in the first test, 5000–5299 in the second. The seed ranges are
 disjoint on purpose — the second exists to prove the win rate is not an artifact of
 one range. There is no shared computation to deduplicate there, and cutting fight
 counts is a coverage decision, not a speedup. That file is OUT OF SCOPE here.
+
+### A colliding stale draft
+
+A second, older draft targets this same test file:
+`docs/directives/Scrapyard_Balance_Test_Speedup_Directive.md` on origin branch
+`docs/balance-test-speedup-directive` (commit `963802a1`, Status: Draft, facts read at
+`546b4557`). Its design is materially different and incompatible with this one: it edits
+`studio/balance_check.py` production code — adding a `max_builds` parameter to
+`score_builds` and `run_report`, a `--max-builds` CLI flag, a `max_builds` payload key
+and ` max_builds=<N>` header text — and it monkeypatches `bc.score_builds` in the tests
+while shrinking repeat checks to a `SMALL = 64` build subset. Both the production-code
+edit and the monkeypatching are Forbidden Actions here (§4–5). Two directives must not
+chase the same test file with opposite scopes; the stale draft should be retired/closed
+rather than queued.
 
 ## 2. Scope
 
@@ -59,7 +73,8 @@ code, no other test file, no config.
 Add a module-scoped fixture that computes `bc.run_report` once per (seed, sample) for
 the whole module, and route through it the tests whose job is to read a report — not
 the ones whose job is to run the tool. Place it just above the
-`# ---- determinism and purity` section (after the `_build_parts` helper).
+`# ---- determinism and purity` section header (the line right after
+`test_missing_brand_and_material_means_base_only`).
 
 ```python
 @pytest.fixture(scope="module")
