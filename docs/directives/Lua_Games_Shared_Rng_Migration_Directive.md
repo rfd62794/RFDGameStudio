@@ -4,9 +4,14 @@
 pinned identical across the `lua53`, `lua54` and `fengari` backends by
 `tests/test_framework_core.py::test_rng_pinned_floats`. The sibling
 `Studio_Seeded_Randomness_Directive.md` (Queued) is a different lane — it creates the TS twin
-`ts/src/engine/shared/scriptRng.ts` and `engine/framework/ordered.lua`; this directive shares no
-files with it and does not wait for it. If `Studio_Script_Runtime_Hardening_Directive.md` has
-landed by dispatch time, its `SEED`-global step is already done — the step below is written to be
+`ts/src/engine/shared/scriptRng.ts` and `engine/framework/ordered.lua`; this directive does not
+wait for it. The two directives share exactly one file — `docs/ENGINE_SYSTEMS.md`: the sibling's
+step 7 adds the `scriptRng.ts` table row, amends the seeded-generator paragraph and adds an
+`ordered.lua` line, while this directive's step 7 appends one line naming `rng.lua` the session
+stream. Both are append-style edits, so the conflict is trivial at most; if the sibling landed
+first, place this directive's line alongside rather than rewriting its text. If
+`Studio_Script_Runtime_Hardening_Directive.md` has landed by dispatch time, its `SEED`-global step
+is already done — the step below is written to be
 idempotent; verify and skip rather than duplicate.
 
 **Read first:** `engine/framework/rng.lua` (the API being adopted — `Framework.rng` with
@@ -34,8 +39,7 @@ runtimes; what never happened is the call-site migration — `Studio_Seeded_Rand
 explicitly produced the audit and left the swap to this directive.
 
 Verified on `origin/main` 2026-12-06 (`git grep "math\.random("` plus `math.randomseed` and
-`or math.random` sweeps — real call sites, not the reuse inventory's earlier estimate of ~100
-calls / 20 files):
+`or math.random` sweeps — real call-site counts from this doc's own audit):
 
 - **145 draw sites in 28 live files, plus 5 reseed sites.** `games/`: 125 sites in 22 files
   across 11 games —
@@ -53,12 +57,23 @@ calls / 20 files):
 - **Already clean:** `games/chimera_scrapyard` and `games/chimera_wilds` — zero `math.random` in
   game files (they ride `engine/systems/combat.lua`'s seeded `lcg_*`). They are the two games the
   Miyoo host ships (`hosts/miyoo/package/App/RFDStudio/config.json`, `hosts/miyoo/screens/`).
-- **The load-path gap:** `Framework.rng` reaches no game session today. `hosts/core/src/contract.rs`
+- **The load-path gap:** `Framework.rng` reaches no PRODUCTION game session today.
+  `hosts/core/src/contract.rs`
   embeds only `framework/json.lua` + `framework/save.lua` (and only for games with a `save/` dir);
   `studio/loader.py::load_engine_source` loads primitives + declared `engine_systems` only;
   `ts/src/engine/loader.ts::buildEngineSource` does the same for the web bundle. And `SEED` is set
   only by `contract.rs` and `tests/test_miyoo_scrapyard_screen.py` — `studio/executor.py` and
   `ts/src/engine/executor.ts` run `math.randomseed(seed)` but never set the `SEED` global.
+  A fourth path already loads `rng.lua`: `studio/framework_runtime.py`'s `FRAMEWORK_ORDER`
+  (`["json", "rng", "events", "scene", "focus", "save", "view", "harness"]`), and
+  `studio/contract.py` composes `framework_sources()` + `game_sources()` into ONE Lua state for
+  `run_harness` — `studio/dev.py` reaches the same composition through `check_game` (and again in
+  `lua_syntax_errors`), and `tests/_framework_helpers.py` runs test bodies against the same
+  `framework_sources()` state. So `Framework.rng` is already defined in contract/dev harness runs
+  today; `SEED` is unset on that path, so a migrated file's `Framework.rng.new(SEED)` would fall
+  back to `rng.lua`'s own normalization (`tonumber(seed) or 1` → seed 1) — still deterministic,
+  same on every backend. Nothing in step 1 needs to change for this path; the audit names it so a
+  builder isn't confused when `Framework.rng` is already present in harness runs.
 - **Frozen copies that must NOT be migrated:** `games/slimeworld/logic_original.lua` (36 sites —
   the byte-identical pre-split backup pinned by `tests/test_slimeworld_file_split.py`),
   `tests/fixtures/slither_rogue/*.lua` (23 sites), `tests/fixtures/horse_racing/logic.lua` (15
