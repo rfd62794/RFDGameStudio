@@ -134,7 +134,7 @@ export const BuildPanel: React.FC<BuildPanelProps> = ({
   const currentItems = getActiveTabItems();
 
   return (
-    <div className="w-full md:w-80 bg-[#0c101d] border-t md:border-t-0 md:border-l border-[#1f293d] flex flex-col h-full overflow-hidden text-xs text-slate-300 select-none shadow-2xl z-20">
+    <div className="w-full lg:w-80 bg-[#0c101d] border-t lg:border-t-0 lg:border-l border-[#1f293d] flex flex-col h-full overflow-hidden text-xs text-slate-300 select-none shadow-2xl z-20">
       {/* 3A: Current Goal Bar (60px height) */}
       <div className="h-[60px] min-h-[60px] px-3 py-2 bg-[#090d18] border-b border-[#1f293d] flex flex-col justify-center relative overflow-hidden">
         {unlockBanner && unlockBanner.show ? (
