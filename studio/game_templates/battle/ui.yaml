@@ -1,0 +1,25 @@
+layouts:
+  menu:
+    tree:
+      direction: column
+      children:
+        - { id: title, height: 0.2 }
+        - { id: list, flex: 1 }
+        - { id: hint, height: 0.1 }
+  battle:
+    tree:
+      direction: column
+      children:
+        - { id: enemy_name, height: 0.1 }
+        - { id: enemy_hp, height: 0.08 }
+        - { id: log, flex: 1 }
+        - { id: player_hp, height: 0.08 }
+        - { id: actions, height: 0.3 }
+    portrait_tree:
+      direction: column
+      children:
+        - { id: enemy_name, height: 0.06 }
+        - { id: enemy_hp, height: 0.05 }
+        - { id: log, flex: 1 }
+        - { id: player_hp, height: 0.05 }
+        - { id: actions, height: 0.25 }

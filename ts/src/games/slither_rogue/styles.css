@@ -1,4 +1,7 @@
 @import url('../../ui/base.css');
+/* Unified theme (Dec 2026): monospace -> var(--font-mono); the emerald/red
+   literals that duplicated shared tokens now reference them. The slate
+   (#0f172a/#1e293b/#030712) game palette is deliberately game-local. */
 
 /* ─── Shell & Layout ─────────────────────────────────────────────────────── */
 .sr-shell {
@@ -72,8 +75,8 @@
   padding: 0.4rem 1rem;
   background: rgba(239, 68, 68, 0.1);
   border: 1px solid rgba(239, 68, 68, 0.2);
-  color: #f87171;
-  font-family: monospace;
+  color: var(--red);
+  font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.1em;
@@ -161,7 +164,7 @@
   width: 2rem;
   height: 2rem;
   border-radius: 0.5rem;
-  background: #10b981;
+  background: var(--accent-strong);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -195,7 +198,7 @@
   border-radius: 0.75rem;
   border: 1px solid #1e293b;
   background: rgba(3, 7, 18, 0.4);
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 1.125rem;
   font-weight: 700;
   color: #e2e8f0;
@@ -205,7 +208,7 @@
 .sr-hud-timer--critical {
   background: rgba(239, 68, 68, 0.1);
   border-color: rgba(239, 68, 68, 0.3);
-  color: #f87171;
+  color: var(--red);
   animation: pulse 1s infinite;
 }
 
@@ -236,7 +239,7 @@
 
 .sr-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #10b981, #14b8a6);
+  background: linear-gradient(90deg, var(--accent-strong), #14b8a6);
   border-radius: 9999px;
   transition: width 0.3s;
   box-shadow: 0 0 8px rgba(52,211,153,0.5);
@@ -269,7 +272,7 @@
 }
 
 .sr-stat-value {
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 1rem;
   font-weight: 900;
   color: #e2e8f0;
@@ -399,7 +402,7 @@
   padding: 0.25rem 0.75rem;
   background: rgba(16,185,129,0.1);
   border: 1px solid rgba(16,185,129,0.2);
-  color: #34d399;
+  color: var(--accent);
   font-size: 10px;
   font-weight: 700;
   border-radius: 9999px;
@@ -413,7 +416,7 @@
   font-weight: 900;
   letter-spacing: -0.04em;
   text-transform: uppercase;
-  background: linear-gradient(135deg, #34d399, #22d3ee, #a78bfa);
+  background: linear-gradient(135deg, var(--accent), #22d3ee, #a78bfa);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -472,7 +475,7 @@
   color: #64748b;
 }
 
-.sr-label-accent { font-size: 10px; color: #34d399; font-family: monospace; }
+.sr-label-accent { font-size: 10px; color: var(--accent); font-family: var(--font-mono); }
 
 .sr-color-row { display: flex; gap: 0.625rem; }
 
@@ -602,7 +605,7 @@
   justify-content: center;
   font-size: 10px;
   font-weight: 700;
-  font-family: monospace;
+  font-family: var(--font-mono);
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -643,7 +646,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   max-height: 7rem;
   overflow-y: auto;
@@ -674,7 +677,7 @@
   justify-content: center;
   gap: 0.625rem;
   padding: 1rem 2rem;
-  background: linear-gradient(90deg, #10b981, #14b8a6, #10b981);
+  background: linear-gradient(90deg, var(--accent-strong), #14b8a6, var(--accent-strong));
   background-size: 200%;
   color: #020617;
   font-weight: 900;
@@ -812,7 +815,7 @@
   padding: 0.375rem 1rem;
   background: rgba(16,185,129,0.1);
   border: 1px solid rgba(16,185,129,0.2);
-  color: #34d399;
+  color: var(--accent);
   font-size: 0.75rem;
   font-weight: 600;
   border-radius: 9999px;
@@ -928,7 +931,7 @@
 }
 
 .sr-evo-arrow {
-  color: #10b981;
+  color: var(--accent-strong);
   font-weight: 600;
   transition: transform 0.2s;
 }
@@ -966,7 +969,7 @@
   left: 0;
   right: 0;
   height: 6px;
-  background: linear-gradient(90deg, #10b981, #14b8a6, #06b6d4);
+  background: linear-gradient(90deg, var(--accent-strong), #14b8a6, #06b6d4);
 }
 
 .sr-gameover-header { text-align: center; margin-bottom: 1.5rem; }
@@ -1005,7 +1008,7 @@
 
 .sr-grade-label {
   font-size: 10px;
-  color: #34d399;
+  color: var(--accent);
   font-weight: 800;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -1056,7 +1059,7 @@
 .sr-gameover-stat-value {
   font-size: 1.875rem;
   font-weight: 900;
-  font-family: monospace;
+  font-family: var(--font-mono);
   margin-top: 0.25rem;
 }
 
@@ -1099,11 +1102,11 @@
   transition: border-color 0.15s;
 }
 
-.sr-score-input:focus { border-color: #10b981; }
+.sr-score-input:focus { border-color: var(--accent-strong); }
 
 .sr-score-submit {
   padding: 0.5rem 1rem;
-  background: #10b981;
+  background: var(--accent-strong);
   color: #020617;
   font-size: 0.75rem;
   font-weight: 900;
@@ -1119,7 +1122,7 @@
   transition: background 0.15s;
 }
 
-.sr-score-submit:hover { background: #34d399; }
+.sr-score-submit:hover { background: var(--accent); }
 
 .sr-score-saved {
   display: flex;
@@ -1128,7 +1131,7 @@
   gap: 0.375rem;
   background: rgba(16,185,129,0.1);
   border: 1px solid rgba(16,185,129,0.2);
-  color: #34d399;
+  color: var(--accent);
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -1160,12 +1163,12 @@
 }
 
 .sr-gameover-btn--primary {
-  background: #10b981;
+  background: var(--accent-strong);
   color: #020617;
   box-shadow: 0 0 15px rgba(16,185,129,0.2);
 }
 
-.sr-gameover-btn--primary:hover { background: #34d399; }
+.sr-gameover-btn--primary:hover { background: var(--accent); }
 
 .sr-gameover-btn--secondary {
   background: #1e293b;
@@ -1181,12 +1184,12 @@
 .sr-icon-sm  { width: 1rem;     height: 1rem;     display: inline-block; }
 .sr-icon-md  { width: 1.25rem;  height: 1.25rem;  display: inline-block; }
 
-.sr-mono { font-family: monospace; }
+.sr-mono { font-family: var(--font-mono); }
 .sr-pulse { animation: pulse 2s infinite; }
 .sr-spin  { animation: spin 1s linear infinite; }
 .sr-fill-dark { fill: #020617; }
 
-.sr-color-emerald { color: #34d399; }
+.sr-color-emerald { color: var(--accent); }
 .sr-color-sky     { color: #7dd3fc; }
 .sr-color-violet  { color: #c4b5fd; }
 .sr-color-rose    { color: #fda4af; }

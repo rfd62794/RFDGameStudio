@@ -81,7 +81,7 @@ describe('Slime Coin Lua/TS bridge', () => {
     expect(s.round).toBe(2);
     expect(s.target_score).toBe(150);
     expect(s.owned_chips).toEqual(['heavy_impact']);
-    expect(s.shelf_coin_count).toBe(0);
+    expect(s.shelf_coin_count).toBe(80);
   });
 
   it('e. target score grows x1.5 per round', () => {

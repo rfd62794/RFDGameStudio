@@ -5,6 +5,7 @@ import { navigateTo } from './routing';
 import { navigateToPage } from './routing';
 import { GameDetailView } from './GameDetailView';
 import { useHoverCapable } from './useHoverCapable';
+import { FourDoors, FourDoorsFooter } from '../components/FourDoors';
 import gameMetadata from '../games/game-metadata.json';
 
 type GameMetadataEntry = { last_updated?: string };
@@ -101,17 +102,15 @@ export default function GameSelector() {
 
   return (
     <div className="arcade-index">
+      <FourDoors />
       <header className="arcade-header">
-        <a href="https://rfditservices.com/games/" className="arcade-back-to-site">
-          ← rfditservices.com
-        </a>
         <div className="arcade-marquee">
           <h1 className="arcade-logo">RFD GAME STUDIO</h1>
           <p className="arcade-subtitle">Portable Game Definition Format · Multi-Renderer</p>
         </div>
       </header>
 
-      <main className="arcade-main">
+      <main className="arcade-main" id="main">
         <div className="arcade-section-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
           <h2 className="arcade-section-title" style={{ margin: 0 }}>SELECT A GAME</h2>
           <button
@@ -247,6 +246,8 @@ export default function GameSelector() {
         <span className="arcade-footer-sep">·</span>
         <span>Lua + Python + TypeScript</span>
       </footer>
+
+      <FourDoorsFooter />
 
       {detailGameId && (() => {
         const config = GAME_REGISTRY.find(g => g.gameId === detailGameId);

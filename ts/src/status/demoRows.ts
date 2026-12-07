@@ -15,6 +15,7 @@ const STATUS_FROM_CONFIG: Record<GameStatus, ProjectStatus> = {
   external: 'active',
   tool: 'active',
   retired: 'retired',
+  broken: 'blocked',
 };
 
 /**

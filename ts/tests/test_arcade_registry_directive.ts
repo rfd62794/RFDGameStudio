@@ -117,6 +117,7 @@ describe('Arcade Registry Directive — July 2026', () => {
 // Game folders with a config.ts that are intentionally NOT in GAME_REGISTRY.
 const UNREGISTERED: Record<string, string> = {
   brewfield: 'superseded by Dissonance Depths (owner decision, docs/state/current.md)',
+  chimera_wilds: 'retired from the web arcade 2026-12-03, superseded by the Miyoo demo',
   early_learning_buddy: 'present but never registered; owner to decide',
 };
 
