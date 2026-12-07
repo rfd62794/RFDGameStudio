@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Guest kingdom: a local, signed-out simulation of the House of Kings core loop for visitors who cannot or should not
 // sign in (a phone in a meeting, a recruiter). It uses the same published rules as the server (TASK_TIERS,
 // multiplierForLevel, costForLevel) but runs entirely in this tab: nothing is sent to Firebase or the API, and the

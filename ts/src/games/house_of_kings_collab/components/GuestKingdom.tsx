@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import React, { useEffect, useState } from 'react';
 import { Clock, Coins, Crown, TrendingUp, LogIn, Info, RotateCcw } from 'lucide-react';
 import { TASK_TIERS, multiplierForLevel, costForLevel, type TaskTierKey } from '../services/api';

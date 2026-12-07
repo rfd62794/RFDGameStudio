@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import { describe, it, expect } from 'vitest';
 import {
   newGuestState, assign, collect, buyMultiplier, guestDuration, remainingSeconds, loadGuest, saveGuest,
