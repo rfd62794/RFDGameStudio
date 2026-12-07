@@ -57,7 +57,7 @@ export const Header: React.FC<HeaderProps> = ({
     : 100;
 
   return (
-    <header className="bg-slate-950 border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 select-none shadow-md z-30">
+    <header id="fi-header" className="bg-slate-950 border-b border-slate-800 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3 select-none shadow-md z-30 max-w-full">
       {/* Brand & Sector Navigator */}
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 flex items-center justify-center text-slate-950 shadow-md shadow-amber-950/40">
@@ -109,7 +109,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Top Vital Telemetry (Factory Idle HUD) */}
-      <div className="flex items-center gap-3 bg-slate-900/90 px-3 py-1.5 rounded-lg border border-slate-800 shadow-inner">
+      <div id="fi-stats" className="flex flex-wrap items-center gap-x-3 gap-y-1.5 bg-slate-900/90 px-3 py-1.5 rounded-lg border border-slate-800 shadow-inner max-w-full">
         {/* Cash & Net Flow */}
         <div className="flex items-center gap-2">
           <div className="p-1 rounded bg-emerald-950/80 text-emerald-400 border border-emerald-800/60">
@@ -193,7 +193,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Control Actions & Speed Multipliers */}
-      <div className="flex items-center gap-2">
+      <div id="fi-controls" className="flex flex-wrap items-center gap-2 max-w-full">
         {/* Speed Controls */}
         <div className="flex items-center bg-slate-900 p-0.5 rounded-md border border-slate-800">
           {([1, 2, 5, 10] as const).map((spd) => (
