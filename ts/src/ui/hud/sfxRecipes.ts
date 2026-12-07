@@ -58,3 +58,53 @@ export const HARVEST_SFX_GAP: Record<string, number> = {
 export function registerHarvestSfx(events: Record<string, SfxEventDef>): Record<string, SfxEventDef> {
   return { ...events, ...HARVEST_SFX };
 }
+
+/** Minimal play surface: SfxEngine.play accepts a name or an inline def. */
+export interface HarvestSfxSink {
+  play(name: string): void;
+}
+
+export interface HarvestSfxPlayerOptions {
+  /** Clock in seconds. Defaults to performance.now()/1000, else Date.now()/1000. */
+  now?: () => number;
+  /** Per-name minimum seconds between plays. Defaults to HARVEST_SFX_GAP. */
+  gaps?: Record<string, number>;
+}
+
+export interface HarvestSfxPlayer {
+  /** Play `name` unless the same name played inside its gap. Returns false when suppressed. */
+  play(name: string): boolean;
+}
+
+function defaultNowSeconds(): number {
+  if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+    return performance.now() / 1000;
+  }
+  return Date.now() / 1000;
+}
+
+/**
+ * Per-name throttle in front of SfxEngine.play, matching Ready Hands:
+ * a name with a GAP entry is dropped when it repeats sooner than that gap,
+ * and the last-play time is recorded only when the call is not suppressed.
+ * The engine itself has no gap API, so this wrapper is the consumer path.
+ */
+export function createHarvestSfxPlayer(
+  sfx: HarvestSfxSink,
+  opts: HarvestSfxPlayerOptions = {},
+): HarvestSfxPlayer {
+  const now = opts.now ?? defaultNowSeconds;
+  const gaps = opts.gaps ?? HARVEST_SFX_GAP;
+  const last = new Map<string, number>();
+  return {
+    play(name: string): boolean {
+      const t = now();
+      const gap = gaps[name];
+      const prev = last.get(name);
+      if (gap && prev !== undefined && t - prev < gap) return false;
+      last.set(name, t);
+      sfx.play(name);
+      return true;
+    },
+  };
+}
