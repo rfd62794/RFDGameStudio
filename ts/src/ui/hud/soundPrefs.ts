@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Persisted mute (and later volume) for a game. Generalized from:
 //   - rfd62794/RFDGameStudio ts/src/games/dissonance/utils/soundPrefs.ts (@d733ab45)
 //   - rfd62794/elderichor games/ready-hands/src/sound.js setMuted / storage (@595e3ca, PR #367)

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Header mute toggle. Generalized from ts/src/games/dissonance/components/SoundToggle.tsx
 // (@d733ab45; MIT, same author). Uses the shared Button and a 44px hit target so it
 // stays tappable on a phone. See docs/design/studio-component-harvest.md (H6).

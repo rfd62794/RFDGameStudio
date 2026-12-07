@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Share a finished run: a picture, a text summary, and the device's share sheet,
 // with clipboard and download fallbacks. Generalized from:
 //   - rfd62794/elderichor games/ready-hands/src/share.js
