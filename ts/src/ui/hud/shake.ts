@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Screen shake for a canvas or a camera offset. Generalized from:
 //   - rfd62794/RFDGameStudio ts/src/games/coin_pusher_arcade/components/render.ts
 //     and logic/physics.ts (@d733ab45; MIT, same author)

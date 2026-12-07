@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // ui/hud/shake: impulse, per-frame and dt decay, offset, reduced motion.
 import { describe, it, expect } from 'vitest';
 import { impulse, tick, tickDt, offset, prefersReducedMotion, createShake } from '../src/ui/hud/shake';
