@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Input layer: games declare actions; keyboard, gamepad and the kit's touch controls all feed them.
 // Touch controls (move pad, action buttons) already dispatch synthetic key events, so they reach games through the
 // keyboard path here and through any key listener a game already has: that is the backward-compatible route.

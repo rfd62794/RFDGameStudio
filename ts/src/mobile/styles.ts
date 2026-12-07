@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Mobile kit: the stylesheet, injected once by injectMobileStyles(). Ported from the author's own engine-kit
 // move-pad.css (MIT, same author; see docs/MOBILE_KIT_PROVENANCE.md). Everything sits inside the safe area and
 // above the browser's own bars (--mk-vv-gap). A game lifts the bottom controls over its own bottom bar with

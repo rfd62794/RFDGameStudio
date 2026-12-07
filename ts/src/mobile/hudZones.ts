@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Mobile kit: HUD zones. A slim port of the author's own engine-kit HUD-zone layout (MIT, same author; see
 // docs/MOBILE_KIT_PROVENANCE.md). Named screen zones are computed once from the visible size, the safe-area insets
 // and the space the arcade back control reserves at the top; widgets register into a zone instead of hard-coding

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // HUD Manager: one pointer-transparent root with named zones on one z-index ladder (from ElderIchor
 // content/ui/layers.json). Zones are placed with safe-area insets, the arcade pill reserve (--mk-top-reserve) and the
 // browser-bar gap (--mk-vv-gap), so anything mounted in a zone stays visible on phone, tablet and desktop.
