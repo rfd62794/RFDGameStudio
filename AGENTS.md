@@ -164,3 +164,7 @@ of the live repo state.
 Per SDD v0.4 §8: not a game engine, not a framework, not a package, not a
 platform. It's a format contract + a runtime library + a catalog. The
 games are the product; the studio is the factory.
+
+## License header on new files
+
+Every new Studio source file starts with a comment line: `Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)` (Robert's call, Dec 4, 2026).

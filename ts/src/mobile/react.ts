@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // React binding: enroll on mount, tear down on unmount. Handlers are read through a ref so they can change freely.
 import { useEffect, useRef, useState } from 'react';
 import { enrollGame, type EnrolledGame, type EnrollOptions, type StudioUiManifest } from './enroll';
