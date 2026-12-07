@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // ui/hud/sfxRecipes: every Ready Hands name is a valid SfxEventDef; register merges.
 import { describe, it, expect } from 'vitest';
 import { HARVEST_SFX, HARVEST_SFX_GAP, registerHarvestSfx } from '../src/ui/hud/sfxRecipes';

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Ready Hands procedural SFX recipes, as SfxEngine event defs. Generalized from:
 //   - rfd62794/elderichor games/ready-hands/src/sound.js RECIPES + GAP (@595e3ca, PR #367; MIT, same author)
 // Mapped onto ts/src/engine/shared/sfx (already on main) so Ready Hands does not keep a
