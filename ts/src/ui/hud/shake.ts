@@ -16,7 +16,8 @@ export function impulse(current: number, strength: number): number {
 
 /**
  * Per-frame decay, Coin Pusher style: multiply by `factor` (default 0.88) and
- * drop to 0 once the amount is below `floor` (default 0.2).
+ * drop to 0 once the next amount is below `floor` (default 0.2). The snap is
+ * intended: it ends the shake cleanly, as Coin Pusher does, with no long tail.
  */
 export function tick(amount: number, factor = 0.88, floor = 0.2): number {
   const a = +amount || 0;
