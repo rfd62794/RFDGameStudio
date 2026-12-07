@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // ui/hud/coach: first-match steps, memory, reset; one-shot hint persistence.
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCoach, createOnceHint } from '../src/ui/hud/coach';

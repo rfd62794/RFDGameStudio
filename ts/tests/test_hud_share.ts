@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // ui/hud/share: summarize, share-sheet / clipboard / download fallbacks, cancel, shareUrl.
 import { describe, it, expect } from 'vitest';
 import { summarizeRun, shareRun, saveCard, shareUrl, SHARE_CARD_WIDTH, SHARE_CARD_HEIGHT } from '../src/ui/hud/share';

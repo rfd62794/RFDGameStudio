@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // ui/hud/bestRecord: one-number best score, lower-is-better, the rounds record, corrupt storage, no storage.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createBestScore, createBestRecord, createRoundsRecord } from '../src/ui/hud/bestRecord';
