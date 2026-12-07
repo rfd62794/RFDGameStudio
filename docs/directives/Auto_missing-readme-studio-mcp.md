@@ -80,7 +80,7 @@ the finding that was inaccurate. And any refused command, verbatim.
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-auto-missing-readme-studio-mcp |
 | Base branch | - |
@@ -98,4 +98,5 @@ the finding that was inaccurate. And any refused command, verbatim.
 - 2026-12-06 19:22 · agentflow-tick · Review → Blocked — review NEEDS_CHANGES - studio_mcp/README.md:11 A reader follows the first documented run command. `pyproject.toml` points `studio-mcp` at `studio_mcp.server:asgi_app`, but that object is a Starlette ASGI app instance rather than a zero-argument CLI entry function, so invoking the console script cannot start the server.; studio_mcp/README.md:21 A client relies on the stated universal error contract. Registered tools contain uncaught filesystem, validation, and runtime failure paths, so failures are not guaranteed to return the documented `{'error': str, 'tool': str}` dict shape.
 - 2026-12-06 19:22 · agentflow-tick · Blocked → Queued — auto-retry 1/1: review NEEDS_CHANGES - studio_mcp/README.md:11 A reader follows the first documented run command. `pyproject.toml` points `studio-mcp` at `studio_mcp.server:asgi_app`, but that object is a Starlette ASGI app instance rather than a zero-argument CLI entry function, so invoking the console script cannot start the server.; studio_mcp/README.md:21 A client relies on the stated universal error contract. Registered tools contain uncaught filesystem, validation, and runtime failure paths, so failures are not guaranteed to return the documented `{'error': str, 'tool': str}` dict shape.
 - 2026-12-06 19:23 · agentflow-tick · Queued → Approved — auto-retry 1/1: review NEEDS_CHANGES - studio_mcp/README.md:11 A reader follows the first documented run command. `pyproject.toml` points `studio-mcp` at `studio_mcp.server:asgi_app`, but that object is a Starlette ASGI app instance rather than a zero-argument CLI entry function, so invoking the console script cannot start the server.; studio_mcp/README.md:21 A client relies on the stated universal error contract. Registered tools contain uncaught filesystem, validation, and runtime failure paths, so failures are not guaranteed to return the documented `{'error': str, 'tool': str}` dict shape.
+- 2026-12-07 07:25 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-auto-missing-readme-studio-mcp; lane=default; model=swe-2-1-high; perm=accept-edits; persona=steady-builder; agent_id=01M987E0R39XVJBXRBJ3F9S5XS
 <!-- queue:end -->
