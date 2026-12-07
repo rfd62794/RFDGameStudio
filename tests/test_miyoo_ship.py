@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 """Contracts for the Miyoo ship command. The actual build still needs Docker."""
 from pathlib import Path
 

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 # One command from a commit to a Miyoo app folder that is tested, stamped,
 # staged and (only when asked) installed. It wraps build.ps1, which keeps
 # working on its own exactly as before.
