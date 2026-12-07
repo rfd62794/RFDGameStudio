@@ -80,7 +80,7 @@ the finding that was inaccurate. And any refused command, verbatim.
 
 | Field | Value |
 |---|---|
-| Status | Blocked |
+| Status | Queued |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-auto-missing-readme-ts |
 | Base branch | - |
@@ -96,4 +96,5 @@ the finding that was inaccurate. And any refused command, verbatim.
 - 2026-11-28 20:46 · dispatcher · launched pid=23028; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-auto-missing-readme-ts; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
 - 2026-11-28 20:59 · devin-overseer (delegated) · In progress → Review — Created ts/README.md (82 lines) describing the TS-native runtime + arcade, matched to packages/itch_publisher/README.md tone. Real usage taken from src/engine/runtime.ts (loadGame/call/getSchema) and src/games/shoal/config.ts. Check: git diff --stat -> 'ts/README.md | 82 ++++ 1 file changed, 82 insertions(+)'. Finding verified accurate: no ts/README* existed. Pre-push hook green: 311 test files / 2980 tests passed + 16 build tests, typecheck clean. Pushed as 23d17ad2.; under delegate.envelope [origin] spent: devin 6 min est. n/a
 - 2026-12-06 19:36 · agentflow-tick · Review → Blocked — review NEEDS_CHANGES - ts/README.md:30 The README claims both game YAML and Lua are bundled by import.meta.glob. In reality YAML is manually statically imported and registered in GAME_ASSETS, while only Lua uses import.meta.glob; a contributor following the README would misunderstand how adding a Lua-backed game works.
+- 2026-12-06 19:37 · agentflow-tick · Blocked → Queued — auto-retry 1/1: review NEEDS_CHANGES - ts/README.md:30 The README claims both game YAML and Lua are bundled by import.meta.glob. In reality YAML is manually statically imported and registered in GAME_ASSETS, while only Lua uses import.meta.glob; a contributor following the README would misunderstand how adding a Lua-backed game works.
 <!-- queue:end -->
