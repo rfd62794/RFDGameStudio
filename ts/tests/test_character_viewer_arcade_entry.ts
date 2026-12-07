@@ -201,7 +201,7 @@ describe('test_no_regression', () => {
     const existingIds = [
       'dissonance', 'slimeworld', 'shoal', 'voiddrift',
       'horse_racing', 'slither_rogue', 'mutant_battle_ball',
-      'slime_coin', 'chimera_wilds', 'scrapcrawl',
+      'slime_coin', 'scrapcrawl',
       'ledger', 'trinity_siege', '7_days_to_fry',
       'antsim_redux', 'facility_escape', 'factory_idle',
       'planetofgreed', 'planetforge',

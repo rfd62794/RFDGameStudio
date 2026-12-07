@@ -3,6 +3,8 @@ import type { SlimeCoinRenderState, SlimeCoin } from '../types';
 
 interface BoardCanvasProps {
   renderState: SlimeCoinRenderState | null;
+  /** Called when a shooter circle is clicked. 'right' = left shooter (coin travels right); 'left' = right shooter (coin travels left). */
+  onShoot?: (side: 'left' | 'right') => void;
 }
 
 const SLIME_COLORS: Record<string, string> = {
@@ -24,8 +26,23 @@ const VAT_H = 40;
 const BOARD_X = 50;
 const BOARD_W = 400;
 
-export default function BoardCanvas({ renderState }: BoardCanvasProps) {
+export default function BoardCanvas({ renderState, onShoot }: BoardCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  // Clicking a shooter circle fires from it. Shooter circles are drawn at
+  // (60, 70) and (440, 70) with radius 12; the hit radius is generous
+  // (20px) so the small circles are easy to tap.
+  const handleClick = (clientX: number, clientY: number) => {
+    if (!onShoot) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = (clientX - rect.left) * (canvas.width / rect.width);
+    const y = (clientY - rect.top) * (canvas.height / rect.height);
+    const dist = (cx: number, cy: number) => Math.hypot(x - cx, y - cy);
+    if (dist(60, 70) <= 20) onShoot('right');
+    else if (dist(440, 70) <= 20) onShoot('left');
+  };
   
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -192,6 +209,7 @@ export default function BoardCanvas({ renderState }: BoardCanvasProps) {
       width={600}
       height={510}
       className="sc-board-canvas"
+      onClick={(e) => handleClick(e.clientX, e.clientY)}
     />
   );
 }

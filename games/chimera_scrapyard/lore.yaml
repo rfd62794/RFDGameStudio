@@ -1,0 +1,95 @@
+# Buried lore: small pieces found in parts, things and places. Nobody explains
+# it; the pieces add up. Design: docs/design/Scrapyard_Runs_Rotation_and_Lore_Design.md
+#
+# At most three lines of 36 characters. Pieces may disagree. None settles who
+# built the rig or the Arranger, who sends the three notes, whether any memory
+# is wholly true, or whether anyone at home still listens. Ids never change.
+
+version: 1
+
+limits: {chars: 36, lines: 3}
+
+# found_on: part (a part id), lost_thing (its owner), stage (a place), rare (a
+# character, now and then), late (a character, after many runs).
+about: [rig, signal, arranger, home, owners, yard]
+
+pieces:
+  - {id: lore.head_basic, found_on: part, ref: head_basic, about: rig,
+     text: ["Two stitches inside, very neat.", "Someone took care over this."]}
+  - {id: lore.arm_basic, found_on: part, ref: arm_basic, about: owners,
+     text: ["A tally scratched on the wrist.", "It stops at three."]}
+  - {id: lore.head_tactical, found_on: part, ref: head_tactical, about: arranger,
+     text: ["A chalk mark behind the lens:", "second guard, stands left."]}
+  - {id: lore.chest_basic, found_on: part, ref: chest_basic, about: home,
+     text: ["A ticket stub in the ribs.", "Seat 14. The show is torn off."]}
+  - {id: lore.chest_light, found_on: part, ref: chest_light, about: signal,
+     text: ["Knock on it. It rings back", "once, twice, three times."]}
+  - {id: lore.arm_grab, found_on: part, ref: arm_grab, about: owners,
+     text: ["The claw still closes gently,", "as if round something small."]}
+  - {id: lore.leg_basic, found_on: part, ref: leg_basic, about: home,
+     text: ["Mud in the tread that matches", "nowhere in the Scraplands."]}
+  - {id: lore.leg_sprint, found_on: part, ref: leg_sprint, about: signal,
+     text: ["Worn smooth on one side,", "from running toward one hill."]}
+  - {id: lore.trueflame_head, found_on: part, ref: Trueflame_head, about: rig,
+     text: ["One lens added, one removed.", "The note says: as before."]}
+  - {id: lore.trueflame_chest, found_on: part, ref: Trueflame_chest, about: yard,
+     text: ["Warm even when switched off.", "Cats would like it, if any."]}
+  - {id: lore.icevault_head, found_on: part, ref: Icevault_head, about: arranger,
+     text: ["Inside: PLAY HIM LARGE AND SAD.", "Sad has been underlined."]}
+  - {id: lore.icevault_chest, found_on: part, ref: Icevault_chest, about: home,
+     text: ["Frost inside, in the shape", "of a very small handprint."]}
+  - {id: lore.quicksilver_head, found_on: part, ref: Quicksilver_head, about: signal,
+     text: ["A courier's badge. The route", "has one stop: UP."]}
+  - {id: lore.quicksilver_right_arm, found_on: part, ref: Quicksilver_right_arm, about: owners,
+     text: ["A pocket for one letter.", "It is worn from checking."]}
+
+  - {id: lore.wobble_bolt, found_on: lost_thing, ref: wobble, about: home,
+     text: ["Not gold. Painted, long ago,", "by somebody with small hands."]}
+  - {id: lore.clank_clapper, found_on: lost_thing, ref: clank, about: home,
+     text: ["Stamped: GALLEY. RING FOR MEALS."]}
+  - {id: lore.sprocket_button, found_on: lost_thing, ref: sprocket, about: owners,
+     text: ["Blue thread still in the holes.", "Sewn on crooked, with love."]}
+  - {id: lore.zip_name, found_on: lost_thing, ref: zip, about: signal,
+     text: ["Postmarked three times.", "Each date is later than today."]}
+  - {id: lore.queen_letter, found_on: lost_thing, ref: junk_queen, about: yard,
+     text: ["The ink has run, except one", "word at the bottom: SOON."]}
+  - {id: lore.shiver_glass, found_on: lost_thing, ref: shiver, about: home,
+     text: ["Scratched on the rim:", "so you are not walking dark."]}
+  - {id: lore.giant_ember, found_on: lost_thing, ref: frost_giant, about: rig,
+     text: ["It has not cooled at all,", "the whole long way."]}
+  - {id: lore.smith_drawing, found_on: lost_thing, ref: smith, about: rig,
+     text: ["The rig has a face drawn on it.", "The face is smiling. And asking."]}
+
+  - {id: lore.crane_radio, found_on: stage, ref: crane_dock, about: signal,
+     text: ["The old radio still has power.", "It is set to one station."]}
+  - {id: lore.market_sign, found_on: stage, ref: scrap_market, about: yard,
+     text: ["A sign under the sign:", "NOTHING HERE WAS FOR SALE."]}
+  - {id: lore.throne_tub, found_on: stage, ref: junk_throne, about: home,
+     text: ["Under the throne, one rubber", "duck. Freshly polished."]}
+  - {id: lore.freezer_chalk, found_on: stage, ref: freezer_dock, about: arranger,
+     text: ["Chalk crosses on the floor,", "where everyone is meant to stand."]}
+  - {id: lore.vault_rows, found_on: stage, ref: icicle_vault, about: arranger,
+     text: ["Shelves of costumes in frost.", "One rack is labelled: SPARES."]}
+  - {id: lore.hall_chair, found_on: stage, ref: frost_hall, about: owners,
+     text: ["One huge chair, one tiny one,", "both turned toward the stove."]}
+  - {id: lore.foundry_moulds, found_on: stage, ref: foundry_floor, about: rig,
+     text: ["Moulds for heads, in rows.", "One was hand carved, not cast."]}
+  - {id: lore.bridge_marks, found_on: stage, ref: molten_bridge, about: yard,
+     text: ["Names scratched in the rail.", "New ones, since the tune began."]}
+  - {id: lore.forge_switch, found_on: stage, ref: big_forge, about: rig,
+     text: ["A switch marked ASK FIRST.", "It is stuck in the other place."]}
+
+  - {id: lore.queen_rare, found_on: rare, ref: junk_queen, about: signal,
+     text: ["I polish the ones that blink.", "Some blink three times."]}
+  - {id: lore.zip_rare, found_on: rare, ref: zip, about: signal,
+     text: ["I ran toward the notes once.", "They moved. Politely."]}
+  - {id: lore.anvil_rare, found_on: rare, ref: anvil, about: arranger,
+     text: ["The fussy one measured me.", "Asked nothing. Wrote plenty."]}
+  - {id: lore.ladle_rare, found_on: rare, ref: old_ladle, about: arranger,
+     text: ["He hums when he thinks nobody", "hears. It is not his tune."]}
+  - {id: lore.smith_late, found_on: late, ref: smith, about: rig,
+     text: ["Under the soot, one word,", "pressed so often it wore smooth."]}
+  - {id: lore.wobble_late, found_on: late, ref: wobble, about: home,
+     text: ["Sometimes I dream I'm tall,", "and someone small holds on."]}
+  - {id: lore.giant_late, found_on: late, ref: frost_giant, about: arranger,
+     text: ["He cried at my big scene.", "I did not know he could."]}

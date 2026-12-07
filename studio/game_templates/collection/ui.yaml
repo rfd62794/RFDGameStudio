@@ -1,0 +1,16 @@
+layouts:
+  menu:
+    tree:
+      direction: column
+      children:
+        - { id: title, height: 0.2 }
+        - { id: list, flex: 1 }
+        - { id: hint, height: 0.1 }
+  collection:
+    tree:
+      direction: column
+      children:
+        - { id: title, height: 0.12 }
+        - { id: grid, flex: 1 }
+        - { id: detail, height: 0.2 }
+        - { id: hint, height: 0.08 }

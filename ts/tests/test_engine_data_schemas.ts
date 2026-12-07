@@ -7,12 +7,18 @@ import { dataSchemas, validateGameData } from '../src/engine/schemas';
 
 const repoRoot = resolve(import.meta.dirname, '..', '..');
 
-const GAMES_WITH_SCHEMA = ['chimera_wilds', 'horse_racing', 'choke_point'] as const;
+const GAMES_WITH_SCHEMA = [
+  'chimera_wilds',
+  'horse_racing',
+  'choke_point',
+  'chimera_scrapyard',
+] as const;
 
 const REQUIRED_KEY: Record<(typeof GAMES_WITH_SCHEMA)[number], string> = {
   chimera_wilds: 'parts',
   horse_racing: 'starter_horses',
   choke_point: 'waves',
+  chimera_scrapyard: 'parts',
 };
 
 function loadDataYaml(gameId: string): Record<string, unknown> {

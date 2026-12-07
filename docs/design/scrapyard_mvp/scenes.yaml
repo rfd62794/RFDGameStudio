@@ -1,0 +1,104 @@
+# Chimera Scrapyard short story: the script as data. Words, order and staging only; no rules.
+# Plan: ../Scrapyard_Short_Story_MVP_Design.md. The game and the preview tool both read this shape.
+#
+# actors  : id -> {name, parts}. `handler` has no body: it is the prop `controller`.
+# story   : steps in order; a step is a scene or a fight.
+# scene   : backdrop, stage (who stands or what lies where), boxes (one text box each).
+#   at    : left | right | center | sky | held (the controller in the hand, lower middle)
+#   do    : walk_in | fall | appear | leave      (motion when the box opens)
+#   pose  : idle | beaten | triumph              (default idle)
+#   effect: take_part | flicker | dissolve | flex
+version: 1
+backdrops: [night, yard, road, throne]
+actors:
+  you:    {name: "",           parts: [head_basic, chest_basic, arm_basic, leg_basic, leg_sprint]}
+  wobble: {name: Wobble,       parts: [head_tactical, chest_light, arm_grab, leg_basic, leg_sprint]}
+  clank:  {name: Clank,        parts: [head_iron, chest_heavy, arm_grab, arm_pile, leg_stomp, leg_sprint]}
+  zip:    {name: Zip,          parts: [Quicksilver_head, Quicksilver_chest, Quicksilver_left_arm,
+                                       Quicksilver_right_arm, Quicksilver_left_leg, Quicksilver_right_leg]}
+  queen:  {name: Junk Queen,   parts: [Trueflame_head, Trueflame_chest, Trueflame_left_arm,
+                                       Trueflame_right_arm, Trueflame_left_leg, Trueflame_right_leg],
+           wears: [crown]}
+  handler: {name: Handler,     parts: []}
+
+story:
+  - scene: opening
+    backdrop: night
+    boxes:
+      - {lines: ["Something falls out of the dark."], stage: [{who: you, at: sky, pose: beaten, do: fall}]}
+      - {who: handler, lines: ["Easy now. I have the remote."], backdrop: yard,
+         stage: [{who: you, at: left, pose: beaten}, {prop: controller, at: held}]}
+      - {who: handler, lines: ["You walk. I steer.", "I think that is how we did it."],
+         stage: [{who: you, at: left}, {prop: controller, at: held}]}
+      - {who: wobble, lines: ["BOO. I am the Scary One.", "...Have you seen a gold bolt?"],
+         stage: [{who: you, at: left}, {who: wobble, at: right, do: walk_in}, {prop: bolt_thought, at: right}]}
+      - {who: handler, lines: ["The Queen keeps all that falls.", "Maybe she kept who you were."],
+         stage: [{who: you, at: left}, {prop: heap, at: right}]}
+  - scene: meet_clank
+    backdrop: yard
+    boxes:
+      - {who: clank, lines: ["CLANK SAW THE BOLT.", "CLANK TELLS FOR A FIGHT."],
+         stage: [{who: you, at: left}, {who: clank, at: right, do: walk_in}]}
+      - {who: handler, lines: ["You could just tell us."]}
+      - {who: clank, lines: ["THEN YOU WOULD LEAVE."]}
+  - fight: clank
+    backdrop: yard
+  - scene: after_clank
+    backdrop: yard
+    boxes:
+      - {who: clank, lines: ["CLANK! Queen took it. CLANK!"],
+         stage: [{who: you, at: left, pose: triumph}, {who: clank, at: right, pose: beaten}]}
+      - {who: handler, lines: ["Good. Take what you need.", "...Did we ask?"],
+         effect: {take_part: {part: arm_pile, from: clank, to: you}}}
+  - scene: meet_zip
+    backdrop: road
+    boxes:
+      - {who: zip, lines: ["Message for you!", "No name. Probably you."],
+         stage: [{who: you, at: left}, {who: zip, at: right, do: walk_in}, {prop: envelope, at: center}]}
+      - {who: handler, lines: ["What does it say?"]}
+      - {who: zip, lines: ["Catch me and see!"]}
+  - fight: zip
+    backdrop: road
+  - scene: after_zip
+    backdrop: road
+    boxes:
+      - {who: zip, lines: ["It's for the Queen.", "She never opens these."],
+         stage: [{who: you, at: left}, {who: zip, at: right}, {prop: letter, at: center}]}
+  - scene: meet_queen
+    backdrop: throne
+    boxes:
+      - {who: queen, lines: ["ALL SHINY THINGS ARE MINE!"],
+         stage: [{who: queen, at: center}, {prop: bath, at: center}, {prop: crates, at: center}]}
+      - {who: handler, lines: ["Even the dull ones? You kept", "those too."]}
+      - {who: queen, lines: ["Impertinent.", "...They needed somewhere dry."]}
+  - fight: queen
+    backdrop: throne
+  - scene: ending
+    backdrop: throne
+    boxes:
+      - {who: queen, lines: ["A letter. Read it.", "My eyes are... rusty."],
+         stage: [{who: queen, at: left, pose: beaten}, {who: you, at: right}, {prop: letter, at: center}]}
+      - {who: handler, lines: ["It says: keep them safe.", "We will come back and ask."]}
+      - {who: queen, lines: ["Nobody came.", "...So I did it right so far."]}
+      - {who: queen, lines: ["Open the boxes.", "Take the bolt to its owner."],
+         stage: [{who: queen, at: center}, {prop: crates_open, at: center}]}
+      - {who: wobble, lines: ["My bolt. Somebody painted it.", "Their brush went over the edge."],
+         stage: [{who: wobble, at: left, pose: triumph, do: walk_in}, {who: queen, at: right},
+                 {prop: bolt, at: center}]}
+      - {who: wobble, lines: ["They said, so I'll know you.", "They knew me."]}
+      - {who: queen, lines: ["Little walker, who steers you?"],
+         stage: [{who: queen, at: left}, {who: you, at: right}]}
+      - {who: handler, lines: ["I do. I have the remote."]}
+      - {who: queen, lines: ["I see no one beside you."]}
+  - scene: reveal
+    backdrop: night
+    boxes:
+      - {who: handler, lines: ["Look at your hand."], effect: flicker,
+         stage: [{prop: controller, at: held}]}
+      - {who: handler, lines: ["Where did the remote go?"], effect: dissolve}
+      - {lines: ["I can't see it.", "I can't see any of me."], effect: flex}
+  - scene: the_end
+    backdrop: yard
+    boxes:
+      - {card: ["THE END", "Designer: Robert Dugger", "Engineers: Claude & Devin"],
+         stage: [{who: you, at: left, pose: triumph}, {who: wobble, at: right, pose: triumph}]}
