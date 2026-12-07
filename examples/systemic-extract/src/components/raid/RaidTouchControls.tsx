@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import React, { useEffect, useState } from 'react';
 import { mountMobileKit, type Scheme } from '../../../../../ts/src/mobile';
 

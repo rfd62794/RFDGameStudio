@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Mobile kit: viewport and safe areas. Ported from the author's own engine-kit viewport module (MIT, same author;
 // see docs/MOBILE_KIT_PROVENANCE.md). The page is laid out in the VISIBLE rect: when the browser's own bars cover
 // the bottom of the layout viewport, --mk-vv-gap carries that gap so bottom-anchored controls stay visible.
