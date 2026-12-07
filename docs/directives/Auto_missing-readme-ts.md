@@ -101,4 +101,5 @@ the finding that was inaccurate. And any refused command, verbatim.
 - 2026-12-06 21:58 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-auto-missing-readme-ts; lane=default; model=swe-2-1-high; perm=accept-edits; persona=steady-builder; agent_id=01M97719W469D615N1GREDJ4BD
 - 2026-12-06 21:59 · dispatcher · In progress → Approved — dispatch rolled back: flow hard-stopped (stage provision)
 - 2026-12-07 07:23 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-auto-missing-readme-ts; lane=default; model=swe-2-1-high; perm=accept-edits; persona=steady-builder; agent_id=01M987AQTMCRNMHGHNE4XW3MEC
+- 2026-12-07 07:24 · dispatcher · launched pid=5880; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-auto-missing-readme-ts; resynced: merged main into directive/rfdgamestudio-auto-missing-readme-ts (541 commit(s), clean); provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
 <!-- queue:end -->
