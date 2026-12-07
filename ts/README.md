@@ -27,8 +27,11 @@ Two kinds of game live here:
 ## The Lua contract in the browser
 
 `src/engine/runtime.ts` exposes the same three functions the Python runtime
-does (`studio/`). Game YAML and Lua are bundled at build time by
-`import.meta.glob` in `src/engine/loader.ts` — no runtime fetch.
+does (`studio/`). In `src/engine/loader.ts`, each game's YAML is a static
+`?raw` import registered by hand in `GAME_ASSETS`; Lua files under `games/`
+and `engine/` are bundled at build time by `import.meta.glob` — no runtime
+fetch. For the Lua runtime to load a game, add its YAML imports and
+`GAME_ASSETS` entry; its Lua is picked up by the glob.
 
 ```ts
 import { loadGame, call, getSchema } from './src/engine/runtime';
@@ -41,7 +44,7 @@ const schema  = getSchema(session, 'horse');
 fengari implements Lua 5.3, so portable game Lua targets the subset 5.3 and
 5.4 share.
 
-## Adding a game
+## Adding a TS-native game
 
 Drop a folder in `src/games/` with a `config.ts` default-exporting a
 `GameConfig`; `registry.ts` picks it up by glob — no registration step.
