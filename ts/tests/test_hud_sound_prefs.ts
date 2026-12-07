@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // ui/hud/soundPrefs: persist mute + volume, accept old boolean / on-off values, talk to an engine.
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
