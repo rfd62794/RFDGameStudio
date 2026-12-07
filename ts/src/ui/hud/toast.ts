@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // A short, stacked message banner (new best, dusk, "tap again"). Generalized from:
 //   - rfd62794/elderichor games/ready-hands day / dusk / night / dawn banners (view.js + style.css, @595e3ca)
 //   - Studio Planet of Greed AlertQueue.tsx is a useful *idea* but too branded to copy

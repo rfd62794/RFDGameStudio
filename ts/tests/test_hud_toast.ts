@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // ui/hud/toast: stack cap, timeout, dismiss, subscribe. Same on phone, tablet and desktop.
 import { describe, it, expect } from 'vitest';
 import { createToasts } from '../src/ui/hud/toast';
