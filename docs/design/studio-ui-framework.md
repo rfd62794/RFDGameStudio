@@ -118,18 +118,18 @@ React games call `useStudioUi(STUDIO_UI)` instead. Calling it twice is safe: Gam
 
 ## Enrollment tracker
 
-Live phone audit: Dec 3, 2026 ~10:45 PM ET, `https://games.rfditservices.com/arcade/…` at 390x844 with touch. Results
-are in `/workspace/mobile-kit-work/verify/live-audit/`.
+Kit PRs are the HUD fixes. The framework column is the move onto `enrollGame`. Framework core: #377.
 
 | Game | Kind | Phone today | Kit PR | Framework PR | Notes |
 | --- | --- | --- | --- | --- | --- |
-| systemic_extract | external | fixed | #365 | migrate | move pad + actions |
-| slither_rogue | studio | fixed | #365 | migrate | move pad |
-| factory_idle | external | fixed | #367 | migrate | tap/drag build |
-| grainworks | studio | fixed | #368 | migrate | tap build |
-| facility_escape | external | fixed | #371 | migrate | tap grid |
-| house_of_kings_collab | studio | fixed | #372 | migrate | guest view |
-| (remaining demos) | | see audit | | enroll | filled in from the audit |
+| systemic_extract | external | fixed | #365 | #382 (open) | pad + CHARGE/BUILD/USE; verified identical to #365 at 3 sizes |
+| slither_rogue | studio | fixed | #365 | next | uses `detectFromWindow` only; needs a manifest plus GameShell hook |
+| factory_idle | external | fixed | #367 | after #367 merges | `main.tsx` calls `mountMobileShell`, so `controls: 'tap'` |
+| grainworks | studio | fixed | #368 | next | GameShell mounts the shell; add manifest |
+| facility_escape | external | fixed | #371 | after #371 merges | same as factory_idle |
+| house_of_kings_collab | studio | fixed | #372 | next | GameShell; add manifest |
+| dissonance, slimeworld, shoal | studio | no overflow, 1 small tap target each | | enroll | live audit Dec 3 ~10:45 PM ET; no page errors. Shoal's canvas is 390 wide and 987 tall (page scrolls) |
+| horse_racing, mutant_battle_ball, slime_coin, scrapcrawl, wire_rust, choke_point, bpo_sim, ledger, trinity_siege, 7_days_to_fry, antsim_redux, coin_pusher_arcade, planetofgreed, planetforge, gladiator_arena, succession, dissonance_prototype, slimegarden, slimebreeder, corpworld, kingmaker_squads | | not audited yet | | enroll | the audit run (`verify/live-audit.mjs`) was killed by box overload after 3 games; rerun one game at a time |
 | voiddrift, voiddrift_redux | | | | last | only when everything else is done |
 | character_viewer, technique_showcase, role_symbol_viewer | tool | n/a | | skip | tools, not demos |
 | chimera_wilds | | | | never | out of scope |

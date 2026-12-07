@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Enrollment: one declarative manifest per game, one call. See docs/design/studio-ui-framework.md.
 //   export const STUDIO_UI: StudioUiManifest = { gameId: 'facility_escape', controls: 'tap', hud: { coach: 'Tap a cell' } };
 //   const ui = enrollGame(STUDIO_UI);  ...  ui.destroy();

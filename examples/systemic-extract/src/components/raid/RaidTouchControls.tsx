@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import React, { useEffect, useState } from 'react';
 import { enrollGame, type Scheme } from '../../../../../ts/src/mobile';
 import { STUDIO_UI } from '../../studio-ui';

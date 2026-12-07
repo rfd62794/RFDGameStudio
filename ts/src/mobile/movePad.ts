@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Mobile kit: the touch move pad and action buttons. Ported from the author's own engine-kit move pad (MIT, same
 // author; see docs/MOBILE_KIT_PROVENANCE.md): a thumb joystick with a dead zone and travel, drawn as a ring and a
 // knob, that drives the SAME movement keys the keyboard holds, plus big buttons that press existing key actions

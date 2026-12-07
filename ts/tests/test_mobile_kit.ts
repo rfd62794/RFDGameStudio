@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Shared mobile kit (src/mobile): the auto-on rule, the stick-to-WASD mapping, press classification, viewport gap,
 // HUD zones, and the DOM move pad / action buttons driving the same key events the keyboard sends.
 import { describe, it, expect, afterEach } from 'vitest';
