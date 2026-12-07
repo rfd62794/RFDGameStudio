@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Manifest discovery: a Studio game enrolls by adding ts/src/games/<gameId>/studio-ui.ts that exports STUDIO_UI.
 // No registry to edit, so enrollment PRs never conflict with each other. GameShell looks the manifest up by its gameId.
 import type { StudioUiManifest } from './enroll';
