@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 """Model contact sheet: for every model (a part family) the assembled figure AND each of
 its parts, named, in every stance a size uses, for every size. The visual check for
 art fixes and the gallery. Models come from the game's data: parts grouped by `pool`

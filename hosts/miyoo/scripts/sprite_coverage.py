@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 """Pose and part coverage check for the Miyoo battle art, driven by data.
 
 Fails (exit 1) when a part a game can field has no battle layer for a stance a

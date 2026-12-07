@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 """The reusable Miyoo art tools: the size data is the one setting, the coverage check
 and the model sheet are driven by game data."""
 import importlib.util
