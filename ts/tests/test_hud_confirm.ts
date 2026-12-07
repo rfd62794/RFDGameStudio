@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // ui/hud/confirm: two-press guard, timeout, cancel. Same on phone, tablet and desktop.
 import { describe, it, expect } from 'vitest';
 import { nextConfirm, createConfirm } from '../src/ui/hud/confirm';

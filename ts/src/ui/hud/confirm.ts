@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Two-press confirm for a destructive control (New Run, Restart). Generalized from:
 //   - rfd62794/RFDGameStudio examples/systemic-extract/src/game/restart-confirm.ts
 //     (@d733ab45; MIT, same author)
