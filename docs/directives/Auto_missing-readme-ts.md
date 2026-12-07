@@ -80,7 +80,7 @@ the finding that was inaccurate. And any refused command, verbatim.
 
 | Field | Value |
 |---|---|
-| Status | In progress |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-auto-missing-readme-ts |
 | Base branch | - |
@@ -99,4 +99,5 @@ the finding that was inaccurate. And any refused command, verbatim.
 - 2026-12-06 19:37 · agentflow-tick · Blocked → Queued — auto-retry 1/1: review NEEDS_CHANGES - ts/README.md:30 The README claims both game YAML and Lua are bundled by import.meta.glob. In reality YAML is manually statically imported and registered in GAME_ASSETS, while only Lua uses import.meta.glob; a contributor following the README would misunderstand how adding a Lua-backed game works.
 - 2026-12-06 19:38 · agentflow-tick · Queued → Approved — auto-retry 1/1: review NEEDS_CHANGES - ts/README.md:30 The README claims both game YAML and Lua are bundled by import.meta.glob. In reality YAML is manually statically imported and registered in GAME_ASSETS, while only Lua uses import.meta.glob; a contributor following the README would misunderstand how adding a Lua-backed game works.
 - 2026-12-06 21:58 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-auto-missing-readme-ts; lane=default; model=swe-2-1-high; perm=accept-edits; persona=steady-builder; agent_id=01M97719W469D615N1GREDJ4BD
+- 2026-12-06 21:59 · dispatcher · In progress → Approved — dispatch rolled back: flow hard-stopped (stage provision)
 <!-- queue:end -->
