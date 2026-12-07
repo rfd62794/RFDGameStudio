@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // First-minutes coach: one line at a time, plus a one-shot hint. Generalized from:
 //   - rfd62794/elderichor games/ready-hands/src/coach.js (@595e3ca, PR #367; MIT, same author)
 //   - rfd62794/elderichor games/lantern-run/src/hints.js and games/herding/src/hints.js

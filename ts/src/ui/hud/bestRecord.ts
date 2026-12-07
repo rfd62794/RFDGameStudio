@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Best-run / best-score record store. Generalised from three hand-rolled copies:
 //   - elderichor games/ready-hands/src/best.js        (@595e3ca, PR #367; MIT, same author)
 //   - ts/src/games/slime_coin/utils/bestScore.ts       (RFDGameStudio @d733ab45)
