@@ -80,7 +80,7 @@ the finding that was inaccurate. And any refused command, verbatim.
 
 | Field | Value |
 |---|---|
-| Status | In progress |
+| Status | Blocked |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-auto-missing-readme-ts |
 | Base branch | - |
@@ -102,4 +102,5 @@ the finding that was inaccurate. And any refused command, verbatim.
 - 2026-12-06 21:59 · dispatcher · In progress → Approved — dispatch rolled back: flow hard-stopped (stage provision)
 - 2026-12-07 07:23 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-auto-missing-readme-ts; lane=default; model=swe-2-1-high; perm=accept-edits; persona=steady-builder; agent_id=01M987AQTMCRNMHGHNE4XW3MEC
 - 2026-12-07 07:24 · dispatcher · launched pid=5880; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-auto-missing-readme-ts; resynced: merged main into directive/rfdgamestudio-auto-missing-readme-ts (541 commit(s), clean); provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
+- 2026-12-08 18:53 · agentflow-tick · In progress → Blocked — host shutdown/reboot; last activity 2026-12-07T07:47:14, found gone at 2026-12-08T18:36:15 (boot 2026-12-08T18:34:54, trigger lock-takeover); wip committed af4ab7b, NOT pushed:
 <!-- queue:end -->
