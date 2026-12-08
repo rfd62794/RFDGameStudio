@@ -74,7 +74,7 @@
     {
       "id": "factory_idle",
       "path": "ts/src/games/factory_idle",
-      "label": "Factory Idle: Precision Workshop"
+      "label": "Factory Idle: Precision Armory"
     },
     {
       "id": "gladiator_arena",
@@ -184,12 +184,17 @@
     {
       "id": "voiddrift",
       "path": "ts/src/games/voiddrift",
-      "label": "VoidDrift"
+      "label": "VoidRift"
     },
     {
       "id": "voiddrift_redux",
       "path": "ts/src/games/voiddrift_redux",
-      "label": "VoidDrift: Core Loop"
+      "label": "VoidDrift Redux"
+    },
+    {
+      "id": "voidrift_particle_sandbox",
+      "path": "ts/src/games/voidrift_particle_sandbox",
+      "label": "VoidRift Particle Sandbox"
     },
     {
       "id": "wire_rust",

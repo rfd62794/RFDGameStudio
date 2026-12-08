@@ -102,6 +102,15 @@ Figures may start off the screen and are clipped on all four sides. `sprites/bat
 
 Each load logs `battle_load files N bytes B ms T` (decoded pictures), then `battle_mem held_bytes B rss_kb K` (`K` from the process status on Linux, `-` elsewhere). The tests are in `hosts/core/src/battle_view_tests.rs`; the golden frames are `tests/golden_battle_view/*.png`, rewritten only by `UPDATE_GOLDEN=1 cargo test battle_view_tests` run in `hosts/core`. Look at every frame before committing a change.
 
+### What Chimera Scrapyard sends
+
+The Scrapyard screen is the first that sends shots. Its fight modes (the card, menu, move and target lists, the turn being told, talk, salvage, refit, camp, the lost and cleared screens, quit) send `wide`; the ladder list, the help and the credits still send no `shot`. Everything it chooses is data in `games/chimera_scrapyard/ui.yaml` under `battle_view`: the card's title, the stance for each thing in a fight and the foreground rows. A missing block or key is an error when the game starts.
+
+- **Card.** After the opening words of every fight, mode `card` shows CORE, BODY, TOP HIT, SPEED and AIM from the rules' `fight_card`, each bar the value as a percent of the larger of the two sides. **Fight** goes to the menu; **Inspect** opens the rival at full size (L and R switch, B returns to the card). A plate name is at most 14 characters: the variant's name follows the rival's only when at least 4 characters of it fit, and is shortened first.
+- **Stances.** The acting side takes the stance of its move by source slot (guard and utility moves and skills that do not attack take `guard_move`; a skill followed by damage or a miss on the other side takes `skill_attack`) and keeps it while that action is told; the defender of a miss ducks, the other side is `hurt` for the rest of an attack that hit; a braced side rests in `braced`. Recoil and a skill's cost change no stance. At `fight_over`, and on the lost, cleared and champion screens, the winner takes `won` and the loser `lost`; salvage and refit rest.
+- **Impact.** The first `part_damage`, or `core_damage` with source `direct`, that an action does to the other side is sent with `shot = "impact"` and `impact = { by, from, to, amount, glancing }`; no press is added. Its words are the panel's line, below the press line, which is the message of an impact frame.
+- **Foreground.** `s.flags` and `s.told` belong to the run (a new run, a saved run taken up and New game start with no flags and a count of 0; a dev reload carries them). The last foreground row whose `requires` flags are all set wins, and `frames[(told % #frames) + 1]` is sent on wide shots only; `told` counts messages pressed past, never time. Nothing sets a flag yet; the run save must write `flags` and `told`.
+
 ## Install
 
 Copy that folder to `/mnt/SDCARD/App/RFDStudio/` on the device, with a card reader or a device tool of your choice. Device tooling is not part of this repository. If `RFD Studio` is not listed under Apps afterwards, restart the device.

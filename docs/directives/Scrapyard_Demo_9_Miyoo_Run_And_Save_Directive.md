@@ -88,3 +88,17 @@ happens, STOP and report. Do not install anything.
 
 Pull request body: test tails, frame list, press count, save size. Controller afterwards: visual
 check, device capture, and a timed run played by a person.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-02 19:14 · agentflow-tick · none → Queued — suggested by heartbeat: Hold approval: Demo 7 and 8 not landed; refresh map and save sections against the rules queue first.
+<!-- queue:end -->

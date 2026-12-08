@@ -99,3 +99,17 @@ happens, STOP and report. Do not install anything.
 
 Pull request body: test tails, a drawing of each map in text, run length and completion figures,
 repair value chosen, what could later move Dissonance onto the shared module.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-02 19:15 · agentflow-tick · none → Queued — suggested by heartbeat: Hold approval: demo 8 is slice rq-9 of Scrapyard_Rules_Queue_Directive; reconcile maps, saves and base first.
+<!-- queue:end -->

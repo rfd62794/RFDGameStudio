@@ -94,3 +94,17 @@ happens, STOP and report. Do not install anything.
 
 Pull request body: test tails, assessment times before and after, win rate per zone and difficulty,
 variant frequencies, numbers tuned.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | claude |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-02 14:14 · agentflow-tick · none → Queued — suggested by heartbeat: Reconcile only: demo 5 appears already built; verify merge state and criteria, do not dispatch a rebuild.
+<!-- queue:end -->

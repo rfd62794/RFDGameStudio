@@ -1,4 +1,7 @@
 .shoal-app {
+/* Unified theme (Dec 2026): the active-tool highlight was the old blue
+   accent (#3b82f6) and now follows --accent. The slate game palette is
+   deliberately game-local and kept. */
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -29,8 +32,8 @@
 }
 
 .shoal-tool.active {
-  background: #3b82f6;
-  border-color: #3b82f6;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .shoal-canvas-wrap {

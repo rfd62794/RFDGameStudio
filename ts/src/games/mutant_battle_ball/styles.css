@@ -1,4 +1,8 @@
 .mbb-loading {
+/* Unified theme (Dec 2026): token colours replace the old blue/red/yellow
+   literals where they duplicated shared tokens. #888/#666 greys, #4a5070/
+   #2a3040 slate panels and black overlays are this game's own palette,
+   kept game-local. */
   padding: 2rem;
   text-align: center;
   color: #888;
@@ -14,16 +18,16 @@
 .mbb-title {
   font-weight: bold;
   font-size: 1.1rem;
-  color: #f87171;
+  color: var(--red);
 }
 
 .mbb-iron {
-  font-family: monospace;
-  color: #fbbf24;
+  font-family: var(--font-mono);
+  color: var(--yellow);
 }
 
 .mbb-error {
-  color: #ef4444;
+  color: var(--red);
   font-size: 0.85rem;
   margin-left: 1rem;
 }
@@ -51,7 +55,7 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 1.1rem;
 }
 
@@ -66,19 +70,19 @@
 }
 
 .score-time {
-  color: #fbbf24;
+  color: var(--yellow);
   font-size: 1.2rem;
 }
 
 .timeout-indicator {
-  color: #fbbf24;
+  color: var(--yellow);
   letter-spacing: 0.2rem;
 }
 
 .match-canvas {
   border: 2px solid #4a5070;
   border-radius: 4px;
-  background: #1a1d27;
+  background: var(--surface);
 }
 
 .match-controls {
@@ -88,8 +92,8 @@
 
 .timeout-btn {
   padding: 0.5rem 1rem;
-  background: #3b82f6;
-  color: white;
+  background: var(--accent);
+  color: var(--on-accent);
   border: none;
   border-radius: 4px;
   cursor: pointer;
@@ -125,14 +129,14 @@
 
 .sub-modal h3 {
   margin-top: 0;
-  color: #f87171;
+  color: var(--red);
 }
 
 .sub-modal button {
   margin-top: 1rem;
   padding: 0.5rem 1rem;
-  background: #3b82f6;
-  color: white;
+  background: var(--accent);
+  color: var(--on-accent);
   border: none;
   border-radius: 4px;
   cursor: pointer;
@@ -190,8 +194,8 @@
 
 .start-match-btn {
   padding: 0.75rem 1.5rem;
-  background: #10b981;
-  color: white;
+  background: var(--accent-strong);
+  color: var(--on-accent);
   border: none;
   border-radius: 4px;
   cursor: pointer;
@@ -200,7 +204,7 @@
 }
 
 .start-match-btn:hover {
-  background: #059669;
+  background: var(--accent-dim);
 }
 
 /* Shop */
@@ -244,7 +248,7 @@
   display: flex;
   gap: 0.5rem;
   font-size: 0.8rem;
-  font-family: monospace;
+  font-family: var(--font-mono);
   color: #aaa;
   margin-bottom: 0.5rem;
 }
@@ -255,7 +259,7 @@
   margin-bottom: 0.5rem;
 }
 .part-price {
-  color: #fbbf24;
+  color: var(--yellow);
   font-weight: bold;
   margin-bottom: 0.5rem;
 }
@@ -289,7 +293,7 @@
   border: 1px solid #4a5070;
 }
 .mutant-select-card.selected {
-  border-color: #3b82f6;
+  border-color: var(--accent);
 }
 .mutant-select-btn {
   background: none;
@@ -365,10 +369,10 @@
   font-size: 0.8rem;
 }
 .synergy-risk {
-  color: #fbbf24;
+  color: var(--yellow);
   font-size: 0.8rem;
 }
 .trinity-row .trinity-count {
-  font-family: monospace;
-  color: #fbbf24;
+  font-family: var(--font-mono);
+  color: var(--yellow);
 }
