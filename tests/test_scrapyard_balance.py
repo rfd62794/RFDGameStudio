@@ -10,6 +10,7 @@ import math
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -321,6 +322,29 @@ def test_raising_the_set_cap_in_data_fails_the_cap_check(tmp_path) -> None:
     assert any(e["brand"] == "(data cap)" for e in failed)
     tf6 = next(e for e in entries if e["brand"] == "Trueflame" and e["parts"] == 6)
     assert tf6["verdict"] == "FAIL" and tf6["set_bonus"] > bf.BONUS["set_max"]
+
+
+def test_default_probes_every_build_and_never_samples(monkeypatch, capsys) -> None:
+    """Sampling is opt-in: the tests pass build_sample, the defaults must not."""
+    monkeypatch.setattr(bc, "probe_stats", lambda call, data, ids: (1.0, 1.0))
+    data = bc.load_data(GAME_DIR)
+    assert len(bc.score_builds(None, data)) == 14_400
+
+    seen = []
+
+    def fake_score_builds(call, data, build_sample=None):
+        seen.append(build_sample)
+        raise RuntimeError("stop after scoring")
+
+    session = SimpleNamespace(executor=SimpleNamespace(call=None))
+    monkeypatch.setattr(bc, "open_session", lambda game_dir: session)
+    monkeypatch.setattr(bc, "score_builds", fake_score_builds)
+    with pytest.raises(RuntimeError, match="stop after scoring"):
+        bc.run_report(game_dir=GAME_DIR)
+    # The CLI with no --build-sample reaches the same full scoring.
+    assert bc.main(["--game-dir", str(GAME_DIR)]) == 2
+    assert "stop after scoring" in capsys.readouterr().err
+    assert seen == [None, None]
 
 
 # ---- CLI and real-data report -----------------------------------------------------
