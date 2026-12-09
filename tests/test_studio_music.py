@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 """The shared music tool: songs as data, rendered the same way every time."""
 
 import hashlib

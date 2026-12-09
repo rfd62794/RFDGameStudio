@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 """``uv run python -m studio.music <song.yaml> <out.wav> [--active name,name]``"""
 
 import argparse

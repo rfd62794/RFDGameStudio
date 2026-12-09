@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 """Songs as data, synthesised from plain waves. No samples, standard library plus YAML.
 
 A song names its voices (how something sounds), its lines (notes) and a score (which line is played

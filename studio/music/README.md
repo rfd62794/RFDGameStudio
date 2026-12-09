@@ -34,3 +34,8 @@ score:
 
 Playback on a device or in the browser. The web side already has `ts/src/engine/shared/sfx/` for short
 effects; a player there or in the native hosts should read this same data.
+
+## Authoring notes
+
+- Note names accept sharps only (for example `F#3`). Flats such as `Bb4` raise a `SongError`; write the sharp equivalent (`A#4`).
+- Songs are not normalised when they are quiet: the mix is only scaled down when it would clip. Set voice volumes with that in mind, so adding a "when" part later does not change the loudness of the parts already playing.
