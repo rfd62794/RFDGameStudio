@@ -19,9 +19,10 @@
 use crate::battle::{buttons_in, filled, grid_in, health_colour, pips, EMPTY, FAILING, HALVES, MARKS};
 use crate::battle_art::{Aim, BattleArt, NEAR, WIDE};
 use crate::battle_view::{Battle, Card, Combatant, Impact, Lead, Panel, Shot};
-use crate::contract::Skin;
+use crate::contract::{More, Skin};
 use crate::layout::{
-    fit, inside_of, more_on, width_of, wrap, Mark, Placed, Plan, Rect, Text, BAR, DIM, GLYPH, HEIGHT,
+    fit, inside_of, more_on, width_of, wrap, Count, Mark, Placed, Plan, Rect, Text, BAR, BOX_EDGE, DIM, GLYPH,
+    HEIGHT,
     MARGIN, PROMPT_EDGE, TEXT, WIDTH,
 };
 use crate::sprites::{Art, Layer, Sprites};
@@ -221,7 +222,13 @@ fn panel(plan: &mut Plan, contents: &Panel, area: Rect, full: bool) {
             more
         }
         Panel::Grid { cells, focus, more } => {
-            grid_in(plan, cells, *focus, area, CELL);
+            if full && plan.skin == Skin::Pocket {
+                // Inside the box's edge, so that the second row's detail line clears it.
+                let inner = inside_of(area);
+                grid_in(plan, cells, *focus, inner, (inner.h - 4) / 2);
+            } else {
+                grid_in(plan, cells, *focus, area, CELL);
+            }
             more
         }
         Panel::Lines { lines, more } => {
@@ -241,7 +248,17 @@ fn panel(plan: &mut Plan, contents: &Panel, area: Rect, full: bool) {
         }
     };
     if plan.skin == Skin::Pocket {
-        more_on(plan, area, more);
+        if full {
+            // The page count sits on the line above the box, at its right end, not on its edge.
+            more_on(plan, area, &More { page: None, pages: None, ..*more });
+            if let (Some(page), Some(pages)) = (more.page, more.pages) {
+                let text = format!("{page}/{pages}");
+                let x = area.x + area.w - BOX_EDGE - text.len() * GLYPH;
+                plan.counts.push(Count { at: (x, area.y - GLYPH - 2), text });
+            }
+        } else {
+            more_on(plan, area, more);
+        }
     }
 }
 
@@ -410,7 +427,8 @@ fn impact_shot<'a>(plan: &mut Plan<'a>, battle: &Battle, sprites: &'a Sprites, a
         let y = (at.target.1 - AMOUNT_RAISE as isize).clamp(low as isize, high as isize) as usize;
         let shade = scale.div_ceil(2) + 1;
         text(plan, x + shade, y + shade, scale, PROMPT_EDGE, &shown);
-        text(plan, x, y, scale, AMOUNT, &shown);
+        // A dark ring round every glyph keeps it readable over a yellow part.
+        plan.texts.push(Text { x, y, scale, colour: AMOUNT, outline: Some(PROMPT_EDGE), text: shown });
     }
     let message = Rect::new(MARGIN, IMPACT_MESSAGE_Y, WIDTH - 2 * MARGIN, 16);
     plan.outlined(message, TEXT, &battle.message);
