@@ -10,6 +10,7 @@ import math
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -23,6 +24,14 @@ pytestmark = pytest.mark.chimera_scrapyard
 ROOT = Path(__file__).parent.parent
 GAME_DIR = ROOT / "games" / "chimera_scrapyard"
 SLOTS = ["head", "chest", "left_arm", "right_arm", "left_leg", "right_leg"]
+TEST_BUILD_SAMPLE = 128
+
+
+@pytest.fixture(scope="module")
+def report_seed1():
+    return bc.run_report(
+        seed=1, sample=8, game_dir=GAME_DIR, build_sample=TEST_BUILD_SAMPLE
+    )
 
 
 def _part(pid, slot, brand=None, material=None, **stats):
@@ -102,23 +111,29 @@ def test_missing_brand_and_material_means_base_only() -> None:
 # ---- determinism and purity -----------------------------------------------------
 
 
-def test_same_seed_same_report_text_and_json() -> None:
-    text1, payload1 = bc.run_report(seed=1, sample=8, game_dir=GAME_DIR)
-    text2, payload2 = bc.run_report(seed=1, sample=8, game_dir=GAME_DIR)
+def test_same_seed_same_report_text_and_json(report_seed1) -> None:
+    text1, payload1 = report_seed1
+    text2, payload2 = bc.run_report(
+        seed=1, sample=8, game_dir=GAME_DIR, build_sample=TEST_BUILD_SAMPLE
+    )
     assert text1 == text2
     assert payload1 == payload2
+    assert len(payload1["formula_scores"]) == TEST_BUILD_SAMPLE
     proc = subprocess.run(
         [sys.executable, "-m", "studio.balance_check",
-         "--seed", "1", "--sample", "8", "--game-dir", str(GAME_DIR)],
+         "--seed", "1", "--sample", "8", "--build-sample", str(TEST_BUILD_SAMPLE),
+         "--game-dir", str(GAME_DIR)],
         cwd=ROOT, capture_output=True,
     )
     assert proc.returncode == 0, proc.stderr.decode()
     assert proc.stdout.decode("utf-8").replace("\r\n", "\n") == text1
 
 
-def test_different_seed_changes_sample_not_formula_scores() -> None:
-    _, p1 = bc.run_report(seed=1, sample=8, game_dir=GAME_DIR)
-    _, p2 = bc.run_report(seed=2, sample=8, game_dir=GAME_DIR)
+def test_different_seed_changes_sample_not_formula_scores(report_seed1) -> None:
+    _, p1 = report_seed1
+    _, p2 = bc.run_report(
+        seed=2, sample=8, game_dir=GAME_DIR, build_sample=TEST_BUILD_SAMPLE
+    )
     assert p1["formula_scores"] == p2["formula_scores"]
     assert p1["seed"] == 1 and p2["seed"] == 2
 
@@ -131,7 +146,9 @@ def test_tool_changes_no_files() -> None:
         }
 
     before = digest()
-    bc.run_report(seed=3, sample=5, game_dir=GAME_DIR)
+    bc.run_report(
+        seed=3, sample=5, game_dir=GAME_DIR, build_sample=TEST_BUILD_SAMPLE
+    )
     assert digest() == before
 
 
@@ -307,6 +324,29 @@ def test_raising_the_set_cap_in_data_fails_the_cap_check(tmp_path) -> None:
     assert tf6["verdict"] == "FAIL" and tf6["set_bonus"] > bf.BONUS["set_max"]
 
 
+def test_default_probes_every_build_and_never_samples(monkeypatch, capsys) -> None:
+    """Sampling is opt-in: the tests pass build_sample, the defaults must not."""
+    monkeypatch.setattr(bc, "probe_stats", lambda call, data, ids: (1.0, 1.0))
+    data = bc.load_data(GAME_DIR)
+    assert len(bc.score_builds(None, data)) == 14_400
+
+    seen = []
+
+    def fake_score_builds(call, data, build_sample=None):
+        seen.append(build_sample)
+        raise RuntimeError("stop after scoring")
+
+    session = SimpleNamespace(executor=SimpleNamespace(call=None))
+    monkeypatch.setattr(bc, "open_session", lambda game_dir: session)
+    monkeypatch.setattr(bc, "score_builds", fake_score_builds)
+    with pytest.raises(RuntimeError, match="stop after scoring"):
+        bc.run_report(game_dir=GAME_DIR)
+    # The CLI with no --build-sample reaches the same full scoring.
+    assert bc.main(["--game-dir", str(GAME_DIR)]) == 2
+    assert "stop after scoring" in capsys.readouterr().err
+    assert seen == [None, None]
+
+
 # ---- CLI and real-data report -----------------------------------------------------
 
 
@@ -319,20 +359,19 @@ def test_cli_exit_2_on_unreadable_data(tmp_path) -> None:
     assert proc.returncode == 2
 
 
-def test_turn_stats_reported_for_fixed_seed() -> None:
-    _, payload = bc.run_report(seed=1, sample=8, game_dir=GAME_DIR)
+def test_turn_stats_reported_for_fixed_seed(report_seed1) -> None:
+    text, payload = report_seed1
     t = payload["turns"]
     assert t["fights"] > 0
     assert math.isfinite(t["mean"]) and math.isfinite(t["median"])
     assert 0.0 <= t["band_share"] <= 1.0
     assert t["target"] == pytest.approx(bf.BONUS["turn_target"])
-    text, _ = bc.run_report(seed=1, sample=8, game_dir=GAME_DIR)
     assert "== Turns per fight ==" in text
     assert "reported only" in text
 
 
-def test_report_has_all_sections_in_order() -> None:
-    text, _ = bc.run_report(seed=1, sample=8, game_dir=GAME_DIR)
+def test_report_has_all_sections_in_order(report_seed1) -> None:
+    text, _ = report_seed1
     order = [
         "== Ladders ==", "== Turns per fight ==", "== Builds too strong ==",
         "== Parts never chosen ==", "== Sets that lose ==", "== Myth themes ==",
