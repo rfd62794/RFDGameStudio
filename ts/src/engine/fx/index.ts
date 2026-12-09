@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 export * from './types';
 export { PALETTE, resolveColour } from './palette';
 export { evaluate, countFor, layerEnd, layerStart, primBounds, unionRect, maxFlashesPerSecond, FlashGovernor } from './evaluate';

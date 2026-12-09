@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import { z } from 'zod';
 
 export const TIERS = ['q0', 'q1', 'q2', 'q3'] as const;

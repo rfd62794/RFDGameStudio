@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import { evaluate, unionRect } from './evaluate';
 import { resolveColour } from './palette';
 import type { Effect, EvalOptions, FxContext, Prim, Rect, Tier } from './types';

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import type { Prim } from './types';
 
 const f = (n: number): string => (Math.round(n * 100) / 100).toString();

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import type { FxContext } from './types';
 
 export const VIEW = { w: 320, h: 240 };

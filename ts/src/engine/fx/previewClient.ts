@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import { EFFECTS } from './registry';
 import { evaluate } from './evaluate';
 import { drawPrims } from './canvasRenderer';

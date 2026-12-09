@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 /**
  * Preview command. From `ts/`:  npx vite-node src/engine/fx/preview.ts [outDir]
  * Writes one self-contained HTML page (effect engine bundled inline) and a filmstrip SVG per effect.

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 export const PALETTE: Record<string, string> = {
   flash: '#ffffff',
   spark: '#ffd24a',

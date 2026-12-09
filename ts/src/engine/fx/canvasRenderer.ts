@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import type { Prim } from './types';
 
 /** The slice of CanvasRenderingContext2D the renderer uses, so tests can pass a recorder. */

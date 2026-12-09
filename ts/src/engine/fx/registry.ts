@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import yaml from 'js-yaml';
 import movesRaw from './data/moves.yaml?raw';
 import skillsRaw from './data/skills.yaml?raw';

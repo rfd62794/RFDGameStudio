@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import { describe, it, expect } from 'vitest';
 import {
   EFFECTS, REQUIRED_EFFECTS, TIERS, TIER_CAPS, MAX_FLASHES_PER_SECOND, evaluate, standInContext,
