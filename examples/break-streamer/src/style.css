@@ -1,9 +1,13 @@
+/* Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services) */
 .hidden {
   display: none;
 }
 
 #off-stream-ui {
   min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -26,6 +30,8 @@
 }
 
 .go-live-button {
+  min-height: 48px;
+  min-width: 44px;
   padding: 14px 48px;
   font-size: 1.25rem;
   font-weight: 700;
@@ -37,12 +43,30 @@
   cursor: pointer;
 }
 
-.go-live-button:hover {
+.go-live-button:hover,
+.go-live-button:focus-visible {
   background: #e74c3c;
+}
+
+.go-live-button:active {
+  background: #a93226;
+}
+
+.go-live-button:focus-visible,
+.end-stream-button:focus-visible {
+  outline: 3px solid #e8edf2;
+  outline-offset: 2px;
+}
+
+.end-stream-button:active {
+  background: rgba(232, 237, 242, 0.16);
 }
 
 #on-stream-ui {
   min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -78,7 +102,9 @@
 }
 
 .end-stream-button {
-  padding: 10px 32px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 12px 32px;
   font-size: 1rem;
   color: #e8edf2;
   background: transparent;
@@ -89,13 +115,12 @@
 
 .card-composite {
   position: relative;
-  width: 240px;
-  height: 320px;
+  width: min(240px, 60vw, 30vh);
+  aspect-ratio: 3 / 4;
 }
 
 .card-composite--large {
-  width: 300px;
-  height: 400px;
+  width: min(300px, 80vw, 40vh);
 }
 
 .card-layer {

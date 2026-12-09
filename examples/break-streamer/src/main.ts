@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 type StreamState = 'off-stream' | 'on-stream';
 
 const STREAM_DURATION_SECONDS = 60;
@@ -5,6 +6,7 @@ const STREAM_DURATION_SECONDS = 60;
 let state: StreamState = 'off-stream';
 let secondsRemaining = STREAM_DURATION_SECONDS;
 let countdownId: number | undefined;
+let deadlineMs = 0;
 
 function offStreamUi(): HTMLElement {
   return document.getElementById('off-stream-ui') as HTMLElement;
@@ -41,7 +43,9 @@ function endStream(): void {
 }
 
 function tick(): void {
-  secondsRemaining -= 1;
+  // Derive the remaining time from a wall-clock deadline so throttled timers
+  // (background tabs, mobile browsers) cannot stretch the 60-second stream.
+  secondsRemaining = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
   renderTimer();
   if (secondsRemaining <= 0) {
     endStream();
@@ -54,6 +58,7 @@ function goLive(): void {
   }
   stopCountdown();
   secondsRemaining = STREAM_DURATION_SECONDS;
+  deadlineMs = Date.now() + STREAM_DURATION_SECONDS * 1000;
   state = 'on-stream';
   renderState();
   renderTimer();
