@@ -1,5 +1,9 @@
 /* Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services) */
-.hidden {
+/* The screen containers below set display:flex through id selectors, which
+   outrank a bare .hidden class, so the hidden state is scoped to them too. */
+.hidden,
+#off-stream-ui.hidden,
+#on-stream-ui.hidden {
   display: none;
 }
 

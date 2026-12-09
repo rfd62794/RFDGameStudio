@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 const MARKUP = `
   <div id="off-stream-ui"></div>
@@ -32,6 +34,25 @@ describe('break-streamer FSM', () => {
     await loadController();
     expect(offStream().classList.contains('hidden')).toBe(false);
     expect(onStream().classList.contains('hidden')).toBe(true);
+  });
+
+  it('the .hidden class really hides a screen once the real stylesheet applies', async () => {
+    await loadController();
+    const style = document.createElement('style');
+    style.textContent = readFileSync(
+      resolve(process.cwd(), '../examples/break-streamer/src/style.css'),
+      'utf8',
+    );
+    document.head.appendChild(style);
+    try {
+      expect(getComputedStyle(offStream()).display).not.toBe('none');
+      expect(getComputedStyle(onStream()).display).toBe('none');
+      goLiveButton().click();
+      expect(getComputedStyle(offStream()).display).toBe('none');
+      expect(getComputedStyle(onStream()).display).not.toBe('none');
+    } finally {
+      style.remove();
+    }
   });
 
   it('GO LIVE hides the back office and reveals the stream overlay', async () => {
