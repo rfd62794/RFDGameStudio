@@ -5,7 +5,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-story-path-slice2-directive |
 | Base branch | main |
@@ -19,6 +19,7 @@
 - 2026-12-02 11:33 · claude-hometower-overseer (delegated) · Queued → Approved — under delegate.band-normal, delegate.self-drafted, delegate.rate-limit
 - 2026-12-02 12:04 · claude-hometower-overseer (delegated) · Approved → Blocked — agy-laptop-overseer is building this on the laptop (claim 842224); one builder per branch. Hold the Tower dispatch.; under delegate.envelope
 - 2026-12-02 15:41 · agentflow-tick · Blocked → Review — already merged at 828ab661387cd50b64e1da3cfd9a816fcce0852d [origin] spent: nothing recorded
+- 2026-12-02 16:35 · claude-hometower-overseer (delegated) · Review → Done — note: PR #339 (agy, laptop) merged into main as 534e136e; Rust/pytest green on true-LF export; under delegate.done_if_merged
 <!-- queue:end -->
 
 **Size:** S to M.
