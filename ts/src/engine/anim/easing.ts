@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import type { Ease } from './types';
 
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);

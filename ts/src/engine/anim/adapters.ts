@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import { worldMatrices, worldAngleZ, type Mat4 } from './math';
 import { localMatrix } from './math';
 import type { Pose, Rig } from './types';

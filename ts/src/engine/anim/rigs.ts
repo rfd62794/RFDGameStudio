@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import type { Joint, JointShape, Profile, Rig } from './types';
 
 const BOX = { w: 100, h: 100 };

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import { describe, it, expect } from 'vitest';
 import { DEMO_RIGS, SETS, PROFILES } from '../src/engine/anim';
 import { filmstripSvg, previewHtml } from '../src/engine/anim/preview';

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import { hashStringToSeed, mulberry32 } from '../shared/seededRandom';
 import { ease } from './easing';
 import type {

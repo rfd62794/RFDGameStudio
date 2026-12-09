@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import type { Joint, JointPose, Pose, Rig } from './types';
 
 /** column-major 4x4 */

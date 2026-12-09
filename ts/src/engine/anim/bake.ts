@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import { evaluate } from './evaluate';
 import { worldAngleZ, worldMatrices } from './math';
 import type { Clip, Rig } from './types';

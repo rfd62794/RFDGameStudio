@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import { svgWorldTransforms } from './adapters';
 import { evaluate } from './evaluate';
 import type { Clip, ClipSet, Joint, Profile, Rig } from './types';

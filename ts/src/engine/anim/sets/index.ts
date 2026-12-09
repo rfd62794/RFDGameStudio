@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import type { ClipSet, Profile } from '../types';
 import { buildSet, propSet, type Spec } from './builders';
 

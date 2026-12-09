@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import { describe, it, expect } from 'vitest';
 import {
   PROFILES, SETS, DEMO_RIGS, evaluate, requiredClipsFor, resolveClip, worldMatrices, transformPoint,

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import type { Channel, Clip, Ease, Keyframe, Profile, WaveSet } from '../types';
 
 export interface Entry { role: string; ch?: Channel; v: number }

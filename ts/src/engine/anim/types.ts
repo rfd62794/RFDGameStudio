@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 export const PROFILES = ['humanoid', 'quadruped', 'bird', 'fish', 'serpent', 'blob', 'prop'] as const;
 export type Profile = (typeof PROFILES)[number];
 
