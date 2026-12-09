@@ -1,201 +1,210 @@
-# RFDGameStudio
+# RFD Game Studio
 
-**A game definition format and multi-runtime contract.**
+**One shared core. Many hosts. Every claim proven.**
 
-One format. Three runtimes. Claude as a first-class participant.
+The games are the product. The studio is the factory: a place where a game concept becomes a tested, published, playable build, with AI agents doing the building and raw proof deciding what counts as done.
+
+The studio is not one engine. It uses several engines, frameworks and languages, each picked for its job, and shares what it can between them through layers.
+
+*Status lines in this file carry dates. Anything older than its date may have changed; [`docs/status.md`](docs/status.md) is the current summary.*
 
 ---
 
-## What It Is
+## The layers
 
-RFDGameStudio is not a game engine. It is a **game definition format** and a **runtime contract** that lets the same game logic run identically in Python, TypeScript, and Rust — with no changes to the game files between runtimes.
+Every game shares down to the deepest layer it can, and stops there.
 
-Every game is three files:
+| # | Layer | What it holds | Shared by |
+|---|---|---|---|
+| 1 | Concept | Design doc, rules in plain words, intended feel | Every version of a game |
+| 2 | Data | Items, numbers, levels and text as files with schemas | Any engine that can read a file |
+| 3 | Rules | Lua logic on the four-file contract | Every host that embeds Lua |
+| 4 | Contract | `load_game`, `call`, `get_schema`, seeded randomness, saves, input intents, catalog entry | Every host |
+| 5 | Proof | Validators, bot balance tests, recorded sessions, verification status | Every host |
+| 6 | Screen | The host and its rendering | Never shared |
+
+One rule holds it together: **rules never import a host, and a host never contains game rules.**
+
+See [ADR-025](docs/adr/ADR-025-shared-core-many-hosts.md) for the full decision.
+
+---
+
+## Hosts and devices
+
+A host is a thin adapter for one platform. A device counts as supported only when a host exists, one game runs on it, and the proof is recorded.
+
+*As of November 28, 2026:*
+
+| Device | Reached by | Status |
+|---|---|---|
+| Web | Web hosts (React 2D today; three.js 3D arriving as the engine kit crosses in) | Live at [games.rfditservices.com](https://games.rfditservices.com/) |
+| Desktop | Web hosts in a desktop browser | Expected. Installed-app proof not yet recorded |
+| Android | Web hosts in the phone's browser | Expected. Reference-device proof not yet recorded |
+| Miyoo | Native host | Supported for Chimera Wilds on the Miyoo Mini Plus ([proof](docs/state/miyoo-host/phase1.md), [ADR-028](docs/adr/ADR-028-automated-device-proof-miyoo-supported.md)) |
+| Meta Quest 3S | Web hosts as a flat panel; VR adapter on the 3D host | Planned. Headset not yet in hand |
+
+Not supported: iPhone, iPad and Safari.
+
+"Expected" means the device matches a profile the studio already serves but has not been proven on the reference device. "Planned" means the host is not built.
+
+---
+
+## Two kinds of game
+
+**Lua games** follow the four-file contract. The same files run in any host that embeds Lua.
 
 ```
 games/{game_id}/
-  data.yaml     — entities, constants, schemas, lookup tables
-  ui.yaml       — layout intent (renderer-agnostic)
-  logic.lua     — pure logic: no I/O, no rendering, no side effects
+  data.yaml      entities, constants, schemas, lookup tables
+  systems.yaml   which shared engine systems the game uses
+  ui.yaml        layout intent, not pixels
+  logic.lua      pure logic: no I/O, no rendering
 ```
 
-Adding a new runtime means implementing the bridge — never touching the game files.
+There are 12 Lua games in `games/` (counted November 28, 2026).
+
+**TS-native games** keep their logic in TypeScript under `ts/src/games/`. This is the default for a new game (ADR-010, ADR-013). They run on the web hosts.
+
+A new game takes Lua only when it declares a native target, such as the Miyoo, at creation. Existing TypeScript games are not translated to Lua.
 
 ---
 
-## Requirements
+## What is in this repository
 
-- Python 3.11+
-- [`lupa`](https://pypi.org/project/lupa/) — Python ↔ Lua bridge (requires Lua 5.4 headers)
+| Path | Holds |
+|---|---|
+| `games/` | Lua games on the four-file contract |
+| `engine/` | Shared Lua engine modules (`primitives/`, `systems/`, `ui/`) |
+| `studio/` | Python runtime: loader, validator, executor, `load_game` / `call` / `get_schema` |
+| `studio_mcp/` | The studio's MCP server and pipeline tools |
+| `renderers/pygame/` | A small Python renderer for `ui.yaml` |
+| `ts/` | The arcade and TS-native games (Vite, React, TypeScript, Tailwind, Vitest) |
+| `ts/src/engine/` | Shared TypeScript engine modules (`shared/`, `artGen/`, and others) |
+| `ts/src/engine/kit/` | The engine kit's renderer-free TypeScript logic, crossing in from ElderIchor. First file `plots.ts` in review (November 28, 2026) |
+| `packages/` | Shared packages. Holds `itch_publisher` today |
+| `packages/kit3d/` | The three.js engine kit and the static games that use it. Planned; does not exist yet |
+| `hosts/` | Per-platform hosts. Holds the Miyoo host (`hosts/miyoo/`) |
+| `publishing/games.yaml` | The itch.io publishing registry (11 entries, November 28, 2026) |
+| `examples/`, `intake/` | Source prototypes and incoming drops |
+| `docs/` | ADRs, directives, design docs, status |
 
-```bash
-pip install -r requirements.txt
-```
+The catalog had 38 registered entries on November 28, 2026; the arcade listed 29 of them publicly that day.
+
+Every file that crosses into either kit folder is recorded in [`docs/ENGINE_KIT_PROVENANCE.md`](docs/ENGINE_KIT_PROVENANCE.md).
 
 ---
 
-## Quick Start
+## Quick start
+
+**Python and Lua** (Python 3.12, managed with `uv`):
 
 ```bash
-pip install -r requirements.txt
-pytest tests/
+uv sync
+uv run pytest
 ```
 
-> **Note:** the expected test count below is stale — see the flagged
-> README refresh in `docs/state/StatusBoard.md`. Do not trust "15 passed"
-> as current; check `docs/state/current.md`'s tail for the real floor.
+**TypeScript arcade:**
 
-### Load a game (Python)
+```bash
+cd ts
+npm install
+npm run dev        # the arcade, locally
+npx vitest run     # the test suite
+```
+
+**Everything the pre-push hook runs:**
+
+```powershell
+.\scripts\check.ps1
+```
+
+**Load a Lua game from Python:**
 
 ```python
 from pathlib import Path
 from studio.runtime import load_game, call, get_schema
 
 session = load_game("horse_racing", seed=42, games_dir=Path("tests/fixtures"))
-
-# Call a pure Lua function
-result = call(session, "clamp", 5, 0, 10)   # → 5
-
-# Read an entity schema from data.yaml
-schema = get_schema(session, "horse")        # → dict with 'stats', 'career', …
+result = call(session, "clamp", 5, 0, 10)    # -> 5
+schema = get_schema(session, "horse")
 ```
 
-### Generate a horse name
-
-```python
-prefixes = ["Midnight", "Golden", "Silver"]
-suffixes = ["Storm", "Dancer", "Bullet"]
-name = call(session, "generate_horse_name", prefixes, suffixes)
-print(name)   # e.g. "Golden Storm"
-```
+**Test floor.** This README does not state one, because a number here goes stale. The last recorded floors are in `docs/status.md`, each with its date. Run the commands above for the current one.
 
 ---
 
-## The Runtime Bridge Contract
+## The runtime contract
 
-Every runtime exposes the same three functions:
+Every host that runs Lua games exposes the same three functions:
 
-| Function | Description |
+| Function | Does |
 |---|---|
-| `load_game(game_id, seed)` | Load three files, validate, initialise Lua VM |
-| `call(session, fn_name, *args)` | Call a Lua function, return plain Python object |
-| `get_schema(session, entity)` | Return entity field definitions from `data.yaml` |
+| `load_game(game_id, seed)` | Loads the game's files, validates them, starts the Lua VM |
+| `call(session, fn_name, *args)` | Calls a Lua function and returns plain data |
+| `get_schema(session, entity)` | Returns an entity's field definitions from `data.yaml` |
+
+*Runtimes that exist today:* Python (`studio/`, through `lupa`) and TypeScript (`ts/src/engine/`, through `fengari`, which implements Lua 5.3). A Rust host now exists under `hosts/miyoo/` (through `mlua`, Lua 5.4); it runs one game, Chimera Wilds, on the Miyoo Mini Plus and is not a Studio runtime. A Rust runtime for the Studio was planned in the original roadmap and has not been built; it is the subject of the planned ADR-026. Portable Lua is written to the subset that Lua 5.3 and 5.4 share.
 
 ---
 
-## Directory Structure
+## How work gets done
 
-> **Note:** this section predates significant studio growth (94 TS test
-> files / 994+ tests as of the latest `docs/state/current.md` entry, vs.
-> the snapshot below) — real, needs a dedicated refresh pass, not patched
-> here. Structure shown is the June 2026 baseline, still substantially
-> accurate for the Python core, not for the TS side.
+Director, pipeline, agent.
 
-```
-RFDGameStudio/
-  games/
-    horse_racing/
-      data.yaml       — game metadata, horse schema, lookup tables
-      ui.yaml         — tab layout, component bindings, event names
-      logic.lua       — clamp, generate_horse_name, breed_horses, calculate_odds, …
-  studio/
-    __init__.py
-    loader.py         — GameFiles dataclass, load_game_files(), FileNotFoundError contract
-    validator.py      — ValidationError, validate_data() checks game.id/name/version/studio
-    executor.py       — Executor class, all lupa imports contained here
-    runtime.py        — GameSession, load_game(), call(), get_schema() — sole public API
-  tests/
-    fixtures/
-      horse_racing/   — isolated copies of game files used by all tests
-    test_loader.py    — tests 1–7  (loader + validator)
-    test_executor.py  — tests 8–12 (executor: clamp, generate_horse_name, error handling)
-    test_runtime.py   — tests 13–15 (runtime integration)
-  docs/
-    adr/              — ADR-001 … ADR-014 (locked)
-    sdd/              — System Design Document (v0.4 current; v0.1–v0.3 archived)
-    directives/       — Phase directives
-    state/
-      current.md      — live phase status
-      StatusBoard.md  — studio-wide status rollup (refreshed at checkpoints)
-  examples/
-    lua/              — canonical game files (source of truth for games/)
-    horse-racing-&-breeding/   — original TypeScript prototype
-  requirements.txt
-  README.md
-```
+1. A decision that locks architecture is written as an ADR.
+2. Work is written as a directive: scope, read-only files, test anchors, completion criteria.
+3. A coding agent executes the directive on a branch.
+4. Proof is raw: terminal output, screenshots, device photos. An agent's summary is not proof.
+5. Robert playtests and decides what stays.
 
 ---
 
-## Phase Roadmap
+## Documentation map
 
-> **Note:** stale — Phase 2 (TypeScript Runtime) and Phase 3 (Claude MCP
-> Integration / `RFDStudioMCP`) are confirmed complete elsewhere in this
-> project's history but not verified against primary source in this pass.
-> Left as-is rather than guessed at. Needs direct confirmation, not a
-> patch riding on an unrelated change.
+The studio keeps four kinds of document, each answering one question (ADR-017).
 
-| Phase | Title | Status |
-|---|---|---|
-| **1** | Python Runtime Core | ✅ **Certified** — 15/0/0 |
-| 2 | TypeScript Runtime | Pending |
-| 3 | Claude Tool Integration | Pending |
-| 4 | Second Game | Pending |
-| 5 | Rust Runtime | Pending |
+| Question | Where |
+|---|---|
+| What changed? | [`CHANGELOG.md`](CHANGELOG.md), append-only |
+| What is next? | [`ROADMAP.md`](ROADMAP.md) |
+| Why was it decided? | [`docs/adr/`](docs/adr/), permanent |
+| Where do things stand? | [`docs/status.md`](docs/status.md), and this README |
+
+Every document in `docs/` is sorted by what the reader needs (tutorials, how-to guides, reference, explanation, following [Diátaxis](https://diataxis.fr/)) in [`docs/README.md`](docs/README.md), which also lists the documentation standards used.
+
+Also: [`CONTRIBUTING.md`](CONTRIBUTING.md) for how changes are made, [`SECURITY.md`](SECURITY.md) for reporting a security problem, [`docs/DIRECTION.md`](docs/DIRECTION.md) for purpose and limits, [`AGENTS.md`](AGENTS.md) for agent conventions, `docs/sdd/` for the system design document (v0.4 is current and predates ADR-025).
 
 ---
 
-## Architectural Decisions
-
-**Fourteen ADRs govern the studio** (this line was stale at "five" — see
-[`docs/adr/`](docs/adr/) for the complete, current set). Key ones:
+## Key decisions
 
 | ADR | Decision |
 |---|---|
-| [ADR-001](docs/adr/ADR-001.md) | Three-file format is the canonical game definition |
-| [ADR-002](docs/adr/ADR-002.md) | Lua is the logic layer across all runtimes |
-| [ADR-005](docs/adr/ADR-005.md) | Component systems as named patterns — **superseded, see ADR-009 and ADR-014** |
-| [ADR-009](docs/adr/ADR-009.md) | Shared Lua utility primitives are permitted (supersedes ADR-005 for utilities) |
-| [ADR-011](docs/adr/ADR-011.md) | Logic-layer modularization by real SRP threshold |
-| [ADR-014](docs/adr/ADR-014-shared-engine-modules-default.md) | Shared engine modules are the default in both runtimes, not the exception |
+| ADR-001, ADR-002 | The file-based game contract; Lua as its logic layer |
+| ADR-010, ADR-013 | TS-native is the default for new games; Lua is not mandatory |
+| ADR-012 | Port, then convert: how a prototype becomes a studio game |
+| ADR-014 | Shared engine modules are the default, earned by a second real consumer |
+| ADR-016 | Dated claims carry a verification method and go stale |
+| ADR-017 | The four-document architecture |
+| ADR-018 | Shoal's simulation moved to native TypeScript |
+| ADR-023 | Legacy and origin projects as their own catalog type |
+| ADR-025 | Shared core, many hosts: six layers, five devices, the kit split, crossing rules. Supersedes one clause of ADR-013 |
 
 ---
 
-## Component Systems
+## Related repositories
 
-Eight proven primitives extracted from prior projects. **As of ADR-014
-(August 15, 2026), shared engine modules are the studio's default
-posture in both runtimes** — check `engine/primitives/` + `engine/systems/`
-(Lua) or `ts/src/engine/shared/` (TypeScript) before writing new game
-logic, and contribute back when a genuinely general capability is
-recognized with a real second use already known or likely. This replaces
-the line previously here ("no shared binary, no import") — see ADR-014
-for the full decision and what changed.
-
-| System | What It Does |
-|---|---|
-| GeneticsSystem | Genome generation, inheritance, trait expression |
-| StatSystem | Six-stat block, culture amplification |
-| OddsSystem | Race probability weighting, outcome resolution |
-| DispatchSystem | Entity routing, mission assignment, cooldown management |
-| ResourceSystem | Funds, slots, inventory, transformation chains |
-| EventBus | Named event dispatch, decoupled state change |
-| CultureSystem | Six-culture wheel, expression weights |
-| BreedingSystem | Parent selection, offspring generation, generation tracking |
-
----
-
-## Publishing
-
-Deploying a game to itch.io is owned by a sibling repo, `RFD_IT_Publishing`
-— see [`docs/PUBLISHING.md`](docs/PUBLISHING.md) for the interface contract
-and `scripts/publish.py` for the validate-then-point entry command.
+- **RFD_IT_Services_Site**: the website. It owns presentation; this repository owns game identity and metadata, exported to it.
+- **RFD_IT_Publishing**: itch.io deployment. See [`docs/PUBLISHING.md`](docs/PUBLISHING.md).
+- **ElderIchor** (private): the live town experiment, and the source of the engine kit entering this repository under ADR-025's crossing rules.
+- **VoidDrift**: a Rust and Bevy game with its own repository, listed in the catalog.
 
 ---
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](LICENSE).
 
 ---
 
-*RFD IT Services Ltd. | June 2026 | Component Systems and ADR sections updated August 15, 2026 — remainder of this README (Phase Roadmap, Directory Structure, Quick Start test count) is confirmed stale and flagged in place rather than guessed at. Needs its own dedicated refresh pass.*
+*RFD IT Services Ltd. | Rewritten November 28, 2026 to match ADR-025.*

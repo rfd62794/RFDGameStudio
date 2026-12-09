@@ -1,0 +1,23 @@
+#!/bin/sh
+# CORE RULE: the FULL suite runs before any merge. A local merge INTO main (or master)
+# runs scripts/check.ps1 -MergeCheck (everything, no affected-only shortcut).
+# Merges into other branches (e.g. updating a feature branch from main) are not gated here.
+# A server-side merge (GitHub button, gh pr merge) never runs this hook: that path is
+# covered only if the merge procedure itself runs `scripts/check.ps1 -MergeCheck`.
+# Never skip with --no-verify.
+
+branch="$(git symbolic-ref --short -q HEAD)"
+case "$branch" in
+    main|master) ;;
+    *) exit 0 ;;
+esac
+
+toplevel="$(git rev-parse --show-toplevel)"
+echo "pre-merge-commit: merge into $branch -> FULL suite (check.ps1 -MergeCheck)"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$toplevel/scripts/check.ps1" -MergeCheck
+rc=$?
+if [ "$rc" -ne 0 ]; then
+    echo "pre-merge-commit: full checks failed (exit $rc); merge blocked." >&2
+    exit 1
+fi
+exit 0

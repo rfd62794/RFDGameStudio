@@ -32,6 +32,11 @@
       "docs_path": "docs/demos/character_viewer"
     },
     {
+      "id": "chimera_scrapyard",
+      "path": "games/chimera_scrapyard",
+      "label": "chimera_scrapyard"
+    },
+    {
       "id": "chimera_wilds",
       "path": "ts/src/games/chimera_wilds",
       "label": "Chimera Wilds",

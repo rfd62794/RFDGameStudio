@@ -1,0 +1,16 @@
+layouts:
+  menu:
+    tree:
+      direction: column
+      children:
+        - { id: title, height: 0.2 }
+        - { id: list, flex: 1 }
+        - { id: hint, height: 0.1 }
+  run:
+    tree:
+      direction: column
+      children:
+        - { id: status, height: 0.1 }
+        - { id: hp, height: 0.08 }
+        - { id: log, flex: 1 }
+        - { id: choices, height: 0.3 }

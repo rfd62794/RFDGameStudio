@@ -39,7 +39,8 @@ export default function StableTab({ horses, session, funds, unlockedSlots, ticke
     <div>
       <div className="section-header">
         <h2>Stable</h2>
-        <Button label="Enter a Race →" onClick={onNewRace} />
+        {/* Wrap: passing onNewRace directly hands it the click event as a horse id, so no horse matched and the button did nothing. */}
+        <Button label="Enter a Race →" onClick={() => onNewRace()} />
       </div>
 
       {horses.length === 0

@@ -1,0 +1,5 @@
+target/
+# Run-time files, such as the dev reload marker.
+out/
+# The crate is a binary: its lockfile is committed (the root ignore file excludes it).
+!Cargo.lock

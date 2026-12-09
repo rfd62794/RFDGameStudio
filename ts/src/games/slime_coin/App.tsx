@@ -15,6 +15,8 @@ import { sound } from './utils/sound';
 import { exchangeCost } from './utils/exchangeCost';
 import BoardCanvas from './components/BoardCanvas';
 import ShopModal from './components/ShopModal';
+import RoundRecap from './components/RoundRecap';
+import { buildRoundRecap } from './utils/roundRecap';
 import PocketPicker from './components/PocketPicker';
 import CoinPrimer from './components/CoinPrimer';
 import { SLIME_COIN_BLURB } from './blurb';
@@ -72,6 +74,20 @@ export default function App({ session }: GameRendererProps) {
   const [input, setInput] = useState<SlimeCoinInput>({ fire: false, side: 'right' });
   const [showPocketPicker, setShowPocketPicker] = useState(false);
 
+  // Last-fired side, for Space (repeats the last shot direction). A ref, not
+  // state, so the keydown handler always reads the current value.
+  const lastSideRef = useRef<'left' | 'right'>('right');
+
+  // Fire one coin from the given side. Shared by arrow keys, Space and
+  // clicks on the shooter circles.
+  const fire = useCallback((side: 'left' | 'right') => {
+    if (!state || state.phase !== 'playing') return;
+    sound.unlock();
+    sound.playFire();
+    lastSideRef.current = side;
+    setInput({ fire: true, side, pocket_coin_type: state.pocket_coin_type ?? undefined });
+  }, [state]);
+
   // First-run pusher primer: fires only when the game has never been
   // completed-onboarded, via the shared OnboardingGate (boolean mode).
   const [hasOnboarded] = useState<boolean>(
@@ -90,12 +106,15 @@ export default function App({ session }: GameRendererProps) {
   const prevVatCountRef = useRef(0);
   const prevPhaseRef = useRef<string>('playing');
   
-  // Initialize game
+  // Initialize game once. Do NOT depend on `state` here: tick() calls
+  // setState every frame, so a `state` dep would re-run this effect and
+  // call init_game() every frame, resetting score/hand/shelf and making
+  // every fired coin vanish before the player can see it.
   useEffect(() => {
-    if (isInitialized && state) {
+    if (isInitialized) {
       call('init_game', {});
     }
-  }, [isInitialized, state, call]);
+  }, [isInitialized, call]);
   
   // Game loop
   const tick = useCallback((dt: number) => {
@@ -136,7 +155,7 @@ export default function App({ session }: GameRendererProps) {
 
       // Check for phase transition
       if (result.phase === 'card_select') {
-        setState(prev => prev ? { ...prev, phase: 'card_select', offered_cards: result.offered_cards ?? [] } : prev);
+        setState(prev => prev ? { ...prev, phase: 'card_select', offered_cards: result.offered_cards ?? [], last_recap: buildRoundRecap(result) } : prev);
       } else if (result.phase === 'run_end') {
         sound.playRunEnd(result.score >= state.target_score);
         setState(prev => prev ? { ...prev, phase: 'run_end' } : prev);
@@ -155,16 +174,17 @@ export default function App({ session }: GameRendererProps) {
         case 'ArrowLeft':
           e.preventDefault();
           // Left arrow fires from RIGHT shooter, coin travels LEFT
-          sound.unlock();
-          sound.playFire();
-          setInput({ fire: true, side: 'left', pocket_coin_type: state.pocket_coin_type ?? undefined });
+          fire('left');
           break;
         case 'ArrowRight':
           e.preventDefault();
           // Right arrow fires from LEFT shooter, coin travels RIGHT
-          sound.unlock();
-          sound.playFire();
-          setInput({ fire: true, side: 'right', pocket_coin_type: state.pocket_coin_type ?? undefined });
+          fire('right');
+          break;
+        case ' ':
+          e.preventDefault();
+          // Space repeats the last shot direction
+          fire(lastSideRef.current);
           break;
         case 'p':
         case 'P':
@@ -178,7 +198,7 @@ export default function App({ session }: GameRendererProps) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [state]);
+  }, [state, fire]);
   
   const handleSelectCard = useCallback((cardId: string) => {
     call('select_card', cardId);
@@ -350,6 +370,7 @@ export default function App({ session }: GameRendererProps) {
       <div className="sc-main">
         <BoardCanvas
           renderState={renderState}
+          onShoot={fire}
         />
       </div>
 
@@ -378,6 +399,10 @@ export default function App({ session }: GameRendererProps) {
             } tokens
           </button>
         </div>
+      )}
+
+      {state.phase === 'card_select' && state.last_recap && (
+        <RoundRecap recap={state.last_recap} />
       )}
 
       {state.phase === 'card_select' && state.offered_cards.length > 0 && (

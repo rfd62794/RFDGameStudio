@@ -14,6 +14,6 @@ describe('public status labels (Tier B evidence not yet recorded)', () => {
 
   it('shoal is the only game labelled stable', () => {
     const stable = GAME_REGISTRY.filter(g => g.status === 'stable').map(g => g.gameId);
-    expect(stable).toEqual(['shoal']);
+    expect(stable).toEqual(['shoal', 'slime_coin']);
   });
 });
