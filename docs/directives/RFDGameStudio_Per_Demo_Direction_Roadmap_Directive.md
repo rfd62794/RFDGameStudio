@@ -84,7 +84,7 @@ Demo count, how many direction blocks were appended vs. already present, how man
 
 | Field | Value |
 |---|---|
-| Status | Review |
+| Status | Blocked |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-per-demo-direction-roadmap |
 | Base branch | - |
@@ -99,4 +99,5 @@ Demo count, how many direction blocks were appended vs. already present, how man
 - 2026-10-11 20:55 · devin-home-overseer (delegated) · Blocked → Review — bounce back to Review; branch head now 784ff06b on origin; under delegate.envelope [origin]
 - 2026-11-06 23:21 · robert-claude-laptop · Review → Blocked — PR #279 CHANGES-NEEDED: 5 files outside scope; 38 direction blocks claim 'answered: 2026-10-11 robert' but only Robert may answer (needs Robert); unclosed shoal do_not; test plan deselects the only problems() test; prior verify 973 passed / 39 failed. Hold for Robert on the answers.
 - 2026-11-17 20:55 · robert-claude-laptop · Blocked → Review — Robert answered all direction blocks 2026-11-17 ("all rec, defaults stand"); 7dfd0351 applies them (answered: 2026-11-17 robert-claude; 13 parked, slimebreeder retired), reverts 6 out-of-scope files, closes shoal do_not; tests/test_demos.py 9 passed incl. problems() test un-deselected. Needs independent review + full-suite verify on 7dfd0351. [origin] spent: nothing recorded
+- 2026-12-09 03:14 · devin-overseer (delegated) · Review → Blocked — head restamp 7dfd0351 -> 233453ce (grok merge-of-main + children.json regen); GCP SAFE vr-01m9chx912, Robert APPROVE; queued third behind #403/#308 per Robert #868559; under delegate.envelope
 <!-- queue:end -->
