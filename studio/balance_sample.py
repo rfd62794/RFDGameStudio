@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 """Stable seeded sampling for Chimera Scrapyard balance reports."""
 
 from __future__ import annotations
