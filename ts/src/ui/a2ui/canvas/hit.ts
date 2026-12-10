@@ -11,7 +11,7 @@
  * - A GameView on top, or nothing at all, returns null: the event passes through to the game.
  */
 import type { DeviceClass, Rect } from '../types';
-import { DEFAULT_CANVAS_THEME, choiceOptions, type CanvasTheme, type LayoutResult } from './layout';
+import { canvasThemeFor, choiceOptions, type CanvasTheme, type LayoutResult } from './layout';
 
 export type HitKind = 'control' | 'option' | 'surface' | 'scrim' | 'gameview';
 
@@ -53,7 +53,7 @@ export function contains(r: Rect, x: number, y: number): boolean {
 export function buildHitList(
   layout: LayoutResult,
   deviceClass: DeviceClass,
-  theme: CanvasTheme = DEFAULT_CANVAS_THEME,
+  theme: CanvasTheme = canvasThemeFor(deviceClass),
 ): HitEntry[] {
   const min = theme.minTouch[deviceClass];
   const out: HitEntry[] = [];

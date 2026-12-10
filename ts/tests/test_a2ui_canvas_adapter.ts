@@ -34,7 +34,8 @@ function mount(opts: Partial<Parameters<typeof mountCanvasA2ui>[2]> = {}) {
   canvas.getContext = (() => ctx) as unknown as HTMLCanvasElement['getContext'];
   const core = fakeCore(settings, { sound: false, volume: 50, controls: ['auto'] });
   const handle = mountCanvasA2ui(canvas, core, { deviceClass: 'mk-tablet', dpr: 2, ...opts });
-  return { canvas, core, handle, calls, host };
+  const deviceWrites = core.setDataCalls.splice(0);
+  return { canvas, core, handle, calls, host, deviceWrites };
 }
 
 function tap(canvas: HTMLCanvasElement, x: number, y: number) {
@@ -63,7 +64,8 @@ describe('A2UI canvas adapter (jsdom, stub 2D context)', () => {
     handle = m.handle;
     expect(m.canvas.width).toBe(1640);
     expect(m.canvas.height).toBe(2360);
-    expect(m.handle.layout().get('settings')!.w).toBe(480);
+    expect(m.handle.layout().get('settings')!.w).toBe(560);
+    expect(m.deviceWrites).toEqual([['/device/class', 'mk-tablet']]);
     expect(m.calls).toContain('fillText');
     expect(m.calls).toContain('setTransform');
   });

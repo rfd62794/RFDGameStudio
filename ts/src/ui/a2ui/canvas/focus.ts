@@ -12,13 +12,15 @@
  * - left/right on a Slider adjusts it by 5% of its range (snapped to `steps`); on a
  *   ChoicePicker it steps the selection (clamped, like focus.lua tabs).
  * - select/confirm activates: Button fires its action, CheckBox toggles, ChoicePicker cycles.
- * - cancel in a Modal fires its Button whose action name is "close"; else a Modal opened by its
- *   trigger closes locally; else the result is 'cancel' for the host to handle.
+ * - cancel in a Modal (like Escape and a backdrop tap in the DOM renderer) fires its dismiss
+ *   Button's action (`@metadata.extensions.rfd.dismiss`, else a Button whose action name is
+ *   "close") and closes the Modal if it was opened by its trigger; activating that Button closes
+ *   it the same way; with neither, the result is 'cancel' for the host to handle.
  * - With nothing focused, the first move focuses the first item (last for up/left/prev).
  * - Any intent shows the focus ring; the adapter hides it again on pointer input.
  */
 import type { LayoutEntry, LayoutResult } from './layout';
-import { INTERACTIVE_TYPES, actionName, choiceOptions, choiceSelected, num, str } from './layout';
+import { INTERACTIVE_TYPES, actionName, boundPath, choiceOptions, choiceSelected, dismissIdOf, num, str } from './layout';
 import type { Rect } from '../types';
 
 export type Intent = 'up' | 'down' | 'left' | 'right' | 'next' | 'prev' | 'select' | 'confirm' | 'cancel';
@@ -87,8 +89,7 @@ export function focusables(layout: LayoutResult): LayoutEntry[] {
 }
 
 function valuePath(e: LayoutEntry): string | null {
-  const p = e.node.props.valuePath;
-  return typeof p === 'string' && p !== '' ? p : null;
+  return boundPath(e.node);
 }
 
 const round6 = (v: number) => Math.round(v * 1e6) / 1e6;
@@ -165,13 +166,64 @@ function triggerModal(layout: LayoutResult, e: LayoutEntry): string | null {
   return null;
 }
 
+/** The open Modal (overlay entry) whose content holds `e`, if any. */
+function enclosingModal(layout: LayoutResult, e: LayoutEntry): LayoutEntry | null {
+  let cur: LayoutEntry | undefined = e.parentId ? layout.byId.get(e.parentId) : undefined;
+  while (cur) {
+    if (cur.overlay) return cur;
+    cur = cur.parentId ? layout.byId.get(cur.parentId) : undefined;
+  }
+  return null;
+}
+
+/**
+ * The dismiss Button of an open Modal: the one `@metadata.extensions.rfd.dismiss` names (the DOM
+ * renderer's convention), else the first Button in its layer whose action name is "close".
+ */
+export function dismissButton(layout: LayoutResult, modalId: string): LayoutEntry | null {
+  const modal = layout.byId.get(modalId);
+  if (!modal?.overlay) return null;
+  const named = dismissIdOf(modal.node);
+  if (named) {
+    const b = layout.byId.get(named);
+    return b && b.node.type === 'Button' ? b : null;
+  }
+  return (
+    layout.order.find((x) => x.layer === modal.overlay!.layer && x.node.type === 'Button' && actionName(x.node) === 'close' && enclosingModal(layout, x)?.id === modalId) ??
+    null
+  );
+}
+
+/** Whether the adapter opens and closes this Modal itself (it has a trigger and no `open` prop). */
+export function modalIsLocal(layout: LayoutResult, modalId: string): boolean {
+  const modal = layout.byId.get(modalId);
+  return !!modal && typeof modal.node.props.open !== 'boolean' && modalHasTrigger(layout, modalId);
+}
+
+/**
+ * Dismissing an open Modal (cancel intent, scrim tap), as the DOM renderer does: fire its dismiss
+ * Button's action, then close it if the adapter controls it.
+ */
+export function dismissEffects(layout: LayoutResult, modalId: string): Effect[] {
+  const fx: Effect[] = [];
+  const b = dismissButton(layout, modalId);
+  if (b) fx.push({ kind: 'action', id: b.id });
+  if (modalIsLocal(layout, modalId)) fx.push({ kind: 'closeModal', id: modalId });
+  return fx;
+}
+
 /** What activating a component does (shared by tap and select/confirm). */
 export function activate(layout: LayoutResult, e: LayoutEntry): Effect[] {
   const fx: Effect[] = [];
   switch (e.node.type) {
-    case 'Button':
+    case 'Button': {
       fx.push({ kind: 'action', id: e.id });
+      const modal = enclosingModal(layout, e);
+      if (modal && dismissButton(layout, modal.id)?.id === e.id && modalIsLocal(layout, modal.id)) {
+        fx.push({ kind: 'closeModal', id: modal.id });
+      }
       break;
+    }
     case 'CheckBox': {
       const path = valuePath(e);
       if (path) fx.push({ kind: 'setData', path, value: !e.node.props.value });
@@ -245,13 +297,9 @@ export function applyIntent(layout: LayoutResult, state: FocusState, intent: Int
   if (intent === 'cancel') {
     if (inModal) {
       const top = topLayer(layout);
-      const close = layout.order.find((e) => e.layer === top && e.node.type === 'Button' && actionName(e.node) === 'close');
-      if (close) return done([{ kind: 'action', id: close.id }]);
       const ov = layout.overlays.find((o) => o.layer === top);
-      const modal = ov ? layout.byId.get(ov.id) : undefined;
-      if (modal && typeof modal.node.props.open !== 'boolean' && modalHasTrigger(layout, modal.id)) {
-        return done([{ kind: 'closeModal', id: modal.id }]);
-      }
+      const fx = ov ? dismissEffects(layout, ov.id) : [];
+      if (fx.length) return done(fx);
     }
     return { state: shown, effects: [], outcome: 'cancel' };
   }

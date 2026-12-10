@@ -5,7 +5,7 @@
  */
 import type { DeviceClass, Rect } from '../types';
 import {
-  DEFAULT_CANVAS_THEME,
+  canvasThemeFor,
   buttonLabel,
   choiceOptions,
   choiceSelected,
@@ -80,7 +80,7 @@ function label(ctx: Ctx, text: string, font: string, x: number, cy: number, maxW
 }
 
 export function paintA2ui(ctx: Ctx, layout: LayoutResult, opts: PaintOptions): void {
-  const theme = opts.theme ?? DEFAULT_CANVAS_THEME;
+  const theme = opts.theme ?? canvasThemeFor(opts.deviceClass);
   const col = theme.colors;
   const C = theme.control;
   const ctlH = controlHeight(theme, opts.deviceClass);
@@ -109,21 +109,16 @@ export function paintA2ui(ctx: Ctx, layout: LayoutResult, opts: PaintOptions): v
     if (e.overlay) {
       ctx.fillStyle = col.scrim;
       ctx.fillRect(e.overlay.scrim.x, e.overlay.scrim.y, e.overlay.scrim.w, e.overlay.scrim.h);
-      const rad = theme.cardRadius;
-      roundRectPath(ctx, e.overlay.panel, e.overlay.sheet ? [rad, rad, 0, 0] : rad);
-      ctx.fillStyle = col.surface;
-      ctx.fill();
-      ctx.strokeStyle = col.border;
-      ctx.lineWidth = 1;
-      ctx.stroke();
       ctx.restore();
       continue;
     }
     switch (n.type) {
       case 'Card':
       case 'Panel': {
-        roundRectPath(ctx, r, theme.cardRadius);
-        ctx.fillStyle = col.surfaceRaised;
+        const sheet = e.parentId ? layout.byId.get(e.parentId)?.overlay?.sheet : false;
+        const rad = theme.cardRadius;
+        roundRectPath(ctx, r, sheet ? [rad, rad, 0, 0] : rad);
+        ctx.fillStyle = n.type === 'Panel' ? col.surface : col.surfaceRaised;
         ctx.fill();
         ctx.strokeStyle = col.border;
         ctx.lineWidth = 1;

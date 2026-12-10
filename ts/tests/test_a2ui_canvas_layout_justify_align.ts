@@ -74,10 +74,10 @@ describe('A2UI canvas layout: align (cross axis)', () => {
   it('Row align: stretch fills the row height; center centers', () => {
     const kids = [n('Text', 'a', { text: 'ab' }), n('Text', 'b', { text: '# Big' })];
     const st = lay(n('Column', 'root', {}, [n('Row', 'r', {}, kids)]), [400, 600]);
-    expect(rectOf(st, 'r').h).toBe(40);
-    expect(rectOf(st, 'a').h).toBe(40);
+    expect(rectOf(st, 'r').h).toBe(26.25);
+    expect(rectOf(st, 'a').h).toBe(26.25);
     const ce = lay(n('Column', 'root', {}, [n('Row', 'r', { align: 'center' }, [n('Text', 'a', { text: 'ab' }), n('Text', 'b', { text: '# Big' })])]), [400, 600]);
-    expect(rectOf(ce, 'a')).toEqual({ x: 0, y: 10, w: 16, h: 20 });
+    expect(rectOf(ce, 'a')).toEqual({ x: 0, y: 3.125, w: 16, h: 20 });
   });
 });
 
@@ -89,18 +89,18 @@ describe('A2UI canvas layout: box model of containers', () => {
     expect(rectOf(l, 't2').y).toBe(44);
   });
 
-  it('Panel: title line (20px bold, 25px line) then an 8px gap', () => {
+  it('Panel: title line (18px bold, 22.5px line) then an 8px gap', () => {
     const l = lay(n('Column', 'root', {}, [n('Panel', 'p', { title: 'Settings' }, [n('Text', 't', { text: 'x' })])]), [400, 600]);
-    expect(rectOf(l, 't').y).toBe(16 + 25 + 8);
-    expect(rectOf(l, 'p').h).toBe(16 + 25 + 8 + 20 + 16);
-    expect(l.byId.get('p')?.title?.lines[0].segs[0].font).toContain('700 20px');
+    expect(rectOf(l, 't').y).toBe(16 + 22.5 + 8);
+    expect(rectOf(l, 'p').h).toBe(16 + 22.5 + 8 + 20 + 16);
+    expect(l.byId.get('p')?.title?.lines[0].segs[0].font).toContain('700 18px');
   });
 
   it('controls: 32px tall on desktop, 44px on phone; Button is label + 32 wide', () => {
     const tree = () => n('Column', 'root', { align: 'start' }, [n('Button', 'b', { text: 'OK' }), n('CheckBox', 'c', { label: 'Sound' })]);
     const d = lay(tree(), [400, 600], 'mk-desktop');
     expect(rectOf(d, 'b')).toEqual({ x: 0, y: 0, w: 16 + 32, h: 32 });
-    expect(rectOf(d, 'c')).toEqual({ x: 0, y: 40, w: 20 + 8 + 40, h: 32 });
+    expect(rectOf(d, 'c')).toEqual({ x: 0, y: 40, w: 18 + 8 + 40, h: 32 });
     const p = lay(tree(), [400, 600], 'mk-phone');
     expect(rectOf(p, 'b').h).toBe(44);
     expect(rectOf(p, 'c').y).toBe(52);
@@ -122,10 +122,10 @@ describe('A2UI canvas layout: box model of containers', () => {
       [400, 600],
     );
     expect(rectOf(l, 's')).toEqual({ x: 0, y: 0, w: 160, h: 20 + 4 + 32 });
-    expect(l.parts.get('s#track')).toEqual({ x: 8, y: 24 + 16 - 2, w: 144, h: 4 });
+    expect(l.parts.get('s#track')).toEqual({ x: 9, y: 24 + 16 - 3, w: 142, h: 6 });
     expect(rectOf(l, 'cp')).toEqual({ x: 0, y: 64, w: 56 + 8 + 64, h: 20 + 4 + 32 });
     expect(l.parts.get('cp#1')).toEqual({ x: 64, y: 64 + 24, w: 64, h: 32 });
-    expect(rectOf(l, 'hp')).toEqual({ x: 0, y: 128, w: 120, h: 32 });
+    expect(rectOf(l, 'hp')).toEqual({ x: 0, y: 128, w: 120, h: 30 });
   });
 
   it('ChoicePicker chips wrap like flex-wrap', () => {
@@ -148,11 +148,11 @@ describe('A2UI canvas layout: Modal', () => {
   const tree = () =>
     n('Modal', 'm', { content: 'body' }, [n('Column', 'body', {}, [n('Text', 't', { text: 'Hi' }), n('Button', 'close', { text: 'Close', action: { event: { name: 'close' } } })])]);
 
-  it('is a centered dialog (max 480 wide) on desktop and tablet', () => {
+  it('is a centered dialog (max 480 wide) on desktop and tablet; the overlay adds no padding', () => {
     const l = lay(tree(), [1280, 800], 'mk-desktop');
     const contentH = 20 + 8 + 32;
-    expect(rectOf(l, 'm')).toEqual({ x: 400, y: (800 - (contentH + 32)) / 2, w: 480, h: contentH + 32 });
-    expect(rectOf(l, 'body')).toEqual({ x: 416, y: (800 - (contentH + 32)) / 2 + 16, w: 448, h: contentH });
+    expect(rectOf(l, 'm')).toEqual({ x: 400, y: (800 - contentH) / 2, w: 480, h: contentH });
+    expect(rectOf(l, 'body')).toEqual(rectOf(l, 'm'));
     expect(l.overlays[0].sheet).toBe(false);
     const t = lay(tree(), [390, 844], 'mk-tablet');
     expect(rectOf(t, 'm').w).toBe(390 - 32);
@@ -161,7 +161,7 @@ describe('A2UI canvas layout: Modal', () => {
   it('is a bottom sheet on phone', () => {
     const l = lay(tree(), [390, 844], 'mk-phone');
     const contentH = 20 + 8 + 44;
-    expect(rectOf(l, 'm')).toEqual({ x: 0, y: 844 - (contentH + 32), w: 390, h: contentH + 32 });
+    expect(rectOf(l, 'm')).toEqual({ x: 0, y: 844 - contentH, w: 390, h: contentH });
     expect(l.overlays[0].sheet).toBe(true);
   });
 

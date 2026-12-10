@@ -244,6 +244,7 @@ export function mount(container: HTMLElement, core: A2uiCoreLike, opts: MountOpt
             if (input.value !== v) input.value = v;
             label.textContent = str(n.props.label);
             out.textContent = v;
+            head.hidden = label.textContent === '';
           },
         };
       }
@@ -335,7 +336,7 @@ export function mount(container: HTMLElement, core: A2uiCoreLike, opts: MountOpt
             const max = Number(n.props.max ?? 100) || 100;
             const v = Number(n.props.value ?? 0);
             label.textContent = str(n.props.label);
-            value.textContent = str(n.props.value);
+            value.textContent = n.props.max === undefined || n.props.max === null ? String(v) : `${v}/${max}`;
             value.hidden = n.props.showValue === false;
             fill.style.width = `${Math.min(100, Math.max(0, (v / max) * 100))}%`;
             setAttr(el, 'data-tone', str(n.props.tone) || 'accent');

@@ -43,9 +43,9 @@ describe('A2UI canvas hit-testing', () => {
     const tree = n('Column', 'root', { align: 'start' }, [n('Row', 'r', {}, [n('CheckBox', 'tiny', { value: false, valuePath: '/x' })])]);
     const pl = lay(tree, [390, 844], 'mk-phone');
     const r = rectOf(pl, 'tiny');
-    expect(r).toEqual({ x: 0, y: 0, w: 20, h: 44 });
+    expect(r).toEqual({ x: 0, y: 0, w: 22, h: 44 });
     const ph = buildHitList(pl, 'mk-phone');
-    expect(ph[0].padded).toEqual({ x: -12, y: 0, w: 44, h: 44 });
+    expect(ph[0].padded).toEqual({ x: -11, y: 0, w: 44, h: 44 });
     expect(hitTest(ph, 30, 20)?.id).toBe('tiny');
     expect(hitTest(ph, 33, 20)).toBeNull();
   });
@@ -58,17 +58,17 @@ describe('A2UI canvas hit-testing', () => {
     const tree = n('Row', 'root', { align: 'start' }, [n('CheckBox', 'a', { value: false }), n('CheckBox', 'b', { value: false })]);
     const pl = lay(tree, [390, 844], 'mk-phone');
     const ph = buildHitList(pl, 'mk-phone');
-    // a: x 0..20 (padded -12..32), b: x 28..48 (padded 16..60). x=30 is inside b itself.
-    expect(hitTest(ph, 30, 10)?.id).toBe('b');
-    // x=24 is in the gap: inside both paddings; a's centre (10) is 14 away, b's (38) is 14 away -> later (top-most) wins.
-    expect(hitTest(ph, 24, 10)?.id).toBe('b');
-    expect(hitTest(ph, 22, 10)?.id).toBe('a');
+    // a: x 0..22 (padded -11..33), b: x 30..52 (padded 19..63). x=31 is inside b itself.
+    expect(hitTest(ph, 31, 10)?.id).toBe('b');
+    // x=26 is in the gap: inside both paddings; a's centre (11) is 15 away, b's (41) is 15 away -> later (top-most) wins.
+    expect(hitTest(ph, 26, 10)?.id).toBe('b');
+    expect(hitTest(ph, 24, 10)?.id).toBe('a');
   });
 
   it('an open Modal scrim blocks everything beneath it; its controls stay live', () => {
     const tree = n('Column', 'root', {}, [
       n('Button', 'under', { text: 'Under' }),
-      n('Modal', 'm', {}, [n('Column', 'body', {}, [n('Button', 'ok', { text: 'OK' })])]),
+      n('Modal', 'm', {}, [n('Column', 'body', {}, [n('Button', 'ok', { text: 'OK' }), n('Text', 'note', { text: 'note' })])]),
     ]);
     const ml = lay(tree, [800, 600], 'mk-desktop');
     const mh = buildHitList(ml, 'mk-desktop');

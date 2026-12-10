@@ -2,8 +2,10 @@
  * A2UI canvas adapter: mounts an A2uiCoreLike surface on an HTMLCanvasElement.
  *
  * - Re-lays out and repaints on core.subscribe, on resize and once web fonts are ready.
- * - Pointer: tap on Button dispatches its action, on CheckBox toggles its `valuePath`, on a
+ * - Pointer: tap on Button dispatches its action, on CheckBox toggles the path its `value` is
+ *   bound to (`node.bindings.value` from the core, or `props.valuePath` on hand-made nodes), on a
  *   ChoicePicker chip selects it (tap on the picker body cycles), drag on a Slider sets it.
+ *   A tap on the scrim of a Modal opened by its trigger dismisses it (as the DOM renderer's backdrop).
  *   Pointer events that hit nothing, or land on a GameView, are left alone (no preventDefault)
  *   so the game underneath gets them. `hitAt` lets a host forward events itself.
  * - Keyboard: arrows, Tab/Shift+Tab, Enter, Space, Escape become intents (see focus.ts).
@@ -13,7 +15,8 @@
  */
 import type { A2uiCoreLike, DeviceClass, Rect } from '../types';
 import {
-  DEFAULT_CANVAS_THEME,
+  boundPath,
+  canvasThemeFor,
   choiceOptions,
   choiceSelected,
   layoutA2ui,
@@ -23,6 +26,7 @@ import {
   type CanvasTheme,
   type LayoutEntry,
   type LayoutResult,
+  textStyle,
   type MeasureFn,
 } from './layout';
 import { createMeasureCache } from './text';
@@ -33,7 +37,9 @@ import {
   activate,
   applyIntent,
   choiceSelect,
+  dismissEffects,
   focusables,
+  modalIsLocal,
   keyToIntent,
   sliderRange,
   sliderValueAt,
@@ -48,7 +54,10 @@ import { paintA2ui } from './paint';
 
 export interface CanvasMountOptions {
   deviceClass: DeviceClass;
+  /** Default: `canvasThemeFor(deviceClass)`, the shared box model from tokens.ts. */
   theme?: CanvasTheme;
+  /** Written to /device/touch when given (plan §9), like the DOM renderer. */
+  touch?: boolean;
   /** Area of the canvas (CSS px, canvas-local) the surface lays out in. Default: the whole canvas. */
   rect?: Rect;
   /** Hidden DOM mirror of interactive nodes (accessibility, test selectors). */
@@ -77,12 +86,15 @@ export interface CanvasA2uiHandle {
   hitAt(x: number, y: number): HitEntry | null;
   /** Force a re-layout and repaint. */
   refresh(): void;
+  /** Switch device class (theme, bottom sheet, touch targets) and write it to /device/class. */
+  setDeviceClass(deviceClass: DeviceClass): void;
 }
 
 type RectsWindow = Window & { __a2uiCanvasRects?: Record<string, Rect> };
 
 export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, opts: CanvasMountOptions): CanvasA2uiHandle {
-  const theme = opts.theme ?? DEFAULT_CANVAS_THEME;
+  let deviceClass: DeviceClass = opts.deviceClass;
+  let theme = opts.theme ?? canvasThemeFor(deviceClass);
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('mountCanvasA2ui: canvas has no 2D context');
   const dprOf = () => opts.dpr ?? (typeof window !== 'undefined' ? window.devicePixelRatio : 1) ?? 1;
@@ -97,7 +109,7 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
   let destroyed = false;
   let focus: FocusState = { ...INITIAL_FOCUS };
   const modalOpen: Record<string, boolean> = {};
-  let current: LayoutResult = layoutA2ui(null, { deviceClass: opts.deviceClass, measure, viewport: { x: 0, y: 0, w: 0, h: 0 } });
+  let current: LayoutResult = layoutA2ui(null, { deviceClass: deviceClass, measure, viewport: { x: 0, y: 0, w: 0, h: 0 } });
   let hits: HitEntry[] = [];
   let lastCss = { w: canvas.width, h: canvas.height };
 
@@ -160,8 +172,8 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
         s.type = 'range';
         s.addEventListener('input', () => {
           const le = current.byId.get(e.id);
-          const path = le?.node.props.valuePath;
-          if (le && typeof path === 'string') runEffects([{ kind: 'setData', path, value: snapSlider(le, Number(s.value)) }]);
+          const path = le ? boundPath(le.node) : null;
+          if (le && path) runEffects([{ kind: 'setData', path, value: snapSlider(le, Number(s.value)) }]);
         });
         el = s;
       } else if (type === 'ChoicePicker') {
@@ -204,7 +216,7 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
       if (lbl) el.setAttribute('aria-label', lbl);
       const desc = e.node.accessibility?.description;
       if (desc) el.setAttribute('aria-description', desc);
-      const readOnly = typeof e.node.props.valuePath !== 'string';
+      const readOnly = boundPath(e.node) === null;
       const inert = e.layer < top;
       if (el instanceof HTMLButtonElement) {
         el.textContent = lbl;
@@ -287,8 +299,8 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
     const css = cssSize();
     syncBackingStore(css);
     const viewport = opts.rect ?? { x: 0, y: 0, w: css.w, h: css.h };
-    current = layoutA2ui(core.root(), { theme, deviceClass: opts.deviceClass, measure, viewport, modalOpen });
-    hits = buildHitList(current, opts.deviceClass, theme);
+    current = layoutA2ui(core.root(), { theme, deviceClass: deviceClass, measure, viewport, modalOpen });
+    hits = buildHitList(current, deviceClass, theme);
     if (focus.focusedId && !focusables(current).some((e) => e.id === focus.focusedId)) {
       focus = { ...focus, focusedId: null };
     }
@@ -303,7 +315,7 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
     if (destroyed) return;
     paintA2ui(ctx!, current, {
       theme,
-      deviceClass: opts.deviceClass,
+      deviceClass: deviceClass,
       dpr: dprOf(),
       measure,
       focusedId: focus.focusedId,
@@ -346,8 +358,8 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
   function setSliderFromX(id: string, x: number): void {
     const e = current.byId.get(id);
     const track = current.parts.get(`${id}#track`);
-    const path = e?.node.props.valuePath;
-    if (!e || !track || typeof path !== 'string') return;
+    const path = e ? boundPath(e.node) : null;
+    if (!e || !track || !path) return;
     const v = sliderValueAt(e, track, x);
     if (v !== num(e.node.props.value, NaN)) core.setData(path, v);
   }
@@ -360,7 +372,7 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
     ev.preventDefault();
     focus = { focusedId: focus.focusedId, ringVisible: false };
     if (h.kind === 'scrim' || h.kind === 'surface') {
-      press = null;
+      press = h.kind === 'scrim' ? h : null;
       repaint();
       return;
     }
@@ -404,6 +416,10 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
     const h = hitTest(hits, x, y);
     if (!h || h.id !== p.id || h.kind !== p.kind || h.optionIndex !== p.optionIndex) return;
     ev.preventDefault();
+    if (h.kind === 'scrim') {
+      if (modalIsLocal(current, h.id)) runEffects(dismissEffects(current, h.id));
+      return;
+    }
     const e = current.byId.get(h.id);
     if (!e) return;
     if (h.kind === 'option' && h.optionIndex !== undefined) {
@@ -472,7 +488,21 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
     relayout();
   });
 
+  function writeDevice(): void {
+    core.setData('/device/class', deviceClass);
+    if (opts.touch !== undefined) core.setData('/device/touch', opts.touch);
+  }
+
+  writeDevice();
   relayout();
+  if (fonts?.load) {
+    const want = [textStyle(theme, 'body').font, textStyle(theme, 'body', true).font, textStyle(theme, 'h1').font, textStyle(theme, 'caption', true).font];
+    Promise.all(want.map((f) => fonts.load(f).catch(() => []))).then(() => {
+      if (destroyed) return;
+      measure = createMeasureCache(baseMeasure);
+      relayout();
+    });
+  }
 
   return {
     destroy() {
@@ -501,5 +531,11 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
     focusedId: () => focus.focusedId,
     hitAt: (x, y) => hitTest(hits, x, y),
     refresh: relayout,
+    setDeviceClass(dc) {
+      deviceClass = dc;
+      if (!opts.theme) theme = canvasThemeFor(dc);
+      writeDevice();
+      relayout();
+    },
   };
 }

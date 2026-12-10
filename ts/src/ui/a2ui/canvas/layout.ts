@@ -5,14 +5,20 @@
  * children placed one after another on the main axis), plus the intrinsic-size pass the
  * resolver lacks. Two passes: measure intrinsic sizes bottom-up, then place top-down.
  *
- * Box model (all CSS px; numbers are DEFAULT_CANVAS_THEME, the DOM renderer must match):
- * - Root: fills the viewport rect it is given (resolver root rule). DOM: root box 100% x 100%.
- * - Row, Column, List: padding 0, gap 8 between children (CSS `gap: 8px`). List lays out like a
- *   Column (or a Row when `direction: horizontal`) and does not scroll on canvas.
+ * Box model (all CSS px). One box model for both renderers: every number below comes from
+ * tokens.ts through `canvasThemeFor(deviceClass)`, and the DOM renderer's stylesheet
+ * (dom/styles.ts) uses the same tokens as CSS variables. Parity is checked in headless Chromium by
+ * the e2e test_a2ui_canvas_parity_layout (within 2px or 2%) at 390x844, 820x1180 and 1280x800.
+ * Values shown are desktop (D), tablet (T) and phone (P) where they differ.
+ * - Root: fills the viewport rect it is given (resolver root rule). DOM: the root component is
+ *   `flex: 1 1 auto` in a 100% x 100% column.
+ * - Row, Column, List: padding 0, gap space.sm = 8 between children (CSS `gap: 8px`). List lays
+ *   out like a Column (or a Row when `direction: horizontal`) and does not scroll on canvas.
  *   `@metadata.rfd.wrapOnPhone` Rows become Columns on mk-phone.
- * - Card: padding 16, radius 12, children stacked as a Column (gap 8).
- * - Panel: padding 16, radius 12; `title` is a heading line (20px bold, wraps), then gap 8,
- *   then children stacked as a Column (gap 8).
+ * - Card: padding space.md = 16, radius 12, children stacked as a Column (gap 8).
+ * - Panel: padding 16, radius 12; `title` is a heading line (title size 18, bold, display font,
+ *   wraps), then gap 8, then children stacked as a Column (gap 8).
+ * - Borders take no space (DOM draws them as inset box-shadows).
  * - justify (main axis): start, center, end, spaceBetween, spaceAround, spaceEvenly as CSS
  *   flexbox with the gap included; `stretch` behaves as start (the official Lit renderer maps
  *   it to CSS `justify-content: stretch`, which flexbox treats as flex-start). Negative free
@@ -26,40 +32,45 @@
  *      `flex: <weight> 1 0%`, `min-width/min-height: 0`), like the resolver's `flex`.
  *   3. otherwise its intrinsic size (CSS `flex: 0 0 auto`, never shrinks; in a Row it is measured
  *      against the Row's full content width, i.e. `max-width: 100%`).
- * - Text: font `<weight> <size>px <fontFamily>`, lineHeight = 1.25 * fontSize, height =
- *   lines * lineHeight (no paragraph margins). Sizes: body 16, caption 12, h1 32, h2 24, h3 20,
- *   h4 18, h5 16 (h* and Markdown headings bold). Markdown `#`/`##`/`###` = h1/h2/h3. Width =
- *   widest wrapped line (then stretched by align like any child). Empty text is 0 x 0.
- *   `maxLines` (prop or `@metadata.rfd.maxLines`) ellipsizes.
- * - controlHeight = max(minTouch, bodyLineHeight + 2 * 6) = 44 on mk-phone, 32 otherwise.
- * - Button: height controlHeight, width = label width + 2 * 16, radius 8; its child (usually a
- *   Text) is centered inside. Labels are one line, ellipsized.
- * - CheckBox: 20px box + 8 + label width, height controlHeight.
+ * - Text: font `<weight> <size>px <family>`, lineHeight = 1.25 * fontSize for all text, height =
+ *   lines * lineHeight (no paragraph margins). Sizes: body 16, caption 13, Markdown `#` (and
+ *   variant h1) heading 21 (P 20), `##`..`#####` (h2..h5) title 18; headings bold in the display
+ *   font. Width = widest wrapped line (then stretched by align like any child). Empty text is
+ *   0 x 0. `maxLines` (prop or `@metadata.rfd.maxLines`) ellipsizes.
+ * - controlHeight = max(touchTarget, bodyLineHeight + 2 * control.padY 6) = 32 D, 44 T and P.
+ * - Button: height controlHeight, width = max(touchTarget, label width + 2 * 16), radius 8; its
+ *   child (usually a Text) is centered inside. Labels are one line, ellipsized.
+ * - CheckBox: control.box (18 D, 22 T/P) + 8 + label width, height controlHeight.
  * - Slider: optional label line (20) + 4, then a control row of controlHeight; width =
- *   max(label width, 160). Track 4px tall, inset by the 8px thumb radius on both sides.
+ *   max(label width, 160). Track control.track = 6 tall, inset by the thumb radius (9 D, 12 T/P).
  * - ChoicePicker: optional label line (20) + 4, then option chips (label + 2 * 12 wide,
  *   controlHeight tall, gap 8) that wrap greedily like CSS `flex-wrap: wrap`.
- * - StatBar: label/value line (20) + 4 + 8px bar = 32 tall; width max(120, label + 8 + value).
- * - Badge: caption font (12, line 15) + 2 * 2 vertical, text + 2 * 8 horizontal.
+ * - StatBar: label/value line (20) + 4 + 6px bar = 30 tall; width max(120, label + 8 + value).
+ * - Badge: caption font bold (13, line 16.25) + 2 * 2 vertical, text + 2 * 8 horizontal.
  * - Divider: 1px thick, 0 long (stretch gives it the cross size).
  * - GameView: `minSize` {w,h} (or [w,h]); with `aspect` (w/h) it fills the width offered and
  *   height = width / aspect. Usually sized by weight or the size hint.
  * - Icon 24 x 24; Image from `width`/`height` props or 0.
- * - Modal: in flow it takes its trigger's size (0 x 0 without one). When open its content is an
- *   overlay panel (padding 16) above a scrim over the whole viewport: mk-tablet/mk-desktop a
- *   dialog centered, width min(480, viewport - 2 * 16), height min(content + 32, viewport - 32);
- *   mk-phone a bottom sheet, full width, height min(content + 32, 90% of viewport), at the bottom.
- *   The Modal's id maps to the panel rect while open.
+ * - Modal: in flow it takes its trigger's size (0 x 0 without one); the trigger sits at the
+ *   Modal rect's top-left at its own size. When open its content (usually a Panel, which frames
+ *   itself; the overlay adds no padding) sits above a scrim over the whole viewport:
+ *   mk-tablet/mk-desktop a dialog centered, width min(modal.maxWidth 480 D / 560 T,
+ *   viewport - 2 * 16), height min(content, viewport - 32); mk-phone a bottom sheet, width
+ *   min(600, viewport) centered, height min(content, 90% of viewport), at the bottom.
+ *   The Modal's id maps to the dialog rect while open (DOM: its `[role=dialog]` element).
  * No rounding: rects are fractional CSS px. Sub-parts (ChoicePicker chips `<id>#<i>`, Slider
  * track `<id>#track`) are in `parts`, not in `rects`.
  */
 import type { A2uiNode, DeviceClass, Rect } from '../types';
+import { A2UI_TOKENS, type A2uiTokens } from '../tokens';
 import { createMeasureCache, parseMarkdown, wrapRuns, ellipsize, type MeasureFn, type WrappedLine } from './text';
 
 export type { MeasureFn } from './text';
 
 export interface CanvasTheme {
   fontFamily: string;
+  /** Font for Markdown headings, `h*` variants and Panel titles (the DOM renderer's display font). */
+  displayFamily: string;
   fontSize: { body: number; caption: number; h1: number; h2: number; h3: number; h4: number; h5: number };
   /** Line height as a multiple of the font size. */
   lineHeight: number;
@@ -84,6 +95,7 @@ export interface CanvasTheme {
     badgePadY: number;
     iconSize: number;
   };
+  /** Dialog width cap and the gap kept around it; bottom sheet height cap as a fraction of the viewport. */
   modal: { maxWidth: number; margin: number; sheetMaxHeight: number };
   colors: {
     text: string;
@@ -100,46 +112,72 @@ export interface CanvasTheme {
   };
 }
 
-export const DEFAULT_CANVAS_THEME: CanvasTheme = {
-  fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-  fontSize: { body: 16, caption: 12, h1: 32, h2: 24, h3: 20, h4: 18, h5: 16 },
-  lineHeight: 1.25,
-  gap: 8,
-  padding: 16,
-  cardRadius: 12,
-  minTouch: { 'mk-phone': 44, 'mk-tablet': 32, 'mk-desktop': 32 },
-  control: {
-    padX: 16,
-    padY: 6,
-    radius: 8,
-    checkSize: 20,
-    inlineGap: 8,
-    labelGap: 4,
-    minTrackWidth: 160,
-    trackHeight: 4,
-    thumbRadius: 8,
-    chipPadX: 12,
-    statBarHeight: 8,
-    statBarMinWidth: 120,
-    badgePadX: 8,
-    badgePadY: 2,
-    iconSize: 24,
-  },
-  modal: { maxWidth: 480, margin: 16, sheetMaxHeight: 0.9 },
-  colors: {
-    text: '#e8ecf3',
-    textMuted: '#9aa4b5',
-    surface: '#161b24',
-    surfaceRaised: '#1f2633',
-    border: '#2e3848',
-    accent: '#4fb3ff',
-    accentText: '#08121f',
-    track: '#2e3848',
-    focus: '#ffd24a',
-    scrim: 'rgba(4, 7, 12, 0.6)',
-    gameViewOutline: 'rgba(79, 179, 255, 0.5)',
-  },
-};
+/**
+ * The canvas theme for a device class, read from the one token file (tokens.ts) that also feeds the
+ * DOM renderer's CSS variables, so both renderers share one box model. `tokens` overrides (a game's)
+ * are merged over the class's tokens.
+ */
+export function canvasThemeFor(deviceClass: DeviceClass = 'mk-desktop', tokens?: Partial<A2uiTokens>): CanvasTheme {
+  const t = { ...A2UI_TOKENS[deviceClass], ...tokens } as A2uiTokens;
+  const c = t.color;
+  return {
+    fontFamily: t.font.family,
+    displayFamily: t.font.display,
+    fontSize: {
+      body: t.fontSize.body,
+      caption: t.fontSize.caption,
+      h1: t.fontSize.heading,
+      h2: t.fontSize.title,
+      h3: t.fontSize.title,
+      h4: t.fontSize.title,
+      h5: t.fontSize.title,
+    },
+    lineHeight: t.lineHeight.body,
+    gap: t.space.sm,
+    padding: t.space.md,
+    cardRadius: t.radius.lg,
+    minTouch: {
+      'mk-phone': A2UI_TOKENS['mk-phone'].touchTarget,
+      'mk-tablet': A2UI_TOKENS['mk-tablet'].touchTarget,
+      'mk-desktop': A2UI_TOKENS['mk-desktop'].touchTarget,
+      [deviceClass]: t.touchTarget,
+    },
+    control: {
+      padX: t.space.md,
+      padY: t.control.padY,
+      radius: t.radius.md,
+      checkSize: t.control.box,
+      inlineGap: t.space.sm,
+      labelGap: t.space.xs,
+      minTrackWidth: t.control.minTrack,
+      trackHeight: t.control.track,
+      thumbRadius: t.control.thumb / 2,
+      chipPadX: t.control.chipPadX,
+      statBarHeight: t.control.track,
+      statBarMinWidth: t.control.statBarMin,
+      badgePadX: t.space.sm,
+      badgePadY: 2,
+      iconSize: t.control.icon,
+    },
+    modal: { maxWidth: t.modal.maxWidth, margin: t.modal.margin, sheetMaxHeight: t.modal.sheetMaxHeight },
+    colors: {
+      text: c.text,
+      textMuted: c.textMuted,
+      surface: c.surface,
+      surfaceRaised: c.surfaceRaised,
+      border: c.border,
+      accent: c.accent,
+      accentText: c.onAccent,
+      track: c.surfaceRaised,
+      focus: c.focus,
+      scrim: c.backdrop,
+      gameViewOutline: 'rgba(52, 211, 153, 0.5)',
+    },
+  };
+}
+
+/** The desktop theme; the adapter uses `canvasThemeFor(deviceClass)` unless given a theme. */
+export const DEFAULT_CANVAS_THEME: CanvasTheme = canvasThemeFor('mk-desktop');
 
 export type TextKind = 'body' | 'caption' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5';
 
@@ -156,7 +194,7 @@ export function textStyle(theme: CanvasTheme, kind: TextKind, bold = false): Tex
   const isHeading = kind !== 'body' && kind !== 'caption';
   const b = bold || isHeading;
   return {
-    font: `${b ? 700 : 400} ${size}px ${theme.fontFamily}`,
+    font: `${b ? 700 : 400} ${size}px ${isHeading ? theme.displayFamily : theme.fontFamily}`,
     size,
     lineHeight: size * theme.lineHeight,
     bold: b,
@@ -223,6 +261,7 @@ export interface LayoutResult {
 }
 
 export interface LayoutOptions {
+  /** Default: `canvasThemeFor(deviceClass)`. */
   theme?: CanvasTheme;
   deviceClass: DeviceClass;
   measure: MeasureFn;
@@ -251,6 +290,26 @@ export function sizeHint(node: A2uiNode): number | null {
   const rfd = node.metadata?.rfd as Record<string, unknown> | undefined;
   const s = rfd?.size;
   return typeof s === 'number' && s > 0 && s <= 1 ? s : null;
+}
+
+/**
+ * The JSON Pointer a two-way prop writes to: the core's `bindings[prop]` (set for every `@path`
+ * binding, plan §8.1), else a hand-made node's `props.valuePath` for `value`. Null when read-only.
+ */
+export function boundPath(node: A2uiNode, prop = 'value'): string | null {
+  const b = node.bindings?.[prop];
+  if (typeof b === 'string' && b !== '') return b;
+  const p = prop === 'value' ? node.props.valuePath : undefined;
+  return typeof p === 'string' && p !== '' ? p : null;
+}
+
+/**
+ * Id of the Button that dismisses a Modal: `@metadata.extensions.rfd.dismiss` (the core and DOM
+ * renderer convention), else null; callers fall back to a Button whose action name is "close".
+ */
+export function dismissIdOf(modal: A2uiNode): string | null {
+  const rfd = modal.metadata?.rfd as Record<string, unknown> | undefined;
+  return typeof rfd?.dismiss === 'string' && rfd.dismiss !== '' ? rfd.dismiss : null;
 }
 
 /** The action name of a Button: `action.event.name`, `action.name` or a string action. */
@@ -338,8 +397,8 @@ const CONTAINERS = new Set(['Row', 'Column', 'List', 'Card', 'Panel']);
 
 /** Runs both passes and returns rects by id plus the z-ordered entry list. */
 export function layoutA2ui(root: A2uiNode | null, opts: LayoutOptions): LayoutResult {
-  const theme = opts.theme ?? DEFAULT_CANVAS_THEME;
   const dc = opts.deviceClass;
+  const theme = opts.theme ?? canvasThemeFor(dc);
   const measure = createMeasureCache(opts.measure);
   const vp = opts.viewport;
   const ctlH = controlHeight(theme, dc);
@@ -488,7 +547,7 @@ export function layoutA2ui(root: A2uiNode | null, opts: LayoutOptions): LayoutRe
           cw = Math.min(lineW(buttonLabel(node), body.font), inner);
           ch = body.lineHeight;
         }
-        return { w: cw + 2 * C.padX, h: Math.max(ctlH, ch + 2 * C.padY) };
+        return { w: Math.max(theme.minTouch[dc], cw + 2 * C.padX), h: Math.max(ctlH, ch + 2 * C.padY) };
       }
       case 'CheckBox': {
         const l = labelOf(node);
@@ -660,7 +719,8 @@ export function layoutA2ui(root: A2uiNode | null, opts: LayoutOptions): LayoutRe
     const open = modalIsOpen(node, opts.modalOpen);
     if (!open) record(node, rect, layer, parentId, clip);
     if (trigger) {
-      place(trigger, rect, layer, node.id, clip);
+      const ts = measureNode(trigger, rect.w);
+      place(trigger, { x: rect.x, y: rect.y, w: Math.min(ts.w, rect.w), h: ts.h }, layer, node.id, clip);
       const te = result.byId.get(trigger.id);
       if (te) te.triggerOf = node.id;
     }
@@ -669,23 +729,21 @@ export function layoutA2ui(root: A2uiNode | null, opts: LayoutOptions): LayoutRe
 
   function placeOverlay(o: (typeof pendingOverlays)[number]): void {
     const { node, content, layer } = o;
-    const p = theme.padding;
     const sheet = dc === 'mk-phone';
     const M = theme.modal;
-    const panelW = sheet ? vp.w : Math.max(0, Math.min(M.maxWidth, vp.w - 2 * M.margin));
-    const innerW = Math.max(0, panelW - 2 * p);
-    const contentH = content ? measureNode(content, innerW).h : 0;
+    const panelW = sheet ? Math.min(M.maxWidth, vp.w) : Math.max(0, Math.min(M.maxWidth, vp.w - 2 * M.margin));
+    const contentH = content ? measureNode(content, panelW).h : 0;
     const maxH = sheet ? vp.h * M.sheetMaxHeight : Math.max(0, vp.h - 2 * M.margin);
-    const panelH = Math.min(contentH + 2 * p, maxH);
+    const panelH = Math.min(contentH, maxH);
     const panel: Rect = sheet
-      ? { x: vp.x, y: vp.y + vp.h - panelH, w: panelW, h: panelH }
+      ? { x: vp.x + (vp.w - panelW) / 2, y: vp.y + vp.h - panelH, w: panelW, h: panelH }
       : { x: vp.x + (vp.w - panelW) / 2, y: vp.y + (vp.h - panelH) / 2, w: panelW, h: panelH };
     const overlay: ModalOverlay = { id: node.id, panel, scrim: { ...vp }, sheet, layer };
     const e = record(node, panel, layer, o.parentId);
     e.overlay = overlay;
     result.overlays.push(overlay);
     if (content) {
-      place(content, { x: panel.x + p, y: panel.y + p, w: innerW, h: Math.max(0, panelH - 2 * p) }, layer, node.id, panel);
+      place(content, { ...panel }, layer, node.id, panel);
     }
   }
 

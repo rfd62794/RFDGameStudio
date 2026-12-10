@@ -79,9 +79,9 @@ describe('A2UI canvas text: Markdown subset', () => {
   it('Text layout: heading sizes, line height 1.25, bold font', () => {
     const l = lay(n('Column', 'root', { align: 'start' }, [n('Text', 't', { text: '# Settings\nVolume is **on**' })]), [400, 600]);
     const b = l.byId.get('t')!.text!;
-    expect(b.lines.map((x) => x.height)).toEqual([40, 20]);
-    expect(rectOf(l, 't')).toEqual({ x: 0, y: 0, w: 128, h: 60 });
-    expect(b.lines[0].segs[0].font).toContain('700 32px');
+    expect(b.lines.map((x) => x.height)).toEqual([26.25, 20]);
+    expect(rectOf(l, 't')).toEqual({ x: 0, y: 0, w: 96, h: 46.25 });
+    expect(b.lines[0].segs[0].font).toContain('700 21px');
     expect(b.lines[1].segs.map((s) => s.font.startsWith('700'))).toEqual([false, true]);
   });
 
@@ -95,7 +95,7 @@ describe('A2UI canvas text: Markdown subset', () => {
       ]),
       [80, 600],
     );
-    expect(rectOf(l, 'cap').h).toBe(15);
+    expect(rectOf(l, 'cap').h).toBe(16.25);
     expect(l.byId.get('cap')!.text!.lines[0].muted).toBe(true);
     expect(rectOf(l, 'w').h).toBe(40);
     expect(rectOf(l, 'm').h).toBe(20);
