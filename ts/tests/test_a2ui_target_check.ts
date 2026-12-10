@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkScreen } from '../src/ui/a2ui/build';
 
-const settings = readFileSync(resolve(__dirname, '../src/games/shoal/ui/settings.yaml'), 'utf8');
+const settings = readFileSync(resolve(__dirname, '../src/standalone/a2ui_demo/ui/settings.yaml'), 'utf8');
 
 describe('A2UI build: renderer target check', () => {
   it('test_a2ui_target_check_settings_fits_web_and_canvas', () => {

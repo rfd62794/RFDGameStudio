@@ -2,11 +2,13 @@
  * Shoal's Settings panel, the A2UI pilot screen (src/games/shoal/ui/settings.json), mounted over
  * the reef. Its own trigger button ("Settings") sits at the reef's top-left corner and opens the
  * panel. Drawn by the DOM renderer by default; with ?a2ui=canvas it is drawn by the canvas adapter
- * on an overlay canvas instead (the canvas covers the trigger while the panel is closed and the
- * whole reef while it is open, so reef clicks pass through when it is closed).
+ * on an overlay canvas instead. An overlay canvas does not hand events to the reef beneath it, so
+ * the layer is shrunk to the trigger while the panel is closed (the rest of the reef gets its own
+ * clicks) and grows to the whole reef only while it is open.
  *
- * /settings/sound and /settings/volume drive Shoal's sound engine; the header's mute button and
- * this panel stay in step. The device class follows the window size (tokens.deviceClassFor).
+ * Every input on the screen drives Shoal: /settings/sound and /settings/volume reach its sound
+ * engine; the header's mute button and this panel stay in step. The device class follows the
+ * window size (tokens.deviceClassFor).
  */
 import { useEffect, useRef } from 'react';
 import settingsJson from '../ui/settings.json';

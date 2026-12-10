@@ -51,8 +51,6 @@
           "children": [
             "sound",
             "volume",
-            "controls",
-            "reducedMotion",
             "footer"
           ]
         },
@@ -73,38 +71,6 @@
           "steps": 100,
           "value": {
             "@path": "/settings/volume"
-          }
-        },
-        {
-          "id": "controls",
-          "component": "ChoicePicker",
-          "label": "Controls",
-          "variant": "mutuallyExclusive",
-          "displayStyle": "chips",
-          "options": [
-            {
-              "label": "Auto",
-              "value": "auto"
-            },
-            {
-              "label": "Touch",
-              "value": "touch"
-            },
-            {
-              "label": "Mouse",
-              "value": "mouse"
-            }
-          ],
-          "value": {
-            "@path": "/settings/controls"
-          }
-        },
-        {
-          "id": "reducedMotion",
-          "component": "CheckBox",
-          "label": "Reduced motion",
-          "value": {
-            "@path": "/settings/reducedMotion"
           }
         },
         {
@@ -142,11 +108,7 @@
       "value": {
         "settings": {
           "sound": true,
-          "volume": 80,
-          "controls": [
-            "auto"
-          ],
-          "reducedMotion": false
+          "volume": 80
         }
       }
     }

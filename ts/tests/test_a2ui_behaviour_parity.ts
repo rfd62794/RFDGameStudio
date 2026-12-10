@@ -1,5 +1,6 @@
 /**
- * Behaviour parity (plan §8.9 step 4): the real compiled Shoal settings.json, loaded through the
+ * Behaviour parity (plan §8.9 step 4): the demo's compiled settings.json (Shoal's Settings screen
+ * plus a ChoicePicker and a second CheckBox), loaded through the
  * real core (createA2uiCore), drawn once by the DOM renderer and once by the canvas adapter. The
  * same scripted inputs must give the same data model and the same action messages from both.
  */
@@ -12,7 +13,7 @@ import { mountCanvasA2ui, type CanvasA2uiHandle } from '../src/ui/a2ui/canvas/ad
 import type { A2uiAction, DeviceClass } from '../src/ui/a2ui/types';
 import { stubContext } from './_shared/a2uiCanvas';
 
-const settings = JSON.parse(readFileSync(resolve(__dirname, '../src/games/shoal/ui/settings.json'), 'utf8'));
+const settings = JSON.parse(readFileSync(resolve(__dirname, '../src/standalone/a2ui_demo/ui/settings.json'), 'utf8'));
 
 /** One renderer behind the same scripted steps. */
 interface Driver {

@@ -5,7 +5,7 @@ import { createA2uiCore } from '../src/ui/a2ui/core';
 import { mount } from '../src/ui/a2ui/dom/mount';
 import { A2UI_TOKENS, deviceClassFor, tokenCssVars } from '../src/ui/a2ui/tokens';
 
-const settings = JSON.parse(readFileSync(resolve(__dirname, '../src/games/shoal/ui/settings.json'), 'utf8'));
+const settings = JSON.parse(readFileSync(resolve(__dirname, '../src/standalone/a2ui_demo/ui/settings.json'), 'utf8'));
 
 describe('A2UI device classes and tokens', () => {
   it('test_a2ui_device_class_rule', () => {

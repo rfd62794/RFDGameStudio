@@ -57,7 +57,6 @@ function getAgeAwareBatchColor(lineageColor: string, mature: boolean): string {
 }
 
 
-// The A2UI Settings panel (pilot): loaded on first use so the reef does not wait for the A2UI core.
 const ShoalSettings = lazy(() => import('./components/ShoalSettings'));
 
 let backgroundCache: HTMLCanvasElement | null = null;

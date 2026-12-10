@@ -1,6 +1,7 @@
 /**
- * A2UI pilot demo (studio tech demo, not an arcade game): the Shoal Settings screen, compiled once
- * to A2UI 1.0 JSON (src/games/shoal/ui/settings.json), drawn side by side by the DOM renderer and
+ * A2UI pilot demo (studio tech demo, not an arcade game): Shoal's Settings screen with two extra
+ * demonstration inputs (Controls, Reduced motion), compiled once to A2UI 1.0 JSON
+ * (src/standalone/a2ui_demo/ui/settings.json), drawn side by side by the DOM renderer and
  * the canvas adapter over one shared core, in phone / tablet / desktop device frames, with a live
  * readout of the shared data model and an action log.
  *
@@ -16,7 +17,7 @@
  * window.__a2uiDemo exposes { core, dom, canvas, actions } for tests; solo pages also expose
  * window.__a2uiParity = { domRects, compareRects } so an e2e test measures with the same code.
  */
-import settingsJson from '../../games/shoal/ui/settings.json';
+import settingsJson from './ui/settings.json';
 import { createA2uiCore, type A2uiCore } from '../../ui/a2ui/core';
 import { mount, type A2uiDomHandle } from '../../ui/a2ui/dom/mount';
 import { mountCanvasA2ui, type CanvasA2uiHandle } from '../../ui/a2ui/canvas/adapter';
@@ -145,7 +146,7 @@ export function startA2uiDemo(root: HTMLElement): DemoHandle {
   const header = el('header', 'demo-header');
   header.append(
     el('h1', 'demo-title', 'A2UI pilot: Shoal Settings, one JSON, two renderers'),
-    el('p', 'demo-sub', 'Studio tech demo. Left: DOM renderer. Right: canvas adapter. Both read src/games/shoal/ui/settings.json through one A2UI core and share its data model.'),
+    el('p', 'demo-sub', 'Studio tech demo. Left: DOM renderer. Right: canvas adapter. Both read src/standalone/a2ui_demo/ui/settings.json (Shoal\'s Settings screen plus Controls and Reduced motion, which only show the data model) through one A2UI core and share its data model.'),
   );
   const controls = el('div', 'demo-controls');
   const deviceButtons = (Object.keys(DEMO_FRAMES) as DemoDevice[]).map((d) => {

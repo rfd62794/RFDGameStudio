@@ -3,10 +3,12 @@
  * ?a2ui=canvas; Sound and Volume drive Shoal's sound engine and follow the header's mute button;
  * presses on the panel do not reach the reef; the device class follows the window size.
  */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRoot, type Root } from 'react-dom/client';
 import { act } from 'react-dom/test-utils';
-import ShoalSettings from '../src/games/shoal/components/ShoalSettings';
+import ShoalSettings, { applySoundSettings } from '../src/games/shoal/components/ShoalSettings';
 import { settingsRendererFrom } from '../src/games/shoal/components/settingsRenderer';
 import { sound } from '../src/games/shoal/utils/sound';
 import { stubContext } from './_shared/a2uiCanvas';
@@ -48,6 +50,21 @@ describe('settingsRendererFrom', () => {
     expect(settingsRendererFrom('')).toBe('dom');
     expect(settingsRendererFrom('?a2ui=dom')).toBe('dom');
     expect(settingsRendererFrom('?seed=3&a2ui=canvas')).toBe('canvas');
+  });
+});
+
+describe("Shoal's Settings screen", () => {
+  it('offers only inputs that Shoal reads (Sound and Volume reach the sound engine)', () => {
+    const msgs = JSON.parse(readFileSync(resolve(__dirname, '../src/games/shoal/ui/settings.json'), 'utf8')) as Record<string, any>[];
+    const comps = msgs.find((m) => m.updateComponents)!.updateComponents.components as Record<string, any>[];
+    const bound = comps.filter((c) => c.value && typeof c.value === 'object' && '@path' in c.value).map((c) => c.value['@path']).sort();
+    const read: string[] = [];
+    applySoundSettings({ getData: (path: string) => (read.push(path), path === '/settings/volume' ? 40 : true) });
+    expect(bound).toEqual([...new Set(read)].sort());
+    expect(bound).toEqual(['/settings/sound', '/settings/volume']);
+    expect(comps.map((c) => c.id)).not.toContain('controls');
+    expect(comps.map((c) => c.id)).not.toContain('reducedMotion');
+    expect(sound.getVolume()).toBe(0.4);
   });
 });
 

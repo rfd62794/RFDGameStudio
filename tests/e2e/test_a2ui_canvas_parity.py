@@ -1,6 +1,7 @@
 """test_a2ui_canvas_parity.py — L3 parity tests for the A2UI pilot (plan section 8.9).
 
-The Shoal Settings screen (ts/src/games/shoal/ui/settings.json) is drawn once by the DOM
+The demo's Settings screen (ts/src/standalone/a2ui_demo/ui/settings.json: Shoal's Settings panel
+plus Controls and Reduced motion, so every input kind is covered) is drawn once by the DOM
 renderer and once by the canvas adapter, each alone in a headless Chromium page of the same
 size, from the built demo (npm run build:a2ui_demo -> ts/dist-a2ui_demo):
 

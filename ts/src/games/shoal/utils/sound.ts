@@ -22,7 +22,6 @@ type ToneOpts = {
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private enabled: boolean = true;
-  /** Master volume, 0..1, scaling every tone (the Settings panel's Volume slider). */
   private volume: number = 1;
 
   private initCtx() {

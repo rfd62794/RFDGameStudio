@@ -1,6 +1,7 @@
 /**
  * Usage (from ts/):
- *   npm run a2ui:build                         compile every src/games/<id>/ui/*.yaml to *.json beside it
+ *   npm run a2ui:build                         compile every src/games/<id>/ui/*.yaml and
+ *                                              src/standalone/<id>/ui/*.yaml to *.json beside it
  *   npm run a2ui:build -- src/games/shoal/ui   compile only the screens in these folders
  *   npm run a2ui:build -- --check              fail when a compiled file is missing or out of date
  * Each screen is checked against the rfd-studio catalog; issues print as file:line: message.
@@ -14,8 +15,10 @@ const args = process.argv.slice(2);
 const check = args.includes('--check');
 const dirs = args.filter((a) => !a.startsWith('--')).map((d) => resolve(TS_ROOT, d));
 if (!dirs.length) {
-  const games = join(TS_ROOT, 'src', 'games');
-  for (const g of readdirSync(games)) if (existsSync(join(games, g, 'ui'))) dirs.push(join(games, g, 'ui'));
+  for (const home of ['games', 'standalone']) {
+    const base = join(TS_ROOT, 'src', home);
+    for (const g of readdirSync(base)) if (existsSync(join(base, g, 'ui'))) dirs.push(join(base, g, 'ui'));
+  }
 }
 
 let failed = 0;

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { compileScreen, screenJson } from '../src/ui/a2ui/build';
 import { STUDIO_CATALOG_ID, validateMessages } from '../src/ui/a2ui/core';
 
-const UI = resolve(__dirname, '../src/games/shoal/ui');
+const UI = resolve(__dirname, '../src/standalone/a2ui_demo/ui');
 const yamlText = readFileSync(resolve(UI, 'settings.yaml'), 'utf8').replace(/\r\n/g, '\n');
 
 describe('A2UI screen build: YAML to 1.0 JSON', () => {
@@ -36,8 +36,11 @@ describe('A2UI screen build: YAML to 1.0 JSON', () => {
   });
 
   it('test_a2ui_yaml_to_json_compiled_file_is_current', () => {
-    const committed = readFileSync(resolve(UI, 'settings.json'), 'utf8').replace(/\r\n/g, '\n');
-    expect(committed).toBe(screenJson(compileScreen(yamlText, 'settings.yaml')));
+    for (const dir of [UI, resolve(__dirname, '../src/games/shoal/ui')]) {
+      const yaml = readFileSync(resolve(dir, 'settings.yaml'), 'utf8').replace(/\r\n/g, '\n');
+      const committed = readFileSync(resolve(dir, 'settings.json'), 'utf8').replace(/\r\n/g, '\n');
+      expect(committed).toBe(screenJson(compileScreen(yaml, 'settings.yaml')));
+    }
   });
 
   it('test_a2ui_yaml_to_json_output_passes_web_core', () => {

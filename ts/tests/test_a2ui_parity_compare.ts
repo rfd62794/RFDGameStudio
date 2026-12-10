@@ -12,7 +12,7 @@ import { mountCanvasA2ui } from '../src/ui/a2ui/canvas/adapter';
 import { compareRects, domRects, parityTable } from '../src/standalone/a2ui_demo/parity';
 import { stubContext } from './_shared/a2uiCanvas';
 
-const settings = JSON.parse(readFileSync(resolve(__dirname, '../src/games/shoal/ui/settings.json'), 'utf8'));
+const settings = JSON.parse(readFileSync(resolve(__dirname, '../src/standalone/a2ui_demo/ui/settings.json'), 'utf8'));
 
 afterEach(() => {
   document.body.innerHTML = '';

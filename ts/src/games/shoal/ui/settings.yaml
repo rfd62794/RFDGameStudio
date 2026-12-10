@@ -1,4 +1,5 @@
-# Shoal settings panel: the A2UI pilot screen (plan section 10).
+# Shoal settings panel: the A2UI pilot screen (plan section 10). Every input here drives Shoal
+# (Sound and Volume reach its sound engine); the demo's screen adds inputs Shoal has no use for.
 # Source of truth; `npm run a2ui:build` compiles it to settings.json (A2UI 1.0, rfd-studio catalog).
 surfaceId: settings
 targets: [web, canvas]
@@ -6,8 +7,6 @@ dataModel:
   settings:
     sound: true
     volume: 80
-    controls: [auto]
-    reducedMotion: false
 components:
   - id: root
     component: Modal
@@ -32,7 +31,7 @@ components:
     child: fields
   - id: fields
     component: Column
-    children: [sound, volume, controls, reducedMotion, footer]
+    children: [sound, volume, footer]
   - id: sound
     component: CheckBox
     label: Sound
@@ -44,20 +43,6 @@ components:
     max: 100
     steps: 100
     value: {'@path': /settings/volume}
-  - id: controls
-    component: ChoicePicker
-    label: Controls
-    variant: mutuallyExclusive
-    displayStyle: chips
-    options:
-      - {label: Auto, value: auto}
-      - {label: Touch, value: touch}
-      - {label: Mouse, value: mouse}
-    value: {'@path': /settings/controls}
-  - id: reducedMotion
-    component: CheckBox
-    label: Reduced motion
-    value: {'@path': /settings/reducedMotion}
   - id: footer
     component: Row
     justify: end
