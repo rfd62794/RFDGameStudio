@@ -26,6 +26,7 @@
     "build:voiddrift_redux": "vite build --config vite.voiddrift_redux.config.ts",
     "build:wire_rust": "vite build --config vite.wire_rust.config.ts",
     "build:slither_rogue": "vite build --config vite.slither_rogue.config.ts",
+    "build:a2ui_demo": "vite build --config vite.a2ui_demo.config.ts",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

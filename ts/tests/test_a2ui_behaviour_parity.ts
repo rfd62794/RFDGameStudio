@@ -59,7 +59,8 @@ function domDriver(deviceClass: DeviceClass): Driver {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     },
     escape() {
-      (document.activeElement ?? q('close')).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      const active = document.activeElement;
+      (active && host.contains(active) ? active : q('close')).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     },
     backdrop() {
       layer().dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -73,7 +74,7 @@ function domDriver(deviceClass: DeviceClass): Driver {
   return d;
 }
 
-function canvasDriver(deviceClass: DeviceClass, size: [number, number]): Driver & { handle: CanvasA2uiHandle } {
+function canvasDriver(deviceClass: DeviceClass, size: [number, number], mirror = false): Driver & { handle: CanvasA2uiHandle } {
   const core = createA2uiCore(settings);
   const host = document.createElement('div');
   const canvas = document.createElement('canvas');
@@ -83,7 +84,7 @@ function canvasDriver(deviceClass: DeviceClass, size: [number, number]): Driver 
   document.body.appendChild(host);
   const { ctx } = stubContext(canvas);
   canvas.getContext = (() => ctx) as unknown as HTMLCanvasElement['getContext'];
-  const handle = mountCanvasA2ui(canvas, core, { deviceClass, dpr: 1, touch: deviceClass !== 'mk-desktop' });
+  const handle = mountCanvasA2ui(canvas, core, { deviceClass, dpr: 1, touch: deviceClass !== 'mk-desktop', mirror });
   const actions: A2uiAction[] = [];
   core.onAction((a) => actions.push(a));
   const pointer = (type: string, x: number, y: number) =>
@@ -118,7 +119,10 @@ function canvasDriver(deviceClass: DeviceClass, size: [number, number]): Driver 
       pointer('pointerup', x, track.y + track.h / 2);
     },
     escape() {
-      canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      // With the mirror on, keys go where DOM focus is, as in the DOM renderer.
+      const target = mirror ? document.activeElement : canvas;
+      if (mirror) expect(host.contains(target), 'focus sits in the canvas mirror').toBe(true);
+      target!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     },
     backdrop() {
       tapAt(2, 2);
@@ -157,9 +161,10 @@ describe('A2UI behaviour parity: DOM renderer and canvas adapter on the real set
     ['mk-tablet', [820, 1180]],
     ['mk-desktop', [1280, 800]],
   ];
-  it.each(cases)('test_a2ui_behaviour_parity %s: same inputs give the same data model and actions', (deviceClass, size) => {
+  const withMirror = cases.flatMap(([dc, size]) => [[dc, size, false], [dc, size, true]] as [DeviceClass, [number, number], boolean][]);
+  it.each(withMirror)('test_a2ui_behaviour_parity %s %j mirror %s: same inputs give the same data model and actions', (deviceClass, size, mirror) => {
     const dom = domDriver(deviceClass);
-    const cnv = canvasDriver(deviceClass, size);
+    const cnv = canvasDriver(deviceClass, size, mirror);
     expect(cnv.core.snapshot()).toEqual(dom.core.snapshot());
     expect(dom.isOpen()).toBe(false);
     expect(cnv.isOpen()).toBe(false);

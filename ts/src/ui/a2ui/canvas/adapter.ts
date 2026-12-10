@@ -86,6 +86,9 @@ export interface CanvasA2uiHandle {
   hitAt(x: number, y: number): HitEntry | null;
   /** Force a re-layout and repaint. */
   refresh(): void;
+  /** Open or close a Modal that has a trigger, like the DOM renderer's openModal/closeModal (no action). */
+  openModal(id: string): void;
+  closeModal(id: string): void;
   /** Switch device class (theme, bottom sheet, touch targets) and write it to /device/class. */
   setDeviceClass(deviceClass: DeviceClass): void;
 }
@@ -113,10 +116,11 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
   let hits: HitEntry[] = [];
   let lastCss = { w: canvas.width, h: canvas.height };
 
+  /** Layout size in CSS px: clientWidth/Height first (not changed by a CSS transform on an ancestor). */
   function cssSize(): { w: number; h: number } {
     const r = canvas.getBoundingClientRect();
-    if (r.width > 0 && r.height > 0) lastCss = { w: r.width, h: r.height };
-    else if (canvas.clientWidth > 0 && canvas.clientHeight > 0) lastCss = { w: canvas.clientWidth, h: canvas.clientHeight };
+    if (canvas.clientWidth > 0 && canvas.clientHeight > 0) lastCss = { w: canvas.clientWidth, h: canvas.clientHeight };
+    else if (r.width > 0 && r.height > 0) lastCss = { w: r.width, h: r.height };
     return lastCss;
   }
 
@@ -187,7 +191,7 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
       }
       el.setAttribute('data-a2ui-id', e.id);
       el.addEventListener('focus', () => {
-        focus = { focusedId: e.id, ringVisible: true };
+        focus = { focusedId: e.id, ringVisible: !quietFocus };
         repaint();
       });
       mirrorEls.set(key, el);
@@ -206,6 +210,7 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
     });
     const top = topLayer(current);
     const seen = new Set<string>();
+    const ordered: HTMLElement[] = [];
     for (const e of current.order) {
       if (e.node.accessibility?.hidden) continue;
       const el = mirrorElFor(e);
@@ -237,12 +242,43 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
         el.setAttribute('aria-live', String(e.node.accessibility?.live));
         el.textContent = str(e.node.props.text);
       }
-      mirrorRoot.appendChild(el);
+      ordered.push(el);
     }
     for (const [k, el] of mirrorEls) {
       if (!seen.has(k)) {
         el.remove();
         mirrorEls.delete(k);
+      }
+    }
+    // Move an element only when it is out of place: moving a focused element would blur it.
+    ordered.forEach((el, i) => {
+      if (mirrorRoot!.children[i] !== el) mirrorRoot!.insertBefore(el, mirrorRoot!.children[i] ?? null);
+    });
+  }
+
+  /**
+   * Move DOM focus to a control's mirror element without showing the focus ring, the way the DOM
+   * renderer's controls take focus when clicked or when a Modal opens (so Escape reaches the
+   * adapter's key listener on the mirror).
+   */
+  let quietFocus = false;
+  function focusMirrorEl(id: string | null | undefined): void {
+    if (!mirrorRoot || !id) return;
+    for (const [k, found] of mirrorEls) {
+      if (k.endsWith(`:${id}`) && typeof found.focus === 'function') {
+        let el: HTMLElement = found;
+        if (el.matches('div[role=radiogroup]')) {
+          const b = el.querySelector<HTMLElement>('[aria-checked=true]') ?? el.querySelector<HTMLElement>('button');
+          if (!b) return;
+          el = b;
+        }
+        quietFocus = true;
+        try {
+          el.focus({ preventScroll: true });
+        } finally {
+          quietFocus = false;
+        }
+        return;
       }
     }
   }
@@ -337,7 +373,16 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
     if (local) {
       relayout();
       const first = focusables(current)[0];
-      if (first && fx.some((f) => f.kind === 'openModal')) focus = { ...focus, focusedId: first.id };
+      const opened = fx.some((f) => f.kind === 'openModal');
+      const closed = fx.find((f) => f.kind === 'closeModal');
+      if (first && opened) {
+        focusMirrorEl(first.id);
+        focus = { ...focus, focusedId: first.id };
+      } else if (closed) {
+        const trigger = current.order.find((e) => e.triggerOf === closed.id);
+        focusMirrorEl(trigger?.id);
+        focus = { ...focus, focusedId: trigger && focusables(current).some((e) => e.id === trigger.id) ? trigger.id : null };
+      }
       repaint();
     }
   }
@@ -405,8 +450,10 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
 
   const onPointerUp = (ev: Event) => {
     if (drag) {
+      const id = drag.id;
       drag = null;
       ev.preventDefault();
+      focusMirrorEl(id);
       return;
     }
     const p = press;
@@ -422,12 +469,15 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
     }
     const e = current.byId.get(h.id);
     if (!e) return;
+    let fx: Effect[];
     if (h.kind === 'option' && h.optionIndex !== undefined) {
       const opt = choiceOptions(e.node)[h.optionIndex];
-      if (opt) runEffects(choiceSelect(e, opt.value));
+      fx = opt ? choiceSelect(e, opt.value) : [];
     } else {
-      runEffects(activate(current, e));
+      fx = activate(current, e);
     }
+    runEffects(fx);
+    if (!fx.some((f) => f.kind === 'openModal' || f.kind === 'closeModal')) focusMirrorEl(h.id);
   };
 
   const onPointerCancel = () => {
@@ -458,18 +508,27 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
     const intent = keyToIntent(ke.key, ke.shiftKey);
     if (!intent) return;
     const outcome = handleIntent(intent);
-    if (outcome !== 'ignored') ke.preventDefault();
+    if (outcome !== 'ignored') {
+      ke.preventDefault();
+      if (intent === 'select') spaceHandled = true;
+    }
   };
 
+  // Space activates a focused native control on keyup; when the adapter already handled the
+  // keydown, stop that second activation (mirror checkbox, mirror button).
+  let spaceHandled = false;
   const onKeyUp = (ev: Event) => {
     const ke = ev as KeyboardEvent;
-    if (ke.key === ' ' || ke.key === 'Spacebar') ke.preventDefault();
+    if ((ke.key === ' ' || ke.key === 'Spacebar') && spaceHandled) {
+      spaceHandled = false;
+      ke.preventDefault();
+    }
   };
 
   const keyTarget: EventTarget | null = opts.keyTarget !== undefined ? opts.keyTarget : (mirrorRoot ?? canvas);
   if (keyTarget === canvas && canvas.tabIndex < 0) canvas.tabIndex = 0;
   keyTarget?.addEventListener('keydown', onKeyDown);
-  if (keyTarget && keyTarget === mirrorRoot) keyTarget.addEventListener('keyup', onKeyUp);
+  keyTarget?.addEventListener('keyup', onKeyUp);
 
   // ---- resize, fonts, data ------------------------------------------------------------
 
@@ -531,6 +590,8 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
     focusedId: () => focus.focusedId,
     hitAt: (x, y) => hitTest(hits, x, y),
     refresh: relayout,
+    openModal: (id) => runEffects([{ kind: 'openModal', id }]),
+    closeModal: (id) => runEffects([{ kind: 'closeModal', id }]),
     setDeviceClass(dc) {
       deviceClass = dc;
       if (!opts.theme) theme = canvasThemeFor(dc);
