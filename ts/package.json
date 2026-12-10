@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "build:demo": "vite-node tools/build-demo.ts",
+    "a2ui:build": "vite-node tools/a2ui-build.ts --",
     "build:dissonance": "vite build --config vite.dissonance.config.ts",
     "build:shoal": "vite build --config vite.shoal.config.ts",
     "build:shoal:y8": "vite build --config vite.shoal.config.ts --mode y8",
@@ -31,6 +32,7 @@
     "tune": "vite-node tools/tune-sweep.ts --"
   },
   "dependencies": {
+    "@a2ui/web_core": "0.17.0",
     "@google-cloud/monitoring": "^6.0.0",
     "@google/genai": "^2.17.1",
     "@tailwindcss/vite": "^4.1.14",

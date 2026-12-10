@@ -19,6 +19,8 @@ export interface A2uiNode {
   /** Envelope metadata, e.g. { rfd: { size: 0.12, wrapOnPhone: true } }. */
   metadata?: Record<string, unknown>;
   accessibility?: { label?: string; description?: string; live?: string; hidden?: boolean };
+  /** Two-way props: prop name to the absolute JSON Pointer it is bound to, e.g. { value: '/settings/volume' }. */
+  bindings?: Record<string, string>;
 }
 
 /** An action sent back from a renderer (A2UI `action` message, already resolved). */
