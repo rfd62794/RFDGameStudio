@@ -100,7 +100,7 @@ Head sha, test tail, one sample command's output, and anything you could not rep
 
 | Field | Value |
 |---|---|
-| Status | In progress |
+| Status | Blocked |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-studio-scene-kit-tools-directive |
 | Base branch | directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 |
@@ -117,4 +117,5 @@ Head sha, test tail, one sample command's output, and anything you could not rep
 - 2026-12-01 21:05 · devin-laptop-overseer (delegated) · Queued → Approved — devin-laptop-overseer (delegated) · re-approve: sandbox needs now Exec(uv sync)+plain uv run grants (all validator-recognized internal tools), pillow==11.3.0 pinned dev-group per owner-approved amendment @242de402. Base carried: directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 @1f5a5822.; under delegate.band-normal; under delegate.band-normal, delegate.rate-limit
 - 2026-12-01 21:44 · dispatcher · Approved → In progress — dispatched devin on hometower in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-studio-scene-kit-tools-directive; base origin/directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 (local directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 differs); lane=default; model=swe-2-1-high; perm=smart; persona=steady-builder; agent_id=01M8TA7ERVPPAXJ1HPMJVSGARZ
 - 2026-12-01 21:46 · dispatcher · launched pid=13864; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-studio-scene-kit-tools-directive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (7 declared need(s), repo-scoped only))
+- 2026-12-10 00:31 · agentflow-tick · In progress → Blocked — death-classifier: uncommitted_at_death - the run died with uncommitted work; salvaged rather than lost
 <!-- queue:end -->
