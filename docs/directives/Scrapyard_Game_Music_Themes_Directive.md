@@ -21,7 +21,7 @@ well as Free Sheet Music that we can compile into ChipTune types".
 
 ## 2. Scope, in order
 
-0. **Prerequisite: PR #308 (`feat/studio-music`) is merged into main**, which brings the song tool. If
+0. **Prerequisite: PR #308 (`feat/studio-music`) is merged into main**, which brings the song tool and its test, absent until then: `tests/test_studio_music.py`. If
    `studio/music/synth.py` is absent from your worktree, stop and write Blocked "waiting on PR #308". Do not
    merge, copy or rewrite it yourself.
 1. Three themes as data, with their origin record.
