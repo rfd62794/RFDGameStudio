@@ -26,7 +26,7 @@ that is three separate steps by hand: `scripts/scrapyard_story_path.py` (renumbe
 `hosts/miyoo/sprites/approved.json`. Adding one page renumbers every later picture, so a hand edit is easy to get
 wrong. The next step of the plan (one new scene and fight, timed) measures this command.
 
-**Order:** needs the chapter file yard.yaml under the game's chapters folder (slice 1) and `scenekit check` (scene kit part 2).
+**Order:** needs the chapter file `games/chimera_scrapyard/chapters/yard.yaml` (slice 1 creates it) and `scenekit check` (scene kit part 2).
 If either is absent, STOP and write Blocked with which one.
 
 ## Scope
