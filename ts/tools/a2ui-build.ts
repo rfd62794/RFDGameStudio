@@ -25,9 +25,9 @@ for (const dir of dirs) {
     const out = src.replace(/\.yaml$/, '.json');
     const shown = relative(TS_ROOT, src);
     try {
-      const text = screenJson(compileScreen(readFileSync(src, 'utf8'), shown));
+      const text = screenJson(compileScreen(readFileSync(src, 'utf8').replace(/\r\n/g, '\n'), shown));
       if (check) {
-        if (!existsSync(out) || readFileSync(out, 'utf8') !== text) {
+        if (!existsSync(out) || readFileSync(out, 'utf8').replace(/\r\n/g, '\n') !== text) {
           console.error(`${relative(TS_ROOT, out)}: out of date; run npm run a2ui:build`);
           failed++;
         }
