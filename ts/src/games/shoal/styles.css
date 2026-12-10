@@ -440,3 +440,38 @@
   color: inherit;
   cursor: pointer;
 }
+
+/* A2UI pilot: the Settings panel layer over the reef (components/ShoalSettings.tsx). Its
+   trigger sits at the reef's top-left corner; the DOM renderer's dialog is a fixed layer, the
+   canvas adapter's overlay canvas grows to the whole reef while the panel is open. */
+.shoal-reef-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.shoal-a2ui-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+}
+
+.shoal-a2ui-dom .a2ui-root {
+  width: auto;
+  height: auto;
+}
+
+.shoal-a2ui-canvas {
+  right: 0;
+  bottom: 0;
+}
+
+.shoal-a2ui-canvas > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}

@@ -22,6 +22,8 @@ type ToneOpts = {
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private enabled: boolean = true;
+  /** Master volume, 0..1, scaling every tone (the Settings panel's Volume slider). */
+  private volume: number = 1;
 
   private initCtx() {
     if (!this.ctx && typeof window !== 'undefined') {
@@ -53,8 +55,17 @@ class SoundEngine {
     return this.enabled;
   }
 
-  private tone({ type, from, to, at = 0, dur, vol }: ToneOpts) {
-    if (!this.ctx) return;
+  public setVolume(volume: number) {
+    this.volume = Math.min(1, Math.max(0, Number.isFinite(volume) ? volume : 1));
+  }
+
+  public getVolume(): number {
+    return this.volume;
+  }
+
+  private tone({ type, from, to, at = 0, dur, vol: base }: ToneOpts) {
+    const vol = base * this.volume;
+    if (!this.ctx || vol <= 0) return;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
     const now = this.ctx.currentTime + at;
@@ -66,7 +77,7 @@ class SoundEngine {
     }
 
     gain.gain.setValueAtTime(vol, now);
-    gain.gain.exponentialRampToValueAtTime(0.005, now + dur);
+    gain.gain.exponentialRampToValueAtTime(Math.min(0.005, vol), now + dur);
 
     osc.connect(gain);
     gain.connect(this.ctx.destination);

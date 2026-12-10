@@ -1,5 +1,17 @@
 # Shoal — CHANGELOG
 
+## Dec 10 2026 — A2UI Settings panel (pilot)
+
+- **Settings over the reef:** a Settings button at the reef's top-left corner
+  opens the A2UI pilot screen (`ui/settings.json`): Sound, Volume, Controls,
+  Reduced motion. Drawn by the DOM renderer; `?a2ui=canvas` draws the same
+  screen with the canvas adapter on an overlay canvas instead. Loaded lazily
+  (`components/ShoalSettings.tsx`), so the reef does not wait for it.
+- **Sound and volume:** Sound is the existing on/off switch and stays in step
+  with the header's mute button; Volume is a new master volume on the sound
+  engine (`utils/sound.ts` `setVolume`). Controls and Reduced motion are shown
+  but not yet wired to the game.
+
 ## Aug 22 2026 — Color Variation Expansion
 
 Expanded Shoal's color system by wiring in existing-but-dead code and
