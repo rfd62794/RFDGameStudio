@@ -41,14 +41,17 @@ describe('A2UI canvas: GameView is reserved space that passes pointer input thro
   });
 
   it('a GameView under an open Modal is blocked by the scrim', () => {
-    const tree = n('Column', 'root', {}, [n('GameView', 'world', { weight: 1 }), n('Modal', 'm', {}, [n('Text', 'msg', { text: 'Paused' })])]);
-    const ml = lay(tree, [800, 600]);
+    const tree = n('Column', 'root', {}, [
+      n('GameView', 'world', { weight: 1 }),
+      n('Modal', 'm', { trigger: 'pause', content: 'msg' }, [n('Button', 'pause', { text: 'Pause' }), n('Text', 'msg', { text: 'Paused' })]),
+    ]);
+    const ml = lay(tree, [800, 600], 'mk-desktop', undefined, { m: true });
     const mh = buildHitList(ml, 'mk-desktop');
     expect(hitTest(mh, 5, 5)).toMatchObject({ id: 'm', kind: 'scrim' });
   });
 });
 
-describe('A2UI canvas adapter: pass-through at the DOM level', () => {
+describe('A2UI canvas adapter: events it does not hit are left alone for the host to forward', () => {
   let cleanup: (() => void) | null = null;
   afterEach(() => {
     cleanup?.();

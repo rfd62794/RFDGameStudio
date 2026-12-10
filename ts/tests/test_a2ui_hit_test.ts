@@ -68,9 +68,12 @@ describe('A2UI canvas hit-testing', () => {
   it('an open Modal scrim blocks everything beneath it; its controls stay live', () => {
     const tree = n('Column', 'root', {}, [
       n('Button', 'under', { text: 'Under' }),
-      n('Modal', 'm', {}, [n('Column', 'body', {}, [n('Button', 'ok', { text: 'OK' }), n('Text', 'note', { text: 'note' })])]),
+      n('Modal', 'm', { trigger: 'open', content: 'body' }, [
+        n('Button', 'open', { text: 'Open' }),
+        n('Column', 'body', {}, [n('Button', 'ok', { text: 'OK' }), n('Text', 'note', { text: 'note' })]),
+      ]),
     ]);
-    const ml = lay(tree, [800, 600], 'mk-desktop');
+    const ml = lay(tree, [800, 600], 'mk-desktop', undefined, { m: true });
     const mh = buildHitList(ml, 'mk-desktop');
     const u = rectOf(ml, 'under');
     expect(hitTest(mh, u.x + 1, u.y + 1)).toMatchObject({ id: 'm', kind: 'scrim' });

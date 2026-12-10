@@ -4,7 +4,8 @@ import type { A2uiNode } from '../src/ui/a2ui/types';
 import { fakeCore, n, stubContext } from './_shared/a2uiCanvas';
 
 const settings = (d: Record<string, unknown>): A2uiNode =>
-  n('Modal', 'settings', {}, [
+  n('Modal', 'settings', { trigger: 'open', content: 'body' }, [
+    n('Button', 'open', { action: { event: { name: 'open' } } }, [n('Text', 'openText', { text: 'Settings' })]),
     n('Column', 'body', {}, [
       n('Text', 'title', { text: '# Settings' }),
       n('CheckBox', 'sound', { label: 'Sound', value: d.sound, valuePath: '/sound' }),
@@ -34,6 +35,7 @@ function mount(opts: Partial<Parameters<typeof mountCanvasA2ui>[2]> = {}) {
   canvas.getContext = (() => ctx) as unknown as HTMLCanvasElement['getContext'];
   const core = fakeCore(settings, { sound: false, volume: 50, controls: ['auto'] });
   const handle = mountCanvasA2ui(canvas, core, { deviceClass: 'mk-tablet', dpr: 2, ...opts });
+  handle.openModal('settings');
   const deviceWrites = core.setDataCalls.splice(0);
   return { canvas, core, handle, calls, host, deviceWrites };
 }
@@ -122,12 +124,13 @@ describe('A2UI canvas adapter (jsdom, stub 2D context)', () => {
     expect(m.core.setDataCalls).toEqual([['/controls', ['mouse']]]);
   });
 
-  it('tap on the scrim is swallowed (no action, default prevented)', () => {
+  it('tap on the scrim dismisses the Modal like the DOM backdrop (close action, default prevented)', () => {
     const m = mount();
     handle = m.handle;
     const { down } = tap(m.canvas, 2, 2);
     expect(down.defaultPrevented).toBe(true);
-    expect(m.core.actions).toEqual([]);
+    expect(m.core.actions).toEqual(['close']);
+    expect(m.handle.layoutResult().overlays).toHaveLength(0);
   });
 
   it('keyboard: Tab focuses, Space toggles, Escape fires the close action', () => {
@@ -139,7 +142,10 @@ describe('A2UI canvas adapter (jsdom, stub 2D context)', () => {
       return ev;
     };
     expect(m.canvas.tabIndex).toBe(0);
+    expect(m.handle.focusedId()).toBe('sound');
     expect(key('Tab').defaultPrevented).toBe(true);
+    expect(m.handle.focusedId()).toBe('volume');
+    key('Tab', true);
     expect(m.handle.focusedId()).toBe('sound');
     key(' ');
     expect(m.core.setDataCalls).toEqual([['/sound', true]]);
@@ -147,8 +153,9 @@ describe('A2UI canvas adapter (jsdom, stub 2D context)', () => {
     expect(m.handle.focusedId()).toBe('volume');
     key('ArrowRight');
     expect(m.core.setDataCalls[m.core.setDataCalls.length - 1]).toEqual(['/volume', 55]);
-    key('Escape');
+    expect(key('Escape').defaultPrevented).toBe(true);
     expect(m.core.actions).toEqual(['close']);
+    expect(m.handle.layoutResult().overlays).toHaveLength(0);
     expect(key('q').defaultPrevented).toBe(false);
   });
 
@@ -173,6 +180,24 @@ describe('A2UI canvas adapter (jsdom, stub 2D context)', () => {
     handle = mountCanvasA2ui(canvas, core, { deviceClass: 'mk-desktop', onCancel });
     expect(handle.handleIntent('cancel')).toBe('cancel');
     expect(onCancel).toHaveBeenCalledTimes(1);
+    const esc = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    canvas.dispatchEvent(esc);
+    expect(onCancel).toHaveBeenCalledTimes(2);
+    expect(esc.defaultPrevented).toBe(true);
+  });
+
+  it('Escape with nothing to close and no onCancel is left to the page (no preventDefault)', () => {
+    const host = document.createElement('div');
+    const canvas = document.createElement('canvas');
+    host.appendChild(canvas);
+    document.body.appendChild(host);
+    const { ctx } = stubContext(canvas);
+    canvas.getContext = (() => ctx) as unknown as HTMLCanvasElement['getContext'];
+    const core = fakeCore(() => n('Column', 'root', {}, [n('Button', 'b', { text: 'B' })]));
+    handle = mountCanvasA2ui(canvas, core, { deviceClass: 'mk-desktop' });
+    const esc = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    canvas.dispatchEvent(esc);
+    expect(esc.defaultPrevented).toBe(false);
   });
 
   it('mirror: hidden DOM controls with data-a2ui-id and ARIA labels, wired to the core', () => {
@@ -195,16 +220,38 @@ describe('A2UI canvas adapter (jsdom, stub 2D context)', () => {
     sound.click();
     expect(m.core.setDataCalls).toEqual([['/sound', true]]);
     expect(root.querySelector<HTMLInputElement>('[data-a2ui-id="sound"]')!.checked).toBe(true);
-    close.click();
-    expect(m.core.actions).toEqual(['close']);
     const mouse = root.querySelector<HTMLButtonElement>('[data-a2ui-id="controls"] [data-a2ui-option="mouse"]')!;
     expect(mouse.getAttribute('role')).toBe('radio');
     mouse.click();
     expect(m.core.setDataCalls[m.core.setDataCalls.length - 1]).toEqual(['/controls', ['mouse']]);
+    close.click();
+    expect(m.core.actions).toEqual(['close']);
+    expect(root.querySelector('[data-a2ui-id="sound"]')).toBeNull();
+    expect(root.querySelector('[data-a2ui-id="open"]')).not.toBeNull();
 
     m.handle.destroy();
     handle = null;
     expect(m.host.querySelector('[data-a2ui-mirror]')).toBeNull();
+  });
+
+  it('with opts.rect on a shared canvas, clears only that rect (paint and destroy)', () => {
+    const host = document.createElement('div');
+    const canvas = document.createElement('canvas');
+    canvas.width = 800;
+    canvas.height = 600;
+    host.appendChild(canvas);
+    document.body.appendChild(host);
+    const { ctx, log } = stubContext(canvas);
+    canvas.getContext = (() => ctx) as unknown as HTMLCanvasElement['getContext'];
+    const core = fakeCore(() => n('Column', 'root', {}, [n('Button', 'b', { text: 'B' })]));
+    const rect = { x: 10, y: 20, w: 200, h: 100 };
+    const h = mountCanvasA2ui(canvas, core, { deviceClass: 'mk-desktop', dpr: 1, rect });
+    const clears = () => log.filter((c) => c.name === 'clearRect').map((c) => c.args);
+    expect(clears().length).toBeGreaterThan(0);
+    expect(clears().every((a) => JSON.stringify(a) === JSON.stringify([10, 20, 200, 100]))).toBe(true);
+    log.length = 0;
+    h.destroy();
+    expect(clears()).toEqual([[10, 20, 200, 100]]);
   });
 
   it('exposeRects publishes rects on window and removes them on destroy', () => {

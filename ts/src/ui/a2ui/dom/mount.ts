@@ -39,6 +39,8 @@ interface Entry {
 }
 
 const STYLE_ID = 'a2ui-dom-styles';
+/** Counts mounts so element ids and radio group names stay unique when one surface is mounted twice on a page. */
+let mountSeq = 0;
 const FOCUSABLE = 'button, input, select, textarea, [href], [tabindex]:not([tabindex="-1"])';
 
 function h<K extends keyof HTMLElementTagNameMap>(doc: Document, tag: K, cls?: string): HTMLElementTagNameMap[K] {
@@ -81,6 +83,7 @@ export function mount(container: HTMLElement, core: A2uiCoreLike, opts: MountOpt
     doc.head.appendChild(style);
   }
   let deviceClass: DeviceClass = opts.deviceClass ?? 'mk-desktop';
+  const scope = `a2ui${++mountSeq}-${core.surfaceId}`;
   const rootEl = h(doc, 'div', 'a2ui-root');
   rootEl.dataset.a2uiSurface = core.surfaceId;
   container.appendChild(rootEl);
@@ -114,6 +117,8 @@ export function mount(container: HTMLElement, core: A2uiCoreLike, opts: MountOpt
       modalStack.push(id);
       layer.hidden = false;
       layer.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+      const panel = layer.querySelector<HTMLElement>(':scope > [role=dialog]');
+      if (panel && !panel.contains(doc.activeElement)) panel.focus();
     } else {
       openModals.delete(id);
       modalStack.splice(modalStack.indexOf(id), 1);
@@ -121,6 +126,7 @@ export function mount(container: HTMLElement, core: A2uiCoreLike, opts: MountOpt
       layer.hidden = true;
       if (hadFocus) e.el.querySelector<HTMLElement>(':scope > .a2ui-modal-trigger ' + FOCUSABLE)?.focus();
     }
+    syncKeyListener();
   }
 
   function create(node: A2uiNode): Entry {
@@ -160,7 +166,7 @@ export function mount(container: HTMLElement, core: A2uiCoreLike, opts: MountOpt
       case 'Panel': {
         const el = h(doc, 'section', 'a2ui-panel');
         const title = h(doc, 'h2', 'a2ui-panel-title');
-        title.id = `a2ui-${core.surfaceId}-${id}-title`;
+        title.id = `${scope}-${id}-title`;
         const body = h(doc, 'div', 'a2ui-panel-body');
         el.append(title, body);
         return {
@@ -252,7 +258,7 @@ export function mount(container: HTMLElement, core: A2uiCoreLike, opts: MountOpt
         const el = h(doc, 'div', 'a2ui-choice');
         el.setAttribute('role', 'group');
         const label = h(doc, 'span', 'a2ui-choice-label');
-        label.id = `a2ui-${core.surfaceId}-${id}-label`;
+        label.id = `${scope}-${id}-label`;
         const list = h(doc, 'div', 'a2ui-choice-options');
         el.append(label, list);
         el.setAttribute('aria-labelledby', label.id);
@@ -272,7 +278,7 @@ export function mount(container: HTMLElement, core: A2uiCoreLike, opts: MountOpt
                 const opt = h(doc, 'label', 'a2ui-choice-option');
                 const input = h(doc, 'input');
                 input.type = multi ? 'checkbox' : 'radio';
-                input.name = `a2ui-${core.surfaceId}-${id}`;
+                input.name = `${scope}-${id}`;
                 input.value = o.value;
                 input.addEventListener('change', () => writeBack(current, 'value', selected()));
                 const text = h(doc, 'span');
@@ -299,6 +305,7 @@ export function mount(container: HTMLElement, core: A2uiCoreLike, opts: MountOpt
         const panel = h(doc, 'div');
         panel.setAttribute('role', 'dialog');
         panel.setAttribute('aria-modal', 'true');
+        panel.tabIndex = -1;
         layer.appendChild(panel);
         el.append(trigger, layer);
         trigger.addEventListener('click', () => setModal(id, true));
@@ -415,13 +422,15 @@ export function mount(container: HTMLElement, core: A2uiCoreLike, opts: MountOpt
     const root = core.root();
     const seen = new Set<string>();
     syncChildren(rootEl, root ? [render(root, seen)] : []);
-    for (const id of [...entries.keys()]) {
+    for (const [id, e] of [...entries]) {
       if (!seen.has(id)) {
         entries.delete(id);
         openModals.delete(id);
         if (modalStack.includes(id)) modalStack.splice(modalStack.indexOf(id), 1);
+        if (e.type === 'Modal') for (const [b, m] of [...dismissOf]) if (m === id) dismissOf.delete(b);
       }
     }
+    syncKeyListener();
   }
 
   function closeTop(): void {
@@ -432,9 +441,15 @@ export function mount(container: HTMLElement, core: A2uiCoreLike, opts: MountOpt
     setModal(id, false);
   }
 
+  /**
+   * Keys reach the open modal through a document listener, so Escape and the Tab trap still work
+   * when focus has fallen to the body. Keys aimed at other parts of the page are left alone.
+   */
   function onKey(ev: KeyboardEvent): void {
     const top = modalStack[modalStack.length - 1];
     if (!top) return;
+    const target = ev.target as Node | null;
+    if (target !== doc.body && target !== doc.documentElement && !(target && rootEl.contains(target))) return;
     if (ev.key === 'Escape') {
       ev.preventDefault();
       closeTop();
@@ -443,10 +458,17 @@ export function mount(container: HTMLElement, core: A2uiCoreLike, opts: MountOpt
     if (ev.key === 'Tab') {
       const panel = entries.get(top)?.el.querySelector<HTMLElement>(':scope > .a2ui-modal-layer > [role=dialog]');
       const items = panel ? [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => !x.hasAttribute('disabled')) : [];
-      if (!items.length) return;
+      if (!items.length) {
+        ev.preventDefault();
+        panel?.focus();
+        return;
+      }
       const first = items[0];
       const last = items[items.length - 1];
-      if (ev.shiftKey && doc.activeElement === first) {
+      if (!panel!.contains(doc.activeElement) || doc.activeElement === panel) {
+        ev.preventDefault();
+        (ev.shiftKey ? last : first).focus();
+      } else if (ev.shiftKey && doc.activeElement === first) {
         ev.preventDefault();
         last.focus();
       } else if (!ev.shiftKey && doc.activeElement === last) {
@@ -456,7 +478,15 @@ export function mount(container: HTMLElement, core: A2uiCoreLike, opts: MountOpt
     }
   }
 
-  rootEl.addEventListener('keydown', onKey);
+  let listening = false;
+  function syncKeyListener(): void {
+    const want = modalStack.length > 0;
+    if (want === listening) return;
+    listening = want;
+    if (want) doc.addEventListener('keydown', onKey);
+    else doc.removeEventListener('keydown', onKey);
+  }
+
   const unsubscribe = core.subscribe(draw);
   applyDevice();
   draw();
@@ -473,9 +503,12 @@ export function mount(container: HTMLElement, core: A2uiCoreLike, opts: MountOpt
     },
     destroy() {
       unsubscribe();
-      rootEl.removeEventListener('keydown', onKey);
+      modalStack.length = 0;
+      openModals.clear();
+      syncKeyListener();
       rootEl.remove();
       entries.clear();
+      dismissOf.clear();
     },
   };
 }

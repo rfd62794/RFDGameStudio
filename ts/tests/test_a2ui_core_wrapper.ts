@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { MessageProcessor } from '@a2ui/web_core';
 import { createA2uiCore } from '../src/ui/a2ui/core';
 import type { A2uiAction, A2uiNode } from '../src/ui/a2ui/types';
 
 // Runs the real @a2ui/web_core 0.17.0 (no mock): MessageProcessor, NodeResolver and DataModel work under vitest.
-const settings = JSON.parse(readFileSync(resolve(__dirname, '../src/games/shoal/ui/settings.json'), 'utf8'));
+const settings = JSON.parse(readFileSync(resolve(__dirname, '../src/standalone/a2ui_demo/ui/settings.json'), 'utf8'));
 const CID = 'https://rfditservices.com/a2ui/catalogs/studio/v1/catalog.json';
 
 function find(node: A2uiNode | null, id: string): A2uiNode | undefined {
@@ -98,5 +99,23 @@ describe('A2uiCore over @a2ui/web_core', () => {
     bad[1].updateComponents.components.find((c: { id: string }) => c.id === 'volume').max = 'loud';
     expect(() => createA2uiCore(bad)).toThrow(/VALIDATION_FAILED/);
     expect(() => createA2uiCore([{ version: '1.0', updateDataModel: { surfaceId: 'x', value: {} } }])).toThrow(/createSurface/);
+  });
+
+  it('test_a2ui_core_wrapper_names_the_failing_message_and_disposes_on_error', () => {
+    const bad = JSON.parse(JSON.stringify(settings));
+    bad[1].updateComponents.components.find((c: { id: string }) => c.id === 'volume').max = 'loud';
+    const dispose = vi.spyOn(MessageProcessor.prototype, 'dispose');
+    try {
+      expect(() => createA2uiCore(bad)).toThrow(/#1 \S* ?VALIDATION_FAILED/);
+      expect(dispose).toHaveBeenCalledTimes(1);
+    } finally {
+      dispose.mockRestore();
+    }
+    const core = createA2uiCore(settings);
+    expect(() => core.process([
+      { version: '1.0', updateDataModel: { surfaceId: 'settings', path: '/settings/volume', value: 5 } },
+      bad[1],
+    ])).toThrow(/^A2UI: #1 /);
+    core.dispose();
   });
 });

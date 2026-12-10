@@ -16,8 +16,11 @@ export interface CachedMeasure extends MeasureFn {
   size(): number;
 }
 
-/** Wraps `measure` with a width cache keyed by font, then by text. */
-export function createMeasureCache(measure: MeasureFn): CachedMeasure {
+/** Entries a measure cache holds before it starts over (a long-lived adapter with changing text stays bounded). */
+export const MEASURE_CACHE_LIMIT = 2000;
+
+/** Wraps `measure` with a width cache keyed by font, then by text. Cleared whenever it passes `limit` entries. */
+export function createMeasureCache(measure: MeasureFn, limit: number = MEASURE_CACHE_LIMIT): CachedMeasure {
   const byFont = new Map<string, Map<string, number>>();
   let count = 0;
   const fn = ((text: string, font: string): number => {
@@ -29,6 +32,12 @@ export function createMeasureCache(measure: MeasureFn): CachedMeasure {
     const hit = m.get(text);
     if (hit !== undefined) return hit;
     const w = measure(text, font);
+    if (count >= limit) {
+      byFont.clear();
+      count = 0;
+      m = new Map();
+      byFont.set(font, m);
+    }
     m.set(text, w);
     count++;
     return w;

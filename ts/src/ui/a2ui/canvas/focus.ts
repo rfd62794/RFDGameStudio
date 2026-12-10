@@ -14,8 +14,8 @@
  * - select/confirm activates: Button fires its action, CheckBox toggles, ChoicePicker cycles.
  * - cancel in a Modal (like Escape and a backdrop tap in the DOM renderer) fires its dismiss
  *   Button's action (`@metadata.extensions.rfd.dismiss`, else a Button whose action name is
- *   "close") and closes the Modal if it was opened by its trigger; activating that Button closes
- *   it the same way; with neither, the result is 'cancel' for the host to handle.
+ *   "close") and closes the Modal (opened by its trigger); activating that Button closes it the
+ *   same way. With no Modal open, the result is 'cancel' for the host to handle.
  * - With nothing focused, the first move focuses the first item (last for up/left/prev).
  * - Any intent shows the focus ring; the adapter hides it again on pointer input.
  */
@@ -194,10 +194,10 @@ export function dismissButton(layout: LayoutResult, modalId: string): LayoutEntr
   );
 }
 
-/** Whether the adapter opens and closes this Modal itself (it has a trigger and no `open` prop). */
+/** Whether the adapter opens and closes this Modal itself (it has a trigger; the catalog's Modal always does). */
 export function modalIsLocal(layout: LayoutResult, modalId: string): boolean {
   const modal = layout.byId.get(modalId);
-  return !!modal && typeof modal.node.props.open !== 'boolean' && modalHasTrigger(layout, modalId);
+  return !!modal && modalHasTrigger(layout, modalId);
 }
 
 /**

@@ -146,27 +146,31 @@ describe('A2UI canvas layout: box model of containers', () => {
 
 describe('A2UI canvas layout: Modal', () => {
   const tree = () =>
-    n('Modal', 'm', { content: 'body' }, [n('Column', 'body', {}, [n('Text', 't', { text: 'Hi' }), n('Button', 'close', { text: 'Close', action: { event: { name: 'close' } } })])]);
+    n('Modal', 'm', { trigger: 'open', content: 'body' }, [
+      n('Button', 'open', { text: 'Open' }),
+      n('Column', 'body', {}, [n('Text', 't', { text: 'Hi' }), n('Button', 'close', { text: 'Close', action: { event: { name: 'close' } } })]),
+    ]);
+  const OPEN = { m: true };
 
   it('is a centered dialog (max 480 wide) on desktop and tablet; the overlay adds no padding', () => {
-    const l = lay(tree(), [1280, 800], 'mk-desktop');
+    const l = lay(tree(), [1280, 800], 'mk-desktop', undefined, OPEN);
     const contentH = 20 + 8 + 32;
     expect(rectOf(l, 'm')).toEqual({ x: 400, y: (800 - contentH) / 2, w: 480, h: contentH });
     expect(rectOf(l, 'body')).toEqual(rectOf(l, 'm'));
     expect(l.overlays[0].sheet).toBe(false);
-    const t = lay(tree(), [390, 844], 'mk-tablet');
+    const t = lay(tree(), [390, 844], 'mk-tablet', undefined, OPEN);
     expect(rectOf(t, 'm').w).toBe(390 - 32);
   });
 
   it('is a bottom sheet on phone', () => {
-    const l = lay(tree(), [390, 844], 'mk-phone');
+    const l = lay(tree(), [390, 844], 'mk-phone', undefined, OPEN);
     const contentH = 20 + 8 + 44;
     expect(rectOf(l, 'm')).toEqual({ x: 0, y: 844 - contentH, w: 390, h: contentH });
     expect(l.overlays[0].sheet).toBe(true);
   });
 
   it('paints above the main tree (higher layer and z)', () => {
-    const l = lay(n('Column', 'root', {}, [n('Text', 'under', { text: 'u' }), tree()]), [800, 600]);
+    const l = lay(n('Column', 'root', {}, [n('Text', 'under', { text: 'u' }), tree()]), [800, 600], 'mk-desktop', undefined, OPEN);
     expect(l.byId.get('t')!.layer).toBe(1);
     expect(l.byId.get('t')!.z).toBeGreaterThan(l.byId.get('under')!.z);
     expect(l.byId.get('t')!.clip).toEqual(rectOf(l, 'm'));

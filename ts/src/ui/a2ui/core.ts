@@ -126,9 +126,15 @@ class StudioA2uiCore implements A2uiCoreLike {
     if (!create) throw new Error('A2UI: no createSurface message');
     this.surfaceId = create.createSurface.surfaceId;
     this.proc = new MessageProcessor([loadCatalog(catalog)], (a) => this.emitAction(a), { version: 'v1.0' });
-    this.process(messages);
-    const surface = this.proc.model.getSurface(this.surfaceId);
-    if (!surface) throw new Error(`A2UI: surface '${this.surfaceId}' was not created`);
+    let surface: SurfaceModel | undefined;
+    try {
+      this.process(messages);
+      surface = this.proc.model.getSurface(this.surfaceId);
+      if (!surface) throw new Error(`A2UI: surface '${this.surfaceId}' was not created`);
+    } catch (e) {
+      this.proc.dispose();
+      throw e;
+    }
     this.surface = surface;
     this.resolver = new NodeResolver(surface);
     this.stop = effect(() => {
@@ -141,10 +147,16 @@ class StudioA2uiCore implements A2uiCoreLike {
     });
   }
 
-  /** Apply more 1.0 messages (updateComponents, updateDataModel, ...). Throws with every issue web_core reports. */
+  /**
+   * Apply more 1.0 messages (updateComponents, updateDataModel, ...), one at a time so each issue
+   * names its message. Throws with every issue web_core reports, as `#<index> <path> <code>: <message>`.
+   */
   process(messages: unknown): void {
-    const issues = issuesFrom(this.proc.processMessagesWithErrors(toList(messages) as unknown as ProcessableMessagePayload), 0);
-    if (issues.length) throw new Error('A2UI: ' + issues.map((i) => `${i.path} ${i.code}: ${i.message}`).join('; '));
+    const issues: A2uiIssue[] = [];
+    toList(messages).forEach((m, i) => {
+      issues.push(...issuesFrom(this.proc.processMessagesWithErrors([m] as unknown as ProcessableMessagePayload), i));
+    });
+    if (issues.length) throw new Error('A2UI: ' + issues.map((i) => `#${i.messageIndex} ${i.path} ${i.code}: ${i.message}`).join('; '));
   }
 
   private convert(node: ComponentNode, actions: Map<string, () => unknown>): A2uiNode {

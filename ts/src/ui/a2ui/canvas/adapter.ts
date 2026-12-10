@@ -5,9 +5,13 @@
  * - Pointer: tap on Button dispatches its action, on CheckBox toggles the path its `value` is
  *   bound to (`node.bindings.value` from the core, or `props.valuePath` on hand-made nodes), on a
  *   ChoicePicker chip selects it (tap on the picker body cycles), drag on a Slider sets it.
- *   A tap on the scrim of a Modal opened by its trigger dismisses it (as the DOM renderer's backdrop).
- *   Pointer events that hit nothing, or land on a GameView, are left alone (no preventDefault)
- *   so the game underneath gets them. `hitAt` lets a host forward events itself.
+ *   A tap on the scrim of an open Modal dismisses it (as the DOM renderer's backdrop).
+ *   Pointer events that hit nothing, or land on a GameView, are left alone (no preventDefault),
+ *   so a game listening on the same canvas, or on window, still gets them. An overlay canvas does
+ *   not hand DOM events to the elements beneath it: the host either forwards them itself (`hitAt`
+ *   says whether a point is the surface's) or keeps the overlay no larger than the surface needs
+ *   (as Shoal's Settings layer does while the panel is closed).
+ * - With `rect`, the surface lays out in that area of a shared canvas and clears only that area.
  * - Keyboard: arrows, Tab/Shift+Tab, Enter, Space, Escape become intents (see focus.ts).
  * - `mirror`: a visually hidden DOM copy of the interactive nodes, placed over their canvas rects,
  *   with ARIA labels and `data-a2ui-id`, for screen readers and stable e2e selectors.
@@ -70,7 +74,7 @@ export interface CanvasMountOptions {
   measure?: MeasureFn;
   /** Where keydown is listened for. Default: the mirror when on, else the canvas. null: none. */
   keyTarget?: EventTarget | null;
-  /** Called when a cancel intent is not handled by the surface (no Modal close). */
+  /** Called when a cancel intent is not handled by the surface (no Modal open). Escape is then default-prevented. */
   onCancel?: () => void;
 }
 
@@ -82,7 +86,7 @@ export interface CanvasA2uiHandle {
   layoutResult(): LayoutResult;
   handleIntent(intent: Intent): IntentOutcome;
   focusedId(): string | null;
-  /** Hit-test a canvas-local CSS px point; null means pass-through to the game. */
+  /** Hit-test a canvas-local CSS px point; null means the point is not the surface's (forward it to the game). */
   hitAt(x: number, y: number): HitEntry | null;
   /** Force a re-layout and repaint. */
   refresh(): void;
@@ -357,6 +361,7 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
       focusedId: focus.focusedId,
       ringVisible: focus.ringVisible,
       canvasSize: { w: canvas.width, h: canvas.height },
+      clearRect: opts.rect,
     });
   }
 
@@ -508,7 +513,7 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
     const intent = keyToIntent(ke.key, ke.shiftKey);
     if (!intent) return;
     const outcome = handleIntent(intent);
-    if (outcome !== 'ignored') {
+    if (outcome === 'handled' || (outcome === 'cancel' && opts.onCancel)) {
       ke.preventDefault();
       if (intent === 'select') spaceHandled = true;
     }
@@ -538,8 +543,10 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
     ro = new ResizeObserver(() => relayout());
     ro.observe(canvas);
   }
+  // Without a ResizeObserver, window resize stands in for it (with one, both would re-lay out twice).
   const onResize = () => relayout();
-  if (typeof window !== 'undefined') window.addEventListener('resize', onResize);
+  const windowResize = !ro && typeof window !== 'undefined';
+  if (windowResize) window.addEventListener('resize', onResize);
   const fonts = typeof document !== 'undefined' ? (document as Document & { fonts?: FontFaceSet }).fonts : undefined;
   fonts?.ready?.then(() => {
     if (destroyed) return;
@@ -569,10 +576,8 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
       destroyed = true;
       unsubscribe();
       ro?.disconnect();
-      if (typeof window !== 'undefined') {
-        window.removeEventListener('resize', onResize);
-        if (opts.exposeRects) delete (window as RectsWindow).__a2uiCanvasRects;
-      }
+      if (windowResize) window.removeEventListener('resize', onResize);
+      if (typeof window !== 'undefined' && opts.exposeRects) delete (window as RectsWindow).__a2uiCanvasRects;
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);
@@ -581,8 +586,13 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
       keyTarget?.removeEventListener('keyup', onKeyUp);
       mirrorRoot?.remove();
       mirrorEls.clear();
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (opts.rect) {
+        ctx.setTransform(dprOf(), 0, 0, dprOf(), 0, 0);
+        ctx.clearRect(opts.rect.x, opts.rect.y, opts.rect.w, opts.rect.h);
+      } else {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
     },
     layout: () => new Map(current.rects),
     layoutResult: () => current,

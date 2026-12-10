@@ -21,6 +21,16 @@ describe('A2UI dependency record (ADR-026, ADR-031, ADR-038)', () => {
     expect(installed.version).toBe(pinned);
   });
 
+  it('test_a2ui_every_recorded_package_matches_the_installed_version', () => {
+    const packages = record.assets.filter((a) => a.path.startsWith('ts/node_modules/'));
+    expect(packages.length).toBeGreaterThanOrEqual(11);
+    for (const entry of packages) {
+      const dir = resolve(TS, entry.path.slice('ts/'.length));
+      const installed = JSON.parse(readFileSync(resolve(dir, 'package.json'), 'utf8')) as { version: string };
+      expect({ path: entry.path, version: installed.version }).toEqual({ path: entry.path, version: entry.version });
+    }
+  });
+
   it('test_a2ui_web_core_imported_only_by_core_wrapper', async () => {
     const { execSync } = await import('node:child_process');
     const named = execSync('git grep -l "@a2ui/web_core" -- src', { cwd: TS, encoding: 'utf8' })

@@ -79,7 +79,8 @@ describe('A2UI canvas focus: Modal (focus.lua modal: top layer, wrap = true, bac
   const withModal = (closeButton: boolean) =>
     n('Column', 'root', {}, [
       n('Button', 'under', { text: 'Under' }),
-      n('Modal', 'm', {}, [
+      n('Modal', 'm', { trigger: 'open', content: 'body' }, [
+        n('Button', 'open', { text: 'Open' }),
         n('Column', 'body', {}, [
           n('CheckBox', 'x', { label: 'X', valuePath: '/x' }),
           n('CheckBox', 'y', { label: 'Y', valuePath: '/y' }),
@@ -89,27 +90,34 @@ describe('A2UI canvas focus: Modal (focus.lua modal: top layer, wrap = true, bac
     ]);
 
   it('only the Modal content is focusable', () => {
-    expect(focusables(lay(withModal(true), [800, 600])).map((e) => e.id)).toEqual(['x', 'y', 'close']);
+    expect(focusables(lay(withModal(true), [800, 600], 'mk-desktop', undefined, { m: true })).map((e) => e.id)).toEqual(['x', 'y', 'close']);
   });
 
   it('next and down wrap inside the Modal', () => {
-    const l = lay(withModal(true), [800, 600]);
+    const l = lay(withModal(true), [800, 600], 'mk-desktop', undefined, { m: true });
     expect(walk(l, ['next', 'next', 'next'], at('x'))).toEqual(['y', 'close', 'x']);
     expect(walk(l, ['down'], at('close'))).toEqual(['x']);
     expect(walk(l, ['up'], at('x'))).toEqual(['close']);
     expect(walk(l, ['prev'], at('x'))).toEqual(['close']);
   });
 
-  it('cancel fires the Button whose action is "close"', () => {
-    const r = applyIntent(lay(withModal(true), [800, 600]), at('x'), 'cancel');
+  it('cancel fires the Button whose action is "close", then closes the Modal', () => {
+    const r = applyIntent(lay(withModal(true), [800, 600], 'mk-desktop', undefined, { m: true }), at('x'), 'cancel');
     expect(r.outcome).toBe('handled');
-    expect(r.effects).toEqual([{ kind: 'action', id: 'close' }]);
+    expect(r.effects).toEqual([
+      { kind: 'action', id: 'close' },
+      { kind: 'closeModal', id: 'm' },
+    ]);
   });
 
-  it('cancel without a close Button returns "cancel" for the host', () => {
-    const r = applyIntent(lay(withModal(false), [800, 600]), at('x'), 'cancel');
-    expect(r.outcome).toBe('cancel');
-    expect(r.effects).toEqual([]);
+  it('cancel without a close Button still closes the Modal', () => {
+    const r = applyIntent(lay(withModal(false), [800, 600], 'mk-desktop', undefined, { m: true }), at('x'), 'cancel');
+    expect(r.outcome).toBe('handled');
+    expect(r.effects).toEqual([{ kind: 'closeModal', id: 'm' }]);
+  });
+
+  it('a Modal is closed until its trigger opens it', () => {
+    expect(focusables(lay(withModal(true), [800, 600])).map((e) => e.id)).toEqual(['under', 'open']);
   });
 
   it('cancel on a Modal opened by its trigger closes it locally', () => {

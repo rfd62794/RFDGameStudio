@@ -34,6 +34,8 @@ export interface PaintOptions {
   clear?: boolean;
   /** Backing-store size to clear; defaults to ctx.canvas width/height. */
   canvasSize?: { w: number; h: number };
+  /** Clear only this area (CSS px) instead of the whole backing store: a surface sharing its canvas with a game. */
+  clearRect?: Rect;
 }
 
 type Ctx = CanvasRenderingContext2D;
@@ -88,7 +90,11 @@ export function paintA2ui(ctx: Ctx, layout: LayoutResult, opts: PaintOptions): v
   const measure = opts.measure;
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  if (opts.clear !== false) {
+  if (opts.clear !== false && opts.clearRect) {
+    const r = opts.clearRect;
+    ctx.setTransform(opts.dpr, 0, 0, opts.dpr, 0, 0);
+    ctx.clearRect(r.x, r.y, r.w, r.h);
+  } else if (opts.clear !== false) {
     const cw = opts.canvasSize?.w ?? ctx.canvas?.width ?? 0;
     const ch = opts.canvasSize?.h ?? ctx.canvas?.height ?? 0;
     ctx.clearRect(0, 0, cw, ch);

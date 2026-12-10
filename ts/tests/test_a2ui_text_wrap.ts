@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ELLIPSIS, createMeasureCache, fitLine, parseMarkdown, wrapRuns, wrapText } from '../src/ui/a2ui/canvas/text';
+import { ELLIPSIS, MEASURE_CACHE_LIMIT, createMeasureCache, fitLine, parseMarkdown, wrapRuns, wrapText } from '../src/ui/a2ui/canvas/text';
 import { n, lay, mockMeasure, rectOf } from './_shared/a2uiCanvas';
 
 const F = '400 16px sans-serif'; // 8px per character with the mock
@@ -53,6 +53,23 @@ describe('A2UI canvas text: greedy wrapping with a mocked measure', () => {
     m.clear();
     m('abc', F);
     expect(raw).toHaveBeenCalledTimes(3);
+  });
+
+  it('starts over once it passes its entry limit (default about 2000)', () => {
+    expect(MEASURE_CACHE_LIMIT).toBe(2000);
+    const raw = vi.fn(mockMeasure);
+    const m = createMeasureCache(raw);
+    for (let i = 0; i < MEASURE_CACHE_LIMIT; i++) m(`t${i}`, F);
+    expect(m.size()).toBe(MEASURE_CACHE_LIMIT);
+    m('one more', F);
+    expect(m.size()).toBe(1);
+    m('one more', F);
+    expect(raw).toHaveBeenCalledTimes(MEASURE_CACHE_LIMIT + 1);
+    m('t0', F);
+    expect(raw).toHaveBeenCalledTimes(MEASURE_CACHE_LIMIT + 2);
+    const small = createMeasureCache(raw, 3);
+    for (const t of ['a', 'b', 'c', 'd', 'e']) small(t, F);
+    expect(small.size()).toBeLessThanOrEqual(3);
   });
 });
 

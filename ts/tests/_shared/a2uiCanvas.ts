@@ -97,9 +97,10 @@ export function fakeCore(build: (data: Record<string, unknown>) => A2uiNode, dat
   return core;
 }
 
-/** A 2D context stub for jsdom (which has no canvas): every method is a no-op that is recorded. */
-export function stubContext(canvas: HTMLCanvasElement): { ctx: CanvasRenderingContext2D; calls: string[] } {
+/** A 2D context stub for jsdom (which has no canvas): every method is a no-op that is recorded (name, and name with arguments in `log`). */
+export function stubContext(canvas: HTMLCanvasElement): { ctx: CanvasRenderingContext2D; calls: string[]; log: { name: string; args: unknown[] }[] } {
   const calls: string[] = [];
+  const log: { name: string; args: unknown[] }[] = [];
   const target: Record<string | symbol, unknown> = {
     canvas,
     font: '',
@@ -108,8 +109,9 @@ export function stubContext(canvas: HTMLCanvasElement): { ctx: CanvasRenderingCo
   const ctx = new Proxy(target, {
     get(t, k) {
       if (k in t) return t[k];
-      return (..._args: unknown[]) => {
+      return (...args: unknown[]) => {
         calls.push(String(k));
+        log.push({ name: String(k), args });
       };
     },
     set(t, k, v) {
@@ -117,5 +119,5 @@ export function stubContext(canvas: HTMLCanvasElement): { ctx: CanvasRenderingCo
       return true;
     },
   }) as unknown as CanvasRenderingContext2D;
-  return { ctx, calls };
+  return { ctx, calls, log };
 }

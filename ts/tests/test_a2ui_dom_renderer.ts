@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createA2uiCore, type A2uiCore } from '../src/ui/a2ui/core';
 import { mount, type A2uiDomHandle } from '../src/ui/a2ui/dom/mount';
+import { A2UI_DOM_CSS } from '../src/ui/a2ui/dom/styles';
 import type { A2uiAction, DeviceClass } from '../src/ui/a2ui/types';
 
-const settings = JSON.parse(readFileSync(resolve(__dirname, '../src/games/shoal/ui/settings.json'), 'utf8'));
+const settings = JSON.parse(readFileSync(resolve(__dirname, '../src/standalone/a2ui_demo/ui/settings.json'), 'utf8'));
 let live: { core: A2uiCore; ui: A2uiDomHandle; host: HTMLElement }[] = [];
 
 function setup(deviceClass: DeviceClass = 'mk-desktop') {
@@ -105,6 +106,105 @@ describe('A2UI DOM renderer', () => {
     expect(q('root', '.a2ui-modal-layer').hidden).toBe(true);
     expect(actions.map((a) => a.name)).toEqual(['close']);
     expect(document.activeElement).toBe(q('openSettings'));
+  });
+
+  it('test_a2ui_dom_dialog_focusable_and_keys_work_from_body', () => {
+    const { ui, actions, q } = setup();
+    const panel = q('root', '[role=dialog]');
+    expect(panel.tabIndex).toBe(-1);
+    ui.openModal('root');
+    (document.activeElement as HTMLElement).blur();
+    expect(document.activeElement).toBe(document.body);
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    document.body.dispatchEvent(tab);
+    expect(tab.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(q('sound', 'input'));
+    (document.activeElement as HTMLElement).blur();
+    const back = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true });
+    document.body.dispatchEvent(back);
+    expect(document.activeElement).toBe(q('close'));
+    (document.activeElement as HTMLElement).blur();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(q('root', '.a2ui-modal-layer').hidden).toBe(true);
+    expect(actions.map((a) => a.name)).toEqual(['close']);
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(actions.map((a) => a.name)).toEqual(['close']);
+  });
+
+  it('test_a2ui_dom_dialog_takes_focus_when_it_has_no_control', () => {
+    const CID = 'https://rfditservices.com/a2ui/catalogs/studio/v1/catalog.json';
+    const core = createA2uiCore([
+      { version: '1.0', createSurface: { surfaceId: 'note', catalogId: CID } },
+      {
+        version: '1.0',
+        updateComponents: {
+          surfaceId: 'note',
+          components: [
+            { id: 'root', component: 'Modal', trigger: 'open', content: 'msg' },
+            { id: 'open', component: 'Button', child: 'openLabel', action: { event: { name: 'open' } } },
+            { id: 'openLabel', component: 'Text', text: 'Open' },
+            { id: 'msg', component: 'Text', text: 'Paused' },
+          ],
+        },
+      },
+    ]);
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const ui = mount(host, core);
+    live.push({ core, ui, host });
+    ui.openModal('root');
+    const panel = host.querySelector<HTMLElement>('[role=dialog]')!;
+    expect(document.activeElement).toBe(panel);
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    panel.dispatchEvent(tab);
+    expect(tab.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(panel);
+  });
+
+  it('test_a2ui_dom_document_key_listener_removed_on_close_and_destroy', () => {
+    const add = vi.spyOn(document, 'addEventListener');
+    const remove = vi.spyOn(document, 'removeEventListener');
+    try {
+      const { ui, core, host } = setup();
+      const keydowns = (spy: typeof add) => spy.mock.calls.filter((c) => c[0] === 'keydown').length;
+      expect(keydowns(add)).toBe(0);
+      ui.openModal('root');
+      expect(keydowns(add)).toBe(1);
+      ui.closeModal('root');
+      expect(keydowns(remove)).toBe(1);
+      ui.openModal('root');
+      ui.destroy();
+      expect(keydowns(remove)).toBe(2);
+      core.dispose();
+      host.remove();
+      live = live.filter((l) => l.ui !== ui);
+    } finally {
+      add.mockRestore();
+      remove.mockRestore();
+    }
+  });
+
+  it('test_a2ui_dom_two_mounts_of_one_surface_have_unique_names_and_ids', () => {
+    const a = setup();
+    const b = setup();
+    const namesA = new Set([...a.q('controls').querySelectorAll<HTMLInputElement>('input')].map((i) => i.name));
+    const namesB = new Set([...b.q('controls').querySelectorAll<HTMLInputElement>('input')].map((i) => i.name));
+    expect(namesA.size).toBe(1);
+    expect([...namesA][0]).not.toBe([...namesB][0]);
+    const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    b.q<HTMLInputElement>('controls', 'input[value=touch]').click();
+    expect(b.core.getData('/settings/controls')).toEqual(['touch']);
+    expect(a.q<HTMLInputElement>('controls', 'input[value=auto]').checked).toBe(true);
+    expect(a.q('panel').getAttribute('aria-labelledby')).not.toBe(b.q('panel').getAttribute('aria-labelledby'));
+  });
+
+  it('test_a2ui_dom_css_is_scoped_under_a2ui_root', () => {
+    const selectors = A2UI_DOM_CSS.trim()
+      .split('\n')
+      .flatMap((rule) => rule.slice(0, rule.indexOf('{')).split(','));
+    expect(selectors.length).toBeGreaterThan(50);
+    for (const sel of selectors) expect(sel).toMatch(/^\.a2ui-root(?![\w-])/);
   });
 
   it('test_a2ui_dom_keeps_elements_across_updates', () => {

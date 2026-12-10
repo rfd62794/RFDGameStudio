@@ -380,10 +380,7 @@ export function modalParts(node: A2uiNode): ModalParts {
 }
 
 export function modalIsOpen(node: A2uiNode, modalOpen?: Record<string, boolean>): boolean {
-  if (typeof node.props.open === 'boolean') return node.props.open;
-  const local = modalOpen?.[node.id];
-  if (local !== undefined) return local;
-  return !modalParts(node).trigger;
+  return modalOpen?.[node.id] === true;
 }
 
 interface Size {

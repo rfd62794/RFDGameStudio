@@ -8,7 +8,10 @@
  * - In that layer: a control whose own rect holds the point wins (highest z); else a control
  *   whose rect padded out to the minimum touch target holds it (nearest centre); else the
  *   top-most surface or scrim, which blocks the game but does nothing.
- * - A GameView on top, or nothing at all, returns null: the event passes through to the game.
+ * - A GameView on top, or nothing at all, returns null: the point is not the surface's, and the
+ *   adapter leaves the event alone. That is not a DOM pass-through: an overlay canvas still
+ *   receives the event, and the element beneath it does not. The host forwards such events to
+ *   the game itself, or keeps the overlay no larger than the surface needs.
  */
 import type { DeviceClass, Rect } from '../types';
 import { canvasThemeFor, choiceOptions, type CanvasTheme, type LayoutResult } from './layout';
@@ -90,7 +93,7 @@ export function buildHitList(
 
 const isControl = (h: HitEntry) => h.kind === 'control' || h.kind === 'option';
 
-/** The entry at (x, y) in CSS px, or null when the event should pass through to the game. */
+/** The entry at (x, y) in CSS px, or null when the point is not the surface's (the host's game should get the event). */
 export function hitTest(list: HitEntry[], x: number, y: number): HitEntry | null {
   let top = -1;
   for (const h of list) {
