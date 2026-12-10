@@ -80,7 +80,7 @@ the finding that was inaccurate. And any refused command, verbatim.
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-auto-missing-readme-studio-mcp |
 | Base branch | - |
@@ -102,4 +102,5 @@ the finding that was inaccurate. And any refused command, verbatim.
 - 2026-12-07 07:26 · dispatcher · launched pid=15508; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-auto-missing-readme-studio-mcp; copied ts/src/games/game-metadata.json; resynced: merged main into directive/rfdgamestudio-auto-missing-readme-studio-mcp (546 commit(s), clean); provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
 - 2026-12-08 18:57 · agentflow-tick · In progress → Blocked — host shutdown/reboot; last activity 2026-12-07T07:47:23, found gone at 2026-12-08T18:36:15 (boot 2026-12-08T18:34:54, trigger lock-takeover); wip committed 48e3643, NOT pushed:
 - 2026-12-09 21:29 · devin-laptop-overseer (delegated) · Blocked → Queued — requeue per standing drain rule: dead launch/stale branch/false-stale; recommendation=requeue; under delegate.requeue
+- 2026-12-09 21:37 · devin-laptop-overseer (delegated) · Queued → Approved — lint override: create-file directive: studio_mcp/README.md absence at main IS the finding; cited path is the deliverable; under delegate.band-low, delegate.rate-limit
 <!-- queue:end -->
