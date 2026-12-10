@@ -240,3 +240,17 @@ clean loops at a good level, menus are silent, and the stock menu works after qu
 
 Head sha, files changed, each command's real tail, each theme's length in seconds, what was not built or
 checked (device, Docker, `miyoo/src/audio.rs`), and any refused command verbatim.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-09 22:02 · robert-claude-laptop · none → Queued — Owner 2026-12-09: short looping in-game themes, no menu music. Approve only after PR #308 is merged (brings studio/music).
+<!-- queue:end -->
