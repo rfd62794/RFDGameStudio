@@ -543,9 +543,16 @@ export function mountCanvasA2ui(canvas: HTMLCanvasElement, core: A2uiCoreLike, o
     ro = new ResizeObserver(() => relayout());
     ro.observe(canvas);
   }
-  // Without a ResizeObserver, window resize stands in for it (with one, both would re-lay out twice).
-  const onResize = () => relayout();
-  const windowResize = !ro && typeof window !== 'undefined';
+  // Without a ResizeObserver, window resize stands in for it. With one, window resize only
+  // re-lays out when the pixel ratio changed (browser zoom), so a plain resize is not done twice.
+  let lastDpr = dprOf();
+  const onResize = () => {
+    const dpr = dprOf();
+    if (ro && dpr === lastDpr) return;
+    lastDpr = dpr;
+    relayout();
+  };
+  const windowResize = typeof window !== 'undefined';
   if (windowResize) window.addEventListener('resize', onResize);
   const fonts = typeof document !== 'undefined' ? (document as Document & { fonts?: FontFaceSet }).fonts : undefined;
   fonts?.ready?.then(() => {

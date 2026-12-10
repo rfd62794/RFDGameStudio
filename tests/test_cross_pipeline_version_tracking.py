@@ -82,7 +82,6 @@ def test_studio_deploy_arcade_fails_on_stale_dist():
 
 
 def _deploy_with_standalone(repo_root: Path, game_id: str, now: float) -> dict:
-    """Run studio_deploy_arcade on a temp repo whose ts/dist and example demo are fresh."""
     ts_dist = repo_root / "ts" / "dist"
     ts_dist.mkdir(parents=True, exist_ok=True)
     _touch(ts_dist / "index.html", now + 100)
@@ -104,9 +103,6 @@ def _deploy_with_standalone(repo_root: Path, game_id: str, now: float) -> dict:
 
 
 def test_a2ui_demo_dist_is_stale_against_its_standalone_source_and_ts_src_ui(tmp_path):
-    """dist-a2ui_demo has no ts/src/games/a2ui_demo: its staleness is judged
-    against ts/src/standalone/a2ui_demo and, because it holds A2UI screens,
-    the shared ts/src/ui."""
     now = time.time()
     ts_root = tmp_path / "ts"
     demo_src = ts_root / "src" / "standalone" / "a2ui_demo"
@@ -140,7 +136,6 @@ def test_standalone_sources_game_with_a2ui_screens_and_missing_sources(tmp_path)
     plain.mkdir(parents=True)
     assert _standalone_sources(ts_root, "shoal") == [shoal, entry, ts_root / "src" / "ui"]
     assert _standalone_sources(ts_root, "plain") == [plain]
-    # No source folder at all: the games path, which _is_dist_stale cannot judge (not stale).
     missing = _standalone_sources(ts_root, "nowhere")
     assert missing == [ts_root / "src" / "games" / "nowhere"]
     dist = tmp_path / "dist-nowhere"

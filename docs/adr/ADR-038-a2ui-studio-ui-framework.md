@@ -86,7 +86,7 @@ The Settings chunk Shoal loads on first use (the A2UI core and both renderers) i
 ## Consequences
 
 - New screens are written as A2UI in `ui/<screen>.yaml`; `ui.yaml` is retired game by game (plan §7.5).
-- One direct runtime dependency (`@a2ui/web_core`, pinned exactly, imported by one file) plus the 10 packages it
+- One direct runtime dependency (`@a2ui/web_core`, pinned exactly, imported by one file) plus the 11 packages it
   pulls in, all recorded with their versions in `docs/assets/third-party.yaml` (checked against the installed
   versions by `test_a2ui_dependency_record`).
 - The canvas adapter has weaker accessibility than the DOM renderer; a screen that must be fully accessible mounts

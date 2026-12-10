@@ -689,15 +689,6 @@ def _is_dist_stale(dist_dir: Path, source_dir: Path) -> bool:
 
 
 def _standalone_sources(ts_root: Path, game_id: str) -> list[Path]:
-    """Source folders a ts/dist-<game_id>/ standalone build is made from.
-
-    ts/src/games/<id> and ts/src/standalone/<id>, whichever exist. A build
-    whose folder holds A2UI screens (a ui/ subfolder) also depends on the
-    shared ts/src/ui (the A2UI renderers), so a change there makes it stale.
-    With neither folder, returns the games path, which _is_dist_stale treats
-    as "cannot tell" (not stale), the behaviour before standalone folders
-    were looked at.
-    """
     homes = [ts_root / "src" / "games" / game_id, ts_root / "src" / "standalone" / game_id]
     sources = [d for d in homes if d.is_dir()]
     if not sources:
