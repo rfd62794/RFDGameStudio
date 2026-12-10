@@ -688,6 +688,25 @@ def _is_dist_stale(dist_dir: Path, source_dir: Path) -> bool:
     return dist_newest < source_newest
 
 
+def _standalone_sources(ts_root: Path, game_id: str) -> list[Path]:
+    """Source folders a ts/dist-<game_id>/ standalone build is made from.
+
+    ts/src/games/<id> and ts/src/standalone/<id>, whichever exist. A build
+    whose folder holds A2UI screens (a ui/ subfolder) also depends on the
+    shared ts/src/ui (the A2UI renderers), so a change there makes it stale.
+    With neither folder, returns the games path, which _is_dist_stale treats
+    as "cannot tell" (not stale), the behaviour before standalone folders
+    were looked at.
+    """
+    homes = [ts_root / "src" / "games" / game_id, ts_root / "src" / "standalone" / game_id]
+    sources = [d for d in homes if d.is_dir()]
+    if not sources:
+        return [homes[0]]
+    if any((d / "ui").is_dir() for d in sources):
+        sources.append(ts_root / "src" / "ui")
+    return sources
+
+
 def _demos_needing_example_copy(demos: list[str], static_names: dict[str, str],
                                 standalone_ids: set[str]) -> list[str]:
     """Example demos that still need their examples/ dist copied.
@@ -765,13 +784,13 @@ def studio_deploy_arcade() -> dict:
         if dist_dir_candidate.is_dir() and dist_dir_candidate.name.startswith("dist-"):
             game_id = dist_dir_candidate.name[len("dist-"):]
             if (dist_dir_candidate / "index.html").exists():
-                source_candidate = ts_root / "src" / "games" / game_id
-                if _is_dist_stale(dist_dir_candidate, source_candidate):
-                    return {
-                        "error": f"{dist_dir_candidate} is older than {source_candidate}. Build it first.",
-                        "tool": "studio_deploy_arcade",
-                        "stale_standalone": game_id,
-                    }
+                for source_candidate in _standalone_sources(ts_root, game_id):
+                    if _is_dist_stale(dist_dir_candidate, source_candidate):
+                        return {
+                            "error": f"{dist_dir_candidate} is older than {source_candidate}. Build it first.",
+                            "tool": "studio_deploy_arcade",
+                            "stale_standalone": game_id,
+                        }
                 standalone_builds.append((game_id, dist_dir_candidate))
 
     # Verify all example demo dists exist before copying anything. Demos

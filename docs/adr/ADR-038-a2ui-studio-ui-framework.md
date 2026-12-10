@@ -51,10 +51,12 @@ renderer exists.
 | Tokens and device classes | `ts/src/ui/a2ui/tokens.ts` |
 | DOM renderer | `ts/src/ui/a2ui/dom/` |
 | Canvas adapter (layout, text, paint, hit map, focus, adapter, hidden DOM mirror) | `ts/src/ui/a2ui/canvas/` |
-| Shoal Settings screen, drawn by DOM or (`?a2ui=canvas`) canvas | `ts/src/games/shoal/ui/settings.yaml`, `components/ShoalSettings.tsx` |
-| Tech demo, both renderers side by side from one JSON | `ts/src/standalone/a2ui_demo/`, `npm run build:a2ui_demo`, served at `/arcade/a2ui_demo/` |
+| Shoal Settings screen (Sound, Volume), drawn by DOM or (`?a2ui=canvas`) canvas | `ts/src/games/shoal/ui/settings.yaml`, `components/ShoalSettings.tsx` |
+| Tech demo, both renderers side by side from one JSON (Shoal's screen plus Controls and Reduced motion, which only show the data model) | `ts/src/standalone/a2ui_demo/` (screen in `ui/settings.yaml`), `npm run build:a2ui_demo`, deploys to `/arcade/a2ui_demo/` |
 
-### Choices made inside the pilot (reversible; also in `/mnt/project-files/decisions-log.md`)
+The Settings chunk Shoal loads on first use (the A2UI core and both renderers) is about 133 kB gzipped.
+
+### Choices made inside the pilot (reversible; this table is the record)
 
 | Question | Choice | How to reverse |
 |---|---|---|
@@ -68,6 +70,8 @@ renderer exists.
 | `justify: stretch` | Packs like `start`, as the official Lit renderer does | `canvas/layout.ts`, `dom/styles.ts` |
 | `native` targets in the catalog | Declared and checked by the validator only. No native layout generator or native renderer exists yet; the Shoal screen targets web and canvas | Built in phases P1 (generator) and P7 (renderer) of the plan |
 | Shoal volume | A new master volume on Shoal's sound engine, not saved between sessions | `ts/src/games/shoal/utils/sound.ts` |
+| Shoal's Controls and Reduced motion | Not on Shoal's screen: Shoal has no input mode to switch and no decorative motion to reduce, and a setting that changes nothing is not shown. They stay on the demo's screen to exercise ChoicePicker and a second CheckBox | Add them to `ts/src/games/shoal/ui/settings.yaml` once Shoal reads them |
+| Pointer input under a canvas overlay | The adapter leaves events it does not hit alone (no `preventDefault`), but an overlay canvas does not hand DOM events to the elements beneath it. The host forwards them itself (`hitAt` says whether a point is the surface's) or keeps the overlay no larger than the surface needs, as Shoal's Settings layer does while closed | Mount the surface on the game's own canvas with `rect` |
 
 ### Proof
 
@@ -75,12 +79,15 @@ renderer exists.
   renderer, the canvas layout, text, hit, focus and intent tests, behaviour parity through the real core at 390x844,
   820x1180 and 1280x800, the dependency record (`test_a2ui_dependency_record`).
 - Browser layout and action parity: `tests/e2e/test_a2ui_canvas_parity.py` (pytest `-m e2e`). It needs Playwright's
-  Chromium and skips without it; results are recorded in the PR that merges this ADR.
+  Chromium and skips without it. **It has not run yet**: the pilot was built where no Chromium is installed. It must
+  pass on a machine with Chromium before this ADR's PR merges, and its result is recorded in that PR.
 - No device is claimed. Phone and tablet sizes are emulated (ADR-025).
 
 ## Consequences
 
 - New screens are written as A2UI in `ui/<screen>.yaml`; `ui.yaml` is retired game by game (plan §7.5).
-- One extra runtime dependency, pinned, recorded, imported by one file.
+- One direct runtime dependency (`@a2ui/web_core`, pinned exactly, imported by one file) plus the 10 packages it
+  pulls in, all recorded with their versions in `docs/assets/third-party.yaml` (checked against the installed
+  versions by `test_a2ui_dependency_record`).
 - The canvas adapter has weaker accessibility than the DOM renderer; a screen that must be fully accessible mounts
   with the DOM renderer.
