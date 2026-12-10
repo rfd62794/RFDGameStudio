@@ -16,7 +16,7 @@
  * window.__a2uiDemo exposes { core, dom, canvas, actions } for tests; solo pages also expose
  * window.__a2uiParity = { domRects, compareRects } so an e2e test measures with the same code.
  */
-import settingsJson from '../shoal/ui/settings.json';
+import settingsJson from '../../games/shoal/ui/settings.json';
 import { createA2uiCore, type A2uiCore } from '../../ui/a2ui/core';
 import { mount, type A2uiDomHandle } from '../../ui/a2ui/dom/mount';
 import { mountCanvasA2ui, type CanvasA2uiHandle } from '../../ui/a2ui/canvas/adapter';

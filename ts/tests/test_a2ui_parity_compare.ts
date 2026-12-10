@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createA2uiCore } from '../src/ui/a2ui/core';
 import { mount } from '../src/ui/a2ui/dom/mount';
 import { mountCanvasA2ui } from '../src/ui/a2ui/canvas/adapter';
-import { compareRects, domRects, parityTable } from '../src/games/a2ui_demo/parity';
+import { compareRects, domRects, parityTable } from '../src/standalone/a2ui_demo/parity';
 import { stubContext } from './_shared/a2uiCanvas';
 
 const settings = JSON.parse(readFileSync(resolve(__dirname, '../src/games/shoal/ui/settings.json'), 'utf8'));
