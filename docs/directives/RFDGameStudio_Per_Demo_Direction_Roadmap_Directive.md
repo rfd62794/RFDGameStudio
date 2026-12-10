@@ -84,7 +84,7 @@ Demo count, how many direction blocks were appended vs. already present, how man
 
 | Field | Value |
 |---|---|
-| Status | Review |
+| Status | Blocked |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-per-demo-direction-roadmap |
 | Base branch | - |
@@ -101,4 +101,5 @@ Demo count, how many direction blocks were appended vs. already present, how man
 - 2026-11-17 20:55 · robert-claude-laptop · Blocked → Review — Robert answered all direction blocks 2026-11-17 ("all rec, defaults stand"); 7dfd0351 applies them (answered: 2026-11-17 robert-claude; 13 parked, slimebreeder retired), reverts 6 out-of-scope files, closes shoal do_not; tests/test_demos.py 9 passed incl. problems() test un-deselected. Needs independent review + full-suite verify on 7dfd0351. [origin] spent: nothing recorded
 - 2026-12-09 03:14 · devin-overseer (delegated) · Review → Blocked — head restamp 7dfd0351 -> 233453ce (grok merge-of-main + children.json regen); GCP SAFE vr-01m9chx912, Robert APPROVE; queued third behind #403/#308 per Robert #868559; under delegate.envelope
 - 2026-12-09 03:14 · devin-overseer (delegated) · Blocked → Review — under delegate.envelope [origin] spent: nothing recorded
+- 2026-12-10 17:22 · agentflow-tick · Review → Blocked — review NEEDS_CHANGES - docs/children.json:35 `chimera_scrapyard` is emitted as a demo child, but the head tree contains no `docs/demos/chimera_scrapyard/DIRECTION.md` or `ROADMAP.md`, directly failing the every-demo completion criteria.; docs/demos/brewfield/ROADMAP.md:1 Representative of ten child roadmaps: the file is only `Parked by Robert 2026-11-17; no roadmap until un-parked.` with no fenced `yaml roadmap` block, so AgentFlow cannot resolve a machine-readable per-demo roadmap and the directive remains incomplete. Also affects `character_viewer`, `coin_pusher_arcade`, `dissonance_prototype`, `early_learning_buddy`, `house_of_kings_collab`, `role_symbol_viewer`, `slimebreeder`, `technique_showcase`, and `trinity_siege`.; docs/demos/shoal/ROADMAP.md:23 Pending milestone M1's only exit check is the pre-existing `docs/demos/shoal/DIRECTION.md`; because a `file` exit merely checks existence, the milestone's proof is already satisfied before any work happens. The same va
 <!-- queue:end -->
