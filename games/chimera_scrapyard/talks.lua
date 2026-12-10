@@ -1262,8 +1262,8 @@ SCRAPYARD_DIALOGUE = {
       pages = {
         {
           "junk_queen",
-          "Wipe your feet.",
-          "Someone may want that floor.",
+          "Mind the climb. Every step",
+          "is somebody's lost thing.",
         },
       },
       when = "arrive",
@@ -1276,7 +1276,7 @@ SCRAPYARD_DIALOGUE = {
         {
           "junk_queen",
           "Mind the throne. It is a bath.",
-          "A very royal bath.",
+          "On a very royal heap.",
         },
       },
       when = "hello",

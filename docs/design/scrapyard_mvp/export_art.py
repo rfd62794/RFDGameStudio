@@ -40,12 +40,27 @@ def bolt_thought(img):
     S["bolt"](img, 556, 48)
 
 
+# The Queen on the summit of her heap (owner playtest, 2026-12-03: the plain heap read
+# as a mountain). The opening shows it far off; meet_queen shows her on top of it.
+SUMMIT = {"cx": 320, "ground": 212, "scale": .55}
+SUMMIT_BATH_TOP = SUMMIT["ground"] - int(84 * SUMMIT["scale"])
+
+
 def heap(img):
-    ImageDraw.Draw(img).polygon([(300, 316), (440, 130), (480, 150), (500, 120), (620, 316)], fill="#2e1534",
-                                outline="#a94a62")
-    S["crown"](img, 492, 112)
-    S["bolt"](img, 492, 56, .6)
-    S["sparkle"](img, 524, 48, 13)
+    S["junk_heap"](img, [(300, 316), (372, 230), (424, 186), (452, 168), (500, 168), (528, 186),
+                         (580, 240), (620, 316)], 41)
+    queen = S["bot"](S["QUEEN"], scale=.34)
+    S["place"](img, queen, 476, 172)
+    S["bath"](img, 476, 172 - int(84 * .34), .34)
+    S["crown"](img, 476, 172 - int(254 * .34), .34)
+    S["bolt"](img, 476, 52, .45)
+    S["sparkle"](img, 506, 44, 11)
+
+
+def throne_heap(img):
+    g = SUMMIT["ground"] + 8
+    S["junk_heap"](img, [(0, 480), (0, 318), (70, 300), (150, 266), (214, g + 4), (250, g), (390, g),
+                         (426, g + 4), (490, 266), (570, 300), (640, 318), (640, 480)], 77)
 
 
 def envelope(img):
@@ -79,6 +94,8 @@ PROPS = {
     "heap": layer(heap),
     "crown": layer(lambda i: S["crown"](i, 320, 82)),
     "bath": layer(lambda i: S["bath"](i, 320, 252)),
+    "throne_heap": layer(throne_heap),
+    "bath_summit": layer(lambda i: S["bath"](i, SUMMIT["cx"], SUMMIT_BATH_TOP, SUMMIT["scale"])),
     "crates": layer(crates),
     "crates_open": layer(crates_open),
     "envelope": layer(envelope),

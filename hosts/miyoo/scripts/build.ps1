@@ -102,7 +102,7 @@ if ($Package) {
         Copy-Item (Join-Path $Battle "used.json") $BattleOut
         Copy-Item -Recurse (Join-Path $Battle "scene") (Join-Path $BattleOut "scene")
         $used = Get-Content -Raw (Join-Path $Battle "used.json") | ConvertFrom-Json
-        foreach ($size in "s55", "s75", "s100") {
+        foreach ($size in "s65", "s75", "s100") {
             $stances = @($used.$size)
             if ($stances.Count -eq 0) { continue }
             $sizeDir = Join-Path $Battle $size
