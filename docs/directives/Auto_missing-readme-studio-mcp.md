@@ -80,7 +80,7 @@ the finding that was inaccurate. And any refused command, verbatim.
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-auto-missing-readme-studio-mcp |
 | Base branch | - |
@@ -103,4 +103,5 @@ the finding that was inaccurate. And any refused command, verbatim.
 - 2026-12-08 18:57 · agentflow-tick · In progress → Blocked — host shutdown/reboot; last activity 2026-12-07T07:47:23, found gone at 2026-12-08T18:36:15 (boot 2026-12-08T18:34:54, trigger lock-takeover); wip committed 48e3643, NOT pushed:
 - 2026-12-09 21:29 · devin-laptop-overseer (delegated) · Blocked → Queued — requeue per standing drain rule: dead launch/stale branch/false-stale; recommendation=requeue; under delegate.requeue
 - 2026-12-09 21:37 · devin-laptop-overseer (delegated) · Queued → Approved — lint override: create-file directive: studio_mcp/README.md absence at main IS the finding; cited path is the deliverable; under delegate.band-low, delegate.rate-limit
+- 2026-12-11 05:38 · dispatcher · Approved → In progress — dispatched devin on hometower in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-auto-missing-readme-studio-mcp; lane=default; model=swe-2-1-high; perm=accept-edits; persona=steady-builder; agent_id=01M9JAXF0302RWCYX5JJXZGNAA
 <!-- queue:end -->
