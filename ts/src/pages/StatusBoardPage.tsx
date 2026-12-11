@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { STATUS_BOARD } from '../status/board.data';
 import type { ProjectEntry, ProjectCategory, ProjectStatus } from '../status/types';
 import { TabBar, Card, Badge } from '../ui/components';
+import { FourDoors, FourDoorsFooter } from '../components/FourDoors';
 import { navigateHome } from '../arcade/routing';
 
 const CATEGORY_LABELS: Record<ProjectCategory, string> = {
@@ -88,6 +89,7 @@ export default function StatusBoardPage() {
 
   return (
     <div className="arcade-index">
+      <FourDoors />
       <header className="arcade-header">
         <button
           className="arcade-back-to-site"
@@ -102,7 +104,7 @@ export default function StatusBoardPage() {
         </div>
       </header>
 
-      <main className="arcade-main">
+      <main className="arcade-main" id="main">
         <div data-testid="status-tabbar" style={{ marginBottom: '1.5rem' }}>
           <TabBar
             tabs={tabs}
@@ -135,6 +137,8 @@ export default function StatusBoardPage() {
         <span className="arcade-footer-sep">·</span>
         <span>Generated from ts/src/status/board.data.ts</span>
       </footer>
+
+      <FourDoorsFooter />
     </div>
   );
 }

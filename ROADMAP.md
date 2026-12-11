@@ -247,7 +247,7 @@ Long-term or speculative items, pending foundational work.
 
 ### Shared core (ADR-025)
 
-- **First native host.** One existing Lua game on the Miyoo, with a photo. Gate for any second native target.
+- **First native host.** Done November 28, 2026: Chimera Wilds on the Miyoo Mini Plus, proven by automated capture (ADR-028). Open: the render harness's first device run (`docs/directives/Miyoo_Render_Harness_Directive.md`).
 - **Gamepad intents in the web hosts.** Opens controller play and the Steam Deck as "expected" devices.
 - **XR adapter on the 3D host.** After the Quest 3S arrives; retarget the drafted seams directive at the kit and a solo game.
 - **Crossing groups C and D.** Proof harness and publish tools, then the world renderer and client netcode.

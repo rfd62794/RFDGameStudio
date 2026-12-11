@@ -1,0 +1,27 @@
+[package]
+name = "miyoo-host"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+# The runtime every native host shares.
+host-core = { path = "../core" }
+libc = "=0.2.191"
+
+# The tests read the sprites and frames. The packaging gate compares each sprite
+# with its approved checksum.
+[dev-dependencies]
+yaml-rust2 = "=0.13.2"
+png = "=0.17.16"
+sha2 = "=0.10.9"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+# Keeps this crate out of any parent workspace.
+[workspace]

@@ -40,7 +40,7 @@ A host is a thin adapter for one platform. A device counts as supported only whe
 | Web | Web hosts (React 2D today; three.js 3D arriving as the engine kit crosses in) | Live at [games.rfditservices.com](https://games.rfditservices.com/) |
 | Desktop | Web hosts in a desktop browser | Expected. Installed-app proof not yet recorded |
 | Android | Web hosts in the phone's browser | Expected. Reference-device proof not yet recorded |
-| Miyoo | Native host | Planned. No host exists |
+| Miyoo | Native host | Supported for Chimera Wilds on the Miyoo Mini Plus ([proof](docs/state/miyoo-host/phase1.md), [ADR-028](docs/adr/ADR-028-automated-device-proof-miyoo-supported.md)) |
 | Meta Quest 3S | Web hosts as a flat panel; VR adapter on the 3D host | Planned. Headset not yet in hand |
 
 Not supported: iPhone, iPad and Safari.
@@ -83,7 +83,7 @@ A new game takes Lua only when it declares a native target, such as the Miyoo, a
 | `ts/src/engine/kit/` | The engine kit's renderer-free TypeScript logic, crossing in from ElderIchor. First file `plots.ts` in review (November 28, 2026) |
 | `packages/` | Shared packages. Holds `itch_publisher` today |
 | `packages/kit3d/` | The three.js engine kit and the static games that use it. Planned; does not exist yet |
-| `hosts/` | Per-platform hosts. Planned; does not exist yet |
+| `hosts/` | Per-platform hosts. Holds the Miyoo host (`hosts/miyoo/`) |
 | `publishing/games.yaml` | The itch.io publishing registry (11 entries, November 28, 2026) |
 | `examples/`, `intake/` | Source prototypes and incoming drops |
 | `docs/` | ADRs, directives, design docs, status |
@@ -143,7 +143,7 @@ Every host that runs Lua games exposes the same three functions:
 | `call(session, fn_name, *args)` | Calls a Lua function and returns plain data |
 | `get_schema(session, entity)` | Returns an entity's field definitions from `data.yaml` |
 
-*Runtimes that exist today:* Python (`studio/`, through `lupa`) and TypeScript (`ts/src/engine/`, through `fengari`, which implements Lua 5.3). A Rust runtime was planned in the original roadmap and has not been built; it is the subject of the planned ADR-026. Portable Lua is written to the subset that Lua 5.3 and 5.4 share.
+*Runtimes that exist today:* Python (`studio/`, through `lupa`) and TypeScript (`ts/src/engine/`, through `fengari`, which implements Lua 5.3). A Rust host now exists under `hosts/miyoo/` (through `mlua`, Lua 5.4); it runs one game, Chimera Wilds, on the Miyoo Mini Plus and is not a Studio runtime. A Rust runtime for the Studio was planned in the original roadmap and has not been built; it is the subject of the planned ADR-026. Portable Lua is written to the subset that Lua 5.3 and 5.4 share.
 
 ---
 

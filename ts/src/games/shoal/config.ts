@@ -9,6 +9,7 @@ const config: GameConfig = {
   description: 'A continuous steering-based reef ecosystem — fish graze, sharks hunt, and algae rises and sinks with the pressure of grazing.',
   color: '#3b82f6',
   status: 'stable',
+  arcadeSection: 'development',
   // No `genre` — genuinely doesn't fit the curated 11-value taxonomy.
   // Shoal is a continuous, no-player-agency ecosystem simulation
   // (watch, not manage) — none of management-sim/idle-incremental/

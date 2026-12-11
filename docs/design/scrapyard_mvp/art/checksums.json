@@ -1,0 +1,21 @@
+{
+ "night/backdrop.png": "0552b7e47197b65fd3aa88f821e86dae054aa4f7fa7d533c03d9243c27af2a81",
+ "props/bath.png": "f90f05a6309f3db08a09f72b978372fe23d484fb48b413f9efdf9d25fa61062a",
+ "props/bath_summit.png": "f6266f9a502258d31452dbd762a22875bf67aa70476ad35fe9ee431b9dd023d3",
+ "props/bolt.png": "325a60bffb55d9d8471a937dc993a66658c059a9d8808e2845771c7b5d935abc",
+ "props/bolt_thought.png": "590a2627e3af4f13bf9823c1d76723243d3a437e8a299b4f8fc62597b3ff2d10",
+ "props/controller.png": "6edf7b414223b40010999b2c631dac2ef1112ba48a8d2f68a82f46ee0bc98d72",
+ "props/crates.png": "98695ea1ce2e0ff43a5aab448f24a6d0e942791e6983a5ca711876ec8bea47b3",
+ "props/crates_open.png": "510858f33e151c26d951ca4098bd996a73a8ab23d8689671b987eab2c36b1755",
+ "props/crown.png": "c4503b80ace309ea5aa68bded2e23e53c21ce686d241a0dd727bff2f6889234e",
+ "props/envelope.png": "8597db9afa61b74d0cad4ece68ab8a1015ca26888c93d9a9d9320fe478bfad68",
+ "props/hand_dark.png": "0498916b2ca9e68dfc1f8ef0786d9ca9fbe2eb3ed5273f5cea6ddc4876b5ff84",
+ "props/hand_lit.png": "cc28f85148b1b5dd2f4542777db6068b162a876b702e04527c38714448d3905b",
+ "props/hand_lit_curled.png": "e0c88fe4388025af4e6cd5aa9d88e63cbf57cae152a217aab40a663d11a9ae55",
+ "props/heap.png": "49a99c5ebfe22e39432df3a40e6a385e6185167cf2b3343d5e53922d69f9f061",
+ "props/letter.png": "4c90f359d398fd73c9a24e805bbd8c19fbdfd3f44610bf3f9478d57fb44c0466",
+ "props/throne_heap.png": "4a826607ddda8a7c7f39f1d2f9ab0ab7aecd490b0f5a69049a924911b21fc7f8",
+ "road/backdrop.png": "da19d73c1a43dc7c0b871345cee8344187e6e2117d9d6968815410e871a6c2a9",
+ "throne/backdrop.png": "e09afc2f1106b24cf95c118b8c76f874d0d1227198a90a498a66a47d0265081b",
+ "yard/backdrop.png": "6c4b44c87ff4ec931961a19ee231cf19af6829695617b10f3f4afd5b50c91883"
+}

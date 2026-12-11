@@ -1,0 +1,22 @@
+{
+ "s65": [
+  "guard",
+  "jab",
+  "cross",
+  "kick",
+  "ram",
+  "duck",
+  "hit",
+  "down",
+  "triumph"
+ ],
+ "s75": [
+  "guard",
+  "jab",
+  "cross",
+  "kick",
+  "ram",
+  "struck"
+ ],
+ "s100": []
+}

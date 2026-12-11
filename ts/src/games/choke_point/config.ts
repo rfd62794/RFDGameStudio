@@ -9,6 +9,7 @@ export const chokePointConfig: GameConfig = {
   description: 'Turn-based tactical grid defense. Preview enemy movement and attacks, and deploy perfect blockers.',
   color: '#f87171',
   status: 'dev',
+  arcadeSection: 'development',
   genre: 'tower-defense',
   tags: ['turn-based', 'tactical'],
   component: React.lazy(() => import('./App')),
