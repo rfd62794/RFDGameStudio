@@ -28,6 +28,7 @@ members = ["packages/itch_publisher"]
 dev = [
     "pytest>=8.0",
     "pytest-rerunfailures>=16.6.1",
+    "pillow==11.3.0",
 ]
 
 [tool.pytest.ini_options]
