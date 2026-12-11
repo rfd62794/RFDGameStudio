@@ -1,0 +1,116 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "settings",
+      "catalogId": "https://rfditservices.com/a2ui/catalogs/studio/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "settings",
+      "components": [
+        {
+          "id": "root",
+          "component": "Modal",
+          "trigger": "openSettings",
+          "content": "panel",
+          "@metadata": {
+            "extensions": {
+              "rfd": {
+                "dismiss": "close"
+              }
+            }
+          }
+        },
+        {
+          "id": "openSettings",
+          "component": "Button",
+          "child": "openSettingsLabel",
+          "action": {
+            "event": {
+              "name": "open"
+            }
+          }
+        },
+        {
+          "id": "openSettingsLabel",
+          "component": "Text",
+          "text": "Settings"
+        },
+        {
+          "id": "panel",
+          "component": "Panel",
+          "title": "Settings",
+          "child": "fields"
+        },
+        {
+          "id": "fields",
+          "component": "Column",
+          "children": [
+            "sound",
+            "volume",
+            "footer"
+          ]
+        },
+        {
+          "id": "sound",
+          "component": "CheckBox",
+          "label": "Sound",
+          "value": {
+            "@path": "/settings/sound"
+          }
+        },
+        {
+          "id": "volume",
+          "component": "Slider",
+          "label": "Volume",
+          "min": 0,
+          "max": 100,
+          "steps": 100,
+          "value": {
+            "@path": "/settings/volume"
+          }
+        },
+        {
+          "id": "footer",
+          "component": "Row",
+          "justify": "end",
+          "children": [
+            "close"
+          ]
+        },
+        {
+          "id": "close",
+          "component": "Button",
+          "variant": "primary",
+          "child": "closeLabel",
+          "action": {
+            "event": {
+              "name": "close"
+            }
+          }
+        },
+        {
+          "id": "closeLabel",
+          "component": "Text",
+          "text": "Close"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "settings",
+      "path": "/",
+      "value": {
+        "settings": {
+          "sound": true,
+          "volume": 80
+        }
+      }
+    }
+  }
+]

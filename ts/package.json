@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "build:demo": "vite-node tools/build-demo.ts",
+    "a2ui:build": "vite-node tools/a2ui-build.ts --",
     "build:dissonance": "vite build --config vite.dissonance.config.ts",
     "build:shoal": "vite build --config vite.shoal.config.ts",
     "build:shoal:y8": "vite build --config vite.shoal.config.ts --mode y8",
@@ -25,12 +26,14 @@
     "build:voiddrift_redux": "vite build --config vite.voiddrift_redux.config.ts",
     "build:wire_rust": "vite build --config vite.wire_rust.config.ts",
     "build:slither_rogue": "vite build --config vite.slither_rogue.config.ts",
+    "build:a2ui_demo": "vite build --config vite.a2ui_demo.config.ts",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "tune": "vite-node tools/tune-sweep.ts --"
   },
   "dependencies": {
+    "@a2ui/web_core": "0.17.0",
     "@google-cloud/monitoring": "^6.0.0",
     "@google/genai": "^2.17.1",
     "@tailwindcss/vite": "^4.1.14",
