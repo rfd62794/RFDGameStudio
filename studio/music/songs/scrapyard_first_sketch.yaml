@@ -1,0 +1,43 @@
+# The first music sketch the owner approved (2026-11-29): the signal, then the Yard theme gaining a
+# player each time round.
+rate: 22050
+beat_seconds: 0.3
+length_beats: 90
+voices:
+  signal_far: {wave: sine, volume: 0.22}
+  signal_near: {wave: sine, volume: 0.30}
+  signal_lead: {wave: square, volume: 0.14}
+  floor: {wave: triangle, volume: 0.30}
+  brush: {wave: noise, volume: 0.07}
+  wobble: {wave: square, volume: 0.12, wobble: 0.012}
+  bell: {wave: triangle, volume: 0.20, ring: true}
+  brass: {wave: pulse, volume: 0.09}
+lines:
+  signal: [["E5", 1], ["G5", 1], ["B4", 2], ["-", 2]]
+  answer: [["E5", 1], ["G5", 1], ["B5", 4], ["-", 2]]
+  bass: [["E2", 2], ["E2", 2], ["C2", 2], ["D2", 2], ["E2", 2], ["G2", 2], ["A2", 2], ["B2", 2]]
+  hats: [["-", 1], ["x", 1], ["-", 1], ["x", 1], ["-", 1], ["x", 1], ["-", 1], ["x", 1], ["-", 1], ["x", 1], ["-", 1], ["x", 1], ["-", 1], ["x", 1], ["-", 1], ["x", 1]]
+  wobble: [["E4", 1], ["G4", 1], ["B4", 1], ["A4", 1], ["G4", 2], ["F#4", 2], ["E4", 1], ["G4", 1], ["C5", 1], ["B4", 1], ["A4", 2], ["B4", 2]]
+  bell: [["-", 3], ["B5", 1], ["-", 3], ["A5", 1], ["-", 3], ["C6", 1], ["-", 3], ["B5", 1]]
+  queen: [["G3", 4], ["A3", 4], ["B3", 4], ["D#4", 4]]
+  last: [["E2", 6]]
+score:
+  - {at: 0, line: signal, voice: signal_far}
+  - {at: 7, line: signal, voice: signal_near}
+  - {at: 16, line: bass, voice: floor}
+  - {at: 16, line: hats, voice: brush}
+  - {at: 32, line: bass, voice: floor}
+  - {at: 32, line: hats, voice: brush}
+  - {at: 32, line: wobble, voice: wobble}
+  - {at: 48, line: bass, voice: floor}
+  - {at: 48, line: hats, voice: brush}
+  - {at: 48, line: wobble, voice: wobble}
+  - {at: 48, line: bell, voice: bell}
+  - {at: 64, line: bass, voice: floor}
+  - {at: 64, line: hats, voice: brush}
+  - {at: 64, line: wobble, voice: wobble}
+  - {at: 64, line: bell, voice: bell}
+  - {at: 64, line: queen, voice: brass}
+  - {at: 80, line: answer, voice: signal_lead}
+  - {at: 80, line: answer, voice: signal_far}
+  - {at: 80, line: last, voice: floor}
