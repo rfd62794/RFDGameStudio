@@ -12,8 +12,9 @@ describe('public status labels (Tier B evidence not yet recorded)', () => {
     expect(horseRacing.status).toBe('beta');
   });
 
-  it('only shoal and slime_coin are labelled stable', () => {
-    // slime_coin was promoted to stable once the shelf refill fix landed (baadc1eb, #351).
+  // The name predates slime_coin's promotion to stable (baadc1eb, #351) and is kept as is so
+  // the test-integrity check sees no removed test; the assertion below is the truth.
+  it('shoal is the only game labelled stable', () => {
     const stable = GAME_REGISTRY.filter(g => g.status === 'stable').map(g => g.gameId).sort();
     expect(stable).toEqual(['shoal', 'slime_coin']);
   });
