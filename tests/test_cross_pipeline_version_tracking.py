@@ -14,7 +14,7 @@ from studio_mcp.game_metadata import (
     generate_game_metadata,
     record_deployed_version,
 )
-from studio_mcp.tools import _is_dist_stale, studio_deploy_arcade
+from studio_mcp.tools import _is_dist_stale, _standalone_sources, studio_deploy_arcade
 
 
 def _touch(path: Path, mtime: float) -> None:
@@ -79,6 +79,69 @@ def test_studio_deploy_arcade_fails_on_stale_dist():
 
         assert "error" in result
         assert "older" in result["error"].lower()
+
+
+def _deploy_with_standalone(repo_root: Path, game_id: str, now: float) -> dict:
+    ts_dist = repo_root / "ts" / "dist"
+    ts_dist.mkdir(parents=True, exist_ok=True)
+    _touch(ts_dist / "index.html", now + 100)
+    (repo_root / "ts" / "src").mkdir(parents=True, exist_ok=True)
+    standalone = repo_root / "ts" / f"dist-{game_id}"
+    standalone.mkdir(parents=True, exist_ok=True)
+    _touch(standalone / "index.html", now)
+    fake_tools_path = str(repo_root / "studio_mcp" / "tools.py")
+    with patch("studio_mcp.tools.__file__", fake_tools_path), \
+         patch("studio_mcp.tools._SITE_REPO_PATH", repo_root / "site"), \
+         patch("studio_mcp.tools._example_demos", lambda: []), \
+         patch("studio_mcp.tools.game_paths", lambda: {}), \
+         patch("studio_mcp.tools.external_repos", lambda: {}), \
+         patch("studio_mcp.tools.write_game_metadata"), \
+         patch("studio_mcp.tools.verify_arcade_deploy", lambda: {"ok": True, "games": {}}), \
+         patch("studio_mcp.tools._prepare_site_arcade", lambda: {"ok": True, "steps": []}), \
+         patch("subprocess.run", return_value=MagicMock(returncode=0, stdout="", stderr="")):
+        return studio_deploy_arcade()
+
+
+def test_a2ui_demo_dist_is_stale_against_its_standalone_source_and_ts_src_ui(tmp_path):
+    now = time.time()
+    ts_root = tmp_path / "ts"
+    demo_src = ts_root / "src" / "standalone" / "a2ui_demo"
+    (demo_src / "ui").mkdir(parents=True)
+    _touch(demo_src / "demo.ts", now - 50)
+    _touch(demo_src / "ui" / "settings.json", now - 50)
+    ui_src = ts_root / "src" / "ui" / "a2ui"
+    ui_src.mkdir(parents=True)
+    _touch(ui_src / "core.ts", now - 50)
+
+    assert _standalone_sources(ts_root, "a2ui_demo") == [demo_src, ts_root / "src" / "ui"]
+    assert "error" not in _deploy_with_standalone(tmp_path, "a2ui_demo", now)
+
+    _touch(ui_src / "core.ts", now + 10)
+    result = _deploy_with_standalone(tmp_path, "a2ui_demo", now)
+    assert result.get("stale_standalone") == "a2ui_demo"
+    assert "older" in result["error"]
+
+    _touch(ui_src / "core.ts", now - 50)
+    _touch(demo_src / "demo.ts", now + 10)
+    assert _deploy_with_standalone(tmp_path, "a2ui_demo", now).get("stale_standalone") == "a2ui_demo"
+
+
+def test_standalone_sources_game_with_a2ui_screens_and_missing_sources(tmp_path):
+    ts_root = tmp_path / "ts"
+    shoal = ts_root / "src" / "games" / "shoal"
+    (shoal / "ui").mkdir(parents=True)
+    entry = ts_root / "src" / "standalone" / "shoal"
+    entry.mkdir(parents=True)
+    plain = ts_root / "src" / "games" / "plain"
+    plain.mkdir(parents=True)
+    assert _standalone_sources(ts_root, "shoal") == [shoal, entry, ts_root / "src" / "ui"]
+    assert _standalone_sources(ts_root, "plain") == [plain]
+    missing = _standalone_sources(ts_root, "nowhere")
+    assert missing == [ts_root / "src" / "games" / "nowhere"]
+    dist = tmp_path / "dist-nowhere"
+    dist.mkdir()
+    _touch(dist / "index.html", time.time() - 1000)
+    assert _is_dist_stale(dist, missing[0]) is False
 
 
 def test_deployed_version_recorded_on_real_success():
