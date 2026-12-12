@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 //! WASI adapter over `hosts/core` (ADR-035), step 1: prove the shared native
 //! host can run unchanged game content as a WebAssembly module and write the
 //! same frames the PC host writes. Live browser input is a later step; the

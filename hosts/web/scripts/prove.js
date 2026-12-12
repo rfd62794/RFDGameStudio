@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Step-1 proof for ADR-035: run chimera_scrapyard with one seed and script on
 // the Linux PC host and on the WASI build, then compare decoded RGB pixels.
 

@@ -6,7 +6,7 @@ thin: it starts `host-core` with the repository's own game, screen and sprite
 folders. It holds no game rules and no copies of game files.
 
 This step is headless. The playable canvas page, live reload and save transfer
-are later steps of `docs/directives/Scrapyard_Web_Harness_Directive.md`.
+are later steps of the Scrapyard Web Harness directive (kept on branch `directive/rfdgamestudio-scrapyard-web-harness`, commit `fef48c7e`; not copied to main so the queue does not dispatch it twice).
 
 ## What the container builds
 

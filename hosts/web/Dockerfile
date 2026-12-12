@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 # Pinned inputs for the step-1 proof (ADR-035): the exact base-image digest,
 # Rust 1.90.0, WASI SDK 34.0 and Node 24.22.3. Build from the repository root:
 #   docker build -f hosts/web/Dockerfile -t rfdstudio-web-harness hosts

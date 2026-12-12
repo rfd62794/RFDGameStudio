@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Runs the step-1 WASI build with the repository and scratch folders preopened.
 // The module remains a plain WASI preview1 binary; this file only supplies the
 // host filesystem doors Node's WASI implementation requires.
