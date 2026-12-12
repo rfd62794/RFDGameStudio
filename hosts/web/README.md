@@ -5,7 +5,7 @@ module and draw the same pixels as the PC host. The adapter is intentionally
 thin: it starts `host-core` with the repository's own game, screen and sprite
 folders. It holds no game rules and no copies of game files.
 
-This step is headless. The playable canvas page, live reload and save transfer
+Step 1 is headless; step 2 (below) adds the playable page. The playable canvas page, live reload and save transfer
 are later steps of the Scrapyard Web Harness directive (kept on branch `directive/rfdgamestudio-scrapyard-web-harness`, commit `fef48c7e`; not copied to main so the queue does not dispatch it twice).
 
 ## What the container builds
@@ -105,3 +105,47 @@ host. It proves compilation, filesystem access, Lua execution, rendering and
 pixel equality. It is not yet the browser adapter: browser instantiation,
 canvas presentation, keyboard/touch input, persistent browser saves and live
 reload are deliberately left to steps 2 and 3.
+
+## Step 2: the playable page
+
+`src/browser.rs` is a second binary, `web-host-browser`, linked as a WASI
+reactor (`build.rs`) so a web page can drive `host-core` one call at a time
+(`web_start`, `web_apply`, `web_draw`, `web_tick`, ...) instead of the blocking
+`runner::play`. The page (`page/`) does what `runner::play` does: reveal steps
+held for `REVEAL_HOLD`, held A repeating after `HOLD_DELAY` every `HOLD_EVERY`,
+ticks while a screen asks for them. The module reports those constants, so they
+are not copied. Keys come from `hosts/pc/profiles/miyoo-mini-plus.yaml`, read at
+run time. On-screen buttons (D-pad, A/B/X, L1/R1, SELECT/MENU/START) send the
+same intents for touch. Quit from the game's menu returns to the start screen.
+Saves use the device's names and bytes (`<saves>/<game>/<kind>.save`) in an
+in-memory WASI folder and persist in `localStorage`.
+
+The page has phone, tablet and desktop layouts: on narrow screens the buttons sit
+under the screen, and on wide screens they sit beside it.
+
+Browsers refuse a module that mixes legacy and new (exnref) Wasm exception
+instructions. Rust emits the legacy ones and the WASI SDK's libraries emit the new
+ones, so the Dockerfile runs Binaryen's `wasm-opt --translate-to-exnref` on the
+browser module only. The browser needs Wasm exnref support: current Chrome,
+Edge and Firefox do, and so does Safari 18.4 or later.
+
+```bash
+bash hosts/web/scripts/build-browser.sh        # pinned container -> hosts/web/out/*.wasm
+cd hosts/web && npm ci                         # WASI shim (+ Playwright for the check)
+node scripts/serve.js                          # http://127.0.0.1:8765/  (127.0.0.1 only)
+npx playwright install chromium && node tests/browser.test.js
+```
+
+`tests/browser.test.js` runs headless Chromium as iPhone 13, Pixel 7, iPad Mini
+(landscape) and a 1366x820 desktop. It plays seed 7, script `confirm,confirm`:
+touch on the A button for the phones and tablet, and the profile's Space key on
+desktop. After every press it compares the canvas pixel for pixel with the
+step-1 WASI build's headless frames (step 1 proves those are the PC host's). It
+also checks that nothing leaves the viewport and that saves persist across a
+reload, and writes screenshots to `hosts/web/out/shots/`.
+
+| Piece | Version | Licence | Origin |
+|---|---|---|---|
+| `@bjorn3/browser_wasi_shim` | 0.4.2 (npm, served from node_modules) | MIT OR Apache-2.0 | https://github.com/bjorn3/browser_wasi_shim |
+| Binaryen (`wasm-opt`) | version_134.a, pinned SHA-256 in the Dockerfile | Apache-2.0 | https://github.com/WebAssembly/binaryen |
+| Playwright (dev, browser check only) | 1.66.0 | Apache-2.0 | https://github.com/microsoft/playwright |

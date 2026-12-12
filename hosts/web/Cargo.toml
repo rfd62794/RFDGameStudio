@@ -8,6 +8,18 @@ version = "0.1.0"
 edition = "2021"
 license = "MIT"
 publish = false
+build = "build.rs"
+
+# Two WASI modules from one crate: the step-1 proof command (`web-host`) and
+# the step-2 browser adapter (`web-host-browser`), which build.rs links as a
+# WASI reactor so the page can call it one frame at a time.
+[[bin]]
+name = "web-host"
+path = "src/main.rs"
+
+[[bin]]
+name = "web-host-browser"
+path = "src/browser.rs"
 
 [dependencies]
 host-core = { path = "../core" }
