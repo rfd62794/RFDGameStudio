@@ -155,7 +155,13 @@ export function storedSaves(game) {
 }
 
 export function storeSave(game, name, bytes) {
-  localStorage.setItem(SAVE_PREFIX + game + '/' + name, b64(bytes));
+  try {
+    localStorage.setItem(SAVE_PREFIX + game + '/' + name, b64(bytes));
+    return true;
+  } catch {
+    showError(SAVE_FAILED);
+    return false;
+  }
 }
 
 function buildSaves(game) {

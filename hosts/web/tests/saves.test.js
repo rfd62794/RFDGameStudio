@@ -44,6 +44,13 @@ async function quota() {
   page.stop();
 }
 
+async function refusedStore() {
+  const page = await boot();
+  page.storage.full = true;
+  assert.strictEqual(page.h.storeSave('chimera_scrapyard', 'a.save', bytes(1)), false);
+  assert(/save/i.test(page.h.state.lastError), 'the player was not told');
+}
+
 async function deletedSave() {
   const page = await boot({ [PREFIX + 'old.save']: b64(bytes(4)) });
   await page.h.begin();
@@ -74,7 +81,7 @@ async function roundTrip() {
 
 async function main() {
   let failed = 0;
-  for (const test of [corruptSave, quota, deletedSave, roundTrip]) {
+  for (const test of [corruptSave, quota, refusedStore, deletedSave, roundTrip]) {
     try {
       await test();
       console.log('ok ' + test.name);
@@ -83,7 +90,7 @@ async function main() {
       console.log(`FAIL ${test.name}: ${String((e && e.message) || e).split('\n')[0]}`);
     }
   }
-  console.log(failed ? `saves check: ${failed} FAILED` : 'saves check: 4 passed');
+  console.log(failed ? `saves check: ${failed} FAILED` : 'saves check: 5 passed');
   process.exit(failed ? 1 : 0);
 }
 
