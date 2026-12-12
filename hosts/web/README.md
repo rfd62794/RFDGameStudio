@@ -144,6 +144,8 @@ step-1 WASI build's headless frames (step 1 proves those are the PC host's). It
 also checks that nothing leaves the viewport and that saves persist across a
 reload, and writes screenshots to `hosts/web/out/shots/`.
 
+`node tests/saves.test.js` (no browser, no build) runs `page/harness.js` against a stubbed page and checks save handling: a corrupt stored save is skipped and kept, a full storage quota is shown and play continues, a deleted save stays deleted, and saves come back byte for byte.
+
 `node tests/serve.test.js` (no browser) checks the server's path containment: `contain()` is run under both POSIX and Windows (`path.win32`) rules, and the live server is sent raw request lines with `..`, encoded and double-encoded dots and separators, backslashes, drive letters, NUL, trailing dots and a symlink that leaves the served folder. All must be refused (400/403/404).
 
 | Piece | Version | Licence | Origin |

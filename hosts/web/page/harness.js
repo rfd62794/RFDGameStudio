@@ -42,6 +42,8 @@ let memory = null;
 let repoDir = null;
 let savesDir = null;
 let manifestFiles = [];
+let knownSaves = new Set(); // save names the running host's folder has held
+const SAVE_FAILED = 'Saves could not be stored in this browser (storage full or blocked).';
 let timing = { reveal: 70, delay: 400, every: 150, poll: 200 };
 const queue = [];
 let confirmHeld = false;
@@ -140,7 +142,14 @@ export function storedSaves(game) {
   const prefix = SAVE_PREFIX + game + '/';
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (key.startsWith(prefix)) out[key.slice(prefix.length)] = unb64(localStorage.getItem(key));
+    if (!key.startsWith(prefix)) continue;
+    const name = key.slice(prefix.length);
+    try {
+      out[name] = unb64(localStorage.getItem(key));
+    } catch {
+      // Left in storage: the player may still recover it.
+      showError('A stored save could not be read and was skipped: ' + name);
+    }
   }
   return out;
 }
@@ -156,18 +165,32 @@ function buildSaves(game) {
   return root;
 }
 
-/** Copies /saves/<game>/*.save written by the host into localStorage. */
+/** Copies /saves/<game>/*.save written by the host into localStorage, and
+ * drops the ones the host deleted. A refused write is shown, never thrown. */
 export function persistSaves() {
   const dir = savesDir && savesDir.contents.get(state.game);
   if (!dir || !dir.contents) return 0;
+  const prefix = SAVE_PREFIX + state.game + '/';
   let n = 0;
+  let failed = false;
+  for (const name of knownSaves) {
+    if (dir.contents.has(name)) continue;
+    localStorage.removeItem(prefix + name);
+    knownSaves.delete(name);
+  }
   for (const [name, inode] of dir.contents) {
     if (!name.endsWith('.save') || !inode.data) continue;
-    const prefixKey = SAVE_PREFIX + state.game + '/' + name;
+    knownSaves.add(name);
     const text = b64(inode.data);
-    if (localStorage.getItem(prefixKey) !== text) localStorage.setItem(prefixKey, text);
-    n++;
+    try {
+      if (localStorage.getItem(prefix + name) !== text) localStorage.setItem(prefix + name, text);
+      n++;
+    } catch {
+      failed = true;
+    }
   }
+  if (failed) showError(SAVE_FAILED);
+  else if (state.lastError === SAVE_FAILED) showError('');
   return n;
 }
 
@@ -177,6 +200,9 @@ async function startHost() {
   showError('');
   for (const hook of hooks.beforeStart) await hook();
   const savesRoot = buildSaves(state.game);
+  const loaded = savesRoot.contents.get(state.game).contents;
+  knownSaves = new Set(loaded.keys());
+  state.restored = Object.fromEntries([...loaded].map(([name, f]) => [name, b64(f.data)]));
   const args = ['web-host-browser', '--root', '/repo', '--game', state.game, '--saves', '/saves'];
   if (state.seed) args.push('--seed', String(state.seed));
   if (state.dev) args.push('--dev');

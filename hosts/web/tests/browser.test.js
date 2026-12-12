@@ -118,10 +118,16 @@ async function main() {
         await page.screenshot({ path: path.join(SHOTS, `${prof.name}-after-script.png`) });
         row.layout = await layoutProblems(page);
         // Saves: the host's own .save files land in localStorage and survive a reload.
+        const before = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage)
+          .filter((k) => k.startsWith('rfd-web-harness:save:') && k.endsWith('.save'))
+          .map((k) => [k.slice(k.lastIndexOf('/') + 1), localStorage.getItem(k)])));
         await page.reload();
         await waitFrames(page, 1);
-        row.saves = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('rfd-web-harness:save:') && k.endsWith('.save')).length);
-        const ok = row.first && row.after1 === 'same' && row.after2 === 'same' && row.layout.length === 0 && row.saves > 0;
+        // The reloaded host must be handed the same bytes, not just find keys.
+        const restored = await page.evaluate(() => window.__harness.restored);
+        row.saves = Object.keys(before).length;
+        row.restored = Object.keys(before).every((name) => restored[name] === before[name]);
+        const ok = row.first && row.after1 === 'same' && row.after2 === 'same' && row.layout.length === 0 && row.saves > 0 && row.restored;
         row.ok = ok;
         if (!ok) failed++;
       } catch (e) {
