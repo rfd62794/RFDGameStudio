@@ -1,0 +1,14 @@
+[package]
+name = "miyoo-rasterize"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# A laptop-only build tool; the device host does not depend on it.
+[dependencies]
+resvg = { version = "=0.45.1", default-features = false }
+png = "=0.17.16"
+yaml-rust2 = "=0.13.2"
+
+[workspace]

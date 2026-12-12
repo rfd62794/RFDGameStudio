@@ -30,6 +30,7 @@ all_files=""
 saw_line=0
 ref_count=0
 feature_head=""
+feature_branch=""
 touches_main=0
 
 while read -r local_ref local_sha remote_ref remote_sha; do
@@ -41,6 +42,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 
     ref_count=$((ref_count + 1))
     feature_head="$local_sha"
+    feature_branch="${local_ref#refs/heads/}"
     case "$remote_ref" in
         refs/heads/main|refs/heads/master) touches_main=1 ;;
     esac
@@ -107,10 +109,15 @@ case "$flags" in
 esac
 
 # Feature-branch push (single ref, not main): affected tests only. Main, multi-ref
-# pushes and CHECK_FULL=1 keep the full stages chosen above.
+# pushes and CHECK_FULL=1 keep the full stages chosen above. The branch name goes
+# through so the selector can resolve the branch's own base (its tracked remote
+# branch or the queue's `Base branch` row), not just merge-base origin/main. The
+# hook's own file collection above keeps using remote_sha / merge-base origin/main:
+# it only decides the docs-only skip and stage scoping, where a wider diff errs
+# toward running more checks, never fewer.
 if [ "$touches_main" = "0" ] && [ "$ref_count" = "1" ] && [ "${CHECK_FULL:-0}" != "1" ] && [ -n "$feature_head" ]; then
     echo "pre-push: feature branch -> affected tests only (scripts/affected_tests.py)"
-    run_checks "-Affected -AffectedHead $feature_head"
+    run_checks "-Affected -AffectedHead $feature_head -AffectedBranch $feature_branch"
 fi
 echo "pre-push: stages: ${flags:-unclassified (running all)} (FULL)"
 run_checks "$skip"

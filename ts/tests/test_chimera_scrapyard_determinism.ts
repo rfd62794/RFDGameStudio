@@ -24,15 +24,20 @@ const SLOTS = ['head', 'chest', 'left_arm', 'right_arm', 'left_leg', 'right_leg'
 type Row = Record<string, any>;
 
 function makeCaller() {
-  const ex = new LuaExecutor(read('games/chimera_scrapyard/logic.lua'), 1, engineSource());
+  const source =
+    read('games/chimera_scrapyard/content.lua') +
+    '\n' +
+    read('games/chimera_scrapyard/logic.lua');
+  const ex = new LuaExecutor(source, 1, engineSource());
   return (fn: string, ...args: unknown[]) => ex.call(fn, ...args)[0] as any;
 }
 
 // Same strategy as the native test: highest hit chance x (part + core damage), first on ties.
+// The pinned fights were recorded before rq-2 basics: the replay never picks one.
 function greedy(call: ReturnType<typeof makeCaller>, st: Row): [string, string] {
   let best: [number, string, string] | null = null;
   for (const m of call('list_moves', st, 'player') as Row[]) {
-    if (!m.usable || m.power <= 0) continue;
+    if (!m.usable || m.power <= 0 || m.basic) continue;
     for (const t of call('list_targets', st, m.id) as Row[]) {
       if (!t.allowed) continue;
       const v = t.hit_chance * (t.part_damage + t.core_damage);

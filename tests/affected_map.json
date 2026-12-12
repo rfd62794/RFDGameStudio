@@ -63,6 +63,14 @@
         "tests/test_hook_scope.py",
         "tests/test_affected_tests.py"
       ]
+    },
+    {
+      "match": "tests/fixtures/save/**",
+      "pytest": [
+        "tests/test_chimera_scrapyard_record.py",
+        "tests/test_framework_core.py",
+        "tests/test_miyoo_scrapyard_screen.py"
+      ]
     }
   ],
   "game_always_tests": [

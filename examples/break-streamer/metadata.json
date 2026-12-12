@@ -1,0 +1,6 @@
+{
+  "name": "Break Streamer",
+  "description": "Pack-break streaming MVP scaffold: a back-office staging view, a 60-second on-stream overlay driven by a finite-state controller, and a two-layer card composite (base creature + variant frame). The 'Divert' slot-selling mechanic is planned; only a hint line exists so far.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

@@ -1,0 +1,48 @@
+/* fonts.css — Shared site font set, self-hosted by the Consulting site kit.
+   Loaded from the kit's hosted copies (https://rfditservices.com/site-kit/fonts/)
+   so the Arcade, its standalone game builds, and the dev server all get the
+   same files from one place. No Google Fonts anywhere (kit rule).
+   Follow-up: vendor these five woff2 files into ts/public/fonts/ and point
+   these src URLs at ./fonts/ instead, so the Arcade is self-contained and
+   works offline. That needs a real git checkout — binary files cannot be
+   pushed through the GitHub MCP connector, which is why this PR links
+   the hosted copies rather than vendoring them. Files (latin subset, OFL):
+   Inter 400/600/800, Sora 700, JetBrains Mono 400.
+   Known gap (same as the kit): no Inter 700 file ships, so Inter text
+   asking for 700 renders with the 800 face or a synthesised bold. */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("https://rfditservices.com/site-kit/fonts/inter-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("https://rfditservices.com/site-kit/fonts/inter-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("https://rfditservices.com/site-kit/fonts/inter-latin-800-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Sora";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("https://rfditservices.com/site-kit/fonts/sora-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("https://rfditservices.com/site-kit/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+}
