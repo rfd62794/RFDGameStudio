@@ -43,7 +43,7 @@ $checklist = New-Object System.Collections.Generic.List[string]
 function Step([string]$Text) { Write-Host ""; Write-Host ("== [{0,4}s] {1}" -f [int]$clock.Elapsed.TotalSeconds, $Text) }
 function Done([string]$Text) { $checklist.Add("[x] $Text"); Write-Host "ok  $Text" }
 function Skip([string]$Text) { $checklist.Add("[ ] $Text"); Write-Host "--  $Text" }
-function RepoGit { $out = & git.exe -C $Repo @args; if ($LASTEXITCODE -ne 0) { throw "git $($args -join ' ') failed" }; $out }
+function RepoGit { $out = & git -C $Repo @args; if ($LASTEXITCODE -ne 0) { throw "git $($args -join ' ') failed" }; $out }
 
 if ($Apply -and -not $Install) { throw "-Apply only goes with -Install" }
 if ($Prune -and -not $Apply) { throw "-Prune only goes with -Install -Apply" }
@@ -121,9 +121,9 @@ try {
         # One reused worktree, so cargo's target folders stay warm between ships.
         $worktree = Join-Path ([System.IO.Path]::GetTempPath()) "rfd-miyoo-ship"
         if (Test-Path (Join-Path $worktree ".git")) {
-            & git.exe -C $worktree checkout -q --detach -f $sha
+            & git -C $worktree checkout -q --detach -f $sha
             if ($LASTEXITCODE -ne 0) { throw "checkout of $sha in $worktree failed" }
-            & git.exe -C $worktree clean -q -fdx -e hosts/miyoo/target -e hosts/core/target -e hosts/miyoo/tools/rasterize/target
+            & git -C $worktree clean -q -fdx -e hosts/miyoo/target -e hosts/core/target -e hosts/miyoo/tools/rasterize/target
             if ($LASTEXITCODE -ne 0) { throw "clean of $worktree failed" }
         } else {
             RepoGit worktree prune | Out-Null

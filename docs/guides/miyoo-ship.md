@@ -61,3 +61,5 @@ Install (only when the owner says to ship to the device):
 Undo:
 - `install-app.ps1 -ListBackups`, then `install-app.ps1 -Restore RFDStudio-before-<label>-<stamp> -Apply` (saves are not touched; their backup sits beside it).
 - Card reader: copy the backup folder over `/mnt/SDCARD/App/RFDStudio/`.
+
+On Linux or macOS, run it with PowerShell 7 (`pwsh`) instead of `powershell`; the ship tests (`tests/test_miyoo_ship.py`) run on either and fail, not skip, if neither is installed.

@@ -45,11 +45,13 @@ def test_the_ship_guide_lists_dry_run_and_undo():
     assert "-Restore" in guide
 
 
-# --- the scripts themselves, run by Windows PowerShell on a throwaway repo ------
+# --- the scripts themselves, run by PowerShell on a throwaway repo ------
 # `docker` is a stand-in on PATH, so nothing here needs or starts Docker.
 
-POWERSHELL = shutil.which("powershell")
-needs_powershell = pytest.mark.skipif(POWERSHELL is None, reason="needs Windows PowerShell")
+# Windows PowerShell on the laptop; PowerShell 7 (pwsh) on Linux and macOS. The tests
+# never silently drop out when neither is installed: they fail loudly, because a ship script
+# nobody can run is a broken ship script (see Sandbox.run).
+POWERSHELL = shutil.which("powershell") or shutil.which("pwsh")
 
 FAKE_BUILD = """param([switch]$Test, [switch]$Package, [switch]$Dev, [string]$PackageRoot, [string]$Game)
 $App = Join-Path (Split-Path $PSScriptRoot -Parent) "$PackageRoot/RFDStudio"
@@ -81,6 +83,7 @@ class Sandbox:
             PATH=f"{self.bin}{os.pathsep}{os.environ['PATH']}",
             TEMP=str(self.temp),
             TMP=str(self.temp),
+            TMPDIR=str(self.temp),
             GIT_CONFIG_GLOBAL=str(root / "gitconfig"),
             GIT_CONFIG_NOSYSTEM="1",
         )
@@ -98,7 +101,12 @@ class Sandbox:
 
     def docker(self, exit_code: int = 0, stderr: str = "") -> None:
         warn = f"echo {stderr} 1>&2\n" if stderr else ""
-        (self.bin / "docker.cmd").write_text(f"@echo off\n{warn}exit /b {exit_code}\n")
+        if os.name == "nt":
+            (self.bin / "docker.cmd").write_text(f"@echo off\n{warn}exit /b {exit_code}\n")
+        else:
+            stand_in = self.bin / "docker"
+            stand_in.write_text(f"#!/bin/sh\n{warn}exit {exit_code}\n")
+            stand_in.chmod(0o755)
 
     def installer(self, body: str) -> None:
         (self.deck / "miyoo" / "install-app.ps1").write_text(
@@ -107,6 +115,7 @@ class Sandbox:
         )
 
     def run(self, *args: str, script: Path | None = None, redirected: bool = False):
+        assert POWERSHELL, "PowerShell is required: install Windows PowerShell or pwsh (PowerShell 7)"
         target = script or self.ship
         if target == self.ship:
             args = (*args, "-ArchiveRoot", str(self.archive), "-DeviceDeck", str(self.deck))
@@ -127,7 +136,6 @@ def box(tmp_path: Path) -> Sandbox:
     return Sandbox(tmp_path)
 
 
-@needs_powershell
 def test_dry_run_with_docker_stopped_says_so_and_prints_the_plan(box):
     box.docker(exit_code=1, stderr="failed to connect to the docker API")
     code, out = box.run("-DryRun")
@@ -137,7 +145,6 @@ def test_dry_run_with_docker_stopped_says_so_and_prints_the_plan(box):
     assert "problem: Docker is not running" in out
 
 
-@needs_powershell
 @pytest.mark.parametrize("redirected", [False, True])
 def test_a_docker_warning_does_not_abort_a_real_run(box, redirected):
     box.docker(stderr="WARNING: something harmless")
@@ -146,7 +153,6 @@ def test_a_docker_warning_does_not_abort_a_real_run(box, redirected):
     assert "== shipped" in out
 
 
-@needs_powershell
 @pytest.mark.parametrize("redirected", [False, True])
 def test_a_docker_warning_does_not_abort_the_build_script(box, redirected):
     box.docker(stderr="WARNING: something harmless")
@@ -156,7 +162,6 @@ def test_a_docker_warning_does_not_abort_the_build_script(box, redirected):
     assert code == 0, out
 
 
-@needs_powershell
 def test_a_failed_docker_command_still_fails_the_build_script(box):
     box.docker(exit_code=1, stderr="boom")
     build = box.scripts / "build.ps1"
@@ -166,7 +171,6 @@ def test_a_failed_docker_command_still_fails_the_build_script(box):
     assert "command failed with exit 1" in out
 
 
-@needs_powershell
 def test_an_untracked_game_file_makes_the_build_dirty(box):
     (box.game / "stray.lua").write_text("return 1\n")
     code, out = box.run("-DryRun")
@@ -177,28 +181,37 @@ def test_an_untracked_game_file_makes_the_build_dirty(box):
     assert re.search(r"== shipped [0-9a-f]{8}-dirty", out), out
 
 
-@needs_powershell
 def test_untracked_files_that_are_never_packaged_do_not_count(box):
     (box.repo / "notes.txt").write_text("scratch\n")
     code, out = box.run("-DryRun")
     assert code == 0, out
 
 
-@needs_powershell
 def test_a_failed_clean_of_the_reused_worktree_stops_the_ship(box):
     box.commit("second")
     code, out = box.run("-Ref", "HEAD~1")
     assert code == 0, out
-    # An open file cannot be removed on Windows, so git clean fails.
-    with (box.temp / "rfd-miyoo-ship" / "locked.bin").open("w") as held:
-        held.write("x")
-        code, out = box.run("-Ref", "HEAD~1")
+    worktree = box.temp / "rfd-miyoo-ship"
+    if os.name == "nt":
+        # An open file cannot be removed on Windows, so git clean fails.
+        with (worktree / "locked.bin").open("w") as held:
+            held.write("x")
+            code, out = box.run("-Ref", "HEAD~1")
+    else:
+        # A file inside a read-only folder cannot be removed on POSIX, so git clean fails.
+        locked = worktree / "locked"
+        locked.mkdir()
+        (locked / "locked.bin").write_text("x")
+        locked.chmod(0o555)
+        try:
+            code, out = box.run("-Ref", "HEAD~1")
+        finally:
+            locked.chmod(0o755)
     assert code != 0, out
     assert "clean of" in out
     assert "== shipped" not in out
 
 
-@needs_powershell
 def test_a_build_script_that_exits_nonzero_stops_the_ship(box):
     (box.scripts / "build.ps1").write_text(FAKE_BUILD + "exit 4\n")
     box.commit("failing build")
@@ -207,7 +220,6 @@ def test_a_build_script_that_exits_nonzero_stops_the_ship(box):
     assert "build.ps1 failed with exit 4" in out
 
 
-@needs_powershell
 def test_an_installer_that_exits_nonzero_stops_the_ship(box):
     box.installer("exit 3")
     code, out = box.run("-Install", "-Apply", "-DeviceHost", "unused")
@@ -218,7 +230,6 @@ def test_an_installer_that_exits_nonzero_stops_the_ship(box):
     assert code == 3, "the install.ps1 wrapper passes the failure on: " + out
 
 
-@needs_powershell
 def test_backup_labels_keep_the_dirty_marker(box):
     box.installer('Write-Host "label=$Label"')
     (box.game / "stray.lua").write_text("return 1\n")
