@@ -79,8 +79,8 @@ The Settings chunk Shoal loads on first use (the A2UI core and both renderers) i
   renderer, the canvas layout, text, hit, focus and intent tests, behaviour parity through the real core at 390x844,
   820x1180 and 1280x800, the dependency record (`test_a2ui_dependency_record`).
 - Browser layout and action parity: `tests/e2e/test_a2ui_canvas_parity.py` (pytest `-m e2e`). It needs Playwright's
-  Chromium and skips without it. **It has not run yet**: the pilot was built where no Chromium is installed. It must
-  pass on a machine with Chromium before this ADR's PR merges, and its result is recorded in that PR.
+  Chromium and fails without it. It passed 9 of 9 at 390x844, 820x1180 and 1280x800 on the merged head of #407
+  (Chrome for Testing 149, Linux); the result is recorded in that PR.
 - No device is claimed. Phone and tablet sizes are emulated (ADR-025).
 
 ## Consequences
