@@ -2,8 +2,9 @@
 SlimeWorld first-breed-to-region-unlock flow.
 
 Formalizes the real, already-validated ad-hoc check: Begin -> pick two
-starters -> Hatch -> confirm Missions/Economy tabs appear (proving the
-first breed reliably unlocks a frontier region, which gates those tabs).
+starters -> Hatch -> confirm the MISSIONS tab appears (proving the first
+breed reliably unlocks a frontier region). The ECONOMY tab stays hidden
+until the second region unlock (20c6da0f).
 
 Marked both `slow` (real browser + dev server) and `e2e` (new layer).
 """
@@ -113,12 +114,14 @@ def test_slimeworld_first_breed_to_missions_unlock(vite_server: str) -> None:
             hatch_btn.click()
 
             # 6. After hatching, the first breed should unlock a frontier region.
-            #    This means MISSIONS and ECONOMY tabs should now appear.
+            #    MISSIONS appears now; ECONOMY is gated on the second region
+            #    unlock and must stay hidden here (20c6da0f, "Economy tab
+            #    delayed to 2nd region unlock").
             missions_tab = page.locator("[data-testid='sw-tab-missions']")
             expect(missions_tab).to_be_visible(timeout=10000)
 
             economy_tab = page.locator("[data-testid='sw-tab-economy']")
-            expect(economy_tab).to_be_visible(timeout=5000)
+            expect(economy_tab).to_have_count(0)
 
             # Sanity: no page errors during the entire flow
             assert not errors, f"Unexpected page errors during E2E flow: {errors}"
