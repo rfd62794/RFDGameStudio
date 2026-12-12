@@ -63,12 +63,53 @@ function manifest(game) {
   return { game, games: games(), files };
 }
 
+/**
+ * Resolves `rel` (already URL-decoded, "/"-separated) under `base`, or returns
+ * null. Refuses anything that is not plain relative path segments: backslashes
+ * (a separator on Windows), drive letters and other colons, NUL, a "." or ".."
+ * or empty segment, names Windows would trim ("dir." or "dir "), and any
+ * percent escape left after the one decode (a double-encoded separator). It then
+ * resolves and checks containment with the path API's own `relative`, which
+ * knows drive letters and case rules on Windows; `api` is injectable so the
+ * tests run the Windows rules on any OS.
+ */
+function contain(base, rel, api = path) {
+  if (typeof rel !== 'string' || rel === '' || rel.length > 1024) return null;
+  if (/[\\\0:*?"<>|]|%/.test(rel)) return null;
+  const parts = rel.split('/');
+  for (const part of parts) {
+    if (part === '' || part === '.' || part === '..') return null;
+    if (/[. ]$/.test(part)) return null;
+  }
+  const root = api.resolve(base);
+  const full = api.resolve(root, ...parts);
+  const back = api.relative(root, full);
+  if (back === '' || back.startsWith('..') || api.isAbsolute(back)) return null;
+  return full;
+}
+
+/** Same, and a symlink inside `base` may not lead out of it. */
+function containReal(base, rel) {
+  const full = contain(base, rel);
+  if (!full) return null;
+  try {
+    const real = fs.realpathSync(full);
+    const root = fs.realpathSync(base);
+    const back = path.relative(root, real);
+    if (back.startsWith('..') || path.isAbsolute(back)) return null;
+  } catch {
+    // Missing files are answered 404 by the reader.
+  }
+  return full;
+}
+
 /** A repository path the page may read: under a served root, no escape. */
 function allowed(rel) {
-  const clean = path.posix.normalize(rel);
-  if (clean.startsWith('..') || path.posix.isAbsolute(clean)) return null;
+  const full = containReal(REPO, rel);
+  if (!full) return null;
+  const clean = rel;
   const ok = SHARED_ROOTS.some((r) => clean.startsWith(r + '/')) || /^games\/[a-z0-9_]+\//.test(clean);
-  return ok ? path.join(REPO, clean) : null;
+  return ok ? full : null;
 }
 
 function send(res, status, body, type) {
@@ -88,16 +129,24 @@ function createServer(options = {}) {
   const wasm = path.resolve(options.wasm || path.join(WEB, 'out', 'web-host-browser.wasm'));
   const shim = path.join(WEB, 'node_modules', '@bjorn3', 'browser_wasi_shim', 'dist');
   return http.createServer((req, res) => {
-    const url = new URL(req.url, 'http://127.0.0.1');
-    const p = decodeURIComponent(url.pathname);
+    let url;
+    let p;
+    try {
+      url = new URL(req.url, 'http://127.0.0.1');
+      p = decodeURIComponent(url.pathname);
+    } catch {
+      return send(res, 400, 'bad request');
+    }
     if (p === '/' || p === '/index.html') return file(res, path.join(WEB, 'page', 'index.html'));
     if (p.startsWith('/page/')) {
-      const name = path.posix.basename(p);
-      return file(res, path.join(WEB, 'page', name));
+      const abs = containReal(path.join(WEB, 'page'), p.slice('/page/'.length));
+      if (!abs) return send(res, 403, 'not served');
+      return file(res, abs);
     }
     if (p.startsWith('/vendor/browser_wasi_shim/')) {
-      const name = path.posix.basename(p);
-      return file(res, path.join(shim, name));
+      const abs = containReal(shim, p.slice('/vendor/browser_wasi_shim/'.length));
+      if (!abs) return send(res, 403, 'not served');
+      return file(res, abs);
     }
     if (p === '/web-host-browser.wasm') return file(res, wasm);
     if (p === '/files/manifest.json') {
@@ -122,4 +171,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createServer, manifest, games, SHARED_ROOTS };
+module.exports = { createServer, manifest, games, SHARED_ROOTS, contain, allowed };
