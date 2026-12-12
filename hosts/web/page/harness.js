@@ -441,6 +441,16 @@ const SCAN_EVERY = 500;
 /** Loads changed or new repository files into the running module's filesystem
  * and writes the host's reload marker, so Host::poll reloads with no Rust build. */
 export async function scanForChanges() {
+  try {
+    return await loadChanges();
+  } catch (e) {
+    // A file can vanish between manifest and fetch (save by rename): next scan.
+    console.warn('[harness] live reload scan failed, will retry:', String((e && e.message) || e));
+    return 0;
+  }
+}
+
+async function loadChanges() {
   const now = performance.now();
   if (now < nextScan || !repoDir) return 0;
   nextScan = now + SCAN_EVERY;
@@ -476,6 +486,11 @@ function download(name, bytes) {
 export function exportSaves() {
   persistSaves();
   const saves = storedSaves(state.game);
+  // Storage may have refused the latest write: the host's own copy wins.
+  const live = savesDir && savesDir.contents.get(state.game);
+  for (const [name, inode] of live ? live.contents : []) {
+    if (name.endsWith('.save') && inode.data) saves[name] = inode.data;
+  }
   for (const [name, bytes] of Object.entries(saves)) download(name, bytes);
   return Object.keys(saves);
 }
@@ -483,9 +498,14 @@ export function exportSaves() {
 /** A handheld's <kind>.save files come in as they are; the game starts again on them. */
 export async function importSaves(files) {
   const names = [];
+  let refused = false;
   for (const file of files) {
     if (!/^[a-z0-9_]+\.save$/.test(file.name)) continue;
-    storeSave(state.game, file.name, new Uint8Array(await file.arrayBuffer()));
+    if (!storeSave(state.game, file.name, new Uint8Array(await file.arrayBuffer()))) {
+      refused = true;
+      continue;
+    }
+    savesDir = null; // the old host's memory must not overwrite the import
     names.push(file.name);
   }
   if (names.length && state.playing) {
@@ -493,6 +513,7 @@ export async function importSaves(files) {
     await sleep(50);
     await begin();
   }
+  if (refused) showError(SAVE_FAILED); // a restart clears the message
   return names;
 }
 

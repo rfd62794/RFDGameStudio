@@ -66,7 +66,7 @@ async function boot(stored = {}, options = {}) {
     fetch: async (url) => {
       const own = options.fetch && options.fetch(url);
       if (own) return own;
-      if (url.startsWith('/files/manifest.json')) return reply({ games: ['chimera_scrapyard'], files });
+      if (url.startsWith('/files/manifest.json')) return reply({ games: ['chimera_scrapyard'], files: files.slice() });
       return reply(new ArrayBuffer(0));
     },
   });

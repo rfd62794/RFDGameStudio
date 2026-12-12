@@ -62,6 +62,55 @@ async function deletedSave() {
   page.stop();
 }
 
+const upload = (name, data) => ({ name, arrayBuffer: async () => data.slice().buffer });
+
+async function refusedImport() {
+  const page = await boot();
+  page.storage.full = true;
+  assert.deepStrictEqual(await page.h.importSaves([upload('a.save', bytes(1))]), []);
+  assert(/save/i.test(page.h.state.lastError), 'the player was not told');
+}
+
+async function exportWhenFull() {
+  const page = await boot();
+  await page.h.begin();
+  await until(() => page.h.state.frames > 0, 'first frame');
+  page.storage.full = true;
+  page.write('a.save', bytes(9));
+  assert.deepStrictEqual(page.h.exportSaves(), ['a.save'], 'a save only in memory was not exported');
+  page.stop();
+}
+
+async function importKept() {
+  const page = await boot();
+  await page.h.begin();
+  await until(() => page.h.state.frames > 0, 'first frame');
+  page.write('run.save', bytes(1));
+  page.h.press('select');
+  await until(() => page.h.state.frames > 1, 'frame after write');
+  page.stop();
+  await page.h.importSaves([upload('run.save', bytes(2, 2))]);
+  page.h.exportSaves();
+  assert.strictEqual(page.store.get(PREFIX + 'run.save'), b64(bytes(2, 2)), 'the old save overwrote the import');
+}
+
+async function scanRetries() {
+  const files = [];
+  let missing = true;
+  const page = await boot({}, {
+    files,
+    fetch: (url) => (missing && url.endsWith('/x.yaml') ? { ok: false, status: 404 } : null),
+  });
+  await page.h.begin();
+  await until(() => page.h.state.frames > 0, 'first frame');
+  files.push({ path: 'games/chimera_scrapyard/x.yaml', size: 1, mtime: 1 });
+  assert.strictEqual(await page.h.scanForChanges(), 0, 'a file that vanished mid-scan must not throw');
+  missing = false;
+  await new Promise((r) => setTimeout(r, 550));
+  assert.strictEqual(await page.h.scanForChanges(), 1, 'the next scan did not retry');
+  page.stop();
+}
+
 async function roundTrip() {
   const data = Uint8Array.from({ length: 70000 }, (_, i) => (i * 7) & 255);
   const first = await boot();
@@ -81,7 +130,7 @@ async function roundTrip() {
 
 async function main() {
   let failed = 0;
-  for (const test of [corruptSave, quota, refusedStore, deletedSave, roundTrip]) {
+  for (const test of [corruptSave, quota, refusedStore, deletedSave, roundTrip, refusedImport, exportWhenFull, importKept, scanRetries]) {
     try {
       await test();
       console.log('ok ' + test.name);
@@ -90,7 +139,7 @@ async function main() {
       console.log(`FAIL ${test.name}: ${String((e && e.message) || e).split('\n')[0]}`);
     }
   }
-  console.log(failed ? `saves check: ${failed} FAILED` : 'saves check: 5 passed');
+  console.log(failed ? `saves check: ${failed} FAILED` : 'saves check: 9 passed');
   process.exit(failed ? 1 : 0);
 }
 
