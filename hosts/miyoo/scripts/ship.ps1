@@ -60,7 +60,10 @@ if ($Ref -match '^pr/(\d+)$') {
 }
 $short = $sha.Substring(0, 8)
 $headSha = (RepoGit rev-parse HEAD).Trim()
-$dirty = [bool](RepoGit status --porcelain --untracked-files=no)
+# Untracked files count only where the package is built from: there they would
+# ship under a clean sha.
+$dirty = [bool](RepoGit status --porcelain --untracked-files=no) -or
+    [bool](RepoGit ls-files --others --exclude-standard -- "games/$Game" engine hosts)
 # Build in this checkout only for HEAD itself, or a ref that is HEAD while the
 # tree is clean; otherwise the commit is built in a worktree, as committed.
 $inPlace = ($sha -eq $headSha) -and (($Ref -eq "HEAD") -or -not $dirty)
@@ -76,8 +79,10 @@ $installer = Join-Path $DeviceDeck "miyoo/install-app.ps1"
 
 # --- preflight ----------------------------------------------------------------
 Step "preflight"
-docker info *> $null
-$dockerUp = $LASTEXITCODE -eq 0
+# Windows PowerShell turns redirected native stderr into an error, which "Stop"
+# would throw on: only the exit code says whether Docker is up.
+$dockerUp = [bool](Get-Command docker -ErrorAction SilentlyContinue) -and
+    (& { $ErrorActionPreference = "Continue"; docker info *> $null; $LASTEXITCODE -eq 0 })
 Write-Host ("docker:      {0}" -f $(if ($dockerUp) { "running" } else { "NOT running (start Docker Desktop)" }))
 Write-Host "build from:  $(if ($inPlace) { 'this checkout' } else { 'a worktree at that commit' })"
 Write-Host "stage to:    $stageDir"
@@ -119,6 +124,7 @@ try {
             & git.exe -C $worktree checkout -q --detach -f $sha
             if ($LASTEXITCODE -ne 0) { throw "checkout of $sha in $worktree failed" }
             & git.exe -C $worktree clean -q -fdx -e hosts/miyoo/target -e hosts/core/target -e hosts/miyoo/tools/rasterize/target
+            if ($LASTEXITCODE -ne 0) { throw "clean of $worktree failed" }
         } else {
             RepoGit worktree prune | Out-Null
             RepoGit worktree add -q --detach $worktree $sha | Out-Null
@@ -130,7 +136,9 @@ try {
     if (-not $SkipTests) { $buildArgs.Test = $true }
     if ($Dev) { $buildArgs.Dev = $true }
     Step "build.ps1 $(($buildArgs.Keys | Sort-Object | ForEach-Object { "-$_" }) -join ' ') (this is the long part)"
+    $global:LASTEXITCODE = 0
     & $build @buildArgs
+    if ($LASTEXITCODE -ne 0) { throw "build.ps1 failed with exit $LASTEXITCODE" }
     Done "sprite gate (every sprite approved)"
     if ($SkipTests) { Skip "tests SKIPPED (-SkipTests)" } else { Done "tests: core + host, golden frames, ARM under qemu, clippy" }
     Done "ARMv7 static binary built"
@@ -167,7 +175,8 @@ try {
 # Installs miyoo-$Label-$stampSha on the Miyoo (made by ship.ps1). Without -Apply it only looks.
 param([switch]`$Apply, [switch]`$Prune)
 `$deck = if (`$env:RFD_DEVICE_DECK) { `$env:RFD_DEVICE_DECK } else { "$DeviceDeck" }
-& (Join-Path `$deck "miyoo/install-app.ps1") -PackageDir (Join-Path `$PSScriptRoot "RFDStudio") -Label "$Label-$short" -Apply:`$Apply -Prune:`$Prune
+& (Join-Path `$deck "miyoo/install-app.ps1") -PackageDir (Join-Path `$PSScriptRoot "RFDStudio") -Label "$Label-$stampSha" -Apply:`$Apply -Prune:`$Prune
+exit `$LASTEXITCODE
 "@
     [System.IO.File]::WriteAllText((Join-Path $stageDir "install.ps1"), $wrapper)
     $size = (Get-ChildItem $stageDir -Recurse -File | Measure-Object Length -Sum).Sum
@@ -179,11 +188,13 @@ param([switch]`$Apply, [switch]`$Prune)
 # --- install ------------------------------------------------------------------
 if ($Install) {
     Step "install $(if ($Apply) { '(apply)' } else { '(look only)' })"
-    $installArgs = @{ PackageDir = (Join-Path $stageDir "RFDStudio"); Label = "$Label-$short" }
+    $installArgs = @{ PackageDir = (Join-Path $stageDir "RFDStudio"); Label = "$Label-$stampSha" }
     if ($Apply) { $installArgs.Apply = $true }
     if ($Prune) { $installArgs.Prune = $true }
     if ($DeviceHost) { $installArgs.DeviceHost = $DeviceHost } elseif ($DeviceHostFile) { $installArgs.DeviceHostFile = $DeviceHostFile }
+    $global:LASTEXITCODE = 0
     & $installer @installArgs
+    if ($LASTEXITCODE -ne 0) { throw "install-app.ps1 failed with exit $LASTEXITCODE" }
     if ($Apply) { Done "installed on the device (backups on the card, md5-checked)" } else { Done "device looked at (nothing changed)" }
 } else {
     Skip "not installed (add -Install to look, -Install -Apply to push; or run $stageDir\install.ps1)"

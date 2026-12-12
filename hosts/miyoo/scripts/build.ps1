@@ -21,6 +21,8 @@ $Repo = Split-Path (Split-Path $HostDir -Parent) -Parent
 $Image = "rfdstudio-miyoo-build"
 
 function Invoke-Checked([scriptblock]$Command) {
+    # Docker writes progress and warnings to stderr; the exit code decides.
+    $ErrorActionPreference = "Continue"
     & $Command
     if ($LASTEXITCODE -ne 0) { throw "command failed with exit $LASTEXITCODE" }
 }
