@@ -171,31 +171,35 @@ function buildSaves(game) {
   return root;
 }
 
-/** Copies /saves/<game>/*.save written by the host into localStorage, and
+/** A save, or a damaged one the host set aside (`<kind>.save.bad`). */
+const isSave = (name) => /\.save(\.bad)?$/.test(name);
+
+/** Copies /saves/<game>/ saves written by the host into localStorage, and
  * drops the ones the host deleted. A refused write is shown, never thrown. */
 export function persistSaves() {
   const dir = savesDir && savesDir.contents.get(state.game);
   if (!dir || !dir.contents) return 0;
   const prefix = SAVE_PREFIX + state.game + '/';
   let n = 0;
-  let failed = false;
-  for (const name of knownSaves) {
-    if (dir.contents.has(name)) continue;
-    localStorage.removeItem(prefix + name);
-    knownSaves.delete(name);
-  }
+  const unstored = new Set();
   for (const [name, inode] of dir.contents) {
-    if (!name.endsWith('.save') || !inode.data) continue;
+    if (!isSave(name) || !inode.data) continue;
     knownSaves.add(name);
     const text = b64(inode.data);
     try {
       if (localStorage.getItem(prefix + name) !== text) localStorage.setItem(prefix + name, text);
       n++;
     } catch {
-      failed = true;
+      unstored.add(name);
     }
   }
-  if (failed) showError(SAVE_FAILED);
+  // After the writes: a damaged save keeps its stored copy until .bad is in.
+  for (const name of knownSaves) {
+    if (dir.contents.has(name) || unstored.has(name + '.bad')) continue;
+    localStorage.removeItem(prefix + name);
+    knownSaves.delete(name);
+  }
+  if (unstored.size) showError(SAVE_FAILED);
   else if (state.lastError === SAVE_FAILED) showError('');
   return n;
 }

@@ -62,6 +62,28 @@ async function deletedSave() {
   page.stop();
 }
 
+async function damagedSaveKept() {
+  const page = await boot({ [PREFIX + 'run.save']: b64(bytes(5, 5)) });
+  await page.h.begin();
+  await until(() => page.h.state.frames > 0, 'first frame');
+  // What the host does with a save it cannot read: rename it to .save.bad.
+  const setAside = () => {
+    page.write('run.save.bad', page.saves().get('run.save').data);
+    page.saves().delete('run.save');
+  };
+  page.storage.full = true;
+  setAside();
+  page.h.press('select');
+  await until(() => page.h.state.frames > 1, 'frame after set aside');
+  assert.strictEqual(page.store.get(PREFIX + 'run.save'), b64(bytes(5, 5)), 'dropped before .bad was stored');
+  page.storage.full = false;
+  page.h.press('select');
+  await until(() => page.h.state.frames > 2, 'frame with room again');
+  assert.strictEqual(page.store.get(PREFIX + 'run.save.bad'), b64(bytes(5, 5)), 'the damaged save was lost');
+  assert.strictEqual(page.store.has(PREFIX + 'run.save'), false, 'the damaged save would return on reload');
+  page.stop();
+}
+
 async function roundTrip() {
   const data = Uint8Array.from({ length: 70000 }, (_, i) => (i * 7) & 255);
   const first = await boot();
@@ -81,7 +103,7 @@ async function roundTrip() {
 
 async function main() {
   let failed = 0;
-  for (const test of [corruptSave, quota, refusedStore, deletedSave, roundTrip]) {
+  for (const test of [corruptSave, quota, refusedStore, deletedSave, damagedSaveKept, roundTrip]) {
     try {
       await test();
       console.log('ok ' + test.name);
@@ -90,7 +112,7 @@ async function main() {
       console.log(`FAIL ${test.name}: ${String((e && e.message) || e).split('\n')[0]}`);
     }
   }
-  console.log(failed ? `saves check: ${failed} FAILED` : 'saves check: 5 passed');
+  console.log(failed ? `saves check: ${failed} FAILED` : 'saves check: 6 passed');
   process.exit(failed ? 1 : 0);
 }
 
