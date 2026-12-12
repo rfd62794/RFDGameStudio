@@ -30,7 +30,8 @@ export const state = {
   frames: 0,
   game: params.get('game') || 'chimera_scrapyard',
   seed: params.get('seed'),
-  dev: false,
+  dev: params.get('dev') === '1',
+  reloads: 0,
   quits: 0,
   lastError: '',
 };
@@ -228,14 +229,17 @@ async function settle() {
   state.frames++;
 }
 
+let generation = 0;
+
 async function play() {
+  const mine = ++generation;
   state.playing = true;
   startPanel.hidden = true;
   queue.length = 0;
   let repeat = null;
   let nextPoll = performance.now() + timing.poll;
   await settle();
-  while (state.playing) {
+  while (state.playing && mine === generation) {
     const now = performance.now();
     if (!(ex.web_wants_hold() && confirmHeld)) repeat = null;
     let changed = false;
@@ -395,3 +399,95 @@ async function main() {
 }
 
 main();
+
+// ---- step 3: live reload and save transfer ---------------------------------
+
+let nextScan = 0;
+let marker = 0;
+const SCAN_EVERY = 500;
+
+/** Loads changed or new repository files into the running module's filesystem
+ * and writes the host's reload marker, so Host::poll reloads with no Rust build. */
+export async function scanForChanges() {
+  const now = performance.now();
+  if (now < nextScan || !repoDir) return 0;
+  nextScan = now + SCAN_EVERY;
+  const manifest = await loadManifest(state.game);
+  const before = new Map(manifestFiles.map((f) => [f.path, f]));
+  const changed = manifest.files.filter((f) => {
+    const old = before.get(f.path);
+    return !old || old.mtime !== f.mtime || old.size !== f.size;
+  });
+  if (!changed.length) return 0;
+  for (const f of changed) putFile(repoDir, f.path, await fetchRepoFile(f.path));
+  manifestFiles = manifest.files;
+  marker++;
+  putFile(repoDir, 'reload', new TextEncoder().encode(String(marker) + ' ' + changed.map((f) => f.path).join(' ')));
+  state.reloads++;
+  console.log('[harness] live reload:', changed.map((f) => f.path).join(', '));
+  return changed.length;
+}
+hooks.idle.push(scanForChanges);
+
+function download(name, bytes) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Saves leave as the device's own files: <kind>.save, same bytes. */
+export function exportSaves() {
+  persistSaves();
+  const saves = storedSaves(state.game);
+  for (const [name, bytes] of Object.entries(saves)) download(name, bytes);
+  return Object.keys(saves);
+}
+
+/** A handheld's <kind>.save files come in as they are; the game starts again on them. */
+export async function importSaves(files) {
+  const names = [];
+  for (const file of files) {
+    if (!/^[a-z0-9_]+\.save$/.test(file.name)) continue;
+    storeSave(state.game, file.name, new Uint8Array(await file.arrayBuffer()));
+    names.push(file.name);
+  }
+  if (names.length && state.playing) {
+    state.playing = false;
+    await sleep(50);
+    await begin();
+  }
+  return names;
+}
+
+function setupTools() {
+  const tools = document.getElementById('tools');
+  tools.hidden = false;
+  const live = document.createElement('label');
+  live.innerHTML = '<input type="checkbox" id="live"> Live reload';
+  const exp = document.createElement('button');
+  exp.type = 'button';
+  exp.id = 'export-saves';
+  exp.textContent = 'Export saves';
+  const imp = document.createElement('label');
+  imp.innerHTML = 'Import saves <input type="file" id="import-saves" accept=".save" multiple hidden>';
+  tools.append(live, exp, imp);
+  const box = live.querySelector('input');
+  box.checked = state.dev;
+  box.addEventListener('change', () => {
+    state.dev = box.checked;
+    const u = new URL(location.href);
+    if (state.dev) u.searchParams.set('dev', '1'); else u.searchParams.delete('dev');
+    history.replaceState(null, '', u);
+    // --dev is a start flag: start again so the host watches its marker.
+    if (state.playing) { state.playing = false; setTimeout(() => begin(), 50); }
+  });
+  exp.addEventListener('click', () => exportSaves());
+  imp.querySelector('input').addEventListener('change', (e) => importSaves([...e.target.files]));
+}
+setupTools();
+window.__harnessTools = { exportSaves, importSaves, scanForChanges };

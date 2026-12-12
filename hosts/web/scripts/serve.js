@@ -4,14 +4,20 @@
 // 127.0.0.1 only and serves the page, the browser WASI module, the WASI shim and
 // the repository's own game, screen and sprite files, read in place (no copies).
 //
-//   node hosts/web/scripts/serve.js [--port 8765] [--wasm hosts/web/out/web-host-browser.wasm]
+//   node hosts/web/scripts/serve.js [--port 8765] [--wasm hosts/web/out/web-host-browser.wasm] [--root DIR]
+//
+// Step 3: the manifest carries each file's size and mtime, so a page in live
+// reload mode (?dev=1) sees an edit to game data, rules, screen scripts or
+// sprites and loads just that file, with no Rust build. --root serves another
+// checkout or a copy (the tests use one).
 
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
 
 const WEB = path.resolve(__dirname, '..');
-const REPO = path.resolve(WEB, '..', '..');
+const REPO_DEFAULT = path.resolve(WEB, '..', '..');
+let REPO = REPO_DEFAULT;
 // What the host reads at run time, from the repository root. The game folder
 // itself is added per request; nothing else in the repository is served.
 const SHARED_ROOTS = ['engine', 'hosts/miyoo/screens', 'hosts/miyoo/sprites', 'hosts/pc/profiles'];
@@ -78,6 +84,7 @@ function file(res, abs) {
 }
 
 function createServer(options = {}) {
+  if (options.root) REPO = path.resolve(options.root);
   const wasm = path.resolve(options.wasm || path.join(WEB, 'out', 'web-host-browser.wasm'));
   const shim = path.join(WEB, 'node_modules', '@bjorn3', 'browser_wasi_shim', 'dist');
   return http.createServer((req, res) => {
@@ -109,10 +116,10 @@ function createServer(options = {}) {
 
 if (require.main === module) {
   const port = Number(arg('--port', '8765'));
-  const server = createServer({ wasm: arg('--wasm') });
+  const server = createServer({ wasm: arg('--wasm'), root: arg('--root') });
   server.listen(port, '127.0.0.1', () => {
     console.log(`web harness: http://127.0.0.1:${server.address().port}/`);
   });
 }
 
-module.exports = { createServer, manifest, games, REPO };
+module.exports = { createServer, manifest, games, SHARED_ROOTS };

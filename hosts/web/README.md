@@ -149,3 +149,28 @@ reload, and writes screenshots to `hosts/web/out/shots/`.
 | `@bjorn3/browser_wasi_shim` | 0.4.2 (npm, served from node_modules) | MIT OR Apache-2.0 | https://github.com/bjorn3/browser_wasi_shim |
 | Binaryen (`wasm-opt`) | version_134.a, pinned SHA-256 in the Dockerfile | Apache-2.0 | https://github.com/WebAssembly/binaryen |
 | Playwright (dev, browser check only) | 1.66.0 | Apache-2.0 | https://github.com/microsoft/playwright |
+
+## Step 3: develop with it
+
+- **Live reload, no Rust build.** Open `/?dev=1` or tick *Live reload*. The host
+  starts with `--dev`. Every 500 ms the page compares the server's manifest
+  (size + mtime per served file). It loads only the changed files into the
+  module's in-memory filesystem and rewrites the host's own `reload` marker, and
+  `Host::poll` reloads exactly as it does on the PC (state kept when the screen
+  allows it, the error banner on a bad edit). Game data, rules, screen scripts
+  and sprites all reload this way.
+- **Saves both ways.** *Export saves* downloads the game's `<kind>.save` files
+  byte for byte, which are the device's own files. *Import saves* takes
+  `<kind>.save` files from a handheld and starts the game again on them.
+- `serve.js --root DIR` serves another checkout or a copy.
+
+```bash
+cd hosts/web && node tests/dev.test.js
+```
+
+It copies the served folders to a temporary directory and opens the page as a
+Pixel 7 with `?dev=1`. It then changes one line of the screen script
+(`TITLE_PROMPT`) and requires the host to log `reload ok` and the frame to
+change. It exports the save, starts the step-1 WASI build (the PC host's
+`host-core`) on it headless with `--saves` and requires no complaint, then
+imports it into a fresh desktop browser.
