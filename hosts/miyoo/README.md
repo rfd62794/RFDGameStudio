@@ -94,7 +94,7 @@ battle = {
 }
 ```
 
-- **wide** draws `s55` on `backdrop-wide` (with the named foreground layer composed onto it, once per change of name): a core bar 22 rows high at y 8 and the pips at y 32, figures at (300, 362) and mirrored (480, 362), a compact panel (x 260 to 632) for up to three buttons or one line of at most 23 characters under a message of at most two lines, otherwise the full panel.
+- **wide** draws `s65` on `backdrop-wide` (with the named foreground layer composed onto it, once per change of name): a core bar 22 rows high at y 8 and the pips at y 32, figures at (300, 362) and mirrored (480, 362), a compact panel (x 260 to 632) for up to three buttons or one line of at most 23 characters under a message of at most two lines, otherwise the full panel.
 - **card** draws `s75` on the dimmed `backdrop-pit`: a title plate, five rows with two bars growing from the middle, name plates and two buttons. Figures at (98, 356) and mirrored (542, 356).
 - **impact** draws `s75` on the pit: the attacker at (178, 398), or mirrored at (462, 398) when `by` is `theirs`; the defender moved sideways only, so the struck part lands 18 pixels past the strike point (`hand` of an arm, `foot` of a leg, `middle` of a head or chest, `core` is the chest), at least 120 pixels from the attacker and no further right than 560 (left than 80). The burst is centred on the struck part, the amount drawn at scale 4 above it.
 
