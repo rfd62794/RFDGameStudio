@@ -11,4 +11,88 @@
 #   changes: none               # or describe edits made
 #   credit: Kenney (kenney.nl)  # required for CC-BY; courtesy for CC0
 #   date_added: 2026-11-29
-assets: []
+assets:
+- path: ts/node_modules/@a2ui/web_core
+  source_url: https://github.com/a2ui-project/a2ui/tree/main/typescript/core/web_core
+  licence: Apache-2.0
+  version: "0.17.0"
+  changes: "none; npm dependency pinned exactly in ts/package.json, imported only by ts/src/ui/a2ui/core.ts (A2UI pilot)"
+  credit: Google LLC, A2UI project (a2ui.org)
+  date_added: 2026-12-10
+- path: ts/node_modules/@preact/signals-core
+  source_url: https://github.com/preactjs/signals
+  licence: MIT
+  version: "1.15.0"
+  changes: "none; installed by npm as a dependency of @a2ui/web_core 0.17.0"
+  credit: Preact team
+  date_added: 2026-12-10
+- path: ts/node_modules/lit
+  source_url: https://github.com/lit/lit
+  licence: BSD-3-Clause
+  version: "3.3.3"
+  changes: "none; installed by npm as a dependency of @a2ui/web_core 0.17.0"
+  credit: Google LLC (Lit)
+  date_added: 2026-12-10
+- path: ts/node_modules/lit-html
+  source_url: https://github.com/lit/lit
+  licence: BSD-3-Clause
+  version: "3.3.3"
+  changes: "none; installed by npm as a dependency of @a2ui/web_core 0.17.0"
+  credit: Google LLC (Lit)
+  date_added: 2026-12-10
+- path: ts/node_modules/lit-element
+  source_url: https://github.com/lit/lit
+  licence: BSD-3-Clause
+  version: "4.2.2"
+  changes: "none; installed by npm as a dependency of @a2ui/web_core 0.17.0"
+  credit: Google LLC (Lit)
+  date_added: 2026-12-10
+- path: ts/node_modules/@lit/reactive-element
+  source_url: https://github.com/lit/lit
+  licence: BSD-3-Clause
+  version: "2.1.2"
+  changes: "none; installed by npm as a dependency of @a2ui/web_core 0.17.0"
+  credit: Google LLC (Lit)
+  date_added: 2026-12-10
+- path: ts/node_modules/@lit/context
+  source_url: https://github.com/lit/lit
+  licence: BSD-3-Clause
+  version: "1.1.6"
+  changes: "none; installed by npm as a dependency of @a2ui/web_core 0.17.0"
+  credit: Google LLC (Lit)
+  date_added: 2026-12-10
+- path: ts/node_modules/@lit-labs/ssr-dom-shim
+  source_url: https://github.com/lit/lit
+  licence: BSD-3-Clause
+  version: "1.6.0"
+  changes: "none; installed by npm as a dependency of @a2ui/web_core 0.17.0"
+  credit: Google LLC (Lit)
+  date_added: 2026-12-10
+- path: ts/node_modules/validate-color
+  source_url: https://github.com/dreamyguy/validate-color
+  licence: MIT
+  version: "2.2.4"
+  changes: "none; installed by npm as a dependency of @a2ui/web_core 0.17.0"
+  credit: Wallace Sidhree
+  date_added: 2026-12-10
+- path: ts/node_modules/@a2ui/web_core/node_modules/zod
+  source_url: https://github.com/colinhacks/zod
+  licence: MIT
+  version: "3.25.76"
+  changes: "none; installed by npm as a dependency of @a2ui/web_core 0.17.0"
+  credit: Colin McDonnell
+  date_added: 2026-12-10
+- path: ts/node_modules/zod-to-json-schema
+  source_url: https://github.com/StefanTerdell/zod-to-json-schema
+  licence: ISC
+  version: "3.25.2"
+  changes: "none; installed by npm as a dependency of @a2ui/web_core 0.17.0"
+  credit: Stefan Terdell
+  date_added: 2026-12-10
+- path: ts/node_modules/@types/trusted-types
+  source_url: https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/trusted-types
+  licence: MIT
+  version: "2.0.7"
+  changes: "none; type definitions only, installed by npm as a dependency of lit-html (via @a2ui/web_core 0.17.0)"
+  credit: DefinitelyTyped contributors
+  date_added: 2026-12-10

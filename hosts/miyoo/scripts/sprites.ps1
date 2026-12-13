@@ -46,7 +46,7 @@ Invoke-Checked {
         -w /repo/hosts/miyoo/tools/rasterize $Image `
         cargo run --locked --release -- /repo/hosts/miyoo/out/sprite-work "/repo/hosts/miyoo/$relative"
 }
-foreach ($size in "s55", "s75", "s100") {
+foreach ($size in "s65", "s75", "s100") {
     Invoke-Checked {
         docker run --rm -v "${Repo}:/repo" -v "rfdstudio-miyoo-cargo:/usr/local/cargo/registry" `
             -w /repo/hosts/miyoo/tools/rasterize $Image `
