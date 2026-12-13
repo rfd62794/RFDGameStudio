@@ -87,7 +87,7 @@
     {
       "id": "factory_idle",
       "path": "ts/src/games/factory_idle",
-      "label": "Factory Idle: Precision Workshop",
+      "label": "Factory Idle: Precision Armory",
       "docs_path": "docs/demos/factory_idle"
     },
     {
@@ -219,14 +219,19 @@
     {
       "id": "voiddrift",
       "path": "ts/src/games/voiddrift",
-      "label": "VoidDrift",
+      "label": "VoidRift",
       "docs_path": "docs/demos/voiddrift"
     },
     {
       "id": "voiddrift_redux",
       "path": "ts/src/games/voiddrift_redux",
-      "label": "VoidDrift: Core Loop",
+      "label": "VoidDrift Redux",
       "docs_path": "docs/demos/voiddrift_redux"
+    },
+    {
+      "id": "voidrift_particle_sandbox",
+      "path": "ts/src/games/voidrift_particle_sandbox",
+      "label": "VoidRift Particle Sandbox"
     },
     {
       "id": "wire_rust",
