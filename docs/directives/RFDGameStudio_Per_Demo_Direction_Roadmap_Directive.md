@@ -84,12 +84,12 @@ Demo count, how many direction blocks were appended vs. already present, how man
 
 | Field | Value |
 |---|---|
-| Status | Blocked |
+| Status | Review |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-per-demo-direction-roadmap |
 | Base branch | - |
 | Base commit | 0bbdc15c4bc6f02521bcb06531f0915e84b0741a |
-| Head commit | 233453ce8b8d3a6f3079ab89d2752eb154550dc0 |
+| Head commit | 5cef4c9d893257c7416f0e7a27b573c4d7493b59 |
 | Head remote | rfd62794/rfdgamestudio |
 
 **Status log**
@@ -105,4 +105,5 @@ Demo count, how many direction blocks were appended vs. already present, how man
 - 2026-12-10 17:24 · agentflow-tick · Blocked → Queued — auto-retry 1/1: review NEEDS_CHANGES - docs/children.json:35 `chimera_scrapyard` is emitted as a demo child, but the head tree contains no `docs/demos/chimera_scrapyard/DIRECTION.md` or `ROADMAP.md`, directly failing the every-demo completion criteria.; docs/demos/brewfield/ROADMAP.md:1 Representative of ten child roadmaps: the file is only `Parked by Robert 2026-11-17; no roadmap until un-parked.` with no fenced `yaml roadmap` block, so AgentFlow cannot resolve a machine-readable per-demo roadmap and the directive remains incomplete. Also affects `character_viewer`, `coin_pusher_arcade`, `dissonance_prototype`, `early_learning_buddy`, `house_of_kings_collab`, `role_symbol_viewer`, `slimebreeder`, `technique_showcase`, and `trinity_siege`.; docs/demos/shoal/ROADMAP.md:23 Pending milestone M1's only exit check is the pre-existing `docs/demos/shoal/DIRECTION.md`; because a `file` exit merely checks existence, the milestone's proof is already satisfied before any work happens. The same va
 - 2026-12-10 17:24 · agentflow-tick · Queued → Approved — auto-retry 1/1: review NEEDS_CHANGES - docs/children.json:35 `chimera_scrapyard` is emitted as a demo child, but the head tree contains no `docs/demos/chimera_scrapyard/DIRECTION.md` or `ROADMAP.md`, directly failing the every-demo completion criteria.; docs/demos/brewfield/ROADMAP.md:1 Representative of ten child roadmaps: the file is only `Parked by Robert 2026-11-17; no roadmap until un-parked.` with no fenced `yaml roadmap` block, so AgentFlow cannot resolve a machine-readable per-demo roadmap and the directive remains incomplete. Also affects `character_viewer`, `coin_pusher_arcade`, `dissonance_prototype`, `early_learning_buddy`, `house_of_kings_collab`, `role_symbol_viewer`, `slimebreeder`, `technique_showcase`, and `trinity_siege`.; docs/demos/shoal/ROADMAP.md:23 Pending milestone M1's only exit check is the pre-existing `docs/demos/shoal/DIRECTION.md`; because a `file` exit merely checks existence, the milestone's proof is already satisfied before any work happens. The same va
 - 2026-12-10 18:02 · dispatcher · Approved → Blocked — preflight: needs: `uv run python -m studio.demos index` is not on the Devin allow list, declare Exec(<prefix>) under ## Sandbox needs or rewrite the step
+- 2026-12-13 07:02 · agentflow-tick · Blocked → Review — already merged at 973a5973955aa8f68660dce8b2dc902de25a841b [origin] spent: nothing recorded
 <!-- queue:end -->
