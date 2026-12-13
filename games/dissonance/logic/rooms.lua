@@ -100,14 +100,14 @@ function generate_fixed_reward(max_hp, owned_card_ids, held_boon_ids, held_relic
   table.insert(slots, { kind = "heal", amount = heal_amount })
 
   if #card_pool > 0 then
-    local c = card_pool[math.random(#card_pool)]
+    local c = card_pool[Framework.rng.default_random(#card_pool)]
     table.insert(slots, { kind = "card", cardId = c.id })
   else
     table.insert(slots, { kind = "heal", amount = heal_amount })
   end
 
   if #boon_pool > 0 then
-    local b = boon_pool[math.random(#boon_pool)]
+    local b = boon_pool[Framework.rng.default_random(#boon_pool)]
     table.insert(slots, { kind = "benefit", boonId = b.id })
   else
     table.insert(slots, { kind = "heal", amount = heal_amount })
@@ -118,9 +118,9 @@ function generate_fixed_reward(max_hp, owned_card_ids, held_boon_ids, held_relic
   local eligible_relics = filter_pool(all_relics, function(r)
     return not has_id(held_relic_ids, r.id)
   end)
-  if math.random() < relic_upgrade_chance and #eligible_relics > 0 then
-    local slot_idx = math.random(#slots)
-    local r = eligible_relics[math.random(#eligible_relics)]
+  if Framework.rng.default_random() < relic_upgrade_chance and #eligible_relics > 0 then
+    local slot_idx = Framework.rng.default_random(#slots)
+    local r = eligible_relics[Framework.rng.default_random(#eligible_relics)]
     slots[slot_idx] = { kind = "relic", relicId = r.id }
   end
 
@@ -137,7 +137,7 @@ function generate_reward(current_unlocked, enemy_tier, data)
 
   -- Fisher-Yates shuffle
   for i = #pool, 2, -1 do
-    local j = math.random(i)
+    local j = Framework.rng.default_random(i)
     pool[i], pool[j] = pool[j], pool[i]
   end
 
@@ -152,7 +152,7 @@ function generate_opening_pack(data)
   local actions = { "sever", "guard", "mend", "unmake" }
   local elements = { "ember", "ash", "spark", "cinder" }
   for i = #elements, 2, -1 do
-    local j = math.random(i)
+    local j = Framework.rng.default_random(i)
     elements[i], elements[j] = elements[j], elements[i]
   end
 

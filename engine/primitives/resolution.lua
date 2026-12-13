@@ -31,9 +31,9 @@ function weighted_choice(options, weights)
   end
   if total_weight <= 0 then
     -- fallback to uniform random
-    return opts[math.random(#opts)]
+    return opts[Framework.rng.default_random(#opts)]
   end
-  local r = math.random() * total_weight
+  local r = Framework.rng.default_random() * total_weight
   local cumulative = 0
   for i, w in ipairs(wts) do
     cumulative = cumulative + w
@@ -56,9 +56,9 @@ function resolve_contest(participants, weights)
     total_weight = total_weight + w
   end
   if total_weight <= 0 then
-    return math.random(#parts)
+    return Framework.rng.default_random(#parts)
   end
-  local r = math.random() * total_weight
+  local r = Framework.rng.default_random() * total_weight
   local cumulative = 0
   for i, w in ipairs(wts) do
     cumulative = cumulative + w
@@ -76,7 +76,7 @@ end
 -- Returns: boolean (true if value + roll >= difficulty)
 function resolve_check(value, difficulty, variance)
   variance = variance or 20
-  local roll = math.floor(math.random() * variance) + 1
+  local roll = math.floor(Framework.rng.default_random() * variance) + 1
   return (value + roll) >= difficulty
 end
 
