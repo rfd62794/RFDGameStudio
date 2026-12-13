@@ -62,13 +62,23 @@ export interface GameConfig {
   source?: DemoSource;                    // single source of truth for demo lists (studio_mcp.demos)
   order?: number;                         // display order in GAME_REGISTRY (ascending, then gameId); required for every registered game
   moreGames?: boolean;                    // listed in the "More Games By Me" footer (STANDALONE_BUILD_GAMES is derived from this)
+
+  // Federated arcade relationship contract (Oct 11 2026, see
+  // docs/notes/2026-10-11-federated-identity-handoff.md). All optional/additive —
+  // absence means no relationship, never a title/slug/tag guess.
+  relatedGames?: string[];    // gameIds of related games; each must be a registry entry (validated at manifest build)
+  studioStoryUrl?: string;    // exact Studio story URL (e.g. a studio-status thread page) when one exists
+  devlogUrl?: string;         // exact Blog/devlog URL when one exists
 }
 
 // 'retired' added 2026-09-20: Brewfield was retired in docs/state/StatusBoard.md on
 // Aug 15 and stayed 'stable' in config for a month because the type had no way to
 // say otherwise. A status vocabulary that cannot express retirement guarantees
 // retired games keep advertising themselves as publishable.
-export type GameStatus = 'stable' | 'beta' | 'dev' | 'external' | 'tool' | 'retired';
+// 'broken' added 2026-12-03: Nova's playtest (2026-09-20) found five listed games
+// unplayable. Without a status for that, they kept a Beta or In-development badge.
+// Broken games stay listed; they are not featured and do not count as playable.
+export type GameStatus = 'stable' | 'beta' | 'dev' | 'external' | 'tool' | 'retired' | 'broken';
 
 export type ArcadeSection = 'featured' | 'development' | 'prototype' | 'origin';
 

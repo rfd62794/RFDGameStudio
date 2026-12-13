@@ -108,9 +108,16 @@ describe('the real registry', () => {
 
   it('keeps every existing build:<id> alias consistent with the plan', () => {
     const scripts = JSON.parse(readFileSync(resolve(REPO_ROOT, 'ts', 'package.json'), 'utf-8')).scripts as Record<string, string>;
+    const registered = new Set(GAME_REGISTRY.map(g => g.gameId));
     for (const [name, command] of Object.entries(scripts)) {
       const id = /^build:(\w+)$/.exec(name)?.[1];
       if (!id || id === 'demo') continue;
+      // Retired/unregistered games may keep a standalone vite config (source kept).
+      if (!registered.has(id)) {
+        expect(command, name).toContain(`vite.${id}.config.ts`);
+        expect(files.exists(`ts/vite.${id}.config.ts`), `ts/vite.${id}.config.ts`).toBe(true);
+        continue;
+      }
       const plan = plans.find(p => p.g.gameId === id)?.plan;
       expect(plan?.kind, name).toBe('standalone');
       expect(command, name).toContain(`vite.${id}.config.ts`);

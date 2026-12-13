@@ -50,10 +50,9 @@ describe('Arcade Registry', () => {
     expect(config?.color).toBe('#a855f7');
   });
 
-  it('test_chimera_wilds_in_registry', () => {
+  it('test_chimera_wilds_not_in_registry', () => {
     const config = findGame('chimera_wilds');
-    expect(config).toBeDefined();
-    expect(config?.gameId).toBe('chimera_wilds');
+    expect(config).toBeUndefined();
   });
 
   it('test_chimera_wilds_config_lazy_loads_app', () => {
@@ -349,11 +348,11 @@ describe('GameSelector runtime detail', () => {
     root.unmount();
   });
 
-  it('shows real part and body slot counts for chimera_wilds', async () => {
+  it('does not list retired chimera_wilds in the selector', async () => {
     const { container, root } = await renderSelector();
     const text = container.textContent ?? '';
-    expect(text).toContain('mutant parts');
-    expect(text).toContain('body slots');
+    expect(text).not.toContain('Chimera Wilds');
+    expect(text).not.toContain('body slots');
     root.unmount();
   });
 

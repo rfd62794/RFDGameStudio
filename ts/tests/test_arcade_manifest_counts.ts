@@ -37,23 +37,24 @@ describe('computeCounts', () => {
     expect(m.counts.published).toBe(m.games.filter(g => g.status !== 'retired' && g.status !== 'tool').length);
   });
 
-  it('playable leaves out Origin entries and showcases, but keeps every other published game', () => {
+  it('playable leaves out Origin entries, showcases, and broken games, but keeps every other published game', () => {
     const counts = computeCounts([
       { status: 'stable' },
       { status: 'external', supersededBy: 'planetofgreed' },
       { status: 'dev', tags: ['kingdom-management', 'showcase'] },
       { status: 'dev', tags: ['puzzle'] },
+      { status: 'broken' },
       { status: 'tool' },
       { status: 'retired', tags: ['showcase'] },
     ]);
-    expect(counts.published).toBe(4);
+    expect(counts.published).toBe(5);
     expect(counts.playable).toBe(2);
   });
 
   it('real registry: playable is published minus Origin entries and showcases', () => {
     const m = buildArcadeManifest({ registry: GAME_REGISTRY, metadata: {}, statusEntries: [], readText: () => null });
     const published = m.games.filter(g => g.status !== 'retired' && g.status !== 'tool');
-    expect(m.counts.playable).toBe(published.filter(g => !g.supersededBy && !g.tags.includes('showcase')).length);
+    expect(m.counts.playable).toBe(published.filter(g => g.status !== 'broken' && !g.supersededBy && !g.tags.includes('showcase')).length);
     expect(m.counts.playable).toBeLessThan(m.counts.published);
     expect(m.games.find(g => g.gameId === 'house_of_kings_collab')?.tags).toContain('showcase');
   });

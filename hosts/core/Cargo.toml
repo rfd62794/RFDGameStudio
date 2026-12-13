@@ -1,0 +1,27 @@
+# The platform-neutral runtime every native host shares (ADR-025). Each host
+# depends on it by path and keeps only its own screen, buttons and packaging.
+[package]
+name = "host-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+mlua = { version = "=0.12.3", features = ["lua54", "vendored"] }
+yaml-rust2 = "=0.13.2"
+font8x8 = "=0.3.1"
+png = "=0.17.16"
+
+# Only the NEON row turn asks the kernel what the CPU can do.
+[target.'cfg(all(target_arch = "arm", target_os = "linux"))'.dependencies]
+libc = "=0.2.191"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+# Keeps this crate out of any parent workspace.
+[workspace]
