@@ -22,6 +22,10 @@ html.mk-tablet{--mk-size:76px;--mk-btn:64px}
 .mk-action:active{background:rgba(56,189,248,.45);border-color:#e0f2fe}
 .mk-action:first-child{min-width:calc(var(--mk-btn)*1.25);height:calc(var(--mk-btn)*1.25);border-radius:50%;border-color:rgba(56,189,248,.85)}
 html.mk-touch body{overscroll-behavior:none}
+/* Responsive HUD scale: --mk-hud-scale is 0.9..1.3 on phone/tablet-size screens and 1 on desktop. A game HUD opts in with .mk-hud. */
+.mk-hud{font-size:calc(14px*var(--mk-hud-scale,1))}
+.mk-hud-chip{min-height:calc(32px*var(--mk-hud-scale,1));padding:0 calc(10px*var(--mk-hud-scale,1))}
+@media (max-height:480px) and (orientation:landscape){:root{--mk-size:52px;--mk-btn:48px}}
 /* Arcade return pill: inside the safe area, compact on phones, never over a title (games pad with --mk-top-reserve). */
 #rfd-arcade-return{top:max(6px,env(safe-area-inset-top))!important;left:max(6px,env(safe-area-inset-left))!important;
   min-height:32px!important;display:inline-flex!important;align-items:center!important;box-sizing:border-box!important;opacity:.92}
