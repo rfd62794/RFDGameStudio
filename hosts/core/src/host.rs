@@ -138,6 +138,11 @@ fn checked(sprites: &mut Sprites, view: View) -> Result<View> {
     if let Some(name) = &view.backdrop {
         sprites.show(name)?;
     }
+    if let Some(report) = view.battle.as_ref().map(|battle| sprites.show_battle(battle)).transpose()?.flatten() {
+        for line in sprites.battle_log(report) {
+            println!("{line}");
+        }
+    }
     Ok(view)
 }
 
@@ -319,6 +324,9 @@ impl Host {
                 let done = self.session.handle(other.name());
                 self.survive(done)?;
                 self.refresh()?;
+                if self.view.quit {
+                    return Ok(false);
+                }
             }
             (Some(pause), Intent::FocusUp | Intent::FocusDown) => {
                 let rows = if pause.asking {

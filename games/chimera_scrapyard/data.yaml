@@ -16,6 +16,7 @@ parts:
   - id: head_basic
     name: Cracked Skull
     slot: head
+    slots: [head]
     health: 30
     accuracy: 35
     endurance: 8
@@ -29,6 +30,7 @@ parts:
   - id: head_tactical
     name: Tactical Visor
     slot: head
+    slots: [head]
     health: 30
     accuracy: 55
     endurance: 10
@@ -43,6 +45,7 @@ parts:
   - id: head_iron
     name: Iron Dome
     slot: head
+    slots: [head]
     health: 30
     accuracy: 30
     endurance: 20
@@ -57,6 +60,7 @@ parts:
   - id: chest_basic
     name: Ribcage Plating
     slot: chest
+    slots: [chest]
     health: 45
     accuracy: 5
     endurance: 40
@@ -69,6 +73,7 @@ parts:
   - id: chest_heavy
     name: Blast Shield Torso
     slot: chest
+    slots: [chest]
     health: 45
     accuracy: 5
     endurance: 65
@@ -83,6 +88,7 @@ parts:
   - id: chest_light
     name: Carbon Mesh
     slot: chest
+    slots: [chest]
     health: 45
     accuracy: 8
     endurance: 30
@@ -97,6 +103,7 @@ parts:
   - id: arm_basic
     name: Scrap Arm
     slot: left_arm
+    slots: [left_arm, right_arm]
     health: 40
     accuracy: 3
     endurance: 5
@@ -109,6 +116,7 @@ parts:
   - id: arm_pile
     name: Pile Driver
     slot: right_arm
+    slots: [left_arm, right_arm]
     health: 40
     accuracy: 3
     endurance: 5
@@ -122,6 +130,7 @@ parts:
   - id: arm_grab
     name: Grapple Claw
     slot: left_arm
+    slots: [left_arm, right_arm]
     health: 40
     accuracy: 10
     endurance: 5
@@ -135,6 +144,7 @@ parts:
   - id: leg_basic
     name: Salvage Leg
     slot: left_leg
+    slots: [left_leg, right_leg]
     health: 40
     accuracy: 3
     endurance: 5
@@ -147,6 +157,7 @@ parts:
   - id: leg_sprint
     name: Sprint Coil
     slot: right_leg
+    slots: [left_leg, right_leg]
     health: 40
     accuracy: 3
     endurance: 5
@@ -160,6 +171,7 @@ parts:
   - id: leg_stomp
     name: Stomp Boot
     slot: left_leg
+    slots: [left_leg, right_leg]
     health: 40
     accuracy: 3
     endurance: 8
@@ -175,11 +187,12 @@ parts:
   - id: Trueflame_head
     name: Cyclops Visor
     slot: head
+    slots: [head]
     brand: Trueflame
     pool: Trueflame
     material: fire_steel
     health: 32
-    accuracy: 44
+    accuracy: 51
     endurance: 8
     power: 8
     speed: 8
@@ -190,6 +203,7 @@ parts:
   - id: Trueflame_chest
     name: Anvil Core
     slot: chest
+    slots: [chest]
     brand: Trueflame
     pool: Trueflame
     material: fire_steel
@@ -205,6 +219,7 @@ parts:
   - id: Trueflame_left_arm
     name: Forge Fist
     slot: left_arm
+    slots: [left_arm, right_arm]
     brand: Trueflame
     pool: Trueflame
     material: fire_steel
@@ -220,6 +235,7 @@ parts:
   - id: Trueflame_right_arm
     name: Cyclops Hammer
     slot: right_arm
+    slots: [left_arm, right_arm]
     brand: Trueflame
     pool: Trueflame
     material: fire_steel
@@ -235,6 +251,7 @@ parts:
   - id: Trueflame_left_leg
     name: Bellows Stride
     slot: left_leg
+    slots: [left_leg, right_leg]
     brand: Trueflame
     pool: Trueflame
     material: fire_steel
@@ -250,6 +267,7 @@ parts:
   - id: Trueflame_right_leg
     name: Anvil Kick
     slot: right_leg
+    slots: [left_leg, right_leg]
     brand: Trueflame
     pool: Trueflame
     material: fire_steel
@@ -259,17 +277,18 @@ parts:
     power: 10
     speed: 46
     price: 190
-    cost: 18
+    cost: 20
     description: "Drops like a dropped hammer, on purpose."
 
   - id: Icevault_head
     name: Rime Helm
     slot: head
+    slots: [head]
     brand: Icevault
     pool: Icevault
     material: glacier_ice
     health: 36
-    accuracy: 40
+    accuracy: 43
     endurance: 16
     power: 4
     speed: 2
@@ -280,6 +299,7 @@ parts:
   - id: Icevault_chest
     name: Glacier Chest
     slot: chest
+    slots: [chest]
     brand: Icevault
     pool: Icevault
     material: glacier_ice
@@ -295,6 +315,7 @@ parts:
   - id: Icevault_left_arm
     name: Frost Maul
     slot: left_arm
+    slots: [left_arm, right_arm]
     brand: Icevault
     pool: Icevault
     material: glacier_ice
@@ -310,6 +331,7 @@ parts:
   - id: Icevault_right_arm
     name: Jotun Fist
     slot: right_arm
+    slots: [left_arm, right_arm]
     brand: Icevault
     pool: Icevault
     material: glacier_ice
@@ -325,6 +347,7 @@ parts:
   - id: Icevault_left_leg
     name: Frost Stride
     slot: left_leg
+    slots: [left_leg, right_leg]
     brand: Icevault
     pool: Icevault
     material: glacier_ice
@@ -340,6 +363,7 @@ parts:
   - id: Icevault_right_leg
     name: Rime Tread
     slot: right_leg
+    slots: [left_leg, right_leg]
     brand: Icevault
     pool: Icevault
     material: glacier_ice
@@ -355,11 +379,12 @@ parts:
   - id: Quicksilver_head
     name: Herald Crest
     slot: head
+    slots: [head]
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
-    health: 30
-    accuracy: 42
+    health: 39
+    accuracy: 48
     endurance: 6
     power: 4
     speed: 10
@@ -370,10 +395,11 @@ parts:
   - id: Quicksilver_chest
     name: Swift Harness
     slot: chest
+    slots: [chest]
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
-    health: 40
+    health: 49
     accuracy: 8
     endurance: 36
     power: 6
@@ -385,10 +411,11 @@ parts:
   - id: Quicksilver_left_arm
     name: Swift Talon
     slot: left_arm
+    slots: [left_arm, right_arm]
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
-    health: 36
+    health: 45
     accuracy: 6
     endurance: 5
     power: 40
@@ -400,10 +427,11 @@ parts:
   - id: Quicksilver_right_arm
     name: Courier's Arm
     slot: right_arm
+    slots: [left_arm, right_arm]
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
-    health: 36
+    health: 45
     accuracy: 6
     endurance: 5
     power: 44
@@ -415,10 +443,11 @@ parts:
   - id: Quicksilver_left_leg
     name: Winged Heel
     slot: left_leg
+    slots: [left_leg, right_leg]
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
-    health: 36
+    health: 45
     accuracy: 4
     endurance: 5
     power: 6
@@ -430,10 +459,11 @@ parts:
   - id: Quicksilver_right_leg
     name: Quicksilver Coil
     slot: right_leg
+    slots: [left_leg, right_leg]
     brand: Quicksilver
     pool: Quicksilver
     material: mercury
-    health: 36
+    health: 45
     accuracy: 4
     endurance: 5
     power: 8
@@ -474,25 +504,42 @@ moves:
   - {id: evade, part: chest_light, name: Evade, kind: guard, power: 0, accuracy: 0, uses: 3, priority: 1, effect: {name: evade, value: 30}}
   - {id: cyclops_glare, part: Trueflame_head, name: Cyclops Glare, kind: utility, power: 0, accuracy: 0, uses: 3, priority: 0, effect: {name: lock, value: 40}}
   - {id: anvil_brace, part: Trueflame_chest, name: Anvil Brace, kind: guard, power: 0, accuracy: 0, uses: 3, priority: 2, effect: {name: brace, value: 60}}
-  - {id: forge_slam, part: Trueflame_left_arm, name: Forge Slam, kind: strike, power: 46, accuracy: 14, uses: 8, priority: 0, effect: {name: stagger, value: 35}}
-  - {id: cyclops_crush, part: Trueflame_right_arm, name: Cyclops Crush, kind: strike, power: 62, accuracy: 5, uses: 3, priority: 0, effect: {name: core_pass, value: 15}}
-  - {id: cinder_jab, part: Trueflame_right_arm, name: Cinder Jab, kind: strike, power: 34, accuracy: 22, uses: 8, priority: 0}
-  - {id: bellows_dash, part: Trueflame_left_leg, name: Bellows Dash, kind: strike, power: 22, accuracy: 25, uses: 8, priority: 1}
-  - {id: anvil_kick, part: Trueflame_right_leg, name: Anvil Kick, kind: strike, power: 32, accuracy: 20, uses: 8, priority: 0, effect: {name: stagger, value: 25}}
+  - {id: forge_slam, part: Trueflame_left_arm, name: Forge Slam, kind: strike, power: 56, accuracy: 14, uses: 8, priority: 0, effect: {name: stagger, value: 35}}
+  - {id: cyclops_crush, part: Trueflame_right_arm, name: Cyclops Crush, kind: strike, power: 72, accuracy: 5, uses: 3, priority: 0, effect: {name: core_pass, value: 15}}
+  - {id: cinder_jab, part: Trueflame_right_arm, name: Cinder Jab, kind: strike, power: 44, accuracy: 22, uses: 8, priority: 0}
+  - {id: bellows_dash, part: Trueflame_left_leg, name: Bellows Dash, kind: strike, power: 32, accuracy: 25, uses: 8, priority: 1}
+  - {id: anvil_kick, part: Trueflame_right_leg, name: Anvil Kick, kind: strike, power: 42, accuracy: 20, uses: 8, priority: 0, effect: {name: stagger, value: 25}}
   - {id: hoarfrost_glare, part: Icevault_head, name: Hoarfrost Glare, kind: utility, power: 0, accuracy: 0, uses: 3, priority: 0, effect: {name: lock, value: 35}}
   - {id: glacier_shell, part: Icevault_chest, name: Glacier Shell, kind: guard, power: 0, accuracy: 0, uses: 3, priority: 2, effect: {name: brace, value: 70}}
-  - {id: glacier_smash, part: Icevault_left_arm, name: Glacier Smash, kind: strike, power: 52, accuracy: 20, uses: 8, priority: 0, effect: {name: core_pass, value: 10}}
-  - {id: jotun_slam, part: Icevault_right_arm, name: Jotun Slam, kind: strike, power: 60, accuracy: 14, uses: 5, priority: 0, effect: {name: stagger, value: 30}}
-  - {id: ice_grip, part: Icevault_right_arm, name: Ice Grip, kind: strike, power: 14, accuracy: 30, uses: 5, priority: 0, effect: {name: hold, value: 1}}
-  - {id: frost_slide, part: Icevault_left_leg, name: Frost Slide, kind: strike, power: 20, accuracy: 25, uses: 10, priority: 1}
-  - {id: rime_stamp, part: Icevault_right_leg, name: Rime Stamp, kind: strike, power: 28, accuracy: 25, uses: 8, priority: 0, effect: {name: stagger, value: 30}}
+  - {id: glacier_smash, part: Icevault_left_arm, name: Glacier Smash, kind: strike, power: 62, accuracy: 20, uses: 8, priority: 0, effect: {name: core_pass, value: 10}}
+  - {id: jotun_slam, part: Icevault_right_arm, name: Jotun Slam, kind: strike, power: 70, accuracy: 14, uses: 5, priority: 0, effect: {name: stagger, value: 30}}
+  - {id: ice_grip, part: Icevault_right_arm, name: Ice Grip, kind: strike, power: 24, accuracy: 30, uses: 5, priority: 0, effect: {name: hold, value: 1}}
+  - {id: frost_slide, part: Icevault_left_leg, name: Frost Slide, kind: strike, power: 30, accuracy: 25, uses: 10, priority: 1}
+  - {id: rime_stamp, part: Icevault_right_leg, name: Rime Stamp, kind: strike, power: 38, accuracy: 25, uses: 8, priority: 0, effect: {name: stagger, value: 30}}
   - {id: herald_glint, part: Quicksilver_head, name: Herald Glint, kind: utility, power: 0, accuracy: 0, uses: 3, priority: 0, effect: {name: lock, value: 35}}
   - {id: slipstream, part: Quicksilver_chest, name: Slipstream, kind: guard, power: 0, accuracy: 0, uses: 3, priority: 1, effect: {name: evade, value: 35}}
-  - {id: talon_flick, part: Quicksilver_left_arm, name: Talon Flick, kind: strike, power: 42, accuracy: 28, uses: 10, priority: 0}
-  - {id: swift_jab, part: Quicksilver_right_arm, name: Swift Jab, kind: strike, power: 28, accuracy: 20, uses: 8, priority: 0}
-  - {id: silver_hook, part: Quicksilver_right_arm, name: Silver Hook, kind: strike, power: 34, accuracy: 15, uses: 4, priority: 0, effect: {name: stagger, value: 20}}
-  - {id: winged_heel, part: Quicksilver_left_leg, name: Winged Heel, kind: strike, power: 26, accuracy: 24, uses: 10, priority: 1}
-  - {id: quicksilver_lash, part: Quicksilver_right_leg, name: Quicksilver Lash, kind: strike, power: 22, accuracy: 26, uses: 8, priority: 1}
+  - {id: talon_flick, part: Quicksilver_left_arm, name: Talon Flick, kind: strike, power: 52, accuracy: 28, uses: 10, priority: 0}
+  - {id: swift_jab, part: Quicksilver_right_arm, name: Swift Jab, kind: strike, power: 38, accuracy: 20, uses: 8, priority: 0}
+  - {id: silver_hook, part: Quicksilver_right_arm, name: Silver Hook, kind: strike, power: 44, accuracy: 15, uses: 4, priority: 0, effect: {name: stagger, value: 20}}
+  - {id: winged_heel, part: Quicksilver_left_leg, name: Winged Heel, kind: strike, power: 36, accuracy: 24, uses: 10, priority: 1}
+  - {id: quicksilver_lash, part: Quicksilver_right_leg, name: Quicksilver Lash, kind: strike, power: 32, accuracy: 26, uses: 8, priority: 1}
+
+# ---- basic attacks (rules queue slice rq-2) --------------------------------------
+# Beside each part's signature moves sits one Basic: an unlimited weak attack for
+# when the Specials are spent. logic.lua derives one per part: power is power_pct
+# percent of the part's first move at the same accuracy; a part whose first move
+# does no damage (heads and chests today) takes the weak numbers instead — its
+# first damaging move, while the signature stays defensive. uses -1 means
+# unlimited, the same convention as Ram, so a destroyed part still loses it and
+# Ram stays the last resort. foes: false keeps generated foes on their signature
+# play — the rival AI never lists a Basic, so its seeded choices stay as they
+# were. names are per slot class; the menu stays small for a six-year-old: pick a
+# body part, then Basic or Special.
+basics:
+  power_pct: 40
+  weak: {power: 10, accuracy: 20}
+  foes: false
+  names: {head: Bonk, chest: Bump, arm: Swat, leg: Boot}
 
 skills:
   - {id: patch, name: Patch, kind: repair, uses: 2, cost: 0, value: 15, unlock_wins: 0}
@@ -508,21 +555,36 @@ themes:
   Mirefaith: Hydra
   Tidalcapital: Tiamat
 
+# Set bonuses: 2, 4 or 6 parts of one brand give that brand's best reached tier. A tier may
+# grant power_pct (attacks hit that much harder; all brands' power added, then capped at `cap`),
+# accuracy (points added to every hit chance) and armor (points taken off every hit received).
+# They are the creature's existing power, accuracy_bonus and armor_bonus numbers; no new rule.
+# OWNER CAPS (design spec section 7, approved 2026-11-29): set power never above 15 percent, and
+# the whole set bonus never above +15 percent of build strength (+20 percent with the link bonus);
+# `python -m studio.balance_check` measures this and reports a FAIL if any of it is exceeded.
+# `foe` is what a LADDER foe's brand parts give it, the same for every brand and kept as it was
+# before the player's sets were themed, so a foe's strength does not move when a set is tuned.
 set_bonuses:
   cap: 15
+  foe:
+    cap: 15
+    tiers:
+      - {parts: 2, power_pct: 5}
+      - {parts: 4, power_pct: 10}
+      - {parts: 6, power_pct: 15}
   brands:
     Trueflame:
-      - {parts: 2, power_pct: 5, text: "Two Trueflame parts: the forge sings, attacks hit 5% harder."}
-      - {parts: 4, power_pct: 10, text: "Four Trueflame parts: the forge roars, attacks hit 10% harder."}
-      - {parts: 6, power_pct: 15, text: "A full Trueflame body: the forge becomes the fight, attacks hit 15% harder."}
+      - {parts: 2, power_pct: 1, text: "Two Trueflame parts: the forge sings, attacks hit 1% harder."}
+      - {parts: 4, power_pct: 3, text: "Four Trueflame parts: the forge roars, attacks hit 3% harder."}
+      - {parts: 6, power_pct: 15, accuracy: 5, text: "A full Trueflame body: the forge becomes the fight, attacks hit 15% harder and land 5 points more often."}
     Icevault:
-      - {parts: 2, power_pct: 5, text: "Two Icevault parts: the cold sets in, attacks hit 5% harder."}
-      - {parts: 4, power_pct: 10, text: "Four Icevault parts: the glacier stirs, attacks hit 10% harder."}
-      - {parts: 6, power_pct: 15, text: "A full Icevault body: the vault endures, attacks hit 15% harder."}
+      - {parts: 2, armor: 1, text: "Two Icevault parts: the cold sets in, every hit you take is 1 point lighter."}
+      - {parts: 4, armor: 1, power_pct: 2, text: "Four Icevault parts: the glacier stirs, every hit you take is 1 point lighter and attacks hit 2% harder."}
+      - {parts: 6, armor: 3, power_pct: 10, text: "A full Icevault body: the vault endures, every hit you take is 3 points lighter and attacks hit 10% harder."}
     Quicksilver:
-      - {parts: 2, power_pct: 5, text: "Two Quicksilver parts: the message lands, attacks hit 5% harder."}
-      - {parts: 4, power_pct: 10, text: "Four Quicksilver parts: the courier strikes, attacks hit 10% harder."}
-      - {parts: 6, power_pct: 15, text: "A full Quicksilver body: nothing arrives late, attacks hit 15% harder."}
+      - {parts: 2, accuracy: 1, text: "Two Quicksilver parts: the message lands, your attacks land 1 point more often."}
+      - {parts: 4, accuracy: 2, text: "Four Quicksilver parts: the courier strikes, your attacks land 2 points more often."}
+      - {parts: 6, accuracy: 9, power_pct: 7, text: "A full Quicksilver body: nothing arrives late, your attacks land 9 points more often and hit 7% harder."}
 
 build_budget:
   formula: "cost = base + round(half-up)(health*weights.health + accuracy*weights.accuracy + endurance*weights.endurance + power*weights.power + speed*weights.speed); a part's own cost field overrides the formula"
@@ -588,6 +650,18 @@ variants:
     power_pct: 125
     core_pct: 90
 
+# Ladder foes keep the stats these brand parts shipped with (demo 5), whatever the player's
+# copy of the part is tuned to, so the three ladders do not move when a set is balanced.
+foe_parts:
+  Trueflame_head: {accuracy: 44}
+  Icevault_head: {accuracy: 40}
+  Quicksilver_head: {health: 30, accuracy: 42}
+  Quicksilver_chest: {health: 40}
+  Quicksilver_left_arm: {health: 36}
+  Quicksilver_right_arm: {health: 36}
+  Quicksilver_left_leg: {health: 36}
+  Quicksilver_right_leg: {health: 36}
+
 zone_rules:
   assess_fights: 200
   # labels by win percent, best first
@@ -609,7 +683,11 @@ zones:
     scale: {start: 40, top: 56}
     pools: [{pool: scrap, weight: 6}, {pool: Quicksilver, weight: 2}]
     variants: {rusted: 5, standard: 4, plated: 1, overclocked: 1}
-    final: {brand: Quicksilver, variant: standard}
+    stages:
+      - {id: crane_dock, name: Crane Dock}
+      - {id: scrap_market, name: Scrap Market}
+      - {id: junk_throne, name: Junk Throne}
+    final: {brand: Quicksilver, variant: standard, character: junk_queen}
   - id: cold_storage
     name: Cold Storage
     type: brand_territory
@@ -619,7 +697,11 @@ zones:
     scale: {start: 50, top: 68}
     pools: [{pool: scrap, weight: 4}, {pool: Icevault, weight: 4}]
     variants: {rusted: 2, standard: 4, plated: 3, overclocked: 1}
-    final: {brand: Icevault, variant: standard}
+    stages:
+      - {id: freezer_dock, name: Freezer Dock}
+      - {id: icicle_vault, name: Icicle Vault}
+      - {id: frost_hall, name: Frost Hall}
+    final: {brand: Icevault, variant: standard, character: frost_giant}
   - id: slag_row
     name: Slag Row
     type: stronghold
@@ -629,4 +711,65 @@ zones:
     scale: {start: 60, top: 100}
     pools: [{pool: scrap, weight: 2}, {pool: Trueflame, weight: 6}]
     variants: {rusted: 1, standard: 3, plated: 3, overclocked: 3}
-    final: {brand: Trueflame, variant: overclocked}
+    stages:
+      - {id: foundry_floor, name: Foundry Floor}
+      - {id: molten_bridge, name: Molten Bridge}
+      - {id: big_forge, name: The Big Forge}
+    final: {brand: Trueflame, variant: overclocked, character: one_eye_smith}
+
+  # ---- secret ladders (rules queue slice rq-11) ------------------------------------
+  # One secret ladder per act; each is an ordinary zone row plus `secret: true`:
+  # the same rungs/pools/variants/final machinery, hidden as "?" until the record
+  # earns its `when` trigger in data/secrets.yaml, refused at enter_zone before
+  # that, and never in the visible percentage. Each holds its own stage (one per
+  # act, flagged secret) and a secret big character on the top rung.
+
+  - id: relay_roost
+    name: Relay Roost
+    type: stronghold
+    theme: Mercury
+    description: "A hidden climb above the heaps, where the fastest couriers roost. Three rungs."
+    rungs: 3
+    scale: {start: 60, top: 80}
+    pools: [{pool: scrap, weight: 3}, {pool: Quicksilver, weight: 5}]
+    variants: {standard: 4, plated: 3, overclocked: 3}
+    secret: true
+    stages:
+      - {id: pigeon_perch, name: Pigeon Perch, secret: true}
+    final: {brand: Quicksilver, variant: plated, character: postmaster_pidge}
+  - id: cold_cellar
+    name: The Cold Cellar
+    type: stronghold
+    theme: Norse frost giants
+    description: "A cold cellar under the frost road, napped in and guarded. Three rungs."
+    rungs: 3
+    scale: {start: 75, top: 95}
+    pools: [{pool: scrap, weight: 2}, {pool: Icevault, weight: 6}]
+    variants: {standard: 3, plated: 4, overclocked: 3}
+    secret: true
+    stages:
+      - {id: freezer_floor, name: The Freezer Floor, secret: true}
+    final: {brand: Icevault, variant: overclocked, character: little_jotun}
+  - id: embers_attic
+    name: The Embers' Attic
+    type: stronghold
+    theme: Greek forge
+    description: "An attic of warm embers over the forge, kept by a small helper. Four rungs."
+    rungs: 4
+    scale: {start: 90, top: 130}
+    pools: [{pool: scrap, weight: 1}, {pool: Trueflame, weight: 7}]
+    variants: {standard: 2, plated: 3, overclocked: 4}
+    secret: true
+    stages:
+      - {id: under_the_anvil, name: Under the Anvil, secret: true}
+    final: {brand: Trueflame, variant: overclocked, character: spark_apprentice}
+
+# ---- the lasting record (rules queue slice rq-10) --------------------------------
+# Ids an older save may carry fold into the current id when a record is read
+# or merged. The laptop's save v1 `met` set holds character NAMES; the big
+# characters now have ids, so their names alias to them. An id with no alias
+# and no data row is kept aside in the record, never dropped.
+aliases:
+  "Junk Queen": junk_queen
+  "Frost Giant": frost_giant
+  "One-Eye Smith": one_eye_smith

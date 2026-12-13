@@ -7,3 +7,4 @@ tests/golden_scrapyard/*.txt text eol=lf
 tests/golden_scrapyard/*.png binary
 sprites/*.png binary
 sprites/*.json text eol=lf
+sprites/battle/**/*.json text eol=lf

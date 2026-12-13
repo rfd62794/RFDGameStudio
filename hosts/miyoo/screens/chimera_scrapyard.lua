@@ -252,7 +252,7 @@ local STORY = {
 local HINTS = false
 -- Keeps the line picks of the three kinds apart.
 local KINDS = { hello = 1, beaten = 2, wins = 3 }
-local TITLE_MENU = { "New game", "Continue", "Gallery", "Credits" }
+local TITLE_MENU = { "New game", "Continue", "Gallery", "Credits", "Quit Game" }
 -- The question before a saved run is written over.
 local SURE_MENU = { "No, go back", "Yes" }
 local TITLE_PROMPT = "PRESS START"
@@ -267,34 +267,11 @@ local CREDITS = {
   "RFD Game Studio",
   "Thanks for playing!",
 }
--- The picture story New game plays: picture counts and fixed fights in order.
--- Picture n of the story is the backdrop story_NN, drawn by
--- hosts/miyoo/scripts/story_art.py from docs/design/scrapyard_mvp/scenes.yaml.
-local SCENE_PICTURES = {
-  { pages = 5 },
-  { pages = 3 },
-  { fight = "clank" },
-  { pages = 2 },
-  { pages = 3 },
-  { fight = "zip" },
-  { pages = 1 },
-  { pages = 3 },
-  { fight = "queen" },
-  { pages = 9 },
-  { pages = 7 },
-  { pages = 1 },
-}
-local STORY_STEPS, STORY_PAGES = {}, 0
-for _, row in ipairs(SCENE_PICTURES) do
-  if row.pages then
-    STORY_STEPS[#STORY_STEPS + 1] = {
-      kind = "scene", first = STORY_PAGES + 1, last = STORY_PAGES + row.pages,
-    }
-    STORY_PAGES = STORY_PAGES + row.pages
-  else
-    STORY_STEPS[#STORY_STEPS + 1] = { kind = "fight", fight = row.fight }
-  end
-end
+-- The picture story New game plays: its steps and picture count are STORY_PATH,
+-- generated into story_path.lua by scripts/scrapyard_story_path.py from
+-- docs/design/scrapyard_mvp/scenes.yaml. Picture n of the story is the backdrop
+-- story_NN, drawn by hosts/miyoo/scripts/story_art.py from the same file.
+local STORY_STEPS, STORY_PAGES = STORY_PATH.steps, STORY_PATH.pages
 local STORY_NAMES = { clank = "Clank", zip = "Zip", queen = "Junk Queen" }
 -- A part's picture id; defined further down, the crowd's bots need it first.
 local picture
@@ -307,6 +284,7 @@ local MENU = { "Fight", "Skill", "Look", "Quit" }
 local HOLD = { story = true, talk = true, events = true, menu = true, list = true, targets = true }
 local LOST_MENU = { "Try again", "Ladders", "New robot" }
 local STORY_LOST_MENU = { "Try again" }
+local CARD_MENU = { "Fight", "Inspect" }
 local PAGE = 4
 -- The widest line the host writes whole, and the widest title of a grid cell
 -- that shows its uses beside it.
@@ -570,7 +548,7 @@ local function greet(s)
       s.said.story_hint = true
       talk[1] = { who = "Handler", line = "Break CHEST, then hit CORE." }
     end
-    say(s, talk, "menu")
+    say(s, talk, "card")
     return
   end
   local zone, rung = s.run.ladder.zone_id, s.run.ladder.rung
@@ -601,7 +579,7 @@ local function greet(s)
   else
     add_said(talk, line_of(s, zone, rung, "hello"))
   end
-  say(s, talk, "menu")
+  say(s, talk, "card")
 end
 
 local function new_seed()
@@ -729,6 +707,7 @@ local function resume(s)
     to_title(s, 2)
     return
   end
+  s.flags, s.told = {}, 0
   s.run, s.entry = saved.run, saved.entry
   s.cleared, s.said, s.last = saved.cleared, saved.said or {}, saved.last or {}
   s.guided, s.note = true, nil
@@ -782,6 +761,7 @@ function to_ladders(s)
 end
 
 local function new_robot(s)
+  s.flags, s.told = {}, 0
   s.run = new_run(new_seed())
   note_robot(s)
   to_ladders(s)
@@ -1110,7 +1090,7 @@ function settle(s)
   if s.run.phase == "won" then
     if s.run.ladder and s.run.ladder.final then
       s.cleared[s.run.ladder.zone_id] = true
-      s.record.ladders[s.run.ladder.zone_id] = true
+      s.record.cleared[s.run.ladder.zone_id] = true
     end
     if #salvageable(s) > 0 then
       s.mode, s.pick = "salvage", best_salvage(s)
@@ -1165,6 +1145,99 @@ local function state_of(s, side)
   return status(s.run, side)
 end
 
+-- The battle view's data from ui.yaml: the card's title, the stance each
+-- thing in a fight puts a creature in, and the foreground rows. Read once at
+-- the start; a block or a key missing is an error then, not in the middle of a
+-- fight. No stance or picture name is written in this script.
+local STANCE_KEYS = {
+  "rest", "braced", "guard_move", "skill_attack", "miss_defender", "impact_defender",
+  "hurt", "won", "lost",
+}
+local MOVE_SLOTS = {
+  "head", "chest", "left_arm", "right_arm", "left_leg", "right_leg", "core",
+}
+
+local function battle_view_data(ui)
+  local data = type(ui) == "table" and ui.battle_view
+  if type(data) ~= "table" then error("ui.yaml: battle_view is missing", 0) end
+  local function need(value, kind, where)
+    if type(value) ~= kind then
+      error(string.format("ui.yaml: battle_view.%s is missing or not a %s", where, kind), 0)
+    end
+    return value
+  end
+  local out = { card_title = need(data.card_title, "string", "card_title") }
+  local stances = need(data.stances, "table", "stances")
+  out.stances = { move = {} }
+  for _, key in ipairs(STANCE_KEYS) do
+    out.stances[key] = need(stances[key], "string", "stances." .. key)
+  end
+  local moves = need(stances.move, "table", "stances.move")
+  for _, slot in ipairs(MOVE_SLOTS) do
+    out.stances.move[slot] = need(moves[slot], "string", "stances.move." .. slot)
+  end
+  local foreground = need(data.foreground, "table", "foreground")
+  out.foreground = { rows = {} }
+  for i, row in ipairs(need(foreground.rows, "table", "foreground.rows")) do
+    local where = "foreground.rows." .. i
+    local requires, frames = {}, {}
+    for _, flag in ipairs(need(row.requires, "table", where .. ".requires")) do
+      requires[#requires + 1] = flag
+    end
+    for _, frame in ipairs(need(row.frames, "table", where .. ".frames")) do
+      frames[#frames + 1] = frame
+    end
+    out.foreground.rows[i] = { id = row.id, requires = requires, frames = frames }
+  end
+  return out
+end
+
+local function other_side(side)
+  return side == "player" and "foe" or "player"
+end
+
+-- Whether a core damage or a miss is something the actor did to the other
+-- side: recoil and a skill's cost land on the actor and are never a blow.
+local function blow_on(event, side)
+  local kind = event.type
+  if kind == "part_damage" then return event.side ~= side end
+  if kind == "core_damage" then
+    return event.side ~= side and event.source ~= "recoil" and event.source ~= "skill_cost"
+  end
+  return kind == "miss" and event.side == side
+end
+
+-- The action a `move` or `skill` event at `at` starts: who acts, the part the
+-- blow leaves from, and the stance it puts them in. A skill followed by damage
+-- or a miss on the other side is an attack.
+local function begin_action(s, events, at)
+  local event = events[at]
+  local stances = s.bv.stances
+  local action = { side = event.side, from = "core" }
+  if event.type == "move" then
+    action.from = event.source_slot or "core"
+    if event.kind == "guard" or event.kind == "utility" then
+      action.stance = stances.guard_move
+    else
+      action.stance = stances.move[event.source_slot] or stances.rest
+    end
+  else
+    action.stance = stances.guard_move
+    for later = at + 1, #events do
+      local next_event = events[later]
+      local kind = next_event.type
+      if kind == "move" or kind == "skill" or kind == "action_lost" or kind == "fight_over" then
+        break
+      end
+      if blow_on(next_event, event.side) then
+        action.stance = stances.skill_attack
+        break
+      end
+    end
+  end
+  return action
+end
+
 local function act(s, target)
   remember_names(s)
   local before = { player = status(s.run, "player"), foe = status(s.run, "foe") }
@@ -1174,9 +1247,49 @@ local function act(s, target)
   local ladder = s.run.ladder
   local who = ladder and who_id(s, foe_of(s), ladder.zone_id)
   local over = false
-  for _, event in ipairs(turn.events) do
+  local acting, struck, missed
+  for at, event in ipairs(turn.events) do
+    local kind = event.type
+    if kind == "move" or kind == "skill" then
+      acting, struck, missed = begin_action(s, turn.events, at), false, false
+    elseif kind == "action_lost" or kind == "fight_over" then
+      acting, struck, missed = nil, false, false
+    elseif not acting and (kind == "part_damage" or kind == "miss"
+      or (kind == "core_damage" and event.source ~= "recoil" and event.source ~= "skill_cost")) then
+      -- A blow with no move told before it: whoever is not hit made it.
+      acting = {
+        side = kind == "miss" and event.side or other_side(event.side),
+        from = "core", stance = s.bv.stances.rest,
+      }
+    end
     local words = WORDS[event.type]
-    if words then s.queue[#s.queue + 1] = { line = words(s, event), event = event } end
+    if words then
+      local entry = { line = words(s, event), event = event, act = acting }
+      if acting then
+        if kind == "miss" then
+          missed = true
+        elseif not struck and blow_on(event, acting.side)
+          and (kind == "part_damage" or event.source == "direct") then
+          struck = true
+          entry.phase = "impact"
+          entry.impact = {
+            by = acting.side == "player" and "mine" or "theirs",
+            from = acting.from,
+            to = kind == "part_damage" and event.slot or "core",
+            amount = string.format("-%d", event.amount),
+            glancing = event.glancing and true or false,
+          }
+        end
+        if not entry.phase then
+          if missed then
+            entry.phase = "miss"
+          elseif struck then
+            entry.phase = "after"
+          end
+        end
+      end
+      s.queue[#s.queue + 1] = entry
+    end
     if event.side == "player"
       and (event.type == "part_damage" or event.type == "core_damage"
         or event.type == "part_destroyed") then
@@ -1229,7 +1342,10 @@ local function act(s, target)
     if remark then s.said.remarks = spent end
     local last = s.queue[#s.queue]
     for _, page in ipairs(dialogue_pages(s.speech, remark)) do
-      s.queue[#s.queue + 1] = { who = page.name, lines = page.lines, event = last.event }
+      s.queue[#s.queue + 1] = {
+        who = page.name, lines = page.lines, event = last.event, act = last.act,
+        phase = last.phase == "impact" and "after" or last.phase,
+      }
     end
   end
   s.prev_action = s.action.id
@@ -1344,6 +1460,7 @@ end
 
 local function start_story(s)
   s.cleared, s.said, s.last = {}, {}, {}
+  s.flags, s.told = {}, 0
   s.run = story_run(new_seed())
   s.entry = nil
   s.queue, s.names, s.jobs = {}, {}, {}
@@ -1381,6 +1498,7 @@ end
 -- The title's pages: PRESS START over the yard and its bots, then the menu.
 -- START and A go on, B from the menu returns to the first page.
 function handlers.title(s, intent)
+  s.quit = nil
   if s.page == 1 then
     if intent == "confirm" or intent == "start" then
       s.page, s.cursor = 2, has_run_save(s) and 2 or 1
@@ -1408,6 +1526,8 @@ function handlers.title(s, intent)
       s.mode, s.page = "gallery", 1
     elseif s.cursor == 4 then
       s.mode = "credits"
+    elseif s.cursor == 5 then
+      s.quit = true
     end
   elseif intent == "cancel" then
     to_title(s)
@@ -1579,10 +1699,24 @@ function handlers.targets(s, intent)
   end
 end
 
+-- The comparison card before a fight: Fight goes on to the menu, Inspect looks
+-- at the rival at full size and B comes back here.
+function handlers.card(s, intent)
+  if STEP[intent] then
+    s.cursor = turned(s.cursor, intent, #CARD_MENU)
+  elseif intent == "confirm" then
+    if s.cursor == 2 then
+      s.inspect = "foe"
+    else
+      s.mode, s.cursor = "menu", 1
+    end
+  end
+end
+
 function handlers.talk(s, intent)
   -- The down arrow's way goes on to the next page, as A does.
   if intent == "confirm" or intent == "cancel" or intent == "focus_down" then
-    s.at = s.at + 1
+    s.at, s.told = s.at + 1, s.told + 1
     if s.at > #s.talk then
       -- The camp puts its cursor on the button that helps most.
       if s.after == "camp" then to_camp(s) else s.mode, s.cursor = s.after, 1 end
@@ -1592,7 +1726,7 @@ end
 
 function handlers.events(s, intent)
   if intent == "confirm" or intent == "cancel" or intent == "focus_down" then
-    s.at = s.at + 1
+    s.at, s.told = s.at + 1, s.told + 1
     if s.at > #s.queue then
       settle(s)
     elseif s.queue[s.at].event ~= s.queue[s.at - 1].event then
@@ -1769,14 +1903,14 @@ end
 
 -- A reload in dev mode carries these over when `version` is unchanged; change it
 -- when their meaning, or the shape of the rules' run, changes.
-screen.version = 9
+screen.version = 10
 
 local KEPT = {
   "run", "entry", "cleared", "jobs", "mode", "cursor", "queue", "at", "list", "chosen", "action",
   "aim", "refusal", "offer", "pick", "choice", "hurt", "spend", "spare", "page", "back",
   "inspect", "names", "shown", "talk", "after", "said", "last", "crowd", "luck", "guided",
   "save", "broken", "newer", "note", "record", "record_newer",
-  "chose", "met_before", "hurt_fight", "low_fight", "prev_action",
+  "chose", "met_before", "hurt_fight", "low_fight", "prev_action", "flags", "told",
 }
 
 function screen.restore(s, old)
@@ -1845,6 +1979,9 @@ function screen.new(data, ui, saved)
   for _, part in ipairs(gallery) do by_id[part.id] = true end
   local s = {
     title = title,
+    bv = battle_view_data(ui),
+    flags = {},
+    told = 0,
     slots = data.part_slots,
     skill_names = skill_names,
     gallery = gallery,
@@ -1867,7 +2004,7 @@ function screen.new(data, ui, saved)
     broken = {},
     newer = false,
     record = SAVING and SCRAPYARD_SAVE.new_record()
-      or { discovered = {}, collected = {}, met = {}, ladders = {}, heard = {}, scrap = 0 },
+      or { discovered = {}, collected = {}, met = {}, cleared = {}, heard = {}, scrap = 0 },
     -- The crowd's own generator, seeded once from the game's seed: it never
     -- draws math.random, so the run's numbers stay where they were.
     luck = SEED % 2147483647,
@@ -1917,7 +2054,7 @@ end
 
 -- The modes in which either robot can be looked at closely.
 local LOOKABLE = {
-  talk = true, menu = true, list = true, targets = true, events = true, salvage = true, equip = true,
+  talk = true, card = true, menu = true, list = true, targets = true, events = true, salvage = true, equip = true,
   camp = true, fix = true, swap = true, lost = true, ladders = true,
 }
 
@@ -2037,6 +2174,9 @@ local function combatant(s, side, from)
     core = {
       text = string.format("%s %d/%d", state.exposed and "OPEN" or "CORE",
         state.core, state.core_max),
+      -- What the header of a shot shows in the bar: no label, `OPEN 82` once open.
+      short = from.shots and (state.exposed and string.format("OPEN %d", state.core)
+        or string.format("%d/%d", state.core, state.core_max)) or nil,
       share = share(state.core, state.core_max),
       exposed = state.exposed and true or false,
     },
@@ -2262,6 +2402,11 @@ function MESSAGES.menu(s)
   return message, buttons(MENU, s.cursor)
 end
 
+-- The card's buttons; its numbers and plates are in `card_of`.
+function MESSAGES.card(s)
+  return "", buttons(CARD_MENU, s.cursor)
+end
+
 function MESSAGES.quit(s)
   return "Save and quit?", lines("A: yes   B: no")
 end
@@ -2480,6 +2625,7 @@ local function title_view(s)
     view.prompt = TITLE_PROMPT
   else
     view.menu = { items = TITLE_MENU, focus = s.cursor, dim = dim_list(s) }
+    view.quit = s.quit == true
     if s.note then
       view.prompt = s.note
     elseif s.newer then
@@ -2559,6 +2705,119 @@ local function story_view(s)
   }
 end
 
+-- The widest name on a card's plate at the host's double size.
+local PLATE = 14
+-- The least of a variant's name worth showing beside an owner.
+local VARIANT_LEAST = 4
+
+-- A plate's name: the owner, and the variant's name after it when there is
+-- room. The variant is shortened first, then left out.
+local function plate_name(owner, variant)
+  if variant and variant ~= "" then
+    local room = PLATE - #owner - 1
+    if room >= VARIANT_LEAST then owner = owner .. " " .. variant:sub(1, room) end
+  end
+  return owner:sub(1, PLATE)
+end
+
+-- The share of the larger of two values, and who leads.
+local function versus(mine, theirs)
+  local most = math.max(mine, theirs)
+  local lead = mine == theirs and "both" or (mine > theirs and "mine" or "theirs")
+  local function part(value)
+    if most <= 0 then return 0 end
+    return value * 100 // most
+  end
+  return part(mine), part(theirs), lead
+end
+
+-- The comparison before a fight, every number from the rules' `fight_card`.
+local function card_of(s, mine, theirs)
+  local card = fight_card(s.run)
+  local a, b = card.player, card.foe
+  local rows = {}
+  local function row(label, x, y)
+    local mine_share, theirs_share, lead = versus(x, y)
+    rows[#rows + 1] = {
+      label = label, mine = tostring(x), theirs = tostring(y),
+      mine_share = mine_share, theirs_share = theirs_share, lead = lead,
+    }
+  end
+  row("CORE", a.core_max, b.core_max)
+  row("BODY", a.body, b.body)
+  row("TOP HIT", a.hardest.power, b.hardest.power)
+  row("SPEED", a.speed, b.speed)
+  row("AIM", a.aim, b.aim)
+  return {
+    title = s.bv.card_title,
+    rows = rows,
+    mine = { name = plate_name(mine.owner), line = a.hardest.name:upper():sub(1, PLATE) },
+    theirs = {
+      name = plate_name(theirs.owner, b.variant), line = b.hardest.name:upper():sub(1, PLATE),
+    },
+  }
+end
+
+-- The modes drawn as a shot of the battle art; the ladder list, the help and
+-- the credits keep the full-size pictures.
+local SHOTS = {
+  card = true, menu = true, quit = true, list = true, targets = true, talk = true,
+  events = true, salvage = true, equip = true, camp = true, fix = true, swap = true,
+  lost = true, cleared = true, champion = true,
+}
+
+-- The stance a side rests in: braced while its guard is up.
+local function resting(s, side)
+  local brace = state_of(s, side).effects.brace
+  if brace == true or (type(brace) == "number" and brace > 0) then
+    return s.bv.stances.braced
+  end
+  return s.bv.stances.rest
+end
+
+local function ended(s, won, side)
+  return (won == (side == "player")) and s.bv.stances.won or s.bv.stances.lost
+end
+
+-- The stance a side takes in a shot. While a turn is told, the acting side
+-- keeps its move's stance, the defender of a miss ducks, the one struck is
+-- struck in the impact frame and hurt for the rest of that attack.
+local function stance_of(s, side)
+  local stances = s.bv.stances
+  if s.mode == "events" then
+    local entry = s.queue[s.at]
+    local event = entry.event
+    if event.type == "fight_over" then return ended(s, event.result == "won", side) end
+    local act = entry.act
+    if act then
+      if side == act.side then return act.stance end
+      if entry.phase == "miss" then return stances.miss_defender end
+      if entry.phase == "impact" then return stances.impact_defender end
+      if entry.phase == "after" then return stances.hurt end
+    end
+  elseif s.mode == "lost" then
+    return ended(s, false, side)
+  elseif s.mode == "cleared" or s.mode == "champion" then
+    return ended(s, true, side)
+  end
+  return resting(s, side)
+end
+
+-- The foreground figure: the last row whose flags are all set; its picture is
+-- chosen by the count of messages shown, so it changes on a press only.
+local function foreground_of(s)
+  local pick
+  for _, row in ipairs(s.bv.foreground.rows) do
+    local met = true
+    for _, flag in ipairs(row.requires) do
+      if not s.flags[flag] then met = false end
+    end
+    if met then pick = row end
+  end
+  if not pick or #pick.frames == 0 then return nil end
+  return pick.frames[(s.told % #pick.frames) + 1]
+end
+
 local function plain_view(s)
   if s.mode == "story" then return story_view(s) end
   if s.mode == "title" then return title_view(s) end
@@ -2569,6 +2828,25 @@ local function plain_view(s)
   local mine, theirs = sides(s)
   if s.mode ~= "howto" and s.mode ~= "ladders" then
     mine.marked, theirs.marked = marks(s)
+  end
+  local shot, extra
+  if SHOTS[s.mode] then
+    mine.shots, theirs.shots = true, true
+    mine.stance, theirs.stance = stance_of(s, "player"), stance_of(s, "foe")
+    shot = "wide"
+    extra = {}
+    if s.mode == "card" then
+      shot, extra.card = "card", card_of(s, mine, theirs)
+    elseif s.mode == "events" and s.queue[s.at].impact then
+      -- The press line moves up, so the words stay below it.
+      shot, extra.impact = "impact", s.queue[s.at].impact
+      mine.marked, theirs.marked = nil, nil
+      local words = panel.items
+      message, panel = words[1], lines(words[2])
+      panel.can_down = s.queue[s.at + 1] ~= nil
+    else
+      extra.foreground = foreground_of(s)
+    end
   end
   return {
     title = s.title,
@@ -2584,6 +2862,10 @@ local function plain_view(s)
       message = message,
       speaker = who,
       panel = panel,
+      shot = shot,
+      card = extra and extra.card,
+      impact = extra and extra.impact,
+      foreground = extra and extra.foreground,
     },
   }
 end

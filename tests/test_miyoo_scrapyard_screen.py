@@ -83,11 +83,14 @@ class Screen:
     def mode(self):
         return self.run("return s.mode")
 
-    def hear(self):
-        """Presses past what is being said; the lines."""
+    def hear(self, card=True):
+        """Presses past what is being said, and past the comparison card that
+        follows it unless `card` is False; the lines."""
         said = []
         while self.mode == "talk":
             said.append(self.message)
+            self.press("confirm")
+        if card and self.mode == "card":
             self.press("confirm")
         return said
 
@@ -114,7 +117,7 @@ class Screen:
         """Wins the fight in hand and reads to its end."""
         self.run("s.run.foe.core = 1; s.run.player.core = 9999; s.run.player.core_max = 9999")
         for _ in range(1000):
-            if self.mode not in ("talk", "menu", "list", "targets", "events"):
+            if self.mode not in ("talk", "card", "menu", "list", "targets", "events"):
                 return
             self.press("confirm")
         raise AssertionError(f"never won: {self.mode}")
@@ -135,6 +138,10 @@ class Screen:
         """What is being told: the message line, or readable words in the big box."""
         battle = self.view().battle
         if self.mode == "events":
+            # An impact frame holds the press line as its message and the words
+            # alone in its panel; every other shot holds the words after the press.
+            if battle.shot == "impact":
+                return self.lines[0]
             return self.lines[1] if len(self.lines) > 1 else ""
         return self.lines[0] if battle.speaker else battle.message
 
@@ -160,7 +167,7 @@ class Screen:
         self.run("s.mode, s.cursor = 'menu', 1")
         self.press(*(["focus_right"] if skills else []), "confirm")
         self.run("s.chosen = 1")
-        for _ in range(8):
+        for _ in range(40):
             panel = self.view().battle.panel
             cells = list(panel.cells.values())
             if cells[panel.focus - 1].title == name:
@@ -331,7 +338,7 @@ def test_utility_and_guard_moves_both_name_yourself(s, move, part):
 
 
 def test_unlimited_uses_are_not_counted_and_skills_are_labelled(s):
-    s.run("s.mode, s.list, s.chosen = 'list', 'moves', 7")
+    s.run("s.mode, s.list, s.chosen = 'list', 'moves', #list_moves(s.run, 'player')")
     ram = s.cells["Ram"]
     assert (ram.note, ram.detail) == ("", "Core")
     s.run("s.list, s.chosen = 'skills', 1")
@@ -443,7 +450,7 @@ def test_a_refusal_is_said_once_and_keeps_the_run(s):
 
 
 def test_the_screen_version_moved_with_its_state(s):
-    assert s.screen.version == 9
+    assert s.screen.version == 10
 
 
 # ---- playback: the picture follows the words --------------------------------------
@@ -604,6 +611,8 @@ def test_a_whole_fight_is_won_salvaged_refitted_and_followed_by_the_next():
             screen.read_events()
         if screen.run("return s.run.phase") != "won":
             continue
+        if screen.mode != "salvage":
+            continue  # every foe part destroyed: nothing to take, straight to camp
         won += 1
         assert screen.message == "YOU WIN! Take a part?"
         screen.press("confirm")
@@ -704,10 +713,11 @@ def test_the_title_shows_the_yard_then_the_menu(runtime_name):
     assert s.run("return s.page") == 1
     s.press("start")
     view = s.view()
-    assert list(view.menu["items"].values()) == ["New game", "Continue", "Gallery", "Credits"]
+    assert list(view.menu["items"].values()) == ["New game", "Continue", "Gallery", "Credits", "Quit Game"]
     assert view.menu.focus == 1
     assert list(view.menu["dim"].values()) == [2]
     assert view.prompt is None
+    assert not view.quit
 
 
 def test_the_menu_wraps_and_skips_the_dim_row():
@@ -719,12 +729,64 @@ def test_the_menu_wraps_and_skips_the_dim_row():
     s.press("focus_up")
     assert s.run("return s.cursor") == 1
     s.press("focus_up")
+    assert s.run("return s.cursor") == 5  # wraps to Quit Game, the last row
+    s.press("focus_up")
     assert s.run("return s.cursor") == 4
-    s.press("focus_down")
+    s.press("focus_down", "focus_down")
     assert s.run("return s.cursor") == 1
     # B on the menu page returns to the yard page.
     s.press("cancel")
     assert s.run("return s.page") == 1
+
+
+def test_quit_game_is_the_last_row_and_raises_quit_with_no_save():
+    s = Screen(at="title")
+    assert not s.view().quit
+    s.press("confirm", "focus_up")
+    assert s.run("return s.cursor") == 5
+    assert list(s.view().menu["items"].values())[-1] == "Quit Game"
+    assert not s.view().quit and s.run("return s.save.run") is None
+    s.press("confirm")
+    view = s.view()
+    assert view.quit is True
+    assert s.mode == "title" and s.run("return s.page") == 2
+    assert s.run("return s.save.run") is None
+    assert not view.save or "run" not in list(view.save.keys())
+    # Only the menu page raises it, and the next press lowers it again.
+    s.press("cancel")
+    assert s.run("return s.page") == 1 and not s.view().quit
+
+
+def test_quit_game_leaves_a_saved_run_untouched_and_continue_enabled():
+    old = Screen()
+    text = old.run("return s.save.run")
+    assert text
+    s = Screen(at="title", saved={"run": text})
+    assert s.run("return s.save.run") == text
+    s.press("confirm")
+    assert s.run("return s.cursor") == 2  # Continue is highlighted by a saved run
+    assert list(s.view().menu["dim"].values()) == []
+    s.press("focus_up", "focus_up")
+    assert s.run("return s.cursor") == 5
+    before = dict(s.view().save)
+    s.press("confirm")
+    view = s.view()
+    assert view.quit is True
+    assert dict(view.save) == before
+    assert s.run("return s.save.run") == text
+    assert list(view.menu["dim"].values()) == []
+    assert not s.view().home
+
+
+def test_no_other_title_row_raises_quit():
+    for presses in ([], ["focus_down"], ["focus_down", "focus_down"], ["focus_up", "focus_up"]):
+        s = Screen(at="title")
+        s.press("confirm", *presses)
+        s.press("confirm")
+        assert not s.view().quit, presses
+    s = Screen(at="title")
+    s.press("confirm", "focus_up", "focus_up", "confirm")
+    assert s.mode == "credits" and not s.view().quit
 
 
 def test_new_game_plays_the_story_with_no_help_before_it():
@@ -769,7 +831,7 @@ def test_holding_a_plays_on_through_talk_and_fights_only():
 
 def test_the_credits_page_lists_and_returns():
     s = Screen(at="title")
-    s.press("confirm", "focus_up", "confirm")
+    s.press("confirm", "focus_up", "focus_up", "confirm")
     assert s.mode == "credits"
     assert s.message == "Chimera Mech Scrap Crawl"
     assert list(s.lines) == ["Designer: Robert Dugger", "Engineers: Claude & Devin",
@@ -1432,6 +1494,8 @@ def test_each_ladder_tells_its_story_once_and_its_opponents_speak(pick, zone, se
             _check(s, f"{zone} {rung} talk")
             # One press each.
             s.press("confirm")
+        assert s.mode == "card"
+        s.press("confirm")
         expected = []
         if first and rung == 1:
             expected.append(story["start"])
@@ -1736,7 +1800,7 @@ def test_the_record_survives_a_new_game():
 
 def test_a_newer_record_is_kept_and_a_run_still_saves():
     older = Screen(at="title")
-    text = older.run("return Framework.save.pack(2, SCRAPYARD_SAVE.new_record())")
+    text = older.run("return Framework.save.pack(99, SCRAPYARD_SAVE.new_record())")
     s = Screen(at="title", saved={"record": text})
     assert s.run("return s.record_newer") is True
     _to_ladders(s)
@@ -1747,7 +1811,12 @@ def test_a_newer_record_is_kept_and_a_run_still_saves():
 # The SHA-256 of every frozen sample: a byte changed in them is a format break.
 FROZEN = {
     "run": {"v1": "ffc0fc8561f6ac1effdaadb63dfcf26a0d79f6d0b8b9f9070ca7b88b480c22d7"},
-    "record": {"v1": "13625e85567344068998309389566078f25e7938da46695c2a316874f935291d"},
+    "record": {
+        "v1": "13625e85567344068998309389566078f25e7938da46695c2a316874f935291d",
+        "v2": "5bfea7d2b97a38934eade740e617e225dd262fed12a4730181738223f3505280",
+        "v3": "60793207b27c8fa6dcb8fe9343cfc043869275f2ffc36b64b134bf3318872d9c",
+        "v4": "cd236ee87a7763186a11f15ff0e59d5c41879da9a9d6976acc49a32557a9f488",
+    },
 }
 
 
@@ -1761,7 +1830,7 @@ def test_the_frozen_samples_read_and_walk_to_the_current_version():
             digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
             assert digest == FROZEN[kind][sample.stem], sample.name
             env = s.run(f"return Framework.json.decode([==[{text}]==])")
-            assert env["version"] == 1
+            assert env["version"] == int(sample.stem[1:])
             assert s.run(f"return (SCRAPYARD_SAVE.unpack_{kind}([==[{text}]==]))") is True
 
 
@@ -1916,7 +1985,9 @@ def test_speech_marks_a_next_page_with_a_down_arrow(runtime_name):
         s.press("focus_down")
         assert s.mode == "talk"
     assert s.view().battle.panel.can_down is False
-    s.press("confirm")  # the last page plays on
+    s.press("confirm")  # the last page goes on to the card
+    assert s.mode == "card"
+    s.press("confirm")
     assert s.mode == "menu"
 
 
@@ -2145,3 +2216,545 @@ def test_a_win_tells_no_hint_of_a_lost_thing():
     assert s.mode == "salvage"
     assert "Clank's clapper fell at night." not in said, said
     assert not s.run("return s.record.heard['hint.clank']")
+
+
+# ---- battle view 4: the card, the wide shot, the impact and the foreground ---------
+
+
+USED = REPO / "hosts" / "miyoo" / "sprites" / "battle" / "used.json"
+
+
+def _data():
+    """The battle view block of ui.yaml as the game ships it."""
+    return load_game_files("chimera_scrapyard").ui["battle_view"]
+
+
+def _to_the_card(runtime_name="lua54", seed=7):
+    """A fight just begun, past what is said as it opens, on its card."""
+    s = Screen(runtime_name, seed=seed, at="title")
+    s.old_help()
+    s.press("confirm", "confirm", "confirm", "confirm")
+    s.hear(card=False)
+    return s
+
+
+def _pose(side):
+    return side.figure.pose
+
+
+def _stub_turn(s, events):
+    """Rigs the next turn to tell `events` (a Lua list) and presses into it."""
+    s.run(
+        f"""local real = take_turn
+        take_turn = function(run) take_turn = real; return {{ state = run, events = {events} }} end"""
+    )
+    s.open_action("Rake")
+    s.press("confirm")
+
+
+def _told(s, events):
+    """Every view of a turn made of `events`, one for each press."""
+    _stub_turn(s, events)
+    seen = []
+    while s.mode == "events":
+        seen.append(s.view().battle)
+        s.press("confirm")
+    return seen
+
+
+def _own_stances(s):
+    """Gives every stance its own name, so a view says which one it came from."""
+    s.run(
+        """for key, value in pairs(s.bv.stances) do
+          if key == 'move' then
+            for slot in pairs(value) do value[slot] = 'move_' .. slot end
+          else
+            s.bv.stances[key] = key
+          end
+        end"""
+    )
+
+
+def test_a_fight_opens_on_the_comparison_card(runtime_name):
+    s = _to_the_card(runtime_name)
+    assert s.mode == "card"
+    battle = s.view().battle
+    assert battle.shot == "card"
+    assert battle.card.title == _data()["card_title"]
+    assert battle.panel.kind == "buttons"
+    assert list(battle.panel["items"].values()) == ["Fight", "Inspect"]
+    assert battle.panel.focus == 1
+    assert battle.foreground is None and battle.impact is None
+    # Both stand in the rest stance on the card.
+    assert _pose(battle.mine) == _pose(battle.theirs) == _data()["stances"]["rest"]
+    # Fight goes to the menu, drawn as a wide shot.
+    s.press("confirm")
+    assert s.mode == "menu"
+    assert s.view().battle.shot == "wide"
+    assert s.view().battle.message == "What will you do?"
+    # Inspect looks at the rival first; L and R switch; B comes back to the card.
+    again = _to_the_card(runtime_name)
+    again.press("focus_right")
+    assert again.view().battle.panel.focus == 2
+    again.press("confirm")
+    assert again.run("return s.inspect") == "foe"
+    assert again.view().title == "Wobble 1/4"
+    again.press("tab_next")
+    assert again.view().title == "YOU"
+    again.press("cancel")
+    assert again.mode == "card" and again.view().battle.shot == "card"
+    # Every fight begins on a card: win this one and the next opens on its own.
+    again.press("focus_left", "confirm")
+    assert again.mode == "menu"
+    again.win()
+    for _ in range(3):
+        if again.mode == "camp":
+            break
+        again.press("cancel")
+    assert again.mode == "camp"
+    again.press("confirm")
+    again.hear(card=False)
+    assert again.mode == "card"
+
+
+def test_card_numbers_come_from_the_rules(runtime_name):
+    s = _to_the_card(runtime_name)
+    rules = s.run("return fight_card(s.run)")
+    card = s.view().battle.card
+    rows = list(card.rows.values())
+    pick = {
+        "CORE": ("core_max", None),
+        "BODY": ("body", None),
+        "TOP HIT": ("hardest", "power"),
+        "SPEED": ("speed", None),
+        "AIM": ("aim", None),
+    }
+    assert [r.label for r in rows] == list(pick)
+    for row in rows:
+        key, inner = pick[row.label]
+        mine, theirs = rules.player[key], rules.foe[key]
+        if inner:
+            mine, theirs = mine[inner], theirs[inner]
+        assert (row.mine, row.theirs) == (str(mine), str(theirs))
+        most = max(mine, theirs)
+        assert row.mine_share == mine * 100 // most
+        assert row.theirs_share == theirs * 100 // most
+        lead = "both" if mine == theirs else ("mine" if mine > theirs else "theirs")
+        assert row.lead == lead
+    assert card.mine.name == "YOU"
+    assert card.mine.line == rules.player.hardest.name.upper()
+    assert card.theirs.line == rules.foe.hardest.name.upper()
+    assert card.theirs.name == "Wobble 1/4"
+    # Other numbers from the rules make another card: none is written in the screen.
+    s.run("s.run.foe.core_max = 50; s.run.player.core_max = 50")
+    first = list(s.view().battle.card.rows.values())[0]
+    assert (first.mine, first.theirs, first.lead) == ("50", "50", "both")
+    assert (first.mine_share, first.theirs_share) == (100, 100)
+    s.run("s.run.foe.core_max = 40")
+    first = list(s.view().battle.card.rows.values())[0]
+    assert (first.mine_share, first.theirs_share, first.lead) == (100, 80, "mine")
+
+
+def test_a_variant_is_shortened_to_fit_the_plate_then_left_off(runtime_name):
+    s = _to_the_card(runtime_name)
+    s.run("s.run.foe.variant = 'overclocked'")
+    # "Wobble 1/4" leaves no room for any of the variant.
+    assert s.view().battle.card.theirs.name == "Wobble 1/4"
+    # A short owner takes as much of the variant as the plate holds.
+    s.run("s.run.ladder, s.run.story = nil, { fight = 'clank' }")
+    assert s.view().battle.card.theirs.name == "Clank Overcloc"
+    s.run("s.run.foe.variant = 'rusted'")
+    assert s.view().battle.card.theirs.name == "Clank Rusted"
+    s.run("s.run.foe.variant = nil")
+    assert s.view().battle.card.theirs.name == "Clank"
+
+
+def test_each_move_picks_its_stance_by_source_slot(runtime_name):
+    slots = ("head", "chest", "left_arm", "right_arm", "left_leg", "right_leg", "core")
+    shipped = _data()["stances"]["move"]
+    for side in ("player", "foe"):
+        for slot in slots:
+            s = Screen(runtime_name)
+            _own_stances(s)
+            seen = _told(
+                s,
+                f"{{ {{ type = 'move', side = '{side}', id = 'x', source_slot = '{slot}',"
+                f" kind = 'strike', target = 'head' }},"
+                f" {{ type = 'miss', side = '{side}', id = 'x', target = 'head' }} }}",
+            )
+            first = seen[0]
+            mine, theirs = (first.mine, first.theirs) if side == "player" else (first.theirs, first.mine)
+            assert _pose(mine) == f"move_{slot}", (side, slot)
+            assert _pose(theirs) == "rest"
+            assert first.shot == "wide"
+    assert set(shipped) == set(slots)
+    # Guard and utility moves, and skills that do not attack, take guard_move.
+    for kind in ("guard", "utility"):
+        s = Screen(runtime_name)
+        _own_stances(s)
+        seen = _told(
+            s,
+            f"{{ {{ type = 'move', side = 'player', id = 'x', source_slot = 'left_arm',"
+            f" kind = '{kind}', target = 'self' }},"
+            " { type = 'status_applied', side = 'player', status = 'brace', amount = 65 } }",
+        )
+        assert _pose(seen[0].mine) == "guard_move" and _pose(seen[1].mine) == "guard_move"
+    s = Screen(runtime_name)
+    _own_stances(s)
+    seen = _told(
+        s,
+        "{ { type = 'skill', side = 'player', id = 'overclock' },"
+        " { type = 'status_applied', side = 'player', status = 'lock', amount = 30 } }",
+    )
+    assert [_pose(b.mine) for b in seen] == ["guard_move", "guard_move"]
+    # A skill followed by damage or a miss on the other side attacks, cost and all.
+    s = Screen(runtime_name)
+    _own_stances(s)
+    seen = _told(
+        s,
+        "{ { type = 'skill', side = 'player', id = 'overclock' },"
+        " { type = 'core_damage', side = 'player', amount = 6, core = 94, source = 'skill_cost' },"
+        " { type = 'miss', side = 'player', id = 'x', target = 'head' } }",
+    )
+    assert [_pose(b.mine) for b in seen] == ["skill_attack"] * 3
+    # A braced side rests in the braced stance.
+    s = Screen(runtime_name)
+    _own_stances(s)
+    s.run("s.run.foe.status.brace = 50")
+    assert _pose(s.view().battle.theirs) == "braced"
+    assert _pose(s.view().battle.mine) == "rest"
+
+
+def test_the_first_damage_of_an_attack_is_the_impact_shot(runtime_name):
+    s = Screen(runtime_name)
+    _own_stances(s)
+    seen = _told(
+        s,
+        "{ { type = 'move', side = 'player', id = 'x', source_slot = 'right_arm', kind = 'strike',"
+        " target = 'head' },"
+        " { type = 'part_damage', side = 'foe', slot = 'head', amount = 12, health = 8, glancing = false },"
+        " { type = 'part_damage', side = 'foe', slot = 'chest', amount = 3, health = 5, glancing = true },"
+        " { type = 'core_damage', side = 'foe', amount = 4, core = 96, source = 'pass_through' },"
+        " { type = 'move', side = 'foe', id = 'y', source_slot = 'left_leg', kind = 'strike',"
+        " target = 'core' },"
+        " { type = 'core_damage', side = 'player', amount = 9, core = 91, source = 'direct' },"
+        " { type = 'part_damage', side = 'player', slot = 'chest', amount = 2, health = 3, glancing = true } }",
+    )
+    assert [b.shot for b in seen] == ["wide", "impact", "wide", "wide", "wide", "impact", "wide"]
+    # No press is added: one view for each event that has words.
+    hit = seen[1]
+    assert (hit.impact.by, hit.impact["from"], hit.impact.to) == ("mine", "right_arm", "head")
+    assert (hit.impact.amount, hit.impact.glancing) == ("-12", False)
+    assert (_pose(hit.mine), _pose(hit.theirs)) == ("move_right_arm", "impact_defender")
+    assert hit.foreground is None
+    # Its words stay below the press line.
+    assert hit.message == "Press A  (2 of 7)"
+    assert list(hit.panel["items"].values()) == ["Foe HEAD takes 12."]
+    # The rest of that attack's damage is told with the other side hurt.
+    for later in (seen[2], seen[3]):
+        assert (_pose(later.mine), _pose(later.theirs)) == ("move_right_arm", "hurt")
+        assert later.impact is None
+    # The rival's blow on the core is an impact of its own.
+    core = seen[5]
+    assert (core.impact.by, core.impact["from"], core.impact.to) == ("theirs", "left_leg", "core")
+    assert (core.impact.amount, core.impact.glancing) == ("-9", False)
+    assert (_pose(core.mine), _pose(core.theirs)) == ("impact_defender", "move_left_leg")
+    assert (_pose(seen[6].mine), _pose(seen[6].theirs)) == ("hurt", "move_left_leg")
+    # An attacking skill strikes from the core.
+    s = Screen(runtime_name)
+    seen = _told(
+        s,
+        "{ { type = 'skill', side = 'player', id = 'overclock' },"
+        " { type = 'part_damage', side = 'foe', slot = 'chest', amount = 20, health = 5, glancing = false } }",
+    )
+    assert seen[1].shot == "impact" and seen[1].impact["from"] == "core"
+
+
+def test_self_inflicted_core_damage_is_never_an_impact(runtime_name):
+    s = Screen(runtime_name)
+    _own_stances(s)
+    seen = _told(
+        s,
+        "{ { type = 'move', side = 'player', id = 'ram', source_slot = 'core', kind = 'strike',"
+        " target = 'chest' },"
+        " { type = 'core_damage', side = 'player', amount = 6, core = 94, source = 'recoil' },"
+        " { type = 'miss', side = 'player', id = 'ram', target = 'chest' },"
+        " { type = 'skill', side = 'foe', id = 'overclock' },"
+        " { type = 'core_damage', side = 'foe', amount = 6, core = 94, source = 'skill_cost' } }",
+    )
+    assert [b.shot for b in seen] == ["wide"] * 5
+    assert all(b.impact is None for b in seen)
+    # Recoil changes no stance: the ram goes on until its miss is told.
+    assert [_pose(b.mine) for b in seen[:3]] == ["move_core"] * 3
+    assert _pose(seen[1].theirs) == "rest"
+    # Alone, with no blow before it, the cost or the recoil is no one's attack.
+    s = Screen(runtime_name)
+    _own_stances(s)
+    seen = _told(s, "{ { type = 'core_damage', side = 'player', amount = 6, core = 94, source = 'recoil' } }")
+    assert [b.shot for b in seen] == ["wide"]
+    assert (_pose(seen[0].mine), _pose(seen[0].theirs)) == ("rest", "rest")
+
+
+def test_a_miss_ducks_and_the_loser_goes_down(runtime_name):
+    s = Screen(runtime_name)
+    _own_stances(s)
+    seen = _told(
+        s,
+        "{ { type = 'move', side = 'player', id = 'x', source_slot = 'right_leg', kind = 'strike',"
+        " target = 'head' },"
+        " { type = 'miss', side = 'player', id = 'x', target = 'head' },"
+        " { type = 'fight_over', result = 'won', reason = 'core', turn = 1 } }",
+    )
+    assert (_pose(seen[0].mine), _pose(seen[0].theirs)) == ("move_right_leg", "rest")
+    assert (_pose(seen[1].mine), _pose(seen[1].theirs)) == ("move_right_leg", "miss_defender")
+    assert (_pose(seen[2].mine), _pose(seen[2].theirs)) == ("won", "lost")
+    # The foe's miss ducks the player.
+    s = Screen(runtime_name)
+    _own_stances(s)
+    seen = _told(
+        s,
+        "{ { type = 'move', side = 'foe', id = 'x', source_slot = 'head', kind = 'strike', target = 'head' },"
+        " { type = 'miss', side = 'foe', id = 'x', target = 'head' },"
+        " { type = 'fight_over', result = 'lost', reason = 'core', turn = 1 } }",
+    )
+    assert (_pose(seen[1].mine), _pose(seen[1].theirs)) == ("miss_defender", "move_head")
+    assert (_pose(seen[2].mine), _pose(seen[2].theirs)) == ("lost", "won")
+    # The won screens: the fight over, then salvage and refit at rest.
+    s = Screen(runtime_name)
+    _own_stances(s)
+    s.run("s.run.foe.core = 1; s.run.player.core = 9999; s.run.player.core_max = 9999")
+    ends = []
+    for _ in range(1000):
+        if s.mode not in ("talk", "menu", "list", "targets", "events"):
+            break
+        if s.mode == "events" and s.run("return s.queue[s.at].event.type") == "fight_over":
+            battle = s.view().battle
+            ends.append((_pose(battle.mine), _pose(battle.theirs)))
+        s.press("confirm")
+    assert ends and all(end == ("won", "lost") for end in ends)
+    for mode in ("salvage", "equip"):
+        assert s.mode == mode
+        battle = s.view().battle
+        assert (_pose(battle.mine), _pose(battle.theirs)) == ("rest", "rest")
+        assert battle.shot == "wide"
+        s.press("confirm")
+    # A lost fight: the loser goes down.
+    lost = Screen(runtime_name)
+    _own_stances(lost)
+    lost.force_loss()
+    battle = lost.view().battle
+    assert (_pose(battle.mine), _pose(battle.theirs)) == ("lost", "won")
+    assert battle.shot == "wide"
+
+
+def _rows(s, rows):
+    s.run(f"s.bv.foreground.rows = {rows}")
+
+
+def test_no_flags_gives_the_first_foreground_row(runtime_name):
+    assert Screen(runtime_name, at="title").run("return s.told") == 0
+    s = Screen(runtime_name)
+    assert s.run("return next(s.flags)") is None
+    first = _data()["foreground"]["rows"][0]
+    assert first["requires"] == []
+    assert s.view().battle.foreground == first["frames"][0]
+    _rows(
+        s,
+        "{ { id = 'a', requires = {}, frames = { 'fa' } },"
+        " { id = 'b', requires = { 'seen' }, frames = { 'fb' } } }",
+    )
+    assert s.view().battle.foreground == "fa"
+
+
+def test_foreground_row_follows_flags(runtime_name):
+    s = Screen(runtime_name)
+    _rows(
+        s,
+        "{ { id = 'a', requires = {}, frames = { 'fa' } },"
+        " { id = 'b', requires = { 'seen' }, frames = { 'fb' } },"
+        " { id = 'c', requires = { 'seen', 'won' }, frames = { 'fc' } } }",
+    )
+    assert s.view().battle.foreground == "fa"
+    s.run("s.flags.won = true")
+    assert s.view().battle.foreground == "fa"
+    s.run("s.flags.seen = true")
+    assert s.view().battle.foreground == "fc"
+    s.run("s.flags.won = nil")
+    assert s.view().battle.foreground == "fb"
+    s.run("s.flags = {}")
+    assert s.view().battle.foreground == "fa"
+
+
+def test_foreground_picture_choice_by_index(runtime_name):
+    s = Screen(runtime_name)
+    _rows(s, "{ { id = 'a', requires = {}, frames = { 'p1', 'p2', 'p3' } } }")
+    for told, expected in ((0, "p1"), (1, "p2"), (2, "p3"), (3, "p1"), (7, "p2")):
+        s.run(f"s.told = {told}")
+        assert s.view().battle.foreground == expected
+    # The count moves with each message pressed past, and never with time.
+    s.run("s.told = 0")
+    s.press("tick")
+    assert s.run("return s.told") == 0 and s.view().battle.foreground == "p1"
+    s.press("confirm", "confirm", "confirm")  # the list, a target, the turn
+    assert s.mode == "events" and s.run("return s.told") == 0
+    assert s.view().battle.foreground == "p1"
+    pressed = 0
+    while s.mode == "events":
+        shot = s.view().battle
+        if shot.shot == "wide":
+            assert shot.foreground == ("p1", "p2", "p3")[pressed % 3]
+        else:
+            assert shot.foreground is None
+        s.press("confirm")
+        pressed += 1
+        assert s.run("return s.told") == pressed
+    assert pressed >= 2
+
+
+def test_empty_row_sends_nothing(runtime_name):
+    s = Screen(runtime_name)
+    _rows(s, "{ { id = 'a', requires = {}, frames = {} } }")
+    assert s.view().battle.foreground is None
+    _rows(s, "{}")
+    assert s.view().battle.foreground is None
+    # Only a wide shot ever carries one.
+    card = _to_the_card(runtime_name)
+    _rows(card, "{ { id = 'a', requires = {}, frames = { 'p1' } } }")
+    assert card.view().battle.foreground is None
+    card.press("confirm")
+    assert card.view().battle.foreground == "p1"
+
+
+def test_flags_belong_to_the_run(runtime_name):
+    s = Screen(runtime_name)
+    assert s.run("return next(s.flags)") is None and s.run("return s.told") > 0
+    s.run("s.flags.met_clank = true; s.flags.other = true; s.told = 5")
+    # A reload in dev mode keeps them with the run.
+    files = load_game_files("chimera_scrapyard")
+    table = s.lua.table_from
+    again = s.screen.new(table(files.data, recursive=True), table(files.ui, recursive=True), table({}))
+    s.screen.restore(again, s.state)
+    assert again["told"] == 5
+    assert sorted(again["flags"].keys()) == ["met_clank", "other"]
+    # A run is its own: starting over from the title begins with none.
+    s.press("home")
+    assert s.mode == "title"
+    s.press("focus_up", "confirm")
+    assert s.mode == "sure"
+    s.press("focus_down", "confirm")
+    assert s.run("return s.run ~= nil and s.run.story ~= nil")
+    assert s.run("return next(s.flags)") is None and s.run("return s.told") == 0
+
+
+def _packaged():
+    import json
+
+    return json.loads(USED.read_text(encoding="utf-8"))
+
+
+def test_every_sent_stance_is_packaged(runtime_name):
+    used = _packaged()
+    stances = _data()["stances"]
+    moves = set(stances["move"].values())
+    one = {key: value for key, value in stances.items() if key != "move"}
+    # What each size can be sent, from the table alone.
+    wide = {
+        one[k] for k in ("rest", "braced", "guard_move", "skill_attack", "miss_defender", "hurt", "won", "lost")
+    } | moves
+    impact = moves | {one["skill_attack"], one["impact_defender"], one["rest"]}
+    assert wide <= set(used["s65"]), wide - set(used["s65"])
+    assert impact <= set(used["s75"]), impact - set(used["s75"])
+    assert {one["rest"]} <= set(used["s75"])
+    # And what is sent while playing, shot by shot.
+    sizes = {"wide": set(used["s65"]), "card": set(used["s75"]), "impact": set(used["s75"])}
+    seen = set()
+    for seed in (3, 7, 11, 219):
+        s = Screen(runtime_name, seed=seed, at="title")
+        s.old_help()
+        s.press("confirm", "confirm", "confirm", "confirm")
+        for number in range(400):
+            battle = s.view().battle
+            if battle is not None and battle.shot is not None:
+                for side in (battle.mine, battle.theirs):
+                    assert _pose(side) in sizes[battle.shot], (battle.shot, _pose(side))
+                seen.add(battle.shot)
+            if s.mode == "title":
+                break
+            s.press(INTENTS[number % len(INTENTS)] if number % 7 == 6 else "confirm")
+    assert seen == {"wide", "card", "impact"}
+
+
+def test_fight_menu_quit_confirms_saves_and_returns_to_title(runtime_name):
+    s = Screen(runtime_name)
+    assert list(s.view().battle.panel["items"].values())[-1] == "Quit"
+    s.run("s.run.player.core = 66")
+    s.press("focus_left", "confirm")
+    assert s.mode == "quit" and s.message == "Save and quit?"
+    s.press("cancel")
+    assert s.mode == "menu" and s.view().battle.panel.focus == 4
+    s.press("confirm", "confirm")
+    assert s.mode == "title" and s.run("return s.page") == 2
+    assert s.run("return s.run") is None
+    assert s.run("return s.save.run") is not None
+    again = _continued(s)
+    assert again.mode == "menu" and again.run("return s.run.player.core") == 66
+
+
+def test_battle_text_is_in_the_lower_panel_below_the_press_line(runtime_name):
+    s = Screen(runtime_name)
+    _stub_turn(
+        s,
+        "{ { type = 'move', side = 'player', id = 'x', source_slot = 'right_arm', kind = 'strike',"
+        " target = 'head' },"
+        " { type = 'part_damage', side = 'foe', slot = 'head', amount = 12, health = 8, glancing = false },"
+        " { type = 'move', side = 'foe', id = 'y', source_slot = 'head', kind = 'strike', target = 'head' },"
+        " { type = 'miss', side = 'foe', id = 'y', target = 'head' } }",
+    )
+    wide, impact = 0, 0
+    while s.mode == "events":
+        battle = s.view().battle
+        words = s.run("return s.queue[s.at].line")
+        items = list(battle.panel["items"].values())
+        if battle.shot == "impact":
+            impact += 1
+            # The press line is the message; the words are the panel's line below it.
+            assert battle.message.startswith("Press A  (")
+            assert items == [words]
+        else:
+            wide += 1
+            assert battle.message == ""
+            assert items[0].startswith("Press A  (")
+            assert items[1:] == [words]
+        s.press("confirm")
+    assert (wide, impact) == (3, 1)
+
+
+def test_a_missing_battle_view_block_or_key_is_an_error_at_the_start(runtime_name):
+    import copy
+
+    files = load_game_files("chimera_scrapyard")
+    s = Screen(runtime_name)
+    table = s.lua.table_from
+
+    def start(ui):
+        return s.screen.new(table(files.data, recursive=True), table(ui, recursive=True), table({}))
+
+    start(copy.deepcopy(files.ui))
+    without = {key: value for key, value in files.ui.items() if key != "battle_view"}
+    with pytest.raises(Exception, match="battle_view is missing"):
+        start(without)
+    for path in (
+        ("card_title",),
+        ("stances", "rest"),
+        ("stances", "lost"),
+        ("stances", "move", "head"),
+        ("stances", "move", "core"),
+        ("foreground", "rows"),
+    ):
+        broken = copy.deepcopy(files.ui)
+        node = broken["battle_view"]
+        for key in path[:-1]:
+            node = node[key]
+        del node[path[-1]]
+        with pytest.raises(Exception, match="battle_view." + ".".join(path)):
+            start(broken)

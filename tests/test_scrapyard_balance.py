@@ -10,6 +10,7 @@ import math
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -23,6 +24,14 @@ pytestmark = pytest.mark.chimera_scrapyard
 ROOT = Path(__file__).parent.parent
 GAME_DIR = ROOT / "games" / "chimera_scrapyard"
 SLOTS = ["head", "chest", "left_arm", "right_arm", "left_leg", "right_leg"]
+TEST_BUILD_SAMPLE = 128
+
+
+@pytest.fixture(scope="module")
+def report_seed1():
+    return bc.run_report(
+        seed=1, sample=8, game_dir=GAME_DIR, build_sample=TEST_BUILD_SAMPLE
+    )
 
 
 def _part(pid, slot, brand=None, material=None, **stats):
@@ -102,23 +111,29 @@ def test_missing_brand_and_material_means_base_only() -> None:
 # ---- determinism and purity -----------------------------------------------------
 
 
-def test_same_seed_same_report_text_and_json() -> None:
-    text1, payload1 = bc.run_report(seed=1, sample=8, game_dir=GAME_DIR)
-    text2, payload2 = bc.run_report(seed=1, sample=8, game_dir=GAME_DIR)
+def test_same_seed_same_report_text_and_json(report_seed1) -> None:
+    text1, payload1 = report_seed1
+    text2, payload2 = bc.run_report(
+        seed=1, sample=8, game_dir=GAME_DIR, build_sample=TEST_BUILD_SAMPLE
+    )
     assert text1 == text2
     assert payload1 == payload2
+    assert len(payload1["formula_scores"]) == TEST_BUILD_SAMPLE
     proc = subprocess.run(
         [sys.executable, "-m", "studio.balance_check",
-         "--seed", "1", "--sample", "8", "--game-dir", str(GAME_DIR)],
+         "--seed", "1", "--sample", "8", "--build-sample", str(TEST_BUILD_SAMPLE),
+         "--game-dir", str(GAME_DIR)],
         cwd=ROOT, capture_output=True,
     )
     assert proc.returncode == 0, proc.stderr.decode()
     assert proc.stdout.decode("utf-8").replace("\r\n", "\n") == text1
 
 
-def test_different_seed_changes_sample_not_formula_scores() -> None:
-    _, p1 = bc.run_report(seed=1, sample=8, game_dir=GAME_DIR)
-    _, p2 = bc.run_report(seed=2, sample=8, game_dir=GAME_DIR)
+def test_different_seed_changes_sample_not_formula_scores(report_seed1) -> None:
+    _, p1 = report_seed1
+    _, p2 = bc.run_report(
+        seed=2, sample=8, game_dir=GAME_DIR, build_sample=TEST_BUILD_SAMPLE
+    )
     assert p1["formula_scores"] == p2["formula_scores"]
     assert p1["seed"] == 1 and p2["seed"] == 2
 
@@ -131,7 +146,9 @@ def test_tool_changes_no_files() -> None:
         }
 
     before = digest()
-    bc.run_report(seed=3, sample=5, game_dir=GAME_DIR)
+    bc.run_report(
+        seed=3, sample=5, game_dir=GAME_DIR, build_sample=TEST_BUILD_SAMPLE
+    )
     assert digest() == before
 
 
@@ -219,7 +236,9 @@ def test_myth_theme_check_lists_missing_brand() -> None:
     for p in data["parts"]:
         p["theme"] = {"Trueflame": "Greek forge", "Icevault": "Norse frost giants"}.get(p["brand"], "x")
     entries = {e["brand"]: e for e in bc.myth_theme_entries(data)}
-    assert entries[names[5]]["status"] == "missing"
+    assert entries[names[5]]["status"] == "wave 2"   # later-wave brand: expected, not a failure
+    wave1_gone = {e["brand"]: e for e in bc.myth_theme_entries(_brand_data(brands=("Trueflame", "Icevault")))}
+    assert wave1_gone["Quicksilver"]["status"] == "missing"   # a wave-1 brand must exist
     assert entries["Trueflame"]["status"] == "ok"
     assert entries["Trueflame"]["theme"] == "Greek forge"
     assert entries["Trueflame"]["theme_source"] == "data"
@@ -227,6 +246,105 @@ def test_myth_theme_check_lists_missing_brand() -> None:
     short["parts"] = [p for p in short["parts"]
                       if not (p.get("brand") == "Icevault" and p["slot"] == "right_leg")]
     assert {e["brand"]: e for e in bc.myth_theme_entries(short)}["Icevault"]["status"] == "short"
+
+
+def test_report_says_wave_2_not_a_failing_zero() -> None:
+    entries = bc.myth_theme_entries(_brand_data())
+    payload = {"seed": 1, "sample": 0, "ladders": [], "turns": {"fights": 0, "mean": None, "median": None,
+               "band": (8, 12), "band_share": None, "target": 10.0},
+               "too_strong": {"cutoff": 1.0, "top_k": 1, "builds": []}, "never_chosen": [], "sets": [], "bonus_caps": [],
+               "myth_themes": entries,
+               "formula_vs_fights": {"builds": 0, "fights": 0, "spearman": None, "largest_gaps": []}}
+    text = bc.render_report(payload)
+    for brand in ("Prismworks", "Mirefaith", "Tidalcapital"):
+        assert f"{brand}: wave 2 (not yet built)" in text
+    assert "0/6" not in text and "missing" not in text
+    assert "Trueflame: 6/6 parts" in text
+
+
+def test_ladders_read_the_shipped_zone_ladders() -> None:
+    session = bc.open_session(GAME_DIR)
+    entries = {e["name"]: e for e in bc.ladder_entries(session.executor.call)}
+    assert [(n, e["rungs"]) for n, e in entries.items()] == [("Low", 4), ("Mid", 7), ("High", 10)]
+    for name, zone_id in bc.LADDER_ZONES.items():
+        chk = session.executor.call("ladder_check", zone_id)
+        assert entries[name]["strengths"] == [float(x) for x in chk["strengths"]]
+        assert "warnings" not in entries[name], entries[name]   # no tie WARN on shipped data
+        assert entries[name]["strengths"] == sorted(set(entries[name]["strengths"]))
+
+
+def test_ladder_entries_warn_on_a_flat_or_missing_ladder() -> None:
+    class Fake:
+        def __call__(self, fn, *args):
+            if fn == "new_run":
+                return {}
+            if fn == "list_zones":
+                return [{"id": "rust_yard", "strengths": [40, 40, 50, 60]}]
+            return {"ok": True, "strict": False}
+
+    entries = {e["name"]: e for e in bc.ladder_entries(Fake())}
+    assert any("does not rise" in w for w in entries["Low"]["warnings"])
+    assert any("0 rungs" in w for w in entries["Mid"]["warnings"])
+
+
+def test_shipped_set_bonuses_are_inside_the_owner_caps() -> None:
+    session = bc.open_session(GAME_DIR)
+    entries = bc.bonus_cap_entries(session.executor.call, bc.load_data(GAME_DIR))
+    assert {e["brand"] for e in entries} == {"(data cap)", "Trueflame", "Icevault", "Quicksilver"}
+    for e in entries:
+        assert e["verdict"] == "PASS", e
+        if e["parts"] is not None:
+            assert e["set_bonus"] <= bf.BONUS["set_max"] + 1e-9
+            assert e["combined"] <= bf.BONUS["combined_max"] + 1e-9
+    full = [e for e in entries if e["parts"] == 6]
+    assert len(full) == 3 and all(e["set_bonus"] > 0.05 for e in full)   # the bonus is really seen
+
+
+def test_raising_the_set_cap_in_data_fails_the_cap_check(tmp_path) -> None:
+    import importlib.util
+    import shutil
+    import yaml
+
+    spec = importlib.util.spec_from_file_location("scrapyard_content", ROOT / "scripts" / "scrapyard_content.py")
+    sc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sc)
+    game = tmp_path / "chimera_scrapyard"
+    shutil.copytree(GAME_DIR, game)
+    data = yaml.safe_load((game / "data.yaml").read_text(encoding="utf-8"))
+    data["set_bonuses"]["cap"] = 50
+    data["set_bonuses"]["brands"]["Trueflame"][-1]["power_pct"] = 45
+    (game / "data.yaml").write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    sc.DATA_YAML = game / "data.yaml"
+    (game / "content.lua").write_text(sc.render(), encoding="utf-8", newline="\n")
+    session = bc.open_session(game)
+    entries = bc.bonus_cap_entries(session.executor.call, bc.load_data(game))
+    failed = [e for e in entries if e["verdict"] == "FAIL"]
+    assert any(e["brand"] == "(data cap)" for e in failed)
+    tf6 = next(e for e in entries if e["brand"] == "Trueflame" and e["parts"] == 6)
+    assert tf6["verdict"] == "FAIL" and tf6["set_bonus"] > bf.BONUS["set_max"]
+
+
+def test_default_probes_every_build_and_never_samples(monkeypatch, capsys) -> None:
+    """Sampling is opt-in: the tests pass build_sample, the defaults must not."""
+    monkeypatch.setattr(bc, "probe_stats", lambda call, data, ids: (1.0, 1.0))
+    data = bc.load_data(GAME_DIR)
+    assert len(bc.score_builds(None, data)) == 14_400
+
+    seen = []
+
+    def fake_score_builds(call, data, build_sample=None):
+        seen.append(build_sample)
+        raise RuntimeError("stop after scoring")
+
+    session = SimpleNamespace(executor=SimpleNamespace(call=None))
+    monkeypatch.setattr(bc, "open_session", lambda game_dir: session)
+    monkeypatch.setattr(bc, "score_builds", fake_score_builds)
+    with pytest.raises(RuntimeError, match="stop after scoring"):
+        bc.run_report(game_dir=GAME_DIR)
+    # The CLI with no --build-sample reaches the same full scoring.
+    assert bc.main(["--game-dir", str(GAME_DIR)]) == 2
+    assert "stop after scoring" in capsys.readouterr().err
+    assert seen == [None, None]
 
 
 # ---- CLI and real-data report -----------------------------------------------------
@@ -241,20 +359,19 @@ def test_cli_exit_2_on_unreadable_data(tmp_path) -> None:
     assert proc.returncode == 2
 
 
-def test_turn_stats_reported_for_fixed_seed() -> None:
-    _, payload = bc.run_report(seed=1, sample=8, game_dir=GAME_DIR)
+def test_turn_stats_reported_for_fixed_seed(report_seed1) -> None:
+    text, payload = report_seed1
     t = payload["turns"]
     assert t["fights"] > 0
     assert math.isfinite(t["mean"]) and math.isfinite(t["median"])
     assert 0.0 <= t["band_share"] <= 1.0
     assert t["target"] == pytest.approx(bf.BONUS["turn_target"])
-    text, _ = bc.run_report(seed=1, sample=8, game_dir=GAME_DIR)
     assert "== Turns per fight ==" in text
     assert "reported only" in text
 
 
-def test_report_has_all_sections_in_order() -> None:
-    text, _ = bc.run_report(seed=1, sample=8, game_dir=GAME_DIR)
+def test_report_has_all_sections_in_order(report_seed1) -> None:
+    text, _ = report_seed1
     order = [
         "== Ladders ==", "== Turns per fight ==", "== Builds too strong ==",
         "== Parts never chosen ==", "== Sets that lose ==", "== Myth themes ==",

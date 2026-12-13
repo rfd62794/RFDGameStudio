@@ -50,7 +50,7 @@ def test_next_order_is_highest_plus_step(tmp_path: Path) -> None:
 
 def test_real_registry_matches_the_typescript_registry() -> None:
     ids = [r["id"] for r in registry_games(GAMES)]
-    assert len(ids) == 36
+    assert len(ids) == 35  # Chimera Wilds left the web arcade (#356)
     assert ids[:3] == ["dissonance", "slimeworld", "shoal"]
     assert ids[-1] == "kingmaker_squads"
     assert "brewfield" not in ids and "early_learning_buddy" not in ids

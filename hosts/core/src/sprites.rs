@@ -9,6 +9,8 @@ use std::path::{Path, PathBuf};
 
 use yaml_rust2::{Yaml, YamlLoader};
 
+use crate::battle_art::{self, BattleArt, LoadReport};
+use crate::battle_view::Battle;
 use crate::contract::{Figure, Result};
 
 /// How many backdrops stay decoded: the one on screen and the last few before
@@ -61,6 +63,19 @@ pub struct Layer<'a> {
 }
 
 impl<'a> Layer<'a> {
+    /// A layer of a battle figure: `x` is where its picture sits in the
+    /// canvas as drawn, which a mirrored figure has already turned.
+    pub fn placed(
+        sprite: &'a Sprite,
+        x: usize,
+        y: usize,
+        part: Option<String>,
+        mirrored: bool,
+        broken: bool,
+    ) -> Layer<'a> {
+        Layer { sprite, x, y, part, mirrored, broken }
+    }
+
     pub fn plain(sprite: &'a Sprite) -> Layer<'a> {
         Layer {
             sprite,
@@ -119,10 +134,12 @@ pub struct Sprites {
     backdrop_files: HashMap<String, PathBuf>,
     /// The backdrops decoded now, the last shown last: at most `KEPT`.
     backdrops: Vec<(String, Sprite)>,
+    /// The pictures of the battle shots, from the `battle` folder if there is one.
+    battle: Option<BattleArt>,
 }
 
 /// One PNG, decoded whole. `x`/`y` stay 0 unless the layout gives them.
-fn picture(path: &Path) -> Result<Sprite> {
+pub(crate) fn picture(path: &Path) -> Result<Sprite> {
     let named = |e: String| format!("{}: {e}", path.display());
     let file = File::open(path).map_err(|e| named(e.to_string()))?;
     let mut reader = png::Decoder::new(file)
@@ -256,7 +273,51 @@ impl Sprites {
             parts,
             backdrop_files,
             backdrops: Vec::new(),
+            battle: BattleArt::load(&dir.join("battle"))?,
         })
+    }
+
+    /// Makes the pictures of `battle`'s shot ready to draw, decoding what is not
+    /// held. What was decoded is returned, to be logged; a view with no shot
+    /// changes nothing. A shot with no battle folder is an error.
+    pub fn show_battle(&mut self, battle: &Battle) -> Result<Option<LoadReport>> {
+        if battle.shot.is_none() {
+            return Ok(None);
+        }
+        let art = self
+            .battle
+            .as_mut()
+            .ok_or("the sprites have no battle folder, which a shot needs")?;
+        let report = art.prepare(battle)?;
+        Ok(Some(report))
+    }
+
+    /// The log lines for a load that decoded something, with what is held now.
+    pub fn battle_log(&self, report: LoadReport) -> Vec<String> {
+        if report.files == 0 {
+            return Vec::new();
+        }
+        battle_art::log_lines(report, self.held_bytes()).to_vec()
+    }
+
+    /// The battle shots' pictures, if the sprites have a battle folder.
+    pub fn battle_art(&self) -> Option<&BattleArt> {
+        self.battle.as_ref()
+    }
+
+    /// Bytes of every picture held decoded: the full-size art, the backdrops and
+    /// the battle shots'.
+    pub fn held_bytes(&self) -> usize {
+        let shadows = self.shadows.values().map(|s| s.rgba.len()).sum::<usize>();
+        let parts = self
+            .parts
+            .values()
+            .flat_map(|part| part.views.values())
+            .flat_map(|poses| poses.values())
+            .map(|pose| pose.sprite.rgba.len())
+            .sum::<usize>();
+        let backdrops = self.backdrops.iter().map(|(_, s)| s.rgba.len()).sum::<usize>();
+        shadows + parts + backdrops + self.battle.as_ref().map_or(0, BattleArt::held_bytes)
     }
 
     /// Makes the backdrop `name` ready to draw, decoding it if it is not held,
@@ -303,7 +364,8 @@ impl Sprites {
 
     /// The slot a part belongs in.
     pub fn slot_of(&self, id: &str) -> Option<&str> {
-        self.parts.get(id).map(|part| part.slot.as_str())
+        let own = self.parts.get(id).map(|part| part.slot.as_str());
+        own.or_else(|| self.battle.as_ref()?.slot_of(id))
     }
 
     fn layer<'a>(&self, figure: &Figure, sprite: &'a Sprite, part: Option<&String>) -> Layer<'a> {

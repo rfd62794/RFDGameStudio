@@ -2,12 +2,13 @@
 
 use font8x8::{UnicodeFonts, BASIC_FONTS};
 
+use crate::battle_art::Backdrop;
 use crate::contract::Skin;
 use crate::layout::{
     pause_rows, wrap, Mark, Pause, Plan, Rect, Staged, Way, BAR, BOX_EDGE, BOX_FILL, BOX_INNER,
     BOX_OUTER, CELL_FOCUS, CURSOR, CURSOR_SIZE, DIM, FOCUS, TEXT,
 };
-use crate::sprites::Layer;
+use crate::sprites::{Art, Layer};
 
 pub use crate::layout::{HEIGHT, WIDTH};
 
@@ -78,11 +79,19 @@ impl Canvas {
 
     /// Alpha-composites a layer of the figure whose canvas is at `at`.
     pub fn blend(&mut self, at: (usize, usize), layer: &Layer) {
-        let (left, top) = (at.0 + layer.x, at.1 + layer.y);
-        for row in 0..layer.height().min(HEIGHT.saturating_sub(top)) {
-            let start = (top + row) * WIDTH + left;
-            for col in 0..layer.width().min(WIDTH.saturating_sub(left)) {
-                self.over(start + col, layer.pixel(col, row));
+        self.blend_at((at.0 as isize, at.1 as isize), layer);
+    }
+
+    /// `blend` for a canvas whose corner may lie off the screen: the layer is
+    /// clipped on all four sides.
+    pub fn blend_at(&mut self, at: (isize, isize), layer: &Layer) {
+        let (left, top) = (at.0 + layer.x as isize, at.1 + layer.y as isize);
+        let rows = (-top).max(0) as usize..layer.height().min((HEIGHT as isize - top).max(0) as usize);
+        let cols = (-left).max(0) as usize..layer.width().min((WIDTH as isize - left).max(0) as usize);
+        for row in rows {
+            let start = (top + row as isize) as usize * WIDTH;
+            for col in cols.clone() {
+                self.over(start + (left + col as isize) as usize, layer.pixel(col, row));
             }
         }
     }
@@ -100,7 +109,12 @@ impl Canvas {
     }
 
     /// Draws `colour` round the solid pixels of a layer.
+    #[cfg_attr(not(test), allow(dead_code))]
     fn outline(&mut self, at: (usize, usize), layer: &Layer, colour: u32) {
+        self.outline_at((at.0 as isize, at.1 as isize), layer, colour);
+    }
+
+    fn outline_at(&mut self, at: (isize, isize), layer: &Layer, colour: u32) {
         let (width, height) = (layer.width() as isize, layer.height() as isize);
         let solid = |col: isize, row: isize| {
             (0..width).contains(&col)
@@ -117,8 +131,8 @@ impl Canvas {
                         dx * dx + dy * dy <= MARK_REACH * MARK_REACH && solid(col + dx, row + dy)
                     })
                 });
-                let x = (at.0 + layer.x) as isize + col;
-                let y = (at.1 + layer.y) as isize + row;
+                let x = at.0 + layer.x as isize + col;
+                let y = at.1 + layer.y as isize + row;
                 if near && (0..WIDTH as isize).contains(&x) && (0..HEIGHT as isize).contains(&y) {
                     self.pixels[y as usize * WIDTH + x as usize] = colour;
                 }
@@ -156,15 +170,26 @@ impl Canvas {
 
     /// Marks go on top of every figure.
     fn mark(&mut self, staged: &Staged) {
-        match &staged.mark {
+        self.mark_of(&staged.mark, &staged.art, (staged.at.0 as isize, staged.at.1 as isize));
+    }
+
+    fn mark_of(&mut self, mark: &Option<(Mark, u32)>, art: &Art, at: (isize, isize)) {
+        match mark {
             Some((Mark::Core((x, y)), colour)) => self.diamond(*x, *y, *colour),
             Some((Mark::Part(id), colour)) => {
-                let worn = staged.art.layers.iter().find(|l| l.part.as_ref() == Some(id));
+                let worn = art.layers.iter().find(|l| l.part.as_ref() == Some(id));
                 if let Some(layer) = worn {
-                    self.outline(staged.at, layer, *colour);
+                    self.outline_at(at, layer, *colour);
                 }
             }
             None => {}
+        }
+    }
+
+    /// The opaque picture of a whole screen, copied in row by row.
+    fn copy_scene(&mut self, scene: &Backdrop) {
+        for (row, source) in self.pixels.chunks_exact_mut(WIDTH).zip(scene.pixels.chunks_exact(WIDTH)) {
+            row.copy_from_slice(source);
         }
     }
 
@@ -330,7 +355,10 @@ impl Canvas {
     }
 
     pub fn draw(&mut self, plan: &Plan, pause: Option<Pause>) {
-        self.rect(0, 0, WIDTH, HEIGHT, BG);
+        match plan.scene {
+            Some(scene) => self.copy_scene(scene),
+            None => self.rect(0, 0, WIDTH, HEIGHT, BG),
+        }
         if let Some(backdrop) = &plan.backdrop {
             self.blend((0, 0), backdrop);
         }
@@ -349,8 +377,16 @@ impl Canvas {
         for staged in &plan.figures {
             self.figure(staged);
         }
+        for placed in &plan.placed {
+            for layer in &placed.art.layers {
+                self.blend_at(placed.at, layer);
+            }
+        }
         for staged in &plan.figures {
             self.mark(staged);
+        }
+        for placed in &plan.placed {
+            self.mark_of(&placed.mark, &placed.art, placed.at);
         }
         for leader in &plan.leaders {
             self.line(leader.from, leader.to, LEADER);

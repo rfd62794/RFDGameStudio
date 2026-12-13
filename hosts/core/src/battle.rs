@@ -61,10 +61,10 @@ const CELL_DETAIL_Y: usize = 22;
 
 /// The outline round a picked part, yours and theirs.
 pub const MARKS: [u32; 2] = [0xFFFF_D23F, 0xFFFF_5A4A];
-const EMPTY: u32 = 0xFF2A_333D;
+pub(crate) const EMPTY: u32 = 0xFF2A_333D;
 const SOUND: u32 = 0xFF2E_7D32;
 const HURT: u32 = 0xFF8A_6A14;
-const FAILING: u32 = 0xFFA3_2F27;
+pub(crate) const FAILING: u32 = 0xFFA3_2F27;
 
 /// The little box for a speaker's name: on the message line, resting on the panel.
 pub fn name_box(name: &str) -> Rect {
@@ -72,7 +72,7 @@ pub fn name_box(name: &str) -> Rect {
     Rect::new(PANEL.x + MARGIN, PANEL.y - 20, width.min(PANEL.w - 2 * MARGIN), 24)
 }
 
-fn health_colour(share: u8) -> u32 {
+pub(crate) fn health_colour(share: u8) -> u32 {
     match share {
         51.. => SOUND,
         26..=50 => HURT,
@@ -80,7 +80,7 @@ fn health_colour(share: u8) -> u32 {
     }
 }
 
-fn filled(area: Rect, share: u8) -> Rect {
+pub(crate) fn filled(area: Rect, share: u8) -> Rect {
     Rect::new(area.x, area.y, area.w * usize::from(share.min(100)) / 100, area.h)
 }
 
@@ -130,6 +130,13 @@ fn side<'a>(plan: &mut Plan<'a>, sprites: &'a Sprites, combatant: &Combatant, at
         half: false,
     });
 
+    pips(plan, sprites, combatant, at, PIP_Y);
+}
+
+/// The row of part health pips under one side, at height `y`.
+pub(crate) fn pips(plan: &mut Plan, sprites: &Sprites, combatant: &Combatant, at: usize, y: usize) {
+    let half = HALVES[at];
+    let figure = &combatant.figure;
     for pip in &combatant.pips {
         let (left, row) = sprites.place_of(&pip.slot);
         // The first row is the head and the chest, which have no side to keep.
@@ -137,7 +144,7 @@ fn side<'a>(plan: &mut Plan<'a>, sprites: &'a Sprites, combatant: &Combatant, at
         let place = row * 2 + usize::from(left == turned);
         let area = Rect::new(
             half.x + MARGIN + place * (PIP.0 + PIP_GAP),
-            PIP_Y,
+            y,
             PIP.0,
             PIP.1,
         );
@@ -155,18 +162,23 @@ fn side<'a>(plan: &mut Plan<'a>, sprites: &'a Sprites, combatant: &Combatant, at
 }
 
 fn buttons(plan: &mut Plan, items: &[String], focus: usize) {
+    buttons_in(plan, items, focus, PANEL, BUTTON_HEIGHT);
+}
+
+/// `items` side by side across `panel`, each `height` high and in the middle of it.
+pub(crate) fn buttons_in(plan: &mut Plan, items: &[String], focus: usize, panel: Rect, height: usize) {
     let count = items.len().max(1);
-    let width = (PANEL.w - MARGIN * (count - 1)) / count;
+    let width = (panel.w - MARGIN * (count - 1)) / count;
     for (i, label) in items.iter().enumerate() {
-        let x = PANEL.x + i * (width + MARGIN);
-        let y = PANEL.y + (PANEL.h - BUTTON_HEIGHT) / 2;
-        let button = Rect::new(x, y, width, BUTTON_HEIGHT);
+        let x = panel.x + i * (width + MARGIN);
+        let y = panel.y + (panel.h - height) / 2;
+        let button = Rect::new(x, y, width, height);
         if plan.skin == Skin::Pocket {
             let label_at = if focus == i + 1 {
                 // The fill covers the button; the box's edges paint over where
                 // it abuts them, and the cursor keeps inside.
                 plan.fills.push((button, CELL_FOCUS));
-                plan.cursor_left_of(intersect(button, inside_of(PANEL)), button)
+                plan.cursor_left_of(intersect(button, inside_of(panel)), button)
             } else {
                 button
             };
@@ -180,11 +192,16 @@ fn buttons(plan: &mut Plan, items: &[String], focus: usize) {
 
 /// Up to four choices, two across.
 fn grid(plan: &mut Plan, cells: &[Cell], focus: usize) {
-    let width = (PANEL.w - MARGIN) / 2;
+    grid_in(plan, cells, focus, PANEL, CELL_HEIGHT);
+}
+
+/// `grid` on `panel`, with cells `height` high.
+pub(crate) fn grid_in(plan: &mut Plan, cells: &[Cell], focus: usize, panel: Rect, height: usize) {
+    let width = (panel.w - MARGIN) / 2;
     for (i, cell) in cells.iter().take(4).enumerate() {
-        let x = PANEL.x + (i % 2) * (width + MARGIN);
-        let y = PANEL.y + (i / 2) * (CELL_HEIGHT + CELL_GAP);
-        let area = Rect::new(x, y, width, CELL_HEIGHT);
+        let x = panel.x + (i % 2) * (width + MARGIN);
+        let y = panel.y + (i / 2) * (height + CELL_GAP);
+        let area = Rect::new(x, y, width, height);
         let focused = focus == i + 1;
         let pocket = plan.skin == Skin::Pocket;
         match (pocket, focused) {
@@ -198,7 +215,7 @@ fn grid(plan: &mut Plan, cells: &[Cell], focus: usize) {
         let title_width = inside.saturating_sub(note_width + MARGIN);
         let mut title = Rect::new(x + MARGIN, y + CELL_TITLE_Y, title_width, 16);
         if focused && pocket {
-            title = plan.cursor_left_of(intersect(area, inside_of(PANEL)), title);
+            title = plan.cursor_left_of(intersect(area, inside_of(panel)), title);
         }
         plan.left(title, colour, &cell.title);
         let note = Rect::new(x + MARGIN + inside - note_width, title.y, note_width, 16);

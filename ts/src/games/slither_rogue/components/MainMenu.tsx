@@ -52,7 +52,7 @@ export default function MainMenu({ onStartGame }: MainMenuProps) {
   return (
     <MenuShell
       gameTitle="SLITHER ROGUE"
-      subtitle="MUTATE YOUR DNA \u2022 STEAL SEGMENTS \u2022 EVOLVE OR DIE"
+      subtitle={"MUTATE YOUR DNA \u2022 STEAL SEGMENTS \u2022 EVOLVE OR DIE"}
       ctaLabel="Launch Run"
       onCta={handleStart}
       classNames={{
