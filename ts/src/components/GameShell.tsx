@@ -62,7 +62,7 @@ export function GameShell({
   // this header's own back button so it never covers the page header on a phone.
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    // A game with ts/src/games/<gameId>/studio-ui.ts is enrolled in the Studio UI framework (HUD zones, input layer,
+    // A game with ts/src/games/<gameId>/studio-ui.ts (or examples/<name>/src/studio-ui.ts) is enrolled in the Studio UI framework (HUD zones, input layer,
     // manifest classes); every other game gets the light shell exactly as before.
     const manifest = manifestFor(gameId);
     const shell = manifest ? enrollGame(manifest) : mountMobileShell(window, document);

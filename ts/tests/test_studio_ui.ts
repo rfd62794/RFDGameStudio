@@ -126,3 +126,15 @@ describe('manifest discovery', () => {
     for (const id of enrolledGameIds()) expect(manifestFor(id)?.gameId).toBe(id);
   });
 });
+
+describe('manifest discovery covers both enrollment locations', () => {
+  // every studio-ui.ts under ts/src/games/<id>/ or examples/<id>/src/ must be discovered; Systemic Extract's lives in examples/
+  const onDisk = import.meta.glob<{ STUDIO_UI?: StudioUiManifest }>(
+    ['../src/games/*/studio-ui.ts', '../../examples/*/src/studio-ui.ts'], { eager: true });
+  it('discovers every manifest on disk, including examples/systemic-extract', async () => {
+    const { enrolledGameIds } = await import('../src/mobile/manifests');
+    const want = Object.values(onDisk).map((m) => m.STUDIO_UI!.gameId).sort();
+    expect(enrolledGameIds()).toEqual(want);
+    if ('../../examples/systemic-extract/src/studio-ui.ts' in onDisk) expect(enrolledGameIds()).toContain('systemic_extract');
+  });
+});
