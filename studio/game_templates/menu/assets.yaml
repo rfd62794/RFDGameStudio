@@ -1,0 +1,7 @@
+# Every asset the game's screens may ask a host to draw.
+# `file` is relative to this game's folder; hosts decide how to load it.
+assets:
+  - id: logo
+    kind: image
+    file: assets/logo.png
+    note: placeholder, replace with real art

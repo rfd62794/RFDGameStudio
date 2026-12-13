@@ -1,0 +1,28 @@
+# The native games in a window on a Windows PC. A thin host over `hosts/core`.
+[package]
+name = "pc-host"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+# The runtime every native host shares.
+host-core = { path = "../core" }
+# The window (MIT OR Apache-2.0; origin in README.md). A dependency of this host
+# only. Its default features are the Linux window systems, which are not used.
+minifb = { version = "=0.29.0", default-features = false }
+yaml-rust2 = "=0.13.2"
+
+# The golden frame test reads the frames.
+[dev-dependencies]
+png = "=0.17.16"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+# Keeps this crate out of any parent workspace.
+[workspace]

@@ -68,7 +68,10 @@ export interface GameConfig {
 // Aug 15 and stayed 'stable' in config for a month because the type had no way to
 // say otherwise. A status vocabulary that cannot express retirement guarantees
 // retired games keep advertising themselves as publishable.
-export type GameStatus = 'stable' | 'beta' | 'dev' | 'external' | 'tool' | 'retired';
+// 'broken' added 2026-12-03: Nova's playtest (2026-09-20) found five listed games
+// unplayable. Without a status for that, they kept a Beta or In-development badge.
+// Broken games stay listed; they are not featured and do not count as playable.
+export type GameStatus = 'stable' | 'beta' | 'dev' | 'external' | 'tool' | 'retired' | 'broken';
 
 export type ArcadeSection = 'featured' | 'development' | 'prototype' | 'origin';
 

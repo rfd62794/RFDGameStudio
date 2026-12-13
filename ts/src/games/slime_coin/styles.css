@@ -1,4 +1,7 @@
 /* styles.css — SlimeCoin game styles */
+/* Unified theme (Dec 2026): .btn-exchange text is now var(--on-accent)
+   (white on emerald failed contrast). The indigo/purple game palette is
+   deliberately game-local and kept. */
 @import url('../../ui/base.css');
 
 .sc-loading {
@@ -387,7 +390,7 @@
 
 /* Exchange */
 .sc-exchange { display: flex; justify-content: center; margin-top: 0.5rem; }
-.btn-exchange { background: var(--accent); color: white; border: none;
+.btn-exchange { background: var(--accent); color: var(--on-accent); border: none;
   border-radius: 6px; padding: 0.5rem 1.25rem; cursor: pointer;
   font-size: 0.9rem; font-weight: bold; }
 .btn-exchange:hover { opacity: 0.85; }

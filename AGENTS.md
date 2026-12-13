@@ -83,6 +83,7 @@ This repo has two distinct code surfaces. Know which one you're in.
 - **The engine kit is split by kind.** Renderer-free TypeScript logic goes in `ts/src/engine/kit/`. The three.js kit and the classic-JS files its static games load go in `packages/kit3d/`. One home per file: never the same file in both.
 - **Every kit file is recorded** in `docs/ENGINE_KIT_PROVENANCE.md` when it is planned, and its dates filled in as each stage happens. The private-terms guard (`ts/tests/test_kit_private_terms.ts`) must pass over both kit folders. Do not decode its patterns into any file, comment, test name, commit message or report.
 - **Crossings from ElderIchor follow the checklist, every item, with raw output.** No SpacetimeDB references, no names or numbers from the upstream server's content, no personal paths, fresh history, tests included, a named consumer, and the private copy replaced afterwards. Its `Bcl`-prefixed globals are renamed on the way in.
+- **Convert slowly (ADR-034).** A project converts only inside work already being done on it, at most one shared piece per job, and only when a second project needs that piece. No bulk moves. A separate repository uses a studio piece as ADR-027's locked generated copy, tied to one studio commit.
 - **Do not claim a device.** A device is "supported" only with recorded proof on its reference device. Otherwise write "expected" or "emulated".
 - **Bevy work inherits the chassis conventions:** Bevy 0.15.3 and bevy_egui 0.33 pinned, the `painter + ui.interact()` click pattern, tuning in config files, screenshots from the reference phone for any mobile claim.
 - **`hosts/` and `packages/kit3d/` are new.** Create them only under a directive that names them.
@@ -117,6 +118,7 @@ uv run studio-mcp                 # run RFDStudioMCP server
 
 ## Conventions
 
+- **Reuse safe open source before building (ADR-037, studio standard).** Look in the studio, then open source; name what was checked. Licences and the record follow ADR-026 (permissive only, entry in `docs/assets/third-party.yaml`).
 - **TS-native is the default** for TS-origin games (ADR-010, ADR-013).
   Don't translate a TS/React prototype to Lua unless its real origin
   genuinely requires cross-language portability (VoidDrift, TurboShells).
