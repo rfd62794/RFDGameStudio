@@ -9,3 +9,22 @@ export {
   type BestScore,
   type RoundsRecord,
 } from './bestRecord';
+
+export {
+  impulse as shakeImpulse,
+  tick as tickShake,
+  tickDt as tickShakeDt,
+  offset as shakeOffset,
+  prefersReducedMotion,
+  createShake,
+  type ShakeOffset,
+} from './shake';
+
+export {
+  nextConfirm,
+  createConfirm,
+  CONFIRM_WINDOW_MS,
+  type ConfirmPrompt,
+  type ConfirmEvent,
+  type ConfirmHandle,
+} from './confirm';
