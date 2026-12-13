@@ -30,6 +30,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "new-game": "vite-node tools/new-game.ts --",
     "tune": "vite-node tools/tune-sweep.ts --"
   },
   "dependencies": {
