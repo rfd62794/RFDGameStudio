@@ -5,6 +5,7 @@
 # story   : steps in order; a step is a scene or a fight.
 # scene   : backdrop, stage (who stands or what lies where), boxes (one text box each).
 #   at    : left | right | center | sky | held (the controller in the hand, lower middle)
+#           | summit (on top of the Junk Queen's heap, smaller and higher)
 #   do    : walk_in | fall | appear | leave      (motion when the box opens)
 #   pose  : idle | beaten | triumph              (default idle)
 #   effect: take_part | flicker | dissolve | flex
@@ -32,7 +33,7 @@ story:
          stage: [{who: you, at: left}, {prop: controller, at: held}]}
       - {who: wobble, lines: ["BOO. I am the Scary One.", "...Have you seen a gold bolt?"],
          stage: [{who: you, at: left}, {who: wobble, at: right, do: walk_in}, {prop: bolt_thought, at: right}]}
-      - {who: handler, lines: ["The Queen keeps all that falls.", "Maybe she kept who you were."],
+      - {who: handler, lines: ["The Queen sits on all that falls.", "Maybe she kept who you were."],
          stage: [{who: you, at: left}, {prop: heap, at: right}]}
   - scene: meet_clank
     backdrop: yard
@@ -68,7 +69,7 @@ story:
     backdrop: throne
     boxes:
       - {who: queen, lines: ["ALL SHINY THINGS ARE MINE!"],
-         stage: [{who: queen, at: center}, {prop: bath, at: center}, {prop: crates, at: center}]}
+         stage: [{who: queen, at: summit}, {prop: throne_heap, at: center}, {prop: bath_summit, at: center}]}
       - {who: handler, lines: ["Even the dull ones? You kept", "those too."]}
       - {who: queen, lines: ["Impertinent.", "...They needed somewhere dry."]}
   - fight: queen

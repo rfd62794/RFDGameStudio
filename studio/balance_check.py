@@ -24,6 +24,7 @@ from statistics import median
 import yaml
 
 import studio.balance_formula as bf
+import studio.balance_sample as bs
 from studio.runtime import load_game
 
 GAME_ID = "chimera_scrapyard"
@@ -153,10 +154,15 @@ def _link_only(parts: list[dict]) -> list[dict]:
     return [{k: v for k, v in p.items() if k != "brand"} for p in parts]
 
 
-def score_builds(call, data: dict) -> list[dict]:
+def score_builds(call, data: dict, build_sample: int | None = None) -> list[dict]:
     by_id = parts_by_id(data)
+    builds = enumerate_builds(data)
+    if build_sample is not None:
+        builds = bs.seeded_build_sample(
+            list(builds), build_sample, required_ids=_full_set_ids(data)
+        )
     scored = []
-    for b in enumerate_builds(data):
+    for b in builds:
         avg, tough = probe_stats(call, data, b["ids"])
         parts = [by_id[i] for i in b["ids"]]
         scored.append({
@@ -565,13 +571,18 @@ def render_report(p: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def run_report(seed: int = 1, sample: int = 200, game_dir=None) -> tuple[str, dict]:
+def run_report(
+    seed: int = 1,
+    sample: int = 200,
+    game_dir=None,
+    build_sample: int | None = None,
+) -> tuple[str, dict]:
     game_dir = resolve_game_dir(game_dir if game_dir is not None else DEFAULT_GAME_DIR)
     data = load_data(game_dir)
     session = open_session(game_dir)
     call = session.executor.call
 
-    scored = score_builds(call, data)
+    scored = score_builds(call, data, build_sample=build_sample)
     ladders = ladder_entries(call)
     results, all_turns = run_fights(call, data, scored, seed, sample)
 
@@ -600,12 +611,18 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="studio.balance_check")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--sample", type=int, default=200)
+    ap.add_argument("--build-sample", type=int, default=None)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--game-dir", default=None)
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
     try:
-        text, payload = run_report(seed=args.seed, sample=args.sample, game_dir=args.game_dir)
+        text, payload = run_report(
+            seed=args.seed,
+            sample=args.sample,
+            game_dir=args.game_dir,
+            build_sample=args.build_sample,
+        )
     except Exception as exc:
         print(f"balance_check: {exc}", file=sys.stderr)
         return 2
