@@ -31,6 +31,10 @@ const PROFILES = [
   { name: 'pixel-7', device: devices['Pixel 7'], touch: true },
   { name: 'ipad-mini-landscape', device: devices['iPad Mini landscape'], touch: true },
   { name: 'desktop', device: { viewport: { width: 1366, height: 820 } }, touch: false },
+  // A phone held sideways: the screen and every button must fit without scrolling.
+  { name: 'iphone-13-landscape', device: devices['iPhone 13 landscape'], touch: true, landscape: true },
+  { name: 'pixel-7-landscape', device: devices['Pixel 7 landscape'], touch: true, landscape: true },
+  { name: 'iphone-se-landscape', device: devices['iPhone SE landscape'], touch: true, landscape: true },
 ];
 
 async function referenceFrames() {
@@ -69,19 +73,21 @@ async function waitFrames(page, n) {
   await page.waitForTimeout(50);
 }
 
-async function layoutProblems(page) {
-  return page.evaluate(() => {
+async function layoutProblems(page, landscape) {
+  return page.evaluate((landscape) => {
     const problems = [];
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     if (document.documentElement.scrollWidth > vw + 1) problems.push('horizontal overflow ' + document.documentElement.scrollWidth + '>' + vw);
+    if (landscape && document.documentElement.scrollHeight > vh + 1) problems.push('vertical scroll ' + document.documentElement.scrollHeight + '>' + vh);
+    if (landscape && document.getElementById('screen').getBoundingClientRect().width < 250) problems.push('screen too small');
     for (const el of [document.getElementById('screen'), ...document.querySelectorAll('#pad button')]) {
       const r = el.getBoundingClientRect();
       if (r.left < -1 || r.right > vw + 1 || r.top < -1 || r.bottom > vh + 1) problems.push((el.id || el.textContent) + ' off screen');
       if (el.tagName === 'BUTTON' && (r.width < 28 || r.height < 28)) problems.push((el.id || el.textContent) + ' too small');
     }
     return problems;
-  });
+  }, !!landscape);
 }
 
 async function main() {
@@ -116,7 +122,7 @@ async function main() {
           row['after' + (i + 1)] = same.ok ? 'same' : 'diff ' + same.diff;
         }
         await page.screenshot({ path: path.join(SHOTS, `${prof.name}-after-script.png`) });
-        row.layout = await layoutProblems(page);
+        row.layout = await layoutProblems(page, prof.landscape);
         // Saves: the host's own .save files land in localStorage and survive a reload.
         await page.reload();
         await waitFrames(page, 1);
