@@ -74,7 +74,7 @@ Loaded in this order into one VM, all hanging off the global `Framework`:
 | File | Gives |
 |---|---|
 | `json.lua` | canonical `encode` (sorted keys, no runtime-specific number text), `decode`, `clone` |
-| `rng.lua` | `new(seed)`, `next`, `int`, `chance`, `pick`, `shuffle`; state is `{s = n}` |
+| `rng.lua` | `new(seed)`, `next`, `next_u32`, `int`, `chance`, `pick`, `shuffle`, `fnv1a`, `hash_string`; state is `{s = n}` |
 | `events.lua` | the event shapes (`damage`, `heal`, `gain`, `spawn`, `fx`, `sound`, `scene_entered`, ...) with `make` and `validate` |
 | `scene.lua` | scenes as data, pure `reduce(def, state, intent) -> state, events`, `analyze` |
 | `focus.lua` | one cursor model for lists, grids, tabs and modals; `move`, `confirm`, `tap`, `back`, `handle` |
@@ -82,10 +82,17 @@ Loaded in this order into one VM, all hanging off the global `Framework`:
 | `view.lua` | `make(layout, slots)` and `validate`: the screen description |
 | `harness.lua` | JSON-in, JSON-out runner the contract suite and `studio.dev` drive |
 
-**RNG across runtimes.** fengari has 32-bit integers, so `rng.lua` does all of
-its arithmetic in floats (every intermediate under 2^53), with the split
-multiplication used by `games/shoal/state.lua`. Pinned values are asserted on
-Lua 5.3, Lua 5.4 and fengari in `tests/test_framework_core.py`.
+**RNG across runtimes.** `rng.lua` is mulberry32, bit-identical to
+`ts/src/engine/shared/seededRandom.ts` (RNG Option 2): the same seed gives the
+same sequence in Lua and TypeScript. Number seeds follow `mulberry32(seed)`
+(`seed >>> 0`); string seeds hash with FNV-1a first, the twin of `fnv1aHash` in
+`ts/src/engine/paperDoll/techniqueUtils.ts`. fengari has 32-bit integers, so
+`rng.lua` keeps every value a float holding an unsigned 32-bit integer (every
+intermediate under 2^53) and does the bitwise steps with 4-bit lookup tables.
+The parity gate is `tests/test_rng_parity.py`, which replays the TypeScript
+golden vectors in `tests/fixtures/rng_parity_golden.json` on Lua 5.3, Lua 5.4
+and fengari; `ts/tests/test_rng_parity_golden.ts` keeps that fixture fresh
+(regenerate with `npx vite-node tools/gen-rng-parity-golden.ts` from `ts/`).
 
 ## The screen description
 

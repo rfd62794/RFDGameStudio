@@ -5,7 +5,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import {
   detect, screenClass, schemeForPointer, stickToKeys, stickVector, classifyPress,
   viewportGap, ensureViewportMeta, pickPreset, zoneRects, overlaps, controlSize,
-  syncHeld, createMovePad, createActionButtons, mountMobileKit, adoptArcadeReturn, injectMobileStyles,
+  hudScale, mountViewport, syncHeld, createMovePad, createActionButtons, mountMobileKit, adoptArcadeReturn, injectMobileStyles,
 } from '../src/mobile';
 
 afterEach(() => {
@@ -168,5 +168,72 @@ describe('arcade return pill and mount', () => {
     expect(document.documentElement.classList.contains('mk-touch')).toBe(true);
     kit.destroy();
     expect(document.querySelector('.mk-pad')).toBeNull();
+  });
+});
+
+describe('responsive HUD scale and viewport cleanup', () => {
+  it('hudScale is 1 on desktop and clamped 0.9..1.3 on touch presets', () => {
+    expect(hudScale(1280, 800, 'desktop')).toBe(1);
+    expect(hudScale(390, 844, 'phone-portrait')).toBe(1);
+    expect(hudScale(320, 568, 'phone-portrait')).toBe(0.9);
+    expect(hudScale(820, 1180, 'tablet-portrait')).toBe(1.3);
+    expect(hudScale(NaN, 800, 'phone-portrait')).toBe(1);
+  });
+  it('mountViewport writes --mk-hud-scale and destroy leaves nothing behind', () => {
+    const vp = mountViewport(window, document);
+    expect(document.documentElement.style.getPropertyValue('--mk-hud-scale')).not.toBe('');
+    expect(vp.state.scale).toBeGreaterThanOrEqual(0.9);
+    vp.destroy();
+    expect(document.documentElement.style.getPropertyValue('--mk-vv-gap')).toBe('');
+    expect(document.documentElement.style.getPropertyValue('--mk-hud-scale')).toBe('');
+    expect(/mk-(phone|tablet|desktop)/.test(document.documentElement.className)).toBe(false);
+  });
+});
+
+describe('move pad hardening', () => {
+  const ev = (type: string, init: Record<string, unknown>) => {
+    const e = new Event(type, { bubbles: true, cancelable: true }) as any;
+    Object.assign(e, { pointerId: 1, pointerType: 'touch', button: 0, clientX: 0, clientY: 0 }, init);
+    return e as PointerEvent;
+  };
+  it('a right mouse button does not start the stick', () => {
+    const pad = createMovePad({ emitKeys: false });
+    pad.el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100, x: 0, y: 0, toJSON() {} }) as DOMRect;
+    pad.el.dispatchEvent(ev('pointerdown', { pointerType: 'mouse', button: 2, clientX: 100, clientY: 50 }));
+    expect(pad.el.classList.contains('held')).toBe(false);
+    pad.destroy();
+  });
+  it('without pointer capture, a lift on the window still releases the held keys', () => {
+    const downs: string[] = []; const ups: string[] = [];
+    const kd = (e: KeyboardEvent) => downs.push(e.key); const ku = (e: KeyboardEvent) => ups.push(e.key);
+    window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+    const pad = createMovePad();
+    pad.el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100, x: 0, y: 0, toJSON() {} }) as DOMRect;
+    pad.el.setPointerCapture = () => { throw new Error('no capture'); };
+    pad.el.dispatchEvent(ev('pointerdown', { clientX: 100, clientY: 50 }));
+    expect(downs).toContain('d');
+    window.dispatchEvent(ev('pointerup', {}));
+    expect(ups).toContain('d');
+    expect(pad.held()).toEqual([]);
+    window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
+    pad.destroy();
+  });
+  it('touch controls sit below the game modals (z-index 35 < help z-40, result/inspector z-50)', () => {
+    const css = injectMobileStyles(document).textContent ?? '';
+    const m = css.match(/\.mk-pad,\.mk-actions\{position:fixed;z-index:(\d+)/);
+    expect(m).not.toBeNull();
+    expect(Number(m![1])).toBeLessThan(40);
+  });
+  it('html.mk-modal-open hides the pad and buttons and stops them taking taps', () => {
+    injectMobileStyles(document);
+    const pad = createMovePad({ emitKeys: false });
+    const btns = createActionButtons([{ id: 'charge', label: 'CHARGE', key: ' ' }]);
+    document.documentElement.classList.add('mk-modal-open');
+    expect(getComputedStyle(pad.el).visibility).toBe('hidden');
+    expect(getComputedStyle(pad.el).pointerEvents).toBe('none');
+    expect(getComputedStyle(btns.el).visibility).toBe('hidden');
+    document.documentElement.classList.remove('mk-modal-open');
+    expect(getComputedStyle(pad.el).visibility).not.toBe('hidden');
+    pad.destroy(); btns.destroy();
   });
 });

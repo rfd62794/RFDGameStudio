@@ -14,7 +14,28 @@ export const RaidTouchControls: React.FC<{ onScheme?: (s: Scheme) => void }> = (
     // the declarative manifest lives in ../../studio-ui.ts
     const kit = enrollGame(STUDIO_UI, { onScheme });
     onScheme?.(kit.scheme());
-    return () => kit.destroy();
+    // While any Systemic Extract modal is open (help, raid result, ECS inspector: marked data-sx-modal), hide the kit's
+    // pad and buttons and stop them taking taps, so a touch on CHARGE etc. can never drive the raid through a modal.
+    const root = document.documentElement;
+    const sync = () => {
+      const open = document.querySelector('[data-sx-modal]') !== null;
+      root.classList.toggle('mk-modal-open', open);
+      if (open) {
+        // a modal can open mid-drag (e.g. the raid ends): drop any held pointer so the pad releases its movement keys
+        // (the pad only releases for its own pointer id, which we cannot read, so cancel every plausible id)
+        for (const el of document.querySelectorAll('.mk-pad')) {
+          for (let id = 0; id <= 32; id++) el.dispatchEvent(new PointerEvent('pointercancel', { pointerId: id }));
+        }
+      }
+    };
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      mo.disconnect();
+      root.classList.remove('mk-modal-open');
+      kit.destroy();
+    };
   }, [onScheme]);
   return null;
 };

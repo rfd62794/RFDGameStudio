@@ -103,3 +103,17 @@ happens, STOP and report. Do not install anything.
 
 Pull request body: test tails, the part table with cost and brand, win rates per difficulty, tuned
 numbers and why, tests rewritten.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-02 09:59 · agentflow-tick · none → Queued — suggested by heartbeat: Build-only, fully specified; assign to devin; requires Demo 3 and zones directive merged first.
+<!-- queue:end -->
