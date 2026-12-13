@@ -1,0 +1,30 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
+// Shared HUD helpers harvested from the demos. See docs/design/studio-component-harvest.md.
+export {
+  createBestRecord,
+  createBestScore,
+  createRoundsRecord,
+  type BestRecord,
+  type BestRecordOptions,
+  type BestScore,
+  type RoundsRecord,
+} from './bestRecord';
+
+export {
+  impulse as shakeImpulse,
+  tick as tickShake,
+  tickDt as tickShakeDt,
+  offset as shakeOffset,
+  prefersReducedMotion,
+  createShake,
+  type ShakeOffset,
+} from './shake';
+
+export {
+  nextConfirm,
+  createConfirm,
+  CONFIRM_WINDOW_MS,
+  type ConfirmPrompt,
+  type ConfirmEvent,
+  type ConfirmHandle,
+} from './confirm';

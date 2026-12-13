@@ -15,8 +15,30 @@ Added the same evening: "can the Scenes/BG be converted to Data/YAML for reuse?"
 
 ## Scope
 
-A new folder `tools/scenekit/` with its tests and a README. Nothing outside it except one test file and the README
-links. **Do not touch** `hosts/`, `games/`, or the screen scripts: another run is building there.
+A new folder `tools/scenekit/` with its tests (`tests/test_scenekit.py`, created by this directive) and a README.
+Nothing outside it except that one test file and the README links. **Do not touch** `hosts/`, `games/`, or the
+screen scripts: another run is building there. Leave `ts/src/ui/a2ui/` alone entirely.
+
+## Salvage from the dead run (2026-12-12)
+
+The first run (Home Tower, 2026-12-01) died with uncommitted work on 2026-12-10. Its output is on origin in two
+places:
+
+- `origin/directive/rfdgamestudio-scene-kit-tools` @ `102f381e` — the real commits (`tools/scenekit` package,
+  preview commands, tests). Its tip already moved game values out of the renderer.
+- `origin/directive/rfdgamestudio-studio-scene-kit-tools-directive` @ `a6f10147` — a WIP-preserve commit holding
+  whatever was still uncommitted at death.
+
+Start from `main` (the design files and prototype scripts this needs are all on main now — the old declared base
+branch is stale and unmerged). Bring the scenekit work across from both commits — cherry-pick what applies
+cleanly, `cherry-pick -n` the WIP preserve for whatever was still uncommitted — resolve the overlap in favour of
+`102f381e`, then finish the scope below. A fresh branch, one PR to main.
+
+Fix the review's CHANGES-NEEDED while salvaging:
+
+- The second, new example backdrop must render a **visible scene** — the reviewed output was a black canvas.
+- No game names or game-specific values in shared modules (`102f381e`'s tip already moves them out; keep that
+  direction: Scrapyard's backdrops, props and names live only in the `scrapyard` module/data file).
 
 ## The work
 
@@ -57,20 +79,20 @@ links. **Do not touch** `hosts/`, `games/`, or the screen scripts: another run i
 
 ## What NOT to do
 
-- No new dependency in `pyproject.toml` or the lock file (`--with pillow==11.3.0`, as the art scripts already do).
+- No new dependency in `pyproject.toml` or the lock file (`pillow==11.3.0` is already pinned in the dev
+  dependency-group; anything else is refused).
 - No AI-generated images; shapes and the existing part pictures only.
 - Do not change the approved look, and do not delete the prototype scripts under `docs/design/`.
 - No personal paths, addresses or private names anywhere.
 
 ## Verification
 
-- `uv run --with pillow==11.3.0 pytest tests/test_scenekit.py -q`: 0 failed, no skips. It covers: every box of
-  `scenes.yaml` renders; unknown actor, part or prop is a clear error; export matches the checksums; frames to GIF
-  keeps frame order.
+- `uv run pytest tests/test_scenekit.py -q`: 0 failed, no skips. It covers: every box of `scenes.yaml` renders;
+  unknown actor, part or prop is a clear error; export matches the checksums; frames to GIF keeps frame order.
 
 ## Rules for this run
 
-- Non-interactive: no installs or reads outside the worktree beyond the `--with` package above; if a command is
+- Non-interactive: no installs or reads outside the worktree beyond the dev-group pins; if a command is
   refused, stop and write why in the Status row.
 - Commit on the directive branch in small steps. Never commit to main, push, merge or deploy.
 - Create no scratch files outside `.devin-scratch/`.
@@ -87,24 +109,25 @@ Head sha, test tail, one sample command's output, and anything you could not rep
 
 ## Sandbox needs
 
-- Exec(uv run --with pillow==11.3.0 pytest)
-- Exec(uv run --with pillow==11.3.0 python -m scenekit)
+- Exec(uv run pytest)
+- Exec(uv run python -m scenekit)
 - Exec(git status)
 - Exec(git diff)
 - Exec(git log)
 - Exec(git add)
 - Exec(git commit)
+- Exec(git cherry-pick)
 
 <!-- queue:start -->
 ## Queue
 
 | Field | Value |
 |---|---|
-| Status | Blocked |
+| Status | Queued |
 | Assigned to | devin |
-| Branch | directive/rfdgamestudio-studio-scene-kit-tools-directive |
-| Base branch | directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 |
-| Base commit | fef48c7ef290c9ff109dddcc5fd20d2f338758f0 |
+| Branch | directive/rfdgamestudio-scene-kit-salvage |
+| Base branch | main |
+| Base commit | eb2e14b5b07613761bf14bc5f69d5bd4708ba2f8 |
 
 **Status log**
 - 2026-11-30 19:07 · robert-claude-laptop · none → Queued — Owner 2026-11-30: make the prototype tools reusable studio tools and faster. Separate folder from slice 1.
@@ -118,4 +141,5 @@ Head sha, test tail, one sample command's output, and anything you could not rep
 - 2026-12-01 21:44 · dispatcher · Approved → In progress — dispatched devin on hometower in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-studio-scene-kit-tools-directive; base origin/directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 (local directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 differs); lane=default; model=swe-2-1-high; perm=smart; persona=steady-builder; agent_id=01M8TA7ERVPPAXJ1HPMJVSGARZ
 - 2026-12-01 21:46 · dispatcher · launched pid=13864; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-studio-scene-kit-tools-directive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (7 declared need(s), repo-scoped only))
 - 2026-12-10 00:31 · agentflow-tick · In progress → Blocked — death-classifier: uncommitted_at_death - the run died with uncommitted work; salvaged rather than lost
+- 2026-12-12 21:08 · devin-overseer (delegated) · Blocked → Queued — requeue per robert-claude-laptop #869571: salvage map + CHANGES-NEEDED fixes are in the directive text (102f381e + a6f10147, black backdrop + game names). Fresh branch off main - old row branch is 494 behind and conflicts.; under delegate.requeue
 <!-- queue:end -->
