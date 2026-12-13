@@ -1,4 +1,5 @@
 # The Yard theme for play: one time round, to be looped. Each freed character adds a player.
+schema: studio.song@1.0
 rate: 22050
 beat_seconds: 0.3
 length_beats: 16
@@ -23,6 +24,6 @@ lines:
 score:
   - {at: 0, line: bass, voice: floor}
   - {at: 0, line: hats, voice: brush}
-  - {at: 0, line: wobble, voice: wobble, when: wobble}
-  - {at: 0, line: bell, voice: bell, when: clank}
-  - {at: 0, line: queen, voice: brass, when: junk_queen}
+  - {at: 0, line: wobble, voice: wobble, player: wobble}
+  - {at: 0, line: bell, voice: bell, player: clank}
+  - {at: 0, line: queen, voice: brass, player: junk_queen}

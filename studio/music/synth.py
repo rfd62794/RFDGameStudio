@@ -2,8 +2,12 @@
 """Songs as data, synthesised from plain waves. No samples, standard library plus YAML.
 
 A song names its voices (how something sounds), its lines (notes) and a score (which line is played
-by which voice at which beat). A score entry may carry ``when``: it is played only if that name is in
-the ``active`` set given to :func:`render`, so a theme can gain a player as a game goes on.
+by which voice at which beat). A score entry may carry ``player``: it is played only if that name is
+in the ``active`` set given to :func:`render`, so a theme can gain a player as a game goes on.
+
+A song file follows ADR-029: it starts with ``schema: studio.song@1.0`` and its words are split into
+hard and soft (see :data:`HARD_FIELDS` and :data:`SOFT_FIELDS`). An unknown key is refused at load.
+A song holds no logic, so it uses neither ``when`` nor ``then``.
 
 Rendering is deterministic: the same song and ``active`` set give the same bytes.
 """
@@ -12,6 +16,7 @@ from __future__ import annotations
 
 import math
 import random
+import re
 import struct
 import wave
 from dataclasses import dataclass
@@ -25,6 +30,29 @@ REST = "-"
 _SEMITONES = {"C": -9, "D": -7, "E": -5, "F": -4, "G": -2, "A": 0, "B": 2}
 _NOISE_SAMPLES = 900
 _NOISE_FADE = 200
+
+SCHEMA = "studio.song"
+SCHEMA_VERSION = (1, 0)
+_SCHEMA_LINE = re.compile(r"(?P<name>[a-z][a-z0-9_.]*)@(?P<major>\d+)\.(?P<minor>\d+)")
+
+# ADR-029: which words the code decides on (hard) and which it only uses as values (soft).
+HARD_FIELDS = (
+    "schema",
+    "voices: voice names (ids)",
+    "lines: line names (ids)",
+    "voice.wave: one of " + ", ".join(WAVES),
+    "score.voice, score.line: refer to a voice and a line by name",
+    "score.player: the name that lets a part join",
+    "every key name",
+)
+SOFT_FIELDS = (
+    "rate", "beat_seconds", "length_beats", "level",
+    "voice.volume", "voice.wobble", "voice.ring",
+    "line notes and lengths", "score.at",
+)
+_TOP_KEYS = ("schema", "rate", "beat_seconds", "length_beats", "level", "voices", "lines", "score")
+_REQUIRED_KEYS = ("schema", "beat_seconds", "length_beats", "voices", "lines", "score")
+_RESERVED_KEYS = ("when", "then")
 
 
 class SongError(ValueError):
@@ -44,7 +72,7 @@ class Part:
     at: float
     line: str
     voice: str
-    when: str | None = None
+    player: str | None = None
 
 
 @dataclass(frozen=True)
@@ -62,8 +90,8 @@ class Song:
         return self.beats * self.beat
 
     def players(self) -> list[str]:
-        """The names that can join through ``when``, in the order they first appear."""
-        return list(dict.fromkeys(part.when for part in self.score if part.when))
+        """The names that can join through ``player``, in the order they first appear."""
+        return list(dict.fromkeys(part.player for part in self.score if part.player))
 
 
 def hertz(note: str) -> float:
@@ -81,16 +109,65 @@ def _number(value: Any, what: str) -> None:
         raise SongError(f"{what} must be a finite number, got {value!r}")
 
 
+def _check_schema(value: Any) -> None:
+    """ADR-029: ``schema: studio.song@<major.minor>``; same major, a minor no newer than this code."""
+    match = _SCHEMA_LINE.fullmatch(value) if isinstance(value, str) else None
+    if match is None or match["name"] != SCHEMA:
+        raise SongError(f"schema must be {SCHEMA}@<major.minor>, got {value!r}")
+    major, minor = int(match["major"]), int(match["minor"])
+    if major != SCHEMA_VERSION[0] or minor > SCHEMA_VERSION[1]:
+        known = f"{SCHEMA}@{SCHEMA_VERSION[0]}.{SCHEMA_VERSION[1]}"
+        raise SongError(f"schema {value!r} is not readable here; this code reads {known}")
+
+
+def _check_keys(entry: Any, allowed: Iterable[str], where: str) -> None:
+    """Refuses unknown and reserved keys by name, before the data is unpacked."""
+    if not isinstance(entry, dict):
+        raise SongError(f"{where} is a mapping, got {entry!r}")
+    for key in entry:
+        if key in _RESERVED_KEYS:
+            raise SongError(f"{where}: {key!r} is reserved for rules; a song holds no logic (ADR-029)")
+        if key not in allowed:
+            raise SongError(f"{where}: unknown key {key!r}")
+
+
+def _note(entry: Any, line: str) -> tuple[str, float]:
+    if not isinstance(entry, (list, tuple)) or len(entry) != 2 or not isinstance(entry[0], str):
+        raise SongError(f"line {line!r}: a note is a pair of name and length, got {entry!r}")
+    _number(entry[1], f"line {line!r} length")
+    return entry[0], float(entry[1])
+
+
 def parse(data: Any) -> Song:
     """Checks song data and returns it as a :class:`Song`."""
     if not isinstance(data, dict):
         raise SongError("a song is a mapping")
+    _check_keys(data, _TOP_KEYS, "song")
+    missing = [key for key in _REQUIRED_KEYS if key not in data]
+    if missing:
+        raise SongError(f"song is missing {', '.join(missing)}")
+    _check_schema(data["schema"])
+    for key in ("rate", "level"):
+        if key in data and (isinstance(data[key], bool) or not isinstance(data[key], int)):
+            raise SongError(f"{key} must be a whole number, got {data[key]!r}")
+    for key in ("beat_seconds", "length_beats"):
+        _number(data[key], key)
+    for key in ("voices", "lines"):
+        if not isinstance(data[key], dict):
+            raise SongError(f"{key} is a mapping of names")
+    if not isinstance(data["score"], list):
+        raise SongError("score is a list of parts")
+    for name, spec in data["voices"].items():
+        _check_keys(spec, ("wave", "volume", "wobble", "ring"), f"voice {name!r}")
+    for entry in data["score"]:
+        _check_keys(entry, ("at", "line", "voice", "player"), "score entry")
     try:
         voices = {name: Voice(**spec) for name, spec in data["voices"].items()}
-        lines = {
-            name: [(str(note), float(length)) for note, length in notes]
-            for name, notes in data["lines"].items()
-        }
+        lines = {}
+        for name, notes in data["lines"].items():
+            if not isinstance(notes, list):
+                raise SongError(f"line {name!r} is a list of notes")
+            lines[name] = [_note(entry, name) for entry in notes]
         score = [Part(**entry) for entry in data["score"]]
         song = Song(
             rate=int(data.get("rate", 22050)),
@@ -120,8 +197,8 @@ def parse(data: Any) -> Song:
             raise SongError(f"score 'at' is a beat position, not negative: {part.at!r}")
         if not isinstance(part.voice, str) or not isinstance(part.line, str):
             raise SongError(f"score names a voice and a line: {part!r}")
-        if part.when is not None and not isinstance(part.when, str):
-            raise SongError(f"score 'when' names a player: {part.when!r}")
+        if part.player is not None and not isinstance(part.player, str):
+            raise SongError(f"score 'player' names a player: {part.player!r}")
         if part.voice not in voices:
             raise SongError(f"score: unknown voice {part.voice!r}")
         if part.line not in lines:
@@ -190,10 +267,12 @@ def _hit(track: list[float], song: Song, start: float, seed: int, voice: Voice) 
 
 def render(song: Song, active: Iterable[str] | None = None) -> bytes:
     """Signed 16-bit mono samples. ``active=None`` plays every part."""
+    if isinstance(active, str):
+        raise SongError(f"active is a list of player names, not one string: {active!r}")
     wanted = None if active is None else set(active)
     track = [0.0] * int(song.beats * song.beat * song.rate)
     for part in song.score:
-        if part.when and wanted is not None and part.when not in wanted:
+        if part.player and wanted is not None and part.player not in wanted:
             continue
         voice = song.voices[part.voice]
         offset = 0.0

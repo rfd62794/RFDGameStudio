@@ -1,5 +1,6 @@
 # The first music sketch the owner approved (2026-11-29): the signal, then the Yard theme gaining a
 # player each time round.
+schema: studio.song@1.0
 rate: 22050
 beat_seconds: 0.3
 length_beats: 90

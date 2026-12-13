@@ -13,7 +13,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("out")
     parser.add_argument(
         "--active",
-        help="comma separated names for the parts marked 'when'; empty means none; omit to play all",
+        help="comma separated names for the parts marked 'player'; empty means none; omit to play all",
     )
     args = parser.parse_args(argv)
     try:
