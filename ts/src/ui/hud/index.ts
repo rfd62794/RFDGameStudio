@@ -28,3 +28,13 @@ export {
   type ConfirmEvent,
   type ConfirmHandle,
 } from './confirm';
+
+export {
+  sanitizeSoundPrefs,
+  loadSoundPrefs,
+  writeSoundPrefs,
+  createSoundPrefs,
+  soundPrefsKey,
+  type SoundPrefs,
+} from './soundPrefs';
+export { SoundToggle, SOUND_TOGGLE_STYLE, type SoundToggleProps } from './SoundToggle';
