@@ -119,7 +119,7 @@ def test_strip_long_backtick_spans_removes_real_code_block():
 
 def test_scope_to_directive_section_finds_prose_marker():
     """Real break-streamer directive: extraction starts at **Directive:**."""
-    directive_path = REPO_ROOT / "docs" / "directives" / "break-streamer_Directive.md"
+    directive_path = REPO_ROOT / "docs" / "directives" / "archive" / "break-streamer_Directive.md"
     text = directive_path.read_text(encoding="utf-8")
     scoped = _scope_to_directive_section(text)
     # Framing prose before the marker must be excluded.
@@ -151,7 +151,7 @@ def test_scope_to_directive_section_falls_back_when_no_marker():
 
 def test_extract_concepts_real_break_streamer_directive_includes_selector_terms():
     """Real break-streamer directive: selector terms now appear in extracted concepts."""
-    directive_path = REPO_ROOT / "docs" / "directives" / "break-streamer_Directive.md"
+    directive_path = REPO_ROOT / "docs" / "directives" / "archive" / "break-streamer_Directive.md"
     text = directive_path.read_text(encoding="utf-8")
     concepts = _extract_concepts(text)
     # These were absent before the fix (backtick-stripped).

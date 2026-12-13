@@ -8,6 +8,7 @@ const config: GameConfig = {
   description: 'Deploy from a sanctuary into four dungeon sectors, survive spreading hazards and escalating hives, and extract with salvage. An early build: the hideout where salvage gets spent is not open yet.',
   color: '#22d3ee',
   status: 'external',
+  arcadeSection: 'featured',
   genre: 'roguelike',
   tags: ['extraction', 'ecs-sandbox'],
   embedUrl: '/arcade/systemic_extract/',

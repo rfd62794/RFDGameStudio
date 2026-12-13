@@ -1,0 +1,17 @@
+engine_version: "1.0"
+framework: 1
+engine_systems: []
+
+lua_files:
+  - logic.lua
+
+systems:
+  - id: __ID___core
+    description: "Rules for __NAME__ on the studio game framework"
+    functions:
+      - Game.configure
+      - Game.new
+      - Game.step
+      - Game.view
+
+entities: []

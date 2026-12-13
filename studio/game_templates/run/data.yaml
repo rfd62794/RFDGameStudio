@@ -1,0 +1,14 @@
+game:
+  id: __ID__
+  name: __NAME__
+  version: "0.1.0"
+  studio: RFD IT Services
+
+run:
+  hp: 20
+  goal_depth: 6
+  choices: 3
+rooms:
+  - { kind: fight, label: Fight, hp_min: -6, hp_max: -1, gold_min: 2, gold_max: 5 }
+  - { kind: rest, label: Rest, hp_min: 3, hp_max: 6, gold_min: 0, gold_max: 0 }
+  - { kind: treasure, label: Treasure, hp_min: 0, hp_max: 0, gold_min: 4, gold_max: 9 }

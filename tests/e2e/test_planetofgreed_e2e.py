@@ -13,6 +13,7 @@ Marked both `slow` (real browser + dev server) and `e2e` (L3 layer).
 
 from __future__ import annotations
 
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -48,7 +49,8 @@ def vite_server():
         cwd=str(TS_DIR),
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        shell=True,
+        # A list argv with shell=True runs only "npx" on POSIX (vite never starts); the shell is needed only for npx.cmd on Windows.
+        shell=(os.name == "nt"),
     )
     try:
         _wait_for_vite(port)
@@ -89,6 +91,9 @@ def test_e2e_house_selection_to_combat(vite_server: str) -> None:
             page.goto(f"{vite_server}/?game=planetofgreed", wait_until="networkidle", timeout=30000)
             page.evaluate("localStorage.removeItem('corpworld_state')")
             page.reload(wait_until="networkidle", timeout=30000)
+            # The title screen and opening sequence come before culture selection.
+            page.locator("text=New Campaign").click()
+            page.locator("[data-testid='pog-skip-opening']").click()
 
             # 1. Culture selection screen
             culture_btn = page.locator("[data-testid='pog-culture-ember']")
@@ -147,6 +152,9 @@ def test_e2e_rank_display_updates(vite_server: str) -> None:
             page.goto(f"{vite_server}/?game=planetofgreed", wait_until="networkidle", timeout=30000)
             page.evaluate("localStorage.removeItem('corpworld_state')")
             page.reload(wait_until="networkidle", timeout=30000)
+            # The title screen and opening sequence come before culture selection.
+            page.locator("text=New Campaign").click()
+            page.locator("[data-testid='pog-skip-opening']").click()
 
             # Select culture
             page.locator("[data-testid='pog-culture-ember']").click()
@@ -181,6 +189,9 @@ def test_e2e_fragment_transfer_visible(vite_server: str) -> None:
             page.goto(f"{vite_server}/?game=planetofgreed", wait_until="networkidle", timeout=30000)
             page.evaluate("localStorage.removeItem('corpworld_state')")
             page.reload(wait_until="networkidle", timeout=30000)
+            # The title screen and opening sequence come before culture selection.
+            page.locator("text=New Campaign").click()
+            page.locator("[data-testid='pog-skip-opening']").click()
 
             # Select culture
             page.locator("[data-testid='pog-culture-ember']").click()
@@ -219,6 +230,9 @@ def test_e2e_ending_trigger_fires(vite_server: str) -> None:
             page.goto(f"{vite_server}/?game=planetofgreed", wait_until="networkidle", timeout=30000)
             page.evaluate("localStorage.removeItem('corpworld_state')")
             page.reload(wait_until="networkidle", timeout=30000)
+            # The title screen and opening sequence come before culture selection.
+            page.locator("text=New Campaign").click()
+            page.locator("[data-testid='pog-skip-opening']").click()
 
             # Select culture
             page.locator("[data-testid='pog-culture-ember']").click()

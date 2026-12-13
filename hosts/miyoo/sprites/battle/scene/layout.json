@@ -1,0 +1,9 @@
+{
+ "layers":{
+  "backdrop-pit":{"file":"backdrop-pit.png","x":0,"y":0,"provenance":{"method":"code","ai_image_model":false}},
+  "backdrop-wide":{"file":"backdrop-wide.png","x":0,"y":0,"provenance":{"method":"code","ai_image_model":false}},
+  "burst-glance":{"file":"burst-glance.png","x":268,"y":190,"origin":[52,50],"provenance":{"method":"code","ai_image_model":false}},
+  "burst-hit":{"file":"burst-hit.png","x":244,"y":164,"origin":[76,76],"provenance":{"method":"code","ai_image_model":false}},
+  "foreground-a":{"file":"foreground-a.png","x":8,"y":268,"provenance":{"method":"code","ai_image_model":false}}
+ }
+}
