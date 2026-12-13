@@ -36,9 +36,10 @@ version: 1
 answered: 2026-11-17 robert-claude
 purpose: 'A parts-built 2v2 mutant sports-combat game: assemble mutants from body parts, field a squad, carry the ball to the end zone, salvage the fallen, buy and equip in a shop.'
 done_when:
-- 'mutant_battle_ball: hide the Infirmary stub tab and add a test that nav lists only built tabs. S. Depends: none.'
-- 'mutant_battle_ball: normalize parts-summing stats; seed the two flaky symmetry tests. M. Depends: none.'
-- 'mutant_battle_ball: squad selection plus persistence of roster and credits. M. Depends: 2.'
+- 'A completed match can yield a salvage recruit, growing the roster beyond the two starters, and the recruited roster survives the versioned save.'
+- 'Once a third mutant exists, the player chooses exactly two healthy mutants for the active squad.'
+- 'Injury consequences and the real Infirmary land together, so no release strands an injured mutant without recovery.'
+- 'Player/opponent speed and health imbalance is measured with seeded aggregate matches before any normalization or opponent scaling is chosen.'
 do_not: []
 audience: players
 hours_per_week: 1-3

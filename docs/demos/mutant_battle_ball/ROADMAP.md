@@ -34,7 +34,6 @@ milestones:
     size: M
     value: 5
     status: pending
-    directive: Mbb_Post_Match_Salvage_Recruit_Directive.md
     detail: Add a bounded post-match salvage result that can create or award one recruit with valid starter parts. Recruitment owns its own pure state transition; App.tsx only wires the result. A recruited roster survives the existing versioned save path.
     accept:
     - test: cd ts && npx vitest run tests/test_mbb_recruitment.ts tests/test_mbb_persistence.ts
@@ -52,7 +51,6 @@ milestones:
     needs:
     - M1.1
     status: pending
-    directive: Mbb_Squad_Selection_Directive.md
     detail: Add squad selection after the roster can exceed two. Keep selection invariants in pure functions and the Roster tab focused on presentation. Match initialization consumes the selected ids.
     accept:
     - test: cd ts && npx vitest run tests/test_mbb_squad_selection.ts
@@ -70,7 +68,6 @@ milestones:
     needs:
     - M2.1
     status: pending
-    directive: Mbb_Injury_And_Infirmary_Directive.md
     detail: Map match consequences to typed mutant status, exclude unavailable mutants from squad selection, decrement recovery by completed matches, and restore the Infirmary tab only when it provides recovery choices. No release may create injury without a recovery path.
     accept:
     - test: cd ts && npx vitest run tests/test_mbb_infirmary.ts tests/test_mbb_squad_selection.ts
@@ -86,7 +83,6 @@ milestones:
     size: S
     value: 5
     status: pending
-    directive: Mbb_Balance_Measurement_Directive.md
     detail: Add aggregate seeded matches and report speed, health, scoring margin, and win distribution. Preserve calculateStats summing semantics. The follow-up chooses player normalization or opponent scaling from measured evidence.
     accept:
     - test: cd ts && npx vitest run tests/test_mbb_balance_measurement.ts
