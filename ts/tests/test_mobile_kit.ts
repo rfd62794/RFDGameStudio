@@ -218,4 +218,22 @@ describe('move pad hardening', () => {
     window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
     pad.destroy();
   });
+  it('touch controls sit below the game modals (z-index 35 < help z-40, result/inspector z-50)', () => {
+    const css = injectMobileStyles(document).textContent ?? '';
+    const m = css.match(/\.mk-pad,\.mk-actions\{position:fixed;z-index:(\d+)/);
+    expect(m).not.toBeNull();
+    expect(Number(m![1])).toBeLessThan(40);
+  });
+  it('html.mk-modal-open hides the pad and buttons and stops them taking taps', () => {
+    injectMobileStyles(document);
+    const pad = createMovePad({ emitKeys: false });
+    const btns = createActionButtons([{ id: 'charge', label: 'CHARGE', key: ' ' }]);
+    document.documentElement.classList.add('mk-modal-open');
+    expect(getComputedStyle(pad.el).visibility).toBe('hidden');
+    expect(getComputedStyle(pad.el).pointerEvents).toBe('none');
+    expect(getComputedStyle(btns.el).visibility).toBe('hidden');
+    document.documentElement.classList.remove('mk-modal-open');
+    expect(getComputedStyle(pad.el).visibility).not.toBe('hidden');
+    pad.destroy(); btns.destroy();
+  });
 });

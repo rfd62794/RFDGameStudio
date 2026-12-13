@@ -211,7 +211,7 @@ export const DeconstructorPanel: React.FC<DeconstructorPanelProps> = ({
                         <span className="text-[#94a3b8]">Tags Stripped:</span>
                         {Object.entries(job.tagsYielded).map(([t, val]) => (
                           <span key={t} className="bg-[#9333ea]/20 border border-[#9333ea]/40 px-1.5 py-0.5 rounded font-mono text-[9px]">
-                            +{val} [{t}]
+                            +{String(val)} [{t}]
                           </span>
                         ))}
                       </div>
