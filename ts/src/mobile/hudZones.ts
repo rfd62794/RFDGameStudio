@@ -24,6 +24,17 @@ export function controlSize(preset: Preset): number {
 }
 
 /**
+ * Responsive HUD scale: 1 on a desktop, and on a touch screen the short side over a 390 px phone, clamped to
+ * 0.9..1.3 so chips and text stay legible on a small phone and do not balloon on a tablet. Written to --mk-hud-scale.
+ */
+export function hudScale(vw: number, vh: number, preset: Preset): number {
+  if (preset === 'desktop') return 1;
+  const s = Math.min(vw, vh) / 390;
+  const clamped = Math.max(0.9, Math.min(1.3, isFinite(s) ? s : 1));
+  return Math.round(clamped * 100) / 100;
+}
+
+/**
  * Zone rectangles in CSS px. topReserve = px the arcade back control needs above the HUD; gap = the visual-viewport
  * gap at the bottom (browser bars). Bottom zones are as tall as the move pad needs on a touch preset.
  */

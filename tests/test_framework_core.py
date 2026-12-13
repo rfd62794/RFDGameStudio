@@ -17,7 +17,9 @@ def backend(request):
 
 # ---- rng: pinned values, identical on every runtime ----
 
-SEED_42 = [0.58741686260328, 0.83397874981165, 0.031802449841052, 0.29995125811547, 0.35402740119025]
+# RNG Option 2: Framework.rng is mulberry32, so these equal TypeScript mulberry32(42)
+# (full TS golden-vector parity lives in tests/test_rng_parity.py).
+SEED_42 = [0.6011037519201636, 0.44829055899754167, 0.8524657934904099, 0.6697340414393693, 0.17481389874592423]
 
 
 def test_rng_pinned_floats(backend):
@@ -27,7 +29,7 @@ def test_rng_pinned_floats(backend):
 
 def test_rng_pinned_state_after_1000_draws(backend):
     got = lua_json(backend, "local r = Framework.rng.new(2147483647) for i = 1, 1000 do Framework.rng.next(r) end return r")
-    assert got == {"s": 265563127}
+    assert got == {"s": 4057228551}
 
 
 def test_rng_int_pick_shuffle_pinned(backend):
@@ -36,7 +38,7 @@ def test_rng_int_pick_shuffle_pinned(backend):
         "local r = Framework.rng.new(9) local t = {} for i = 1, 6 do t[i] = Framework.rng.int(r, 1, 6) end "
         "local l = Framework.rng.shuffle(r, {1,2,3,4,5}) return {rolls = t, shuffled = l, pick = Framework.rng.pick(r, {'a','b','c'})}",
     )
-    assert got == {"rolls": [4, 3, 4, 3, 5, 4], "shuffled": [3, 5, 2, 4, 1], "pick": "c"}
+    assert got == {"rolls": [2, 6, 1, 5, 5, 5], "shuffled": [3, 5, 1, 4, 2], "pick": "c"}
 
 
 def test_rng_same_seed_same_stream_and_state_is_plain_data(backend):

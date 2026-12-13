@@ -7,7 +7,7 @@
 export const MOBILE_CSS = `
 :root{--mk-size:64px;--mk-btn:56px;--mk-lift:0px;--mk-top-reserve:0px}
 html.mk-tablet{--mk-size:76px;--mk-btn:64px}
-.mk-pad,.mk-actions{position:fixed;z-index:60;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.mk-pad,.mk-actions{position:fixed;z-index:35;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .mk-pad{left:calc(max(14px,env(safe-area-inset-left)) + var(--mk-pad-left,0px));bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--mk-vv-gap,0px) + var(--mk-lift,0px));
   width:calc(var(--mk-size)*2);height:calc(var(--mk-size)*2);border-radius:50%;
   background:radial-gradient(circle,rgba(15,23,42,.35) 0 55%,rgba(15,23,42,.55) 56%);border:2px solid rgba(148,163,184,.55);box-shadow:0 2px 10px rgba(0,0,0,.45)}
@@ -22,6 +22,13 @@ html.mk-tablet{--mk-size:76px;--mk-btn:64px}
 .mk-action:active{background:rgba(56,189,248,.45);border-color:#e0f2fe}
 .mk-action:first-child{min-width:calc(var(--mk-btn)*1.25);height:calc(var(--mk-btn)*1.25);border-radius:50%;border-color:rgba(56,189,248,.85)}
 html.mk-touch body{overscroll-behavior:none}
+/* Below game modals (Systemic Extract's help z-40, result/inspector z-50; Slither Rogue's overlays z-50). A game can also
+   hide the controls while a modal is open by putting .mk-modal-open on <html>. */
+html.mk-modal-open .mk-pad,html.mk-modal-open .mk-actions,html.mk-modal-open .mk-action{visibility:hidden;pointer-events:none}
+/* Responsive HUD scale: --mk-hud-scale is 0.9..1.3 on phone/tablet-size screens and 1 on desktop. A game HUD opts in with .mk-hud. */
+.mk-hud{font-size:calc(14px*var(--mk-hud-scale,1))}
+.mk-hud-chip{min-height:calc(32px*var(--mk-hud-scale,1));padding:0 calc(10px*var(--mk-hud-scale,1))}
+@media (max-height:480px) and (orientation:landscape){:root{--mk-size:52px;--mk-btn:48px}}
 /* Arcade return pill: inside the safe area, compact on phones, never over a title (games pad with --mk-top-reserve). */
 #rfd-arcade-return{top:max(6px,env(safe-area-inset-top))!important;left:max(6px,env(safe-area-inset-left))!important;
   min-height:32px!important;display:inline-flex!important;align-items:center!important;box-sizing:border-box!important;opacity:.92}

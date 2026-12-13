@@ -1,0 +1,84 @@
+<!-- RFD site kit, page skeleton v3.0.0. Contract: docs/four-doors.md in the hub repo.
+     The SAME header, footer and brand lockup go on every door; only the door nav items (bar 2), the
+     aria-current markers and the you-are-here span change. Link tokens.css, fonts.css (optional),
+     components.css, doors.css in that order. Theme: dark when the OS has no preference; the OS
+     preference is followed; visitors without JS follow the OS.
+     There is ONE accent for all four doors. data-door on <html> is no longer read by any CSS; the
+     per-link data-door attributes below are the link's door key (lower-case door name) for analytics
+     and tests only. Door identity is shown by aria-current="true" (the door) and aria-current="page"
+     (the page inside the door's own nav). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Page title</title>
+  <link rel="stylesheet" href="/site-kit/tokens.css">
+  <link rel="stylesheet" href="/site-kit/fonts.css">
+  <link rel="stylesheet" href="/site-kit/components.css">
+  <link rel="stylesheet" href="/site-kit/doors.css">
+</head>
+<body class="rfd-base">
+<a class="rfd-skip" href="#main">Skip to content</a>
+<header class="rfd-header">
+  <div class="rfd-container rfd-header__bar">
+    <a class="rfd-brand" href="/">
+      <svg class="rfd-brand__mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M4 40V20a5 5 0 0 1 10 0v20z"/><path d="M14.5 40V14a5 5 0 0 1 10 0v26z" opacity="0.8"/><path d="M25 40V14a5 5 0 0 1 10 0v26z" opacity="0.6"/><path d="M35.5 40V20a5 5 0 0 1 10 0v20z" opacity="0.4"/></g></svg>
+      <span class="rfd-brand__text"><span class="rfd-brand__name">Robert Floyd Dugger</span><span class="rfd-brand__sub">RFD IT Services</span></span>
+    </a>
+    <nav class="rfd-doors" aria-label="Ecosystem">
+      <ul>
+        <li><a href="https://rfditservices.com/" data-door="consulting" aria-current="true">Consulting</a></li>
+        <li><a href="https://blog.rfditservices.com/" data-door="blog">Blog</a></li>
+        <li><a href="https://games.rfditservices.com/" data-door="arcade">Arcade</a></li>
+        <li><a href="https://play.rfditservices.com/" data-door="play">Play</a></li>
+      </ul>
+    </nav>
+    <span class="rfd-header__spacer"></span>
+    <div class="rfd-header__actions">
+      <a class="rfd-btn rfd-btn--primary rfd-btn--sm" href="https://rfditservices.com/contact/">Contact</a>
+      <!-- Hidden until theme-toggle.js runs; without JS the theme follows the OS setting. aria-pressed is true while dark is active. -->
+      <button class="rfd-theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden><span class="rfd-theme-toggle__icon" aria-hidden="true"></span><span class="rfd-sr">Dark mode</span></button>
+    </div>
+  </div>
+  <div class="rfd-header__subbar">
+    <div class="rfd-container">
+      <!-- Door nav: this door's own pages, same structure on every door. Hub: Work, Services, Writing, About, Resume.
+           Blog: Latest, Consulting notes, Building notes. Arcade: Games, Studio, Legacy, About. Play: Games, Town, About. -->
+      <nav class="rfd-doornav" aria-label="Primary">
+        <ul>
+          <li><a href="/work" aria-current="page">Work</a></li>
+          <li><a href="/services">Services</a></li>
+          <li><a href="/writing">Writing</a></li>
+          <li><a href="/about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="rfd-container">
+  <h1>Page heading</h1>
+</main>
+
+<footer class="rfd-footer">
+  <div class="rfd-container">
+    <div class="rfd-doors-footer">
+      <ul>
+        <li><span class="rfd-door-here">Consulting (you are here)</span></li>
+        <li><a href="https://blog.rfditservices.com/" data-door="blog">Blog</a></li>
+        <li><a href="https://games.rfditservices.com/" data-door="arcade">Arcade</a></li>
+        <li><a href="https://play.rfditservices.com/" data-door="play">Play</a></li>
+      </ul>
+    </div>
+    <div class="rfd-footer__cols">
+      <div><h2 class="rfd-footer__title">Consulting</h2><ul class="rfd-footer__list"><li><a href="/services">Services</a></li><li><a href="/work">Work</a></li></ul></div>
+      <div><h2 class="rfd-footer__title">Building</h2><ul class="rfd-footer__list"><li><a href="https://games.rfditservices.com/">Games</a></li><li><a href="https://blog.rfditservices.com/">Notes</a></li></ul></div>
+      <div><h2 class="rfd-footer__title">Elsewhere</h2><ul class="rfd-footer__list"><li><a href="https://github.com/rfd62794">GitHub</a></li></ul></div>
+    </div>
+    <p class="rfd-footer__legal">Robert Floyd Dugger, RFD IT Services</p>
+  </div>
+</footer>
+<script src="/site-kit/theme-toggle.js" defer></script>
+</body>
+</html>
