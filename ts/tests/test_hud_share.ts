@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // ui/hud/share: summarize, share-sheet / clipboard / download fallbacks, cancel, shareUrl.
 import { describe, it, expect } from 'vitest';
-import { summarizeRun, shareRun, saveCard, shareUrl, SHARE_CARD_WIDTH, SHARE_CARD_HEIGHT } from '../src/ui/hud/share';
+import { summarizeRun, shareRun, saveCard, shareUrl, statChipLayout, SHARE_CARD_WIDTH, SHARE_CARD_HEIGHT } from '../src/ui/hud/share';
 
 describe('summarizeRun', () => {
   it('builds a text block from the headline and rows', () => {
@@ -89,5 +89,34 @@ describe('shareRun fallbacks', () => {
 describe('card size', () => {
   it('is a 4:5 post (1080×1350)', () => {
     expect(SHARE_CARD_WIDTH / SHARE_CARD_HEIGHT).toBeCloseTo(4 / 5);
+  });
+});
+
+describe('statChipLayout', () => {
+  const margin = 48;
+  for (const n of [1, 2, 3, 4]) {
+    it(`keeps ${n} chip(s) inside the card with no overlap`, () => {
+      const { centers, width } = statChipLayout(n);
+      expect(centers).toHaveLength(n);
+      expect(centers[0] - width / 2).toBeGreaterThanOrEqual(margin);
+      expect(centers[n - 1] + width / 2).toBeLessThanOrEqual(SHARE_CARD_WIDTH - margin);
+      for (let i = 1; i < n; i++) {
+        const gap = centers[i] - width / 2 - (centers[i - 1] + width / 2);
+        expect(gap).toBeGreaterThanOrEqual(24 - 1e-9);
+      }
+      // centred as a group
+      expect((centers[0] + centers[n - 1]) / 2).toBeCloseTo(SHARE_CARD_WIDTH / 2);
+    });
+  }
+
+  it('keeps the 280px chip for 1-3 rows and shrinks only for 4', () => {
+    expect(statChipLayout(1).width).toBe(280);
+    expect(statChipLayout(2).width).toBe(280);
+    expect(statChipLayout(3).width).toBe(280);
+    expect(statChipLayout(4).width).toBeLessThan(280);
+  });
+
+  it('centres a single chip', () => {
+    expect(statChipLayout(1).centers).toEqual([540]);
   });
 });

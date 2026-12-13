@@ -101,11 +101,12 @@ export function drawCard(
   g.fillStyle = sub;
   wrapLine(g, sum.line, 540, sum.title ? 470 : 350, 900);
   const rows = sum.rows.slice(0, 4);
+  const chips = statChipLayout(rows.length);
   rows.forEach(([label, value], i) => {
-    const x = rows.length === 1 ? 540 : 200 + i * (800 / Math.max(1, rows.length - 1));
+    const x = chips.centers[i];
     const y = 900;
     g.fillStyle = 'rgba(0,0,0,0.42)';
-    roundRect(g, x - 140, y, 280, 160, 24);
+    roundRect(g, x - chips.width / 2, y, chips.width, 160, 24);
     g.fill();
     g.fillStyle = '#fff';
     g.font = '800 64px system-ui, sans-serif';
@@ -123,6 +124,31 @@ export function drawCard(
     g.fillText('New best', 540, 664);
   }
   return c;
+}
+
+/** Side margin and gap kept between stat chips on the 1080px card. */
+const STAT_CHIP_MARGIN = 48;
+const STAT_CHIP_GAP = 24;
+const STAT_CHIP_MAX_WIDTH = 280;
+
+/**
+ * Horizontal layout for up to 4 stat chips, centred as a group and kept inside
+ * the card: every chip stays within [STAT_CHIP_MARGIN, cardWidth - STAT_CHIP_MARGIN]
+ * and neighbouring chips keep STAT_CHIP_GAP between them. Chips shrink below
+ * STAT_CHIP_MAX_WIDTH only when they would not fit (4 chips).
+ */
+export function statChipLayout(
+  count: number,
+  cardWidth: number = SHARE_CARD_WIDTH,
+): { centers: number[]; width: number } {
+  const n = Math.max(0, Math.min(4, Math.floor(count)));
+  if (n === 0) return { centers: [], width: STAT_CHIP_MAX_WIDTH };
+  const usable = cardWidth - STAT_CHIP_MARGIN * 2;
+  const width = Math.min(STAT_CHIP_MAX_WIDTH, (usable - STAT_CHIP_GAP * (n - 1)) / n);
+  const total = n * width + (n - 1) * STAT_CHIP_GAP;
+  const first = (cardWidth - total) / 2 + width / 2;
+  const centers = Array.from({ length: n }, (_, i) => first + i * (width + STAT_CHIP_GAP));
+  return { centers, width };
 }
 
 function wrapLine(g: CanvasRenderingContext2D, text: string, x: number, y: number, max: number) {
