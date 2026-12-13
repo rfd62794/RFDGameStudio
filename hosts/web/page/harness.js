@@ -15,6 +15,8 @@ const H = 480;
 const INTENTS = ['focus_up', 'focus_down', 'focus_left', 'focus_right', 'select', 'confirm',
   'cancel', 'tab_prev', 'tab_next', 'open_menu', 'start', 'home'];
 const SAVE_PREFIX = 'rfd-web-harness:save:';
+// Larger than any handheld save; refuses a file picked by mistake.
+const MAX_SAVE_BYTES = 1024 * 1024;
 const params = new URLSearchParams(location.search);
 
 const canvas = document.getElementById('screen');
@@ -34,6 +36,7 @@ export const state = {
   reloads: 0,
   quits: 0,
   lastError: '',
+  storageWarning: '',
 };
 window.__harness = state;
 
@@ -136,18 +139,73 @@ function unb64(text) {
   return out;
 }
 
+// Browser storage can fail (full, blocked, or holding a damaged value). A save
+// problem must never stop the game: failures are noted in state.storageWarning
+// and play goes on, as the host does when a save cannot be written.
+function storageProblem(what, e) {
+  state.storageWarning = what + ': ' + ((e && e.name) || e);
+  console.warn('[harness] ' + state.storageWarning);
+}
+
+function storageGet(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch (e) {
+    storageProblem('browser storage cannot be read', e);
+    return null;
+  }
+}
+
+/** Writes one value; false (and a warning) when the browser refuses it. */
+function storageSet(key, text) {
+  try {
+    localStorage.setItem(key, text);
+    return true;
+  } catch (e) {
+    storageProblem('saves are not being kept in this browser', e);
+    return false;
+  }
+}
+
+function storageKeys(prefix) {
+  const keys = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(prefix)) keys.push(key);
+    }
+  } catch (e) {
+    storageProblem('browser storage cannot be read', e);
+  }
+  return keys;
+}
+
+/** Decodes a stored save; null when the stored text is not base64. */
+function decodeStored(text) {
+  if (typeof text !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(text) || text.length % 4 !== 0) return null;
+  try {
+    return unb64(text);
+  } catch {
+    return null;
+  }
+}
+
 export function storedSaves(game) {
   const out = {};
   const prefix = SAVE_PREFIX + game + '/';
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key.startsWith(prefix)) out[key.slice(prefix.length)] = unb64(localStorage.getItem(key));
+  for (const key of storageKeys(prefix)) {
+    const bytes = decodeStored(storageGet(key));
+    if (bytes === null) {
+      console.warn('[harness] ignoring unreadable stored save', key.slice(prefix.length));
+      continue;
+    }
+    out[key.slice(prefix.length)] = bytes;
   }
   return out;
 }
 
 export function storeSave(game, name, bytes) {
-  localStorage.setItem(SAVE_PREFIX + game + '/' + name, b64(bytes));
+  return storageSet(SAVE_PREFIX + game + '/' + name, b64(bytes));
 }
 
 function buildSaves(game) {
@@ -157,17 +215,36 @@ function buildSaves(game) {
   return root;
 }
 
-/** Copies /saves/<game>/*.save written by the host into localStorage. */
+/** Makes localStorage match /saves/<game>/*.save as the host last left it:
+ * copies the host's .save files, and drops a stored .save the host no longer
+ * has (it renames a damaged save to <kind>.save.bad), so it does not return
+ * on the next reload. Only called while this host runs or as it quits. */
 export function persistSaves() {
   const dir = savesDir && savesDir.contents.get(state.game);
   if (!dir || !dir.contents) return 0;
+  const prefix = SAVE_PREFIX + state.game + '/';
+  const present = new Set();
   let n = 0;
+  let allWritten = true;
   for (const [name, inode] of dir.contents) {
     if (!name.endsWith('.save') || !inode.data) continue;
-    const prefixKey = SAVE_PREFIX + state.game + '/' + name;
+    present.add(name);
+    const key = prefix + name;
     const text = b64(inode.data);
-    if (localStorage.getItem(prefixKey) !== text) localStorage.setItem(prefixKey, text);
+    if (storageGet(key) !== text && !storageSet(key, text)) allWritten = false;
     n++;
+  }
+  // If a write failed (storage full), keep what is stored rather than drop it.
+  if (allWritten) {
+    for (const key of storageKeys(prefix)) {
+      const name = key.slice(prefix.length);
+      if (!name.endsWith('.save') || present.has(name)) continue;
+      try {
+        localStorage.removeItem(key);
+      } catch (e) {
+        storageProblem('a removed save could not be dropped', e);
+      }
+    }
   }
   return n;
 }
@@ -412,6 +489,17 @@ export async function scanForChanges() {
   const now = performance.now();
   if (now < nextScan || !repoDir) return 0;
   nextScan = now + SCAN_EVERY;
+  try {
+    return await scanOnce();
+  } catch (e) {
+    // A file can vanish between the manifest and its fetch (editors save by
+    // rename). Skip this scan and try again on the next one; play goes on.
+    console.warn('[harness] live reload scan skipped:', (e && e.message) || e);
+    return 0;
+  }
+}
+
+async function scanOnce() {
   const manifest = await loadManifest(state.game);
   const before = new Map(manifestFiles.map((f) => [f.path, f]));
   const changed = manifest.files.filter((f) => {
@@ -442,7 +530,10 @@ function download(name, bytes) {
 
 /** Saves leave as the device's own files: <kind>.save, same bytes. */
 export function exportSaves() {
-  persistSaves();
+  // Only a running host owns the saves folder. After a quit, or after an
+  // import on the start panel, the folder is the old host's copy, and writing
+  // it back would overwrite what was imported.
+  if (state.playing) persistSaves();
   const saves = storedSaves(state.game);
   for (const [name, bytes] of Object.entries(saves)) download(name, bytes);
   return Object.keys(saves);
@@ -451,10 +542,19 @@ export function exportSaves() {
 /** A handheld's <kind>.save files come in as they are; the game starts again on them. */
 export async function importSaves(files) {
   const names = [];
+  const refused = [];
   for (const file of files) {
     if (!/^[a-z0-9_]+\.save$/.test(file.name)) continue;
-    storeSave(state.game, file.name, new Uint8Array(await file.arrayBuffer()));
-    names.push(file.name);
+    if (file.size > MAX_SAVE_BYTES) {
+      refused.push(file.name);
+      continue;
+    }
+    if (storeSave(state.game, file.name, new Uint8Array(await file.arrayBuffer()))) names.push(file.name);
+    else refused.push(file.name);
+  }
+  if (refused.length) {
+    state.storageWarning = 'not imported: ' + refused.join(', ');
+    console.warn('[harness] ' + state.storageWarning);
   }
   if (names.length && state.playing) {
     state.playing = false;
