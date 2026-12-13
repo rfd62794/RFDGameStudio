@@ -24,7 +24,7 @@ html.mk-tablet{--mk-size:76px;--mk-btn:64px}
 html.mk-touch body{overscroll-behavior:none}
 /* Below game modals (Systemic Extract's help z-40, result/inspector z-50; Slither Rogue's overlays z-50). A game can also
    hide the controls while a modal is open by putting .mk-modal-open on <html>. */
-html.mk-modal-open .mk-pad,html.mk-modal-open .mk-actions{visibility:hidden;pointer-events:none}
+html.mk-modal-open .mk-pad,html.mk-modal-open .mk-actions,html.mk-modal-open .mk-action{visibility:hidden;pointer-events:none}
 /* Responsive HUD scale: --mk-hud-scale is 0.9..1.3 on phone/tablet-size screens and 1 on desktop. A game HUD opts in with .mk-hud. */
 .mk-hud{font-size:calc(14px*var(--mk-hud-scale,1))}
 .mk-hud-chip{min-height:calc(32px*var(--mk-hud-scale,1));padding:0 calc(10px*var(--mk-hud-scale,1))}
