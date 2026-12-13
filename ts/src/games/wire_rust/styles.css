@@ -8,6 +8,51 @@
   gap: 1.5rem;
 }
 
+.wire-rust-side,
+.wire-rust-main {
+  min-width: 0;
+}
+
+.wire-rust-hand {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.wire-rust-hand-card {
+  height: 10rem;
+  min-width: 0;
+}
+
+/* Tablets and phones: one column, with the hand first so the play surface is
+   on screen without scrolling past the stat and navigation cards. */
+@media (max-width: 820px) {
+  .wire-rust-container {
+    padding: 0.5rem;
+  }
+
+  .wire-rust-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .wire-rust-main {
+    order: -1;
+  }
+}
+
+/* Phones: two cards per row, tall enough to tap comfortably. */
+@media (max-width: 560px) {
+  .wire-rust-hand {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wire-rust-hand-card {
+    height: auto;
+    min-height: 7rem;
+  }
+}
+
 .wire-rust-card {
   border: 1px solid #38bdf8;
   border-radius: 0.375rem;
