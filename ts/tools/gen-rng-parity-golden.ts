@@ -5,7 +5,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { serializeGolden, GOLDEN_PATH_FROM_ROOT } from '../tests/helpers/rngParityGolden';
+import { serializeGolden, GOLDEN_PATH_FROM_ROOT } from '../tests/_shared/rngParityGolden';
 
 const target = resolve(process.cwd(), '..', GOLDEN_PATH_FROM_ROOT);
 const fresh = serializeGolden();

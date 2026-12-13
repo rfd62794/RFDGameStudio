@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { buildGolden, serializeGolden, GOLDEN_PATH_FROM_ROOT, RefRng } from './helpers/rngParityGolden';
+import { buildGolden, serializeGolden, GOLDEN_PATH_FROM_ROOT, RefRng } from './_shared/rngParityGolden';
 import { mulberry32 } from '../src/engine/shared/seededRandom';
 import { fnv1aHash } from '../src/engine/paperDoll/techniqueUtils';
 
