@@ -95,7 +95,7 @@ List schema, validation rules, fixtures, preserved fields, exact test output and
 | Base commit | 634b29f013c0f87e79d76171703fd77064248b54 |
 | Head commit | 0619d5692f43e88111320604696320e92dcb37e5 |
 | Head remote | rfd62794/rfdgamestudio |
-| Model | swe-2-high |
+| Model | swe-2-1-high |
 
 **Status log**
 - 2026-10-11 · devin-laptop-repoman · none → Draft — source-side handoff for RFD_IT_Services_Site M12/M13; blocked until the site federation contract is committed
