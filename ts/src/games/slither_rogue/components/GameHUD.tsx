@@ -43,7 +43,9 @@ function getMutationConfig(id: string, count: number, shieldCharges: number): Mu
 }
 
 function formatTime(s: number) {
-  return `${Math.floor(s / 60).toString().padStart(2, '0')}:${(s % 60).toString().padStart(2, '0')}`;
+  // timeLeft is a float that ticks down by frame delta; show whole seconds.
+  const whole = Math.max(0, Math.ceil(s));
+  return `${Math.floor(whole / 60).toString().padStart(2, '0')}:${(whole % 60).toString().padStart(2, '0')}`;
 }
 
 export default function GameHUD({

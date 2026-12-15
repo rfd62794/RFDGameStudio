@@ -1,0 +1,105 @@
+/* RFD site kit, doors v3.0.0: the page chrome that is identical on every door.
+   Skip link, header (brand lockup, ecosystem nav, door nav, Contact, theme toggle), footer.
+   Keeps the four-doors contract class names (rfd-doors, rfd-doors-footer, rfd-door-here, rfd-skip).
+   Needs tokens.css and components.css first (buttons, containers, focus ring). v3.0.0 removes
+   the --rfd-doors-* overrides: the nav uses the base tokens directly, so no branch can silently
+   recolour it.
+   Door identity is shown by state, not by colour: the door you are in carries aria-current="true" and a
+   6px accent dot; the page you are on inside it carries aria-current="page" and an accent underline.
+   Both use the ONE accent. Nothing here reads data-door. */
+
+/* Skip link */
+.rfd-skip { position: absolute; left: -9999px; }
+.rfd-skip:focus { left: var(--rfd-space-4); top: var(--rfd-space-2); z-index: 100;
+  padding: var(--rfd-space-2) var(--rfd-space-3); border-radius: var(--rfd-radius-1);
+  background: var(--rfd-bg); color: var(--rfd-text);
+  outline-style: solid; outline-width: 3px; outline-color: var(--rfd-focus); }
+
+/* Header: same structure and same height on every door.
+   Bar 1: brand | four doors | (space) | Contact | theme toggle.   Bar 2: the door's own nav. */
+.rfd-header { background: var(--rfd-surface); border-bottom: 1px solid var(--rfd-border); }
+.rfd-header__bar { display: flex; flex-wrap: wrap; align-items: center; min-height: var(--rfd-header-h);
+  gap: var(--rfd-space-1) var(--rfd-space-4); padding-block: var(--rfd-space-2); }
+.rfd-header__spacer { flex: 1 1 0; }
+.rfd-header__actions { display: flex; align-items: center; gap: var(--rfd-space-2); }
+.rfd-header__subbar { border-top: 1px solid var(--rfd-border); background: var(--rfd-bg); }
+.rfd-header__subbar .rfd-container { display: flex; align-items: center; min-height: var(--rfd-subnav-h); }
+
+/* Brand lockup: mark + "Robert Floyd Dugger", with "RFD IT Services" as a small second line.
+   Identical on all four doors. */
+.rfd-brand { display: inline-flex; align-items: center; gap: var(--rfd-space-3); color: var(--rfd-text);
+  text-decoration: none; }
+:where(.rfd-base) a.rfd-brand { color: var(--rfd-text); text-decoration: none; }
+.rfd-brand__mark { width: 32px; height: 32px; flex: none; color: var(--rfd-accent); }
+.rfd-brand__text { display: flex; flex-direction: column; line-height: 1.15; }
+.rfd-brand__name { font-family: var(--rfd-font-display); font-weight: var(--rfd-weight-bold);
+  font-size: var(--rfd-text-lg); letter-spacing: var(--rfd-tracking-tight); }
+.rfd-brand__sub { font-family: var(--rfd-font-mono); font-size: var(--rfd-text-xs); color: var(--rfd-text-dim); }
+
+/* Ecosystem nav (the four doors) and the door nav share one structure and one style. */
+.rfd-doors ul, .rfd-doornav ul, .rfd-doors-footer ul { display: flex; flex-wrap: wrap; gap: 0 var(--rfd-space-1);
+  list-style: none; margin: 0; padding: 0; }
+.rfd-doors a, .rfd-doornav a, .rfd-doors-footer a, .rfd-door-here {
+  display: inline-flex; align-items: center; gap: var(--rfd-space-2); min-height: 36px; padding: 0 var(--rfd-space-3);
+  border-bottom: 2px solid transparent; font-family: var(--rfd-font-body); font-size: var(--rfd-text-sm);
+  font-weight: var(--rfd-weight-semibold); line-height: 1.2; text-decoration: none;
+  color: var(--rfd-text-dim); }
+.rfd-doors a:hover, .rfd-doornav a:hover, .rfd-doors-footer a:hover { color: var(--rfd-text); }
+.rfd-doors a[aria-current="true"], .rfd-door-here { color: var(--rfd-text); }
+.rfd-doors a[aria-current="true"]::before, .rfd-door-here::before { content: ""; width: 6px; height: 6px; flex: none;
+  border-radius: var(--rfd-radius-pill); background: var(--rfd-accent); }
+.rfd-doornav a[aria-current="page"] { color: var(--rfd-text); border-bottom-color: var(--rfd-accent); }
+.rfd-doornav a { min-height: var(--rfd-subnav-h); }
+
+/* Theme toggle: an icon button drawn in CSS (half-filled disc). Hidden until the optional script reveals
+   it (no JS = no button). The visible name is "Dark mode" for assistive tech (rfd-sr text + aria-label). */
+.rfd-theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: var(--rfd-control-h);
+  min-height: var(--rfd-control-h); padding: 0; background: transparent; color: var(--rfd-text);
+  border: 1px solid var(--rfd-border-strong); border-radius: var(--rfd-radius-pill); cursor: pointer;
+  transition: background var(--rfd-motion-base) var(--rfd-ease); }
+.rfd-theme-toggle:hover { background: var(--rfd-surface-2); }
+.rfd-theme-toggle[hidden] { display: none; }
+.rfd-theme-toggle__icon { width: 16px; height: 16px; border: 2px solid currentColor; border-radius: var(--rfd-radius-pill);
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.rfd-theme-toggle[aria-pressed="false"] .rfd-theme-toggle__icon { transform: rotate(180deg); }
+
+/* Footer, shared */
+.rfd-footer { background: var(--rfd-surface); border-top: 1px solid var(--rfd-border);
+  padding-block: var(--rfd-space-6); margin-top: var(--rfd-space-8); color: var(--rfd-text-dim); font-size: var(--rfd-text-sm); }
+.rfd-footer a { color: var(--rfd-text-dim); text-decoration: underline; text-underline-offset: 0.18em; }
+.rfd-footer a:hover { color: var(--rfd-text); }
+.rfd-footer__cols { display: grid; gap: var(--rfd-space-5); grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  margin-bottom: var(--rfd-space-5); }
+.rfd-footer__title { margin: 0 0 var(--rfd-space-2); font-family: var(--rfd-font-body); font-size: var(--rfd-text-sm);
+  font-weight: var(--rfd-weight-semibold); color: var(--rfd-text); }
+.rfd-footer__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--rfd-space-1); }
+.rfd-footer__legal { margin: 0; font-size: var(--rfd-text-xs); }
+.rfd-doors-footer { margin: 0 0 var(--rfd-space-5); padding: 0 0 var(--rfd-space-4);
+  border-bottom: 1px solid var(--rfd-border); }
+.rfd-doors-footer a { text-decoration: none; }
+
+/* Phones (true 390px frame verified): brand + Contact + toggle on row 1, the four doors on row 2, the
+   door nav on row 3. The brand's second line hides below 480px so row 1 never wraps. */
+@media (max-width: 719px) {
+  .rfd-header__spacer { display: none; }
+  .rfd-brand { flex: 1 1 auto; min-width: 0; }
+  .rfd-header__actions { order: 2; }
+  .rfd-doors { order: 3; flex: 1 0 100%; margin-inline: calc(var(--rfd-space-3) * -1); }
+  .rfd-doors a, .rfd-doornav a { padding: 0 var(--rfd-space-3); }
+}
+@media (max-width: 479px) {
+  .rfd-brand__sub { display: none; }
+  .rfd-brand__name { font-size: var(--rfd-text-base); }
+  .rfd-header__subbar .rfd-doornav ul { gap: 0; }
+}
+
+@media (pointer: coarse) { .rfd-doors a, .rfd-doors-footer a, .rfd-door-here { min-height: 44px; } }
+
+/* Windows high contrast: state must not rely on colour alone. */
+@media (forced-colors: active) {
+  .rfd-doors a[aria-current], .rfd-doornav a[aria-current], .rfd-door-here { text-decoration: underline; font-weight: var(--rfd-weight-bold); }
+  .rfd-doors a[aria-current="true"]::before, .rfd-door-here::before { forced-color-adjust: none; background: CanvasText; }
+  .rfd-theme-toggle { border-color: ButtonText; }
+}
+
+@media print { .rfd-doors, .rfd-doornav, .rfd-doors-footer, .rfd-skip, .rfd-theme-toggle { display: none !important; } }

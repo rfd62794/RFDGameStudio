@@ -1,5 +1,5 @@
 # RFDGameStudio — Genre Tracker
-*Last updated: August 16, 2026. Update this file when a game ships, a new demo is added, or a genre gap is filled.*
+*Last updated: December 3, 2026. Update this file when a game ships, a new demo is added, or a genre gap is filled.*
 
 ---
 
@@ -21,7 +21,7 @@
 | 4 | Snake Roguelike | Arcade Roguelite | Card / Synergy | BETA | PyGame | Steal segments, 9 evolution cards |
 | 5 | Mutant Battle Ball | Tactics / Auto Battler | Sports Sim | DEV | React/TS | Assemble mutants, 2v2, Anatomy Module shared infra |
 | 6 | SlimeCoin | Arcade / Casual | Economy | DEV | React/TS | Real-time coin pusher, 15 rounds, 12 chip cards |
-| 7 | Chimera Wilds | Tactics RPG | Roguelike | DEV | React/TS | Single D20 encounter vs random 6-part enemy |
+| 7 | Chimera Wilds | Tactics RPG | Roguelike | **RETIRED** | React/TS | Retired per Robert 2026-12-03, superseded by the Miyoo demo (hosts/miyoo runs games/chimera_wilds, supported per ADR-028). Source kept. |
 | 8 | ScrapCrawl | Dungeon Crawler | Roguelike | DEV | React/TS | 5 rooms, scrap economy, D20 combat |
 | 9 | Ledger | Trading Sim | Economy | EXTERNAL | React/Tailwind | Dutch auction, compounding debt, soft lockout |
 | 10 | Trinity Siege | Wargame | Turn-Based Strategy | EXTERNAL | React/Tailwind | Three-faction siege — LEAST VERIFIED, known logic issues |
@@ -50,11 +50,11 @@
 | Deck Builder | Wire & Rust |
 | Ecosystem Sim | Shoal, VoidRift, AntSim Redux |
 | Emergent Sandbox | Shoal (Brewfield retired) |
-| Roguelike / Roguelite | Snake Roguelike, Chimera Wilds, ScrapCrawl, Dissonance Depths (Brewfield retired) |
+| Roguelike / Roguelite | Snake Roguelike, Chimera Wilds (retired), ScrapCrawl, Dissonance Depths (Brewfield retired) |
 | Management Sim | Derby Sim, Gladiator Arena |
 | Breeding / Creature Collector | Derby Sim, SlimeBreeder, SlimeGarden |
 | Sports Sim | Derby Sim, Mutant Battle Ball |
-| Tactics / Auto Battler | Mutant Battle Ball, Chimera Wilds |
+| Tactics / Auto Battler | Mutant Battle Ball, Chimera Wilds (retired) |
 | Dungeon Crawler | ScrapCrawl |
 | Arcade / Casual | Snake Roguelike, SlimeCoin |
 | Trading Sim / Economy | Ledger, SlimeCoin, Derby Sim |
@@ -104,6 +104,7 @@
 | Gladiator Arena | ✅ | ❌ | Verified, pipeline ready, not yet published |
 | Derby Sim | 🟡 | ❌ | STABLE but needs packaging assessment |
 | Brewfield | — | — | RETIRED 2026-09-20. Do not package or publish |
+| Chimera Wilds | — | — | RETIRED 2026-12-03 from the web arcade. Do not publish to itch; the game lives on the Miyoo host (hosts/miyoo). |
 | All others | ❌ | ❌ | DEV/EXTERNAL — not itch-ready |
 
 ---
@@ -123,6 +124,7 @@
 
 ## Changelog
 | Date | Change |
+| Dec 3 2026 | Chimera Wilds RETIRED from the web arcade, confirmed by Robert. Superseded by the Miyoo demo (hosts/miyoo runs games/chimera_wilds, supported per ADR-028). Source kept; excluded from the registry so a re-export drops it from the listing. |
 | Sep 20 2026 | Brewfield RETIRED, confirmed by Robert. docs/state/StatusBoard.md had said retired since Aug 15; this file said STABLE from Aug 16 and config.ts said 'stable' until today. StatusBoard was right. Best parts merging into Dissonance Depths. |
 |---|---|
 | Aug 16 2026 | Initial tracker created. 21 games catalogued. Genre map, gap analysis, itch status |
