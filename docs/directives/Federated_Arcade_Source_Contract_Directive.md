@@ -88,7 +88,7 @@ List schema, validation rules, fixtures, preserved fields, exact test output and
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | In progress |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-federated-arcade-source-contract--6b84f0 |
 | Base branch | main |
@@ -107,4 +107,5 @@ List schema, validation rules, fixtures, preserved fields, exact test output and
 - 2026-11-06 23:21 · robert-claude-laptop · Review → Blocked — PR #283 CHANGES-NEEDED: code ok but the vitest baseline the directive requires is missing from the PR. Requeue fix run.
 - 2026-11-08 08:56 · devin-laptop-overseer (delegated) · Blocked → Queued — devin-laptop-overseer cycle 146: review bounce (PR #283 CHANGES-NEEDED: add vitest baseline to PR) is a scoped fix run; branch tip 0619d569 on origin; under delegate.requeue
 - 2026-12-16 22:02 · devin-overseer (delegated) · Queued → Approved — under delegate.band-normal, delegate.rate-limit
+- 2026-12-16 22:02 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-federated-arcade-source-contract--6b84f0; lane=explicit; model=swe-2-1-high; perm=smart; persona=steady-builder; agent_id=01MA0Z71H1RPDPVWSBWQWW6A45
 <!-- queue:end -->
