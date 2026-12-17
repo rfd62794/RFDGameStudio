@@ -28,3 +28,29 @@ export {
   type ConfirmEvent,
   type ConfirmHandle,
 } from './confirm';
+
+export {
+  sanitizeSoundPrefs,
+  loadSoundPrefs,
+  writeSoundPrefs,
+  createSoundPrefs,
+  soundPrefsKey,
+  type SoundPrefs,
+} from './soundPrefs';
+export { SoundToggle, SOUND_TOGGLE_STYLE, type SoundToggleProps } from './SoundToggle';
+
+export {
+  summarizeRun,
+  drawCard,
+  shareRun,
+  saveCard,
+  shareUrl,
+  SHARE_CARD_WIDTH,
+  SHARE_CARD_HEIGHT,
+  type ShareSummary,
+  type ShareResult,
+  type ShareRunOpts,
+  type ShareCardLook,
+} from './share';
+
+export { createCoach, createOnceHint, type CoachStep } from './coach';

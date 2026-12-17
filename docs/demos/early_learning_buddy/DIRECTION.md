@@ -27,3 +27,15 @@ Is this a product you intend to ship (then it gets its own repo and server decis
 
 ## Corrections (2026-10-04, measured while writing the directives)
 - PARK is recorded by `Early_Learning_Buddy_Park_Directive`. The board has no `parked` status today; that directive adds one.
+
+```yaml direction
+version: 1
+answered: 2026-11-17 robert-claude
+purpose: 'A voice-powered learning companion for young children: practice letters, numbers and words by speaking, a fuzzy matcher accepts approximate pronunciations, AI-generated story beats reward progress, stars and characters persist, parents get settings and can request characters.'
+done_when: []
+do_not:
+- 'No work queued: parked by Robert 2026-11-17; un-park needs Robert.'
+audience: players
+hours_per_week: 1-3
+stakes: medium
+```

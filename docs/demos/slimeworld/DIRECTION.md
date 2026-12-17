@@ -163,3 +163,17 @@ TBD, ask Robert. (Candidates: Tier A polish standard plus a headless balance tes
 1. Slimeworld_Ranch_Data_And_Model: data files (species, recipes, zones, gates, fruit) plus the pure-TS model (traits, inheritance, mutation, plort economy, gate check, save schema), with unit tests; no UI; S-M; blocked on open questions 1, 5, 6, 13.
 2. Slimeworld_Ranch_Forage_Loop: trees, basket, lure resolution, twist interface, Meadow screen at 360 px with a headless lure test; M; after 1.
 3. Slimeworld_Ranch_Hub: the five Hub stations and zone map, Frost twist, one gate, headless balance test; M; after 2.
+
+```yaml direction
+version: 1
+answered: 2026-11-17 robert-claude
+purpose: Trim SlimeWorld back to the Slime Rancher-style ranch loop (forage, lure, feed, plorts, sell, upgrade); territory conquest was split out as its own game on 2026-10-05.
+done_when:
+- 'Slimeworld_Ranch_Data_And_Model: data files (species, recipes, zones, gates, fruit) plus the pure-TS model (traits, inheritance, mutation, plort economy, gate check, save schema), with unit tests; no UI; S-M; blocked on open questions 1, 5, 6, 13.'
+- 'Slimeworld_Ranch_Forage_Loop: trees, basket, lure resolution, twist interface, Meadow screen at 360 px with a headless lure test; M; after 1.'
+- 'Slimeworld_Ranch_Hub: the five Hub stations and zone map, Frost twist, one gate, headless balance test; M; after 2.'
+do_not: []
+audience: players
+hours_per_week: 1-3
+stakes: medium
+```
