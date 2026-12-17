@@ -15,6 +15,7 @@ const H = 480;
 const INTENTS = ['focus_up', 'focus_down', 'focus_left', 'focus_right', 'select', 'confirm',
   'cancel', 'tab_prev', 'tab_next', 'open_menu', 'start', 'home'];
 const SAVE_PREFIX = 'rfd-web-harness:save:';
+const isSaveName = (name) => name.endsWith('.save') || name.endsWith('.save.bad') || name.endsWith('.save.bak');
 // Larger than any handheld save; refuses a file picked by mistake.
 const MAX_SAVE_BYTES = 1024 * 1024;
 const params = new URLSearchParams(location.search);
@@ -215,10 +216,13 @@ function buildSaves(game) {
   return root;
 }
 
-/** Makes localStorage match /saves/<game>/*.save as the host last left it:
- * copies the host's .save files, and drops a stored .save the host no longer
- * has (it renames a damaged save to <kind>.save.bad), so it does not return
- * on the next reload. Only called while this host runs or as it quits. */
+/** Makes localStorage match /saves/<game>/*.{save,save.bad,save.bak} as the
+ * host last left it: copies the host's save files — including the
+ * <kind>.save.bad / <kind>.save.bak copies it keeps for recovery, so the only
+ * recoverable copy is not lost on reload — and drops a stored save the host no
+ * longer has. Only called while this host runs or as it quits; the prune is
+ * skipped when no host is playing (an import can land between quit and the
+ * next begin). */
 export function persistSaves() {
   const dir = savesDir && savesDir.contents.get(state.game);
   if (!dir || !dir.contents) return 0;
@@ -227,7 +231,7 @@ export function persistSaves() {
   let n = 0;
   let allWritten = true;
   for (const [name, inode] of dir.contents) {
-    if (!name.endsWith('.save') || !inode.data) continue;
+    if (!isSaveName(name) || !inode.data) continue;
     present.add(name);
     const key = prefix + name;
     const text = b64(inode.data);
@@ -235,10 +239,10 @@ export function persistSaves() {
     n++;
   }
   // If a write failed (storage full), keep what is stored rather than drop it.
-  if (allWritten) {
+  if (allWritten && state.playing) {
     for (const key of storageKeys(prefix)) {
       const name = key.slice(prefix.length);
-      if (!name.endsWith('.save') || present.has(name)) continue;
+      if (!isSaveName(name) || present.has(name)) continue;
       try {
         localStorage.removeItem(key);
       } catch (e) {
