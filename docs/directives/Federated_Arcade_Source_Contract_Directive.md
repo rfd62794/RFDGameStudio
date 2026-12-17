@@ -88,7 +88,7 @@ List schema, validation rules, fixtures, preserved fields, exact test output and
 
 | Field | Value |
 |---|---|
-| Status | In progress |
+| Status | Review |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-federated-arcade-source-contract--6b84f0 |
 | Base branch | main |
@@ -109,4 +109,5 @@ List schema, validation rules, fixtures, preserved fields, exact test output and
 - 2026-12-16 22:02 · devin-overseer (delegated) · Queued → Approved — under delegate.band-normal, delegate.rate-limit
 - 2026-12-16 22:02 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-federated-arcade-source-contract--6b84f0; lane=explicit; model=swe-2-1-high; perm=smart; persona=steady-builder; agent_id=01MA0Z71H1RPDPVWSBWQWW6A45
 - 2026-12-16 22:04 · dispatcher · launched pid=10064; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-federated-arcade-source-contract--6b84f0; copied ts/src/games/game-metadata.json; resynced: merged main into directive/rfdgamestudio-federated-arcade-source-contract--6b84f0 (71 commit(s), clean); provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (5 declared need(s); 5 external))
+- 2026-12-16 22:21 · devin · In progress → Review — False-positive/stale requeue: PR #283 was merged into main as 2dc9f088 on 2026-12-13; the federated arcade contract implementation is already in main and the remote branch tip is 0ca4ccd4. No source edits were needed or committed in this run, so there was no new branch work to push. The required pre-change vitest baseline is already recorded in this directive's Status log (2026-10-11 19:42): 306 files passed/1 skipped (307), 2942 tests passed/23 skipped, 0 failures. Re-verified focused tests on the current merged tree with npx vitest run from ts/: test_arcade_manifest = 3 files/15 tests passed; test_arcade_manifest_counts = 1 file/7 tests passed; test_registry_export = 1 file/4 tests passed; test_arcade_devlog = 1 file/9 tests passed. Full current TS suite: 343 files passed/1 failed/1 skipped (345), 3247 tests passed/1 failed/25 skipped (3273). Sole failure: tests/test_rng_parity_golden.ts line-ending byte mismatch; evidence `git ls-files --eol tests/fixtures/rng_parity_golden.json` -> index lf, worktree crlf, attr text eol=lf. It is pre-existing/environmental because this run changed no files. PR description could not be edited because `gh pr edit` is outside this run's granted commands, but the PR is already merged, making that scoped fix obsolete. Documented export command `npx vite-node tools/export-arcade-manifest.ts` remains outside granted commands and was not run; manifest construction is covered by the passing vitest contract tests. review: branch already merged at 0ca4ccd402c01240af36b1937340924412433406 spent: devin 43 min est. n/a
 <!-- queue:end -->
