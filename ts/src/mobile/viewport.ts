@@ -1,8 +1,10 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Mobile kit: viewport and safe areas. Ported from the author's own engine-kit viewport module (MIT, same author;
 // see docs/MOBILE_KIT_PROVENANCE.md). The page is laid out in the VISIBLE rect: when the browser's own bars cover
 // the bottom of the layout viewport, --mk-vv-gap carries that gap so bottom-anchored controls stay visible.
 
 import { screenClass, type ScreenClass } from './touch';
+import { hudScale, pickPreset } from './hudZones';
 
 const num = (v: unknown, d: number, lo: number, hi: number) => {
   const n = Number(v);
@@ -42,14 +44,14 @@ export function ensureViewportMeta(doc: Document): HTMLMetaElement {
 
 export interface ViewportHandle {
   update: () => void;
-  state: { gap: number; cls: ScreenClass };
+  state: { gap: number; cls: ScreenClass; scale: number };
   destroy: () => void;
 }
 
 /** DOM adapter: track the visible rect, set --mk-vv-gap and html classes mk-phone|mk-tablet|mk-desktop. */
 export function mountViewport(win: Window, doc: Document, opts: { floorPx?: number } = {}): ViewportHandle {
   const root = doc.documentElement;
-  const state = { gap: -1, cls: 'desktop' as ScreenClass };
+  const state = { gap: -1, cls: 'desktop' as ScreenClass, scale: 1 };
   ensureViewportMeta(doc);
   function update() {
     const vv = win.visualViewport;
@@ -60,6 +62,13 @@ export function mountViewport(win: Window, doc: Document, opts: { floorPx?: numb
       root.classList.remove('mk-phone', 'mk-tablet', 'mk-desktop');
       root.classList.add('mk-' + cls);
       state.cls = cls;
+    }
+    // Responsive HUD scale: --mk-hud-scale (0.9..1.3 on touch-size screens, 1 on desktop) for HUD text / chips.
+    const fine = !!win.matchMedia?.('(pointer: fine)').matches;
+    const scale = hudScale(w, h, pickPreset(w, h, fine));
+    if (scale !== state.scale) {
+      state.scale = scale;
+      root.style.setProperty('--mk-hud-scale', String(scale));
     }
     const g = viewportGap({ layoutH: root.clientHeight || win.innerHeight, vv, floorPx: opts.floorPx });
     if (g === state.gap) return;
@@ -81,6 +90,10 @@ export function mountViewport(win: Window, doc: Document, opts: { floorPx?: numb
       evs.forEach((e) => win.removeEventListener(e, update));
       win.visualViewport?.removeEventListener('resize', update);
       win.visualViewport?.removeEventListener('scroll', update);
+      // leave no classes or properties behind, so a later mount starts clean
+      root.classList.remove('mk-phone', 'mk-tablet', 'mk-desktop', 'mk-vvgap');
+      root.style.removeProperty('--mk-vv-gap');
+      root.style.removeProperty('--mk-hud-scale');
     },
   };
 }

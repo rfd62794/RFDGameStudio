@@ -185,7 +185,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-slate-950 text-slate-100 overflow-hidden font-sans select-none">
+    <div id="fi-app" className="flex flex-col min-h-dvh lg:h-dvh w-full bg-slate-950 text-slate-100 overflow-x-hidden overflow-y-auto lg:overflow-hidden font-sans select-none">
       {/* Top Application Header */}
       <Header
         state={state}
@@ -209,7 +209,7 @@ export default function App() {
       )}
 
       {/* Main Split-Screen Workspace */}
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+      <div className="flex-1 flex flex-col lg:flex-row lg:min-h-0 lg:overflow-hidden relative">
         {/* Left Side: Storefront Shelf, AI Customer Queue, Hoppers, R&D Tech, Diagnostics */}
         <StorefrontPanel
           state={state}
@@ -226,7 +226,7 @@ export default function App() {
         />
 
         {/* Right Side: Workshop Conveyor Grid & Build Toolbar */}
-        <div className="flex-1 flex flex-col bg-slate-950 relative overflow-hidden">
+        <div className="flex-1 flex flex-col bg-slate-950 relative lg:min-h-0 lg:overflow-hidden">
           {/* Top Build Palette Toolbar */}
           <Toolbar
             toolMode={toolMode}

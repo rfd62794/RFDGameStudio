@@ -79,7 +79,7 @@ export const StorefrontPanel: React.FC<StorefrontPanelProps> = ({
   if (isPrecisionUnlocked) availableParts.push('optic');
 
   return (
-    <aside id="fi-panel" className="w-full lg:w-80 xl:w-88 flex-shrink-0 bg-slate-900/95 border-t lg:border-t-0 lg:border-r border-slate-800 flex flex-col h-[40%] lg:h-full order-last lg:order-none overflow-hidden select-none z-10 shadow-xl">
+    <aside id="fi-panel" className="w-full lg:w-80 xl:w-88 flex-shrink-0 bg-slate-900/95 border-t lg:border-t-0 lg:border-r border-slate-800 flex flex-col min-h-[40dvh] lg:min-h-0 lg:h-full order-last lg:order-none lg:overflow-hidden select-none z-10 shadow-xl">
       {/* Top Navigation Tabs */}
       <div className="flex border-b border-slate-800 bg-slate-950/80 p-1 gap-1 overflow-x-auto">
         <button

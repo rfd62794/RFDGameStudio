@@ -3,9 +3,12 @@
 /* Mobile kit (ts/src/mobile): the header starts below the site's arcade return pill and inside the safe area. */
 html.mk-has-return #fi-header { padding-top: calc(0.625rem + var(--mk-top-reserve, 0px)); }
 #fi-header { padding-left: max(0.75rem, env(safe-area-inset-left)); padding-right: max(0.75rem, env(safe-area-inset-right)); }
+/* Dynamic mobile viewport clearance: keep the bottom panel above browser bars (--mk-vv-gap) and safe area. */
+#fi-app { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--mk-vv-gap, 0px)); }
+@media (min-width: 1024px) { #fi-app { padding-bottom: 0; } }
 /* Phones and tablets: the workshop grid scales to fit its area instead of a fixed 72 px per tile. */
 @media (max-width: 1023px) {
-  #fi-grid-svg { max-width: 100%; max-height: 100%; width: auto; height: auto; }
+  #fi-grid-svg { max-width: 100%; max-height: 55dvh; width: auto; height: auto; }
   #fi-grid-wrap { padding: 0.5rem; }
 }
 #fi-grid-svg.fi-touch-build { touch-action: none; }

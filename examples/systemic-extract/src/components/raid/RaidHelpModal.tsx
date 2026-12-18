@@ -10,7 +10,7 @@ export const RaidHelpModal: React.FC<RaidHelpModalProps> = ({ showHelp, onClose 
   if (!showHelp) return null;
 
   return (
-    <div className="absolute inset-0 bg-black/70 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div data-sx-modal="help" className="absolute inset-0 bg-black/70 backdrop-blur-sm z-40 flex items-center justify-center p-4">
       <div className="bg-[#0f172a] border border-[#334155] rounded-xl max-w-md w-full p-6 shadow-2xl font-mono text-sm space-y-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-[#334155] pb-3">
           <span className="font-bold text-[#38bdf8] flex items-center gap-2">

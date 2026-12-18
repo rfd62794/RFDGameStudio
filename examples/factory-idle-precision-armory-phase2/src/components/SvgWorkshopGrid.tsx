@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FEEL } from '../../../../ts/src/mobile';
+import { createTouchGridController } from '../engine/touchInteraction';
 import { 
   GameState, 
   GridTile, 
@@ -46,18 +46,33 @@ export const SvgWorkshopGrid: React.FC<SvgWorkshopGridProps> = ({
   onUpgradeTier,
 }) => {
   const [hoveredTile, setHoveredTile] = useState<{ x: number; y: number } | null>(null);
-  const [isMouseDown, setIsMouseDown] = useState(false);
-  const [dragStartTile, setDragStartTile] = useState<{ x: number; y: number } | null>(null);
+  const latestRef = useRef({
+    toolMode,
+    onTileClick,
+    onTileRightClick,
+    handleDragEnter: (_x: number, _y: number) => {},
+  });
+  const touchCtrlRef = useRef<ReturnType<typeof createTouchGridController> | null>(null);
+  if (!touchCtrlRef.current) {
+    touchCtrlRef.current = createTouchGridController({
+      getToolMode: () => latestRef.current.toolMode,
+      onTileClick: (x, y) => latestRef.current.onTileClick(x, y),
+      onLongPressTile: (x, y) => latestRef.current.onTileRightClick(x, y, { preventDefault() {} } as React.MouseEvent),
+      onDragTile: (x, y) => latestRef.current.handleDragEnter(x, y),
+      onEndGesture: () => setHoveredTile(null),
+    });
+  }
+  const touchCtrl = touchCtrlRef.current;
 
   // Global mouseup to release drag state anywhere on screen
   useEffect(() => {
-    const handleGlobalMouseUp = () => {
-      setIsMouseDown(false);
-      setDragStartTile(null);
-    };
+    const handleGlobalMouseUp = () => touchCtrl.onMouseUp();
     window.addEventListener('mouseup', handleGlobalMouseUp);
-    return () => window.removeEventListener('mouseup', handleGlobalMouseUp);
-  }, []);
+    return () => {
+      window.removeEventListener('mouseup', handleGlobalMouseUp);
+      touchCtrl.destroy();
+    };
+  }, [touchCtrl]);
 
   const gridWidthPx = state.gridWidth * TILE_SIZE;
   const gridHeightPx = state.gridHeight * TILE_SIZE;
@@ -74,56 +89,50 @@ export const SvgWorkshopGrid: React.FC<SvgWorkshopGridProps> = ({
 
   const handleMouseDown = (x: number, y: number, e: React.MouseEvent) => {
     if (e.button !== 0) return; // Only left click for drawing/placing
-    setIsMouseDown(true);
-    setDragStartTile({ x, y });
-    onTileClick(x, y);
+    touchCtrl.onMouseDown({ x, y });
   };
 
-  // Touch: a tap places / selects like a click, a drag paints conveyors (or clears) tile by tile, and a held
-  // finger rotates the tile like a right-click. Uses the shared mobile kit's press timing.
-  const touchRef = useRef<{ id: number; x0: number; y0: number; moved: boolean; timer: number | null } | null>(null);
-  const tileAt = (cx: number, cy: number): { x: number; y: number } | null => {
-    const el = document.elementFromPoint(cx, cy)?.closest('[data-tile]') as HTMLElement | SVGElement | null;
+  const tileAt = (cx: number, cy: number, fallbackTarget?: EventTarget | null): { x: number; y: number } | null => {
+    const hit = typeof document.elementFromPoint === 'function' ? document.elementFromPoint(cx, cy) : null;
+    const el = (hit ?? (fallbackTarget instanceof Element ? fallbackTarget : null))?.closest('[data-tile]') as HTMLElement | SVGElement | null;
     const v = el?.getAttribute('data-tile');
     if (!v) return null;
     const [x, y] = v.split(',').map(Number);
-    return { x, y };
+    return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
   };
   const onSvgPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (e.pointerType === 'mouse') return;
-    const t = tileAt(e.clientX, e.clientY);
-    if (!t) return;
-    e.preventDefault();
-    try { (e.currentTarget as Element).setPointerCapture(e.pointerId); } catch { /* not capturable */ }
-    setIsMouseDown(true);
-    setDragStartTile(t);
-    onTileClick(t.x, t.y);
-    const timer = window.setTimeout(() => {
-      const cur = touchRef.current;
-      if (cur && !cur.moved) onTileRightClick(t.x, t.y, { preventDefault() {} } as React.MouseEvent);
-    }, FEEL.pressMs + 100);
-    touchRef.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, timer };
+    const svgEl = e.currentTarget as Element;
+    touchCtrl.onPointerDown({
+      pointerId: e.pointerId,
+      pointerType: e.pointerType,
+      clientX: e.clientX,
+      clientY: e.clientY,
+      tile: tileAt(e.clientX, e.clientY, e.target),
+      preventDefault: () => e.preventDefault(),
+      capturePointer: () => {
+        try { svgEl.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
+      },
+    });
   };
   const onSvgPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    const cur = touchRef.current;
-    if (!cur || cur.id !== e.pointerId) return;
-    if (Math.hypot(e.clientX - cur.x0, e.clientY - cur.y0) > FEEL.tapMove) cur.moved = true;
-    const t = tileAt(e.clientX, e.clientY);
-    if (t) handleMouseEnter(t.x, t.y);
+    touchCtrl.onPointerMove({
+      pointerId: e.pointerId,
+      clientX: e.clientX,
+      clientY: e.clientY,
+      tile: tileAt(e.clientX, e.clientY),
+    });
   };
   const onSvgPointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
-    const cur = touchRef.current;
-    if (!cur || cur.id !== e.pointerId) return;
-    if (cur.timer) window.clearTimeout(cur.timer);
-    touchRef.current = null;
-    setIsMouseDown(false);
-    setDragStartTile(null);
-    setHoveredTile(null);
+    touchCtrl.onPointerUp({ pointerId: e.pointerId });
+  };
+  const onSvgPointerCancel = (e: React.PointerEvent<SVGSVGElement>) => {
+    touchCtrl.onPointerCancel({ pointerId: e.pointerId });
   };
 
   const handleMouseEnter = (x: number, y: number) => {
     setHoveredTile({ x, y });
-    if (isMouseDown && dragStartTile) {
+    const dragStartTile = touchCtrl.getDragStartTile();
+    if (touchCtrl.isPointerDown() && dragStartTile) {
       if (dragStartTile.x !== x || dragStartTile.y !== y) {
         if (toolMode === 'conveyor') {
           const dx = x - dragStartTile.x;
@@ -135,21 +144,22 @@ export const SvgWorkshopGrid: React.FC<SvgWorkshopGridProps> = ({
           if (onDragPlaceConveyor) {
             onDragPlaceConveyor(dragStartTile.x, dragStartTile.y, x, y, dragDir);
           }
-          setDragStartTile({ x, y });
+          touchCtrl.setDragStartTile({ x, y });
         } else if (toolMode === 'clear') {
           if (onClearTile) {
             onClearTile(x, y);
           } else {
             onTileClick(x, y);
           }
-          setDragStartTile({ x, y });
+          touchCtrl.setDragStartTile({ x, y });
         } else if (toolMode !== 'inspect') {
           onTileClick(x, y);
-          setDragStartTile({ x, y });
+          touchCtrl.setDragStartTile({ x, y });
         }
       }
     }
   };
+  latestRef.current = { toolMode, onTileClick, onTileRightClick, handleDragEnter: handleMouseEnter };
 
   return (
     <div id="fi-grid-wrap" className="flex-1 min-h-0 bg-slate-950 flex flex-col items-center justify-center p-4 overflow-auto relative select-none">
@@ -165,7 +175,7 @@ export const SvgWorkshopGrid: React.FC<SvgWorkshopGridProps> = ({
           onPointerDown={onSvgPointerDown}
           onPointerMove={onSvgPointerMove}
           onPointerUp={onSvgPointerUp}
-          onPointerCancel={onSvgPointerUp}
+          onPointerCancel={onSvgPointerCancel}
         >
           <defs>
             {/* Blueprint Grid Pattern */}

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Mobile kit: one entry point a Studio game calls. See docs/MOBILE_KIT.md.
 //   const kit = mountMobileKit({ actions: [{ id: 'fire', label: 'FIRE', key: ' ' }] });
 //   ... kit.destroy() on unmount.
@@ -125,6 +126,7 @@ export function mountMobileShell(win: Window = window, doc: Document = document)
       win.removeEventListener('pointerdown', onPointer, true);
       vp.destroy();
       ret.destroy();
+      root.classList.remove('mk-touch', 'mk-mouse');
     },
   };
 }
