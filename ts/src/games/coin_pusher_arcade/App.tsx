@@ -135,13 +135,15 @@ export default function App({ session }: GameRendererProps) {
     setIsMuted(muted);
   };
 
-  const triggerStandardDrop = () => {
+  // A tap or click on the board drops where the finger is (clientX); the DROP
+  // COIN button and Space drop near the middle of the channel.
+  const triggerStandardDrop = (clientX?: number) => {
     if (dropQueue <= 0 || isGameOver || (hasWonRound && !isInfiniteMode)) return;
 
     const canvas = document.getElementById('coin-pusher-canvas');
     if (canvas) {
       const rect = canvas.getBoundingClientRect();
-      const dropX = rect.left + rect.width / 2 + (Math.random() - 0.5) * 80;
+      const dropX = clientX ?? rect.left + rect.width / 2 + (Math.random() - 0.5) * 80;
       const customEvent = new CustomEvent('request-coin-drop', {
         detail: { x: dropX },
       });
@@ -291,6 +293,7 @@ export default function App({ session }: GameRendererProps) {
     <GameShell
       gameLabel="COIN PUSHER"
       gameId="coin_pusher_arcade"
+      mainClassName="game-shell-main--scrollable"
       statusArea={
         <div className="flex items-center gap-2 flex-wrap justify-end">
           <Badge label={`LVL ${String(currentLevel.level).padStart(2, '0')}`} variant="accent" />
@@ -323,45 +326,55 @@ export default function App({ session }: GameRendererProps) {
           </button>
         </div>
       }
-      footer={
-        <div className="flex flex-col gap-2">
-          <span className="text-xs text-slate-500">
-            Space or DROP COIN to drop · push coins off the front ledge to score
-          </span>
-          <MoreGamesByMe
-            mode={mode}
-            currentGameId="coin_pusher_arcade"
-            games={STANDALONE_BUILD_GAMES}
-            onSelectGame={navigateTo}
-            arcadeBaseUrl={arcadeBaseUrl}
-          />
-        </div>
-      }
     >
       <div className="bg-[radial-gradient(circle_at_center,_#1e1b4b_0%,_#0f172a_100%)] min-h-full text-white">
+        {/* PHONE TOOLBAR: the shell hides its status area at <=640px, so the
+            drops, help, mute and restart controls live here on phones. */}
+        <div className="sm:hidden flex items-center justify-between gap-2 px-3 py-2 bg-slate-900/60 border-b border-pink-500/10">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Badge label={'LVL ' + String(currentLevel.level).padStart(2, '0')} variant="accent" />
+            <Badge label={'DROPS ' + dropQueue} variant={dropQueue === 0 ? 'red' : 'green'} />
+            {gutterShieldActive && <Badge label="SHIELD UP" variant="green" />}
+          </div>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setShowHelp(!showHelp)} aria-label="How to play" id="help-btn-phone"
+              className="h-11 w-11 flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800/60 text-slate-300">
+              <HelpCircle className="w-5 h-5" />
+            </button>
+            <button onClick={toggleMute} aria-label={isMuted ? 'Unmute sound' : 'Mute sound'} id="mute-btn-phone"
+              className="h-11 w-11 flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800/60 text-slate-300">
+              {isMuted ? <VolumeX className="w-5 h-5 text-rose-400" /> : <Volume2 className="w-5 h-5 text-emerald-400" />}
+            </button>
+            <button onClick={() => restartRun()} aria-label="Restart run" id="restart-btn-phone"
+              className="h-11 w-11 flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800/60 text-slate-300">
+              <RotateCcw className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
         {/* STATS BANNER */}
-        <section className="bg-slate-900/40 border-b border-pink-500/10 px-6 py-3 grid grid-cols-2 md:grid-cols-4 gap-4 text-center backdrop-blur-sm">
-          <div className="p-2">
-            <span className="text-[10px] text-pink-400 uppercase tracking-widest font-black block">Total Pushed</span>
-            <p className="text-xl font-black text-white font-mono mt-0.5">{stats.totalCoinsPushed}</p>
+        <section className="bg-slate-900/40 border-b border-pink-500/10 px-2 sm:px-6 py-2 sm:py-3 grid grid-cols-4 gap-1 sm:gap-4 text-center backdrop-blur-sm">
+          <div className="p-1 sm:p-2">
+            <span className="text-[9px] sm:text-[10px] text-pink-400 uppercase tracking-widest font-black block">Total Pushed</span>
+            <p className="text-base sm:text-xl font-black text-white font-mono mt-0.5">{stats.totalCoinsPushed}</p>
           </div>
-          <div className="p-2 border-l border-white/5">
-            <span className="text-[10px] text-violet-400 uppercase tracking-widest font-black block">Rounds Cleared</span>
-            <p className="text-xl font-black text-white font-mono mt-0.5">{stats.totalRoundsCleared} / 4</p>
+          <div className="p-1 sm:p-2 border-l border-white/5">
+            <span className="text-[9px] sm:text-[10px] text-violet-400 uppercase tracking-widest font-black block">Rounds</span>
+            <p className="text-base sm:text-xl font-black text-white font-mono mt-0.5">{stats.totalRoundsCleared} / 4</p>
           </div>
-          <div className="p-2 border-l border-white/5">
-            <span className="text-[10px] text-cyan-400 uppercase tracking-widest font-black block">Active Board Load</span>
-            <p className="text-xl font-black text-cyan-400 font-mono mt-0.5">{activeBoardCoins} Coins</p>
+          <div className="p-1 sm:p-2 border-l border-white/5">
+            <span className="text-[9px] sm:text-[10px] text-cyan-400 uppercase tracking-widest font-black block">On Board</span>
+            <p className="text-base sm:text-xl font-black text-cyan-400 font-mono mt-0.5">{activeBoardCoins}</p>
           </div>
-          <div className="p-2 border-l border-white/5">
-            <span className="text-[10px] text-amber-400 uppercase tracking-widest font-black block">High Score (Lvl {currentLevel.level})</span>
-            <p className="text-xl font-black text-yellow-500 font-mono mt-0.5">{stats.highScores[currentLevel.level] || 0}</p>
+          <div className="p-1 sm:p-2 border-l border-white/5">
+            <span className="text-[9px] sm:text-[10px] text-amber-400 uppercase tracking-widest font-black block">Best (Lvl {currentLevel.level})</span>
+            <p className="text-base sm:text-xl font-black text-yellow-500 font-mono mt-0.5">{stats.highScores[currentLevel.level] || 0}</p>
           </div>
         </section>
 
         {/* MAIN BENTO LAYOUT */}
         <main className="max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 flex flex-col items-center">
+          <div className="lg:col-span-7 min-w-0 w-full flex flex-col items-center">
             <div
               className="w-full bg-slate-900/60 rounded-3xl border border-pink-500/20 shadow-2xl overflow-hidden p-1 relative backdrop-blur-md"
               style={{ boxShadow: `0 0 40px -10px ${currentTheme.accentColor}30` }}
@@ -376,7 +389,7 @@ export default function App({ session }: GameRendererProps) {
               />
 
               {/* MARQUEE STRIP */}
-              <div className="bg-slate-900/80 p-4 border-b border-pink-500/20 flex justify-between items-center px-6">
+              <div className="bg-slate-900/80 p-3 sm:p-4 border-b border-pink-500/20 flex justify-between items-center px-4 sm:px-6">
                 <div className="flex flex-col">
                   <span className="text-[9px] font-bold text-pink-400 uppercase tracking-widest font-mono">ACTIVE LEVEL</span>
                   <span className="text-sm font-black text-white uppercase tracking-wider italic">{currentLevel.name}</span>
@@ -390,7 +403,7 @@ export default function App({ session }: GameRendererProps) {
               </div>
 
               {/* CANVAS STAGE */}
-              <div className="bg-[#040508] p-4 flex justify-center items-center overflow-hidden min-h-[510px] relative">
+              <div className="bg-[#040508] p-2 sm:p-4 flex justify-center items-center overflow-hidden sm:min-h-[510px] relative">
                 <BoardCanvas
                   level={currentLevel}
                   theme={currentTheme}
@@ -399,6 +412,7 @@ export default function App({ session }: GameRendererProps) {
                   onGutterCoin={handleGutterCoin}
                   onComboTriggered={handleComboTriggered}
                   onBoardStateChange={handleBoardStateChange}
+                  onBoardTap={triggerStandardDrop}
                   pocketCoinToDrop={pocketCoinToDrop}
                   onPocketCoinDropped={() => setPocketCoinToDrop(null)}
                   triggerCoinBird={triggerCoinBird}
@@ -474,9 +488,9 @@ export default function App({ session }: GameRendererProps) {
               </div>
 
               {/* CONTROLS PANEL */}
-              <div className="bg-slate-900/95 border-t border-pink-500/20 p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="bg-slate-900/95 border-t border-pink-500/20 p-3 sm:p-6 flex flex-row items-center justify-between gap-3 sm:gap-6">
                 <div className="flex items-center gap-4">
-                  <div className="bg-slate-950/85 px-5 py-3 rounded-xl border border-pink-500/30 text-center min-w-[120px] shadow-[inset_0_0_12px_rgba(236,72,153,0.15)] relative overflow-hidden">
+                  <div className="bg-slate-950/85 px-3 sm:px-5 py-2 sm:py-3 rounded-xl border border-pink-500/30 text-center min-w-[84px] sm:min-w-[120px] shadow-[inset_0_0_12px_rgba(236,72,153,0.15)] relative overflow-hidden">
                     <span className="text-[9px] text-pink-400 uppercase tracking-widest font-black block mb-1">DROPS QUEUE</span>
                     <span className="text-3xl font-black font-mono tracking-wider text-pink-500 drop-shadow-[0_0_8px_rgba(244,63,94,0.3)]">
                       {dropQueue}
@@ -488,19 +502,19 @@ export default function App({ session }: GameRendererProps) {
                     )}
                   </div>
 
-                  <div className="flex flex-col text-left">
+                  <div className="hidden sm:flex flex-col text-left">
                     <span className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Quick Drop Instruction</span>
                     <p className="text-xs text-slate-400 max-w-[160px] leading-relaxed">
-                      Click anywhere inside the dropping channel on screen to place!
+                      Tap or click anywhere inside the dropping channel to place a coin there!
                     </p>
                   </div>
                 </div>
 
                 <button
-                  onClick={triggerStandardDrop}
+                  onClick={() => triggerStandardDrop()}
                   disabled={dropsBlocked}
                   id="cabinet-drop-btn"
-                  className={`h-14 px-12 rounded-xl font-black italic text-xl uppercase tracking-widest flex items-center justify-center gap-3 select-none transition-all duration-100 ${
+                  className={`h-14 flex-1 sm:flex-none px-4 sm:px-12 rounded-xl font-black italic text-xl uppercase tracking-widest flex items-center justify-center gap-3 select-none transition-all duration-100 ${
                     dropsBlocked
                       ? 'bg-slate-800/40 border border-slate-900 text-slate-600 cursor-not-allowed shadow-none'
                       : 'bg-gradient-to-b from-pink-400 to-pink-600 text-white shadow-[0_8px_0_#9d174d] hover:translate-y-[2px] hover:shadow-[0_6px_0_#9d174d] active:translate-y-[6px] active:shadow-none'
@@ -519,7 +533,7 @@ export default function App({ session }: GameRendererProps) {
             </div>
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 min-w-0">
             <SidePanel
               stats={stats}
               currentCombo={currentCombo}
@@ -537,6 +551,19 @@ export default function App({ session }: GameRendererProps) {
             />
           </div>
         </main>
+
+        <div className="flex flex-col gap-2 px-4 py-3">
+          <span className="text-xs text-slate-500">
+            Tap the board or press DROP COIN (Space on a keyboard) to drop · push coins off the front ledge to score
+          </span>
+          <MoreGamesByMe
+            mode={mode}
+            currentGameId="coin_pusher_arcade"
+            games={STANDALONE_BUILD_GAMES}
+            onSelectGame={navigateTo}
+            arcadeBaseUrl={arcadeBaseUrl}
+          />
+        </div>
 
         <footer className="border-t border-slate-900 bg-slate-950/40 p-4 text-center text-xs text-slate-500 uppercase tracking-widest font-mono">
           COIN PUSHER ARCADE • ALL RIGHTS RESERVED • BUILD {new Date().getFullYear()}

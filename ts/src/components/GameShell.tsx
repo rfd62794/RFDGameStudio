@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { navigateHome, isEmbed } from '../arcade/routing';
 import { FourDoors } from './FourDoors';
@@ -34,6 +34,47 @@ export interface GameShellProps {
   mainClassName?: string;
 }
 
+
+/** Phones and short landscape screens: the footer (usually "More Games By Me") collapses behind a compact toggle
+ *  so it never takes a fixed 175-230px strip under active gameplay. Desktop keeps the footer open as before. */
+export const COMPACT_FOOTER_QUERY = '(max-width: 820px), (max-height: 450px)';
+
+function useCompactFooter(): boolean {
+  const read = () =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(COMPACT_FOOTER_QUERY).matches
+      : false;
+  const [compact, setCompact] = useState(read);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia(COMPACT_FOOTER_QUERY);
+    const onChange = () => setCompact(mq.matches);
+    onChange();
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+  return compact;
+}
+
+function GameShellFooter({ children }: { children: ReactNode }) {
+  const compact = useCompactFooter();
+  const [open, setOpen] = useState(false);
+  if (!compact) return <div className="game-shell-footer">{children}</div>;
+  return (
+    <div className={`game-shell-footer game-shell-footer--compact${open ? ' is-open' : ''}`}>
+      <button
+        type="button"
+        className="game-shell-footer-toggle"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span>More Games &amp; Links</span>
+        <span aria-hidden="true">{open ? '\u25be' : '\u25b4'}</span>
+      </button>
+      {open && <div className="game-shell-footer-body">{children}</div>}
+    </div>
+  );
+}
 /**
  * Structural wrapper for a game's App component.
  * Renders the shared cabinet-marquee header (title, phase, back link) and
@@ -107,7 +148,7 @@ export function GameShell({
         <Suspense fallback={null}><TuningPanel gameId={gameId} /></Suspense>
       )}
 
-      {footer && <div className="game-shell-footer">{footer}</div>}
+      {footer && <GameShellFooter>{footer}</GameShellFooter>}
     </div>
   );
 }

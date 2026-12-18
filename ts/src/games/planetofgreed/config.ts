@@ -12,6 +12,7 @@ export const planetofgreedConfig: GameConfig = {
   arcadeSection: 'featured',
   genre: 'colony-4x',
   tags: ['territory-control', 'culture-politics'],
+  relatedGames: ['corpworld', 'kingmaker_squads'],
   component: React.lazy(() => import('./App')),
 };
 

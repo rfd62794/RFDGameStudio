@@ -167,6 +167,9 @@ def test_a_lost_story_fight_offers_try_again_at_that_fight():
     assert s.view().battle.message == "Good try! Try that fight again?"
     assert list(s.view().battle.panel["items"].values()) == ["Try again"]
     s.press("confirm")
+    # Every begin of a fight opens on its comparison card.
+    assert s.mode == "card"
+    s.press("confirm")
     assert s.mode == "menu"
     assert s.run("return s.run.story.fight") == "clank"
     assert s.run("return s.run.phase") == "fight"
@@ -315,7 +318,9 @@ def test_a_story_fight_retried_and_won_gives_the_arm_and_plays_on():
     s.hear()
     s.force_loss()
     assert s.mode == "lost"
-    s.press("confirm")  # Try again
+    s.press("confirm")  # Try again, to the card first
+    assert s.mode == "card"
+    s.press("confirm")
     assert s.mode == "menu"
     assert s.run("return s.run.story.fight") == "clank"
     assert s.run("return s.run.phase") == "fight"
@@ -356,6 +361,8 @@ def test_continue_resumes_a_lost_story_fight_for_try_again():
     continued = _continue(s.view().save.run)
     assert continued.mode == "lost"
     assert continued.run("return s.run.story.fight") == "clank"
+    continued.press("confirm")
+    assert continued.mode == "card"
     continued.press("confirm")
     assert continued.mode == "menu" and continued.run("return s.run.phase") == "fight"
     assert continued.view().battle.theirs.owner == "Clank"

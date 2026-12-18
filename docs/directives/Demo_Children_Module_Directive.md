@@ -25,7 +25,7 @@ Record the test counts before you start: `cd ts && npx vitest run`, and the Pyth
 1. `studio/demos.py` (new; follow the layout and style of the existing `studio/` modules):
    - `@dataclass Demo`: `id`, `label`, `path` (repo-relative, the demo's primary folder), `stage`
      (from the manifest: `dev`, `published`, or whatever the data says), `published: bool`,
-     `docs_path` (the `games/<id>/` folder when it exists, else `None`).
+     `docs_path` (originally the `games/<id>/` folder; now the `docs/demos/<id>/` folder when it exists, else `None`, per the Per-Demo Direction Roadmap directive and PR #279).
    - `list_demos() -> tuple[Demo, ...]`, built **only** from evidence already in the repo:
      `ts/src/games/arcade-manifest.json` (the generated arcade list), `ts/src/games/game-metadata.json`
      (tracking data), and the presence of `ts/src/games/<id>/` and `games/<id>/`. Sorted by id.

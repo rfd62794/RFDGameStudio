@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Mobile kit: the arcade back control. The site injects "← RFD Arcade" (#rfd-arcade-return, from the site repo's
 // static/arcade-return.js) into every build opened outside the cabinet, fixed at top:8px left:8px, where it covered
 // game titles and sat under phone notches. This adopts that pill rather than adding a second one: the kit stylesheet
