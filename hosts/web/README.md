@@ -131,6 +131,7 @@ Edge and Firefox do, and so does Safari 18.4 or later.
 
 ```bash
 bash hosts/web/scripts/build-browser.sh        # pinned container -> hosts/web/out/*.wasm
+bash hosts/web/scripts/build-browser-windows-local.sh  # Windows fallback when Docker/WSL2 is unavailable
 cd hosts/web && npm ci                         # WASI shim (+ Playwright for the check)
 node scripts/serve.js                          # http://127.0.0.1:8765/  (127.0.0.1 only)
 npx playwright install chromium && node tests/browser.test.js
