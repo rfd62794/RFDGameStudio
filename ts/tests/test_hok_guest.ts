@@ -1,9 +1,12 @@
 // Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import {
   newGuestState, assign, collect, buyMultiplier, guestDuration, remainingSeconds, loadGuest, saveGuest,
   guestRequested, GUEST_STORAGE_KEY,
 } from '../src/games/house_of_kings_collab/lib/guestKingdom';
+import { TASK_TIERS, multiplierForLevel, costForLevel } from '../src/games/house_of_kings_collab/lib/kingdomRules';
 
 describe('House of Kings guest kingdom', () => {
   it('runs the core loop with the published tier rules, 10x faster', () => {
@@ -45,5 +48,24 @@ describe('House of Kings guest kingdom', () => {
     expect(guestRequested('?guest=1')).toBe(true);
     expect(guestRequested('?guest=0')).toBe(false);
     expect(guestRequested('')).toBe(false);
+  });
+
+  it('keeps guest rules and UI free of Firebase and services/api imports', () => {
+    const hokDir = resolve(__dirname, '../src/games/house_of_kings_collab');
+    const guestModules = [
+      readFileSync(resolve(hokDir, 'lib/kingdomRules.ts'), 'utf8'),
+      readFileSync(resolve(hokDir, 'lib/guestKingdom.ts'), 'utf8'),
+      readFileSync(resolve(hokDir, 'components/GuestKingdom.tsx'), 'utf8'),
+    ];
+    for (const src of guestModules) {
+      expect(src).not.toMatch(/from\s+['"][^'"]*services\/api['"]/);
+      expect(src).not.toMatch(/from\s+['"][^'"]*lib\/firebase['"]/);
+      expect(src).not.toMatch(/from\s+['"]firebase\//);
+    }
+    const apiSrc = readFileSync(resolve(hokDir, 'services/api.ts'), 'utf8');
+    expect(apiSrc).toMatch(/from\s+['"]\.\.\/lib\/kingdomRules['"]/);
+    expect(TASK_TIERS.quick.baseGold).toBe(10);
+    expect(multiplierForLevel(2)).toBeCloseTo(1.2);
+    expect(costForLevel(0)).toBe(50);
   });
 });

@@ -3,7 +3,7 @@
 // sign in (a phone in a meeting, a recruiter). It uses the same published rules as the server (TASK_TIERS,
 // multiplierForLevel, costForLevel) but runs entirely in this tab: nothing is sent to Firebase or the API, and the
 // state lives in sessionStorage only. Timers run 10x faster so a visitor sees a full expedition in under a minute.
-import { TASK_TIERS, multiplierForLevel, costForLevel, type TaskTierKey } from '../services/api';
+import { TASK_TIERS, multiplierForLevel, costForLevel, type TaskTierKey } from './kingdomRules';
 
 export const GUEST_SPEEDUP = 10;
 export const GUEST_STORAGE_KEY = 'hok_guest_v1';

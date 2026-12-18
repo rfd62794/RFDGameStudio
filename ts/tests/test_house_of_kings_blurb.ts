@@ -18,8 +18,10 @@ describe('house_of_kings_collab blurb', () => {
     }
   });
 
-  it('says sign-in is required', () => {
-    expect(config.description ?? '').toContain('sign-in is required');
+  it('says sign-in is required for the real game and mentions the one-tap guest kingdom', () => {
+    const description = config.description ?? '';
+    expect(description).toContain('sign-in is required');
+    expect(description).toContain('one-tap guest kingdom');
   });
 
   it('avoids jargon (zero-trust, Admin SDK)', () => {

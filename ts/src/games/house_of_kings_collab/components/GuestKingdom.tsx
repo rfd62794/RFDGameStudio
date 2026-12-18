@@ -1,13 +1,19 @@
 // Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import React, { useEffect, useState } from 'react';
 import { Clock, Coins, Crown, TrendingUp, LogIn, Info, RotateCcw } from 'lucide-react';
-import { TASK_TIERS, multiplierForLevel, costForLevel, type TaskTierKey } from '../services/api';
+import { TASK_TIERS, multiplierForLevel, costForLevel, type TaskTierKey } from '../lib/kingdomRules';
 import {
   GUEST_SPEEDUP, GUEST_ACTIONS_PER_DAY, assign, collect, buyMultiplier, guestDuration, loadGuest, newGuestState,
   remainingSeconds, saveGuest, type GuestState,
 } from '../lib/guestKingdom';
 
-const store = () => (typeof window !== 'undefined' ? window.sessionStorage : null);
+const store = () => {
+  try {
+    return typeof window !== 'undefined' ? window.sessionStorage : null;
+  } catch {
+    return null;
+  }
+};
 
 /**
  * Guest view: the core loop (expedition timer, gold, reward multiplier, kingdom contribution) playable in one tap

@@ -20,9 +20,9 @@ export default function App({ session }: GameRendererProps) {
   const mode = env.VITE_STANDALONE === 'true' ? 'standalone' : 'arcade';
   const arcadeBaseUrl = env.VITE_ARCADE_BASE_URL;
   const [user, setUser] = useState<User | null>(null);
-  const [loadingAuth, setLoadingAuth] = useState(true);
   // Signed-out guest kingdom (local only); ?guest=1 opens it directly for share links and demos.
   const [guest, setGuest] = useState<boolean>(() => typeof window !== 'undefined' && guestRequested(window.location.search));
+  const [loadingAuth, setLoadingAuth] = useState<boolean>(() => !(typeof window !== 'undefined' && guestRequested(window.location.search)));
   const [activeTab, setActiveTab] = useState<'task' | 'verification' | 'admin'>('task');
 
   // Kingdom and House state per §2.5 schema
@@ -44,6 +44,13 @@ export default function App({ session }: GameRendererProps) {
 
   // Initialize Auth & Ensure Player document exists in Firestore
   useEffect(() => {
+    // Guest mode is fully local: never attach the Firebase auth listener or touch Firestore.
+    if (guest) {
+      setLoadingAuth(false);
+      return;
+    }
+
+    setLoadingAuth(true);
     // Safety fallback timer: Ensure loadingAuth unblocks after 2.5s even if Firebase listener is slow
     const timer = setTimeout(() => {
       setLoadingAuth(false);
@@ -77,7 +84,7 @@ export default function App({ session }: GameRendererProps) {
       clearTimeout(timer);
       unsubscribe();
     };
-  }, [kingdomId, houseId]);
+  }, [guest, kingdomId, houseId]);
 
   // Subscribe to player document for real-time gold and multiplier updates
   useEffect(() => {
