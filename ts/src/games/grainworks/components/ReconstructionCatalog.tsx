@@ -19,9 +19,9 @@ export const ReconstructionCatalog: React.FC<ReconstructionCatalogProps> = ({
   const reconstructedCount = entities.filter((e) => e.reconstructed).length;
 
   return (
-    <div className="w-full lg:w-80 bg-[#0d121f] border-t lg:border-t-0 lg:border-l border-[#1f293d] flex flex-col h-full overflow-hidden text-xs text-slate-300 select-none">
+    <div className="w-full md:landscape:w-80 lg:w-80 bg-[#0d121f] border-t md:landscape:border-t-0 md:landscape:border-l lg:border-t-0 lg:border-l border-[#1f293d] flex flex-col flex-1 min-h-0 overflow-hidden text-xs text-slate-300 select-none">
       {/* Header */}
-      <div className="p-3 border-b border-[#1f293d] bg-gradient-to-r from-[#10172a] to-[#1a152e]">
+      <div className="p-3 border-b border-[#1f293d] bg-gradient-to-r from-[#10172a] to-[#1a152e] shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
@@ -39,7 +39,7 @@ export const ReconstructionCatalog: React.FC<ReconstructionCatalogProps> = ({
       </div>
 
       {/* Entity Cards List */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-3 custom-scrollbar">
+      <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-3 custom-scrollbar">
         {entities.map((entity) => {
           let canAfford = true;
           const reqEntries = Object.entries(entity.requirements) as [string, number][];

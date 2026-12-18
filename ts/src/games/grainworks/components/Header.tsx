@@ -64,7 +64,7 @@ export const Header: React.FC<HeaderProps> = ({
   const pct = Math.min(100, Math.floor((tierGoalProgress.current / tierGoalProgress.goal) * 100));
 
   return (
-    <header className="bg-[#0b0f19] border-b border-[#1f293d] px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3 select-none text-xs text-slate-300 max-w-full">
+    <header className="shrink-0 bg-[#0b0f19] border-b border-[#1f293d] px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3 select-none text-xs text-slate-300 max-w-full">
       {/* Brand & Tier Status (wraps on phones so the goal is never cut off) */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 max-w-full">
         <div className="flex items-center gap-2">

@@ -1,8 +1,17 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import type { GameRendererProps } from '../src/engine/types';
+import App from '../src/games/grainworks/App';
 import { BUILDING_DEFS } from '../src/games/grainworks/simulation/buildingDefs';
 import { isUnlocked, unlockedDefs } from '../src/games/grainworks/components/buildPanelVisibility';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const GAME = resolve(import.meta.dirname, '../src/games/grainworks');
 const read = (rel: string) => readFileSync(resolve(GAME, rel), 'utf8');
@@ -46,15 +55,76 @@ describe('GrainWorks phone input and layout', () => {
     expect(read('hooks/useCanvasInput.ts')).toContain("if (toolMode === 'PAN') {");
   });
 
-  it('stacks the panel under the canvas on phones and portrait tablets and beside it from lg up', () => {
+  it('stacks the panel under the canvas on portrait phones/tablets and goes side-by-side on md+ landscape and lg+', () => {
     const app = read('App.tsx');
-    expect(app).toContain('flex-1 flex flex-col lg:flex-row overflow-hidden relative');
-    expect(app).toContain('w-full lg:w-80 h-72 md:h-80 lg:h-auto lg:self-stretch');
+    expect(app).toContain('overflow-y-auto md:landscape:overflow-hidden lg:overflow-hidden');
+    expect(app).toContain('flex-1 md:landscape:min-h-0 lg:min-h-0 flex flex-col md:landscape:flex-row lg:flex-row md:landscape:overflow-hidden lg:overflow-hidden relative');
+    expect(app).toContain('w-full md:landscape:w-80 lg:w-80 shrink-0 h-72 md:h-80 md:landscape:h-auto lg:h-auto md:landscape:self-stretch lg:self-stretch min-h-0');
     // the run fills the screen: the shell is at least the viewport tall and the game column flexes into it
     expect(app).toContain('min-h-[100svh]');
     expect(app).toContain('w-full h-full flex-1 min-h-0');
-    expect(read('components/BuildPanel.tsx')).toContain('w-full lg:w-80');
-    expect(read('components/ReconstructionCatalog.tsx')).toContain('w-full lg:w-80');
+    const panel = read('components/BuildPanel.tsx');
+    expect(panel).toContain('w-full md:landscape:w-80 lg:w-80');
+    expect(panel).toContain('flex-1 min-h-0 flex overflow-hidden');
+    expect(panel).toContain('overflow-y-auto');
+    expect(read('components/ReconstructionCatalog.tsx')).toContain('w-full md:landscape:w-80 lg:w-80');
+    expect(read('components/Header.tsx')).toContain('shrink-0');
+  });
+
+  it('renders a scrollable shell and non-crushing BuildPanel sidebar for 768-1023px landscape phones and stacked viewports', async () => {
+    const stub2d = new Proxy(
+      {
+        createImageData: (w: number, h: number) => ({
+          width: w,
+          height: h,
+          data: new Uint8ClampedArray(w * h * 4),
+          colorSpace: 'srgb',
+        }),
+        measureText: () => ({ width: 0 }),
+      },
+      { get: (t, k) => (k in t ? (t as Record<string | symbol, unknown>)[k] : () => {}) }
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      stub2d as unknown as CanvasRenderingContext2D
+    );
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root: Root = createRoot(container);
+    try {
+      await act(async () => {
+        root.render(React.createElement(App, { session: {} as GameRendererProps['session'] }));
+      });
+      const main = container.querySelector<HTMLElement>('.game-shell-main');
+      expect(main).not.toBeNull();
+      expect(main!.className).toContain('game-shell-main--scrollable');
+
+      const gameColumn = main!.firstElementChild as HTMLElement | null;
+      expect(gameColumn).not.toBeNull();
+      expect(gameColumn!.className).toContain('overflow-y-auto');
+      expect(gameColumn!.className).toContain('md:landscape:overflow-hidden');
+      expect(gameColumn!.className).not.toMatch(/(?:^|\s)overflow-hidden(?:\s|$)/);
+
+      const sandboxRow = Array.from(gameColumn!.children).find((el) =>
+        el.className.includes('md:landscape:flex-row')
+      ) as HTMLElement | undefined;
+      expect(sandboxRow).toBeDefined();
+      expect(sandboxRow!.className).toContain('flex-col');
+      expect(sandboxRow!.className).toContain('lg:flex-row');
+      expect(sandboxRow!.className).not.toMatch(/(?:^|\s)overflow-hidden(?:\s|$)/);
+
+      const sidebar = sandboxRow!.children[1] as HTMLElement | undefined;
+      expect(sidebar).toBeDefined();
+      expect(sidebar!.className).toContain('shrink-0');
+      expect(sidebar!.className).toContain('md:landscape:w-80');
+      expect(sidebar!.className).toContain('md:landscape:h-auto');
+      expect(sidebar!.querySelector('#tool-pan')).not.toBeNull();
+      expect(sidebar!.textContent).toContain('TIER 1 GOAL');
+      expect(sidebar!.innerHTML).toContain('h-[60px]');
+      expect(sidebar!.innerHTML).toContain('overflow-y-auto');
+    } finally {
+      act(() => root.unmount());
+      container.remove();
+    }
   });
 
   it('header wraps the goal and swipes the controls on phones; touch wording for the grid hint', () => {
