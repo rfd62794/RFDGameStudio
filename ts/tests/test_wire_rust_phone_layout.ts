@@ -52,6 +52,12 @@ describe('Wire & Rust phone layout', () => {
     expect(container.querySelector('.wire-rust-side')).not.toBeNull();
     expect(container.querySelector('.wire-rust-main')).not.toBeNull();
     expect(container.querySelectorAll('.wire-rust-hand-card').length).toBeGreaterThan(0);
+    // Stacked panels must stay reachable: the shell's main area has to scroll.
+    expect(container.querySelector('.game-shell-main.game-shell-main--scrollable')).not.toBeNull();
+    // Synergy badges wrap instead of overflowing the header on narrow phones.
+    const synergyRow = container.querySelector('.wire-rust-main .flex.justify-end.mt-1');
+    expect(synergyRow).not.toBeNull();
+    expect(synergyRow!.classList.contains('flex-wrap')).toBe(true);
     root.unmount();
   });
 });

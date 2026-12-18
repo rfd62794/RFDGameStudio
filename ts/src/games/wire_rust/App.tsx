@@ -112,6 +112,7 @@ export default function App({ session }: GameRendererProps) {
       gameId="wire_rust"
       gameLabel="Wire & Rust"
       className="wire-rust-container font-mono bg-slate-950 text-slate-100 min-h-screen"
+      mainClassName="game-shell-main--scrollable"
     >
       {isWon ? (
         <Card className="max-w-md mx-auto mt-12 p-6 border-emerald-500 bg-emerald-950/20 text-center">
@@ -252,7 +253,7 @@ export default function App({ session }: GameRendererProps) {
                   <div className="text-sm font-bold text-emerald-400">
                     Synergy Bonus: +{handBonus}
                   </div>
-                  <div className="flex gap-1 justify-end mt-1">
+                  <div className="flex flex-wrap gap-1 justify-end mt-1">
                     {handSynergies.length === 0 ? (
                       <span className="text-xs text-slate-500 italic">No synergies</span>
                     ) : (
