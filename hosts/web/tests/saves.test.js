@@ -6,8 +6,8 @@
 //  - a stored save survives a reload byte for byte and is handed to the host;
 //  - a stored value that is not base64 is ignored and the game still starts;
 //  - when localStorage refuses writes (quota), play goes on drawing frames;
-//  - a damaged run save the host sets aside (<kind>.save.bad) is dropped from
-//    storage and does not come back on reload;
+//  - a damaged run save is dropped once the host sets it aside, while the
+//    host's <kind>.save.bad copy is kept and comes back on reload;
 //  - after a quit, an imported save is exported again unchanged.
 //
 //   node hosts/web/tests/saves.test.js   (after scripts/build-browser.sh)
@@ -132,6 +132,8 @@ async function main() {
       report.damaged_after_reload = Object.keys(reloaded).sort();
       assert(!('run.save' in after), 'damaged run.save still stored after the host set it aside');
       assert(!('run.save' in reloaded), 'damaged run.save came back on reload');
+      assert('run.save.bad' in after, 'set-aside run.save.bad was not kept');
+      assert('run.save.bad' in reloaded, 'run.save.bad did not survive reload');
       assert('record.save' in reloaded, 'record.save was lost');
       await ctx.close();
     }
