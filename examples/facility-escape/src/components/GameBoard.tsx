@@ -36,13 +36,13 @@ export default function GameBoard({
 }: GameBoardProps) {
   const size = grid.length;
 
-  // Tile floor: 40px touch target on desktop, but never wider than the grid
-  // track itself. A 7-col board on a 360px phone leaves ~35px per track
-  // (main p-2, #fe-board border, container p-4, grid border-4 + p-2 and
-  // gap-1.5 tracks all come out of 100vw), so a fixed 40px min-width made
-  // tiles clip inside the grid's overflow-hidden. min(40px, 100%) resolves
+  // Tile floor: 40px touch target on >=375px phones and desktop, while never
+  // wider than the grid track itself. A 7-col board on a 360px phone leaves
+  // ~38px per track (main p-2, #fe-board border, container p-2, grid border-4 +
+  // p-2 and gap-1.5 tracks all come out of 100vw), so a fixed 40px min-width
+  // made tiles clip inside the grid's overflow-hidden. min(40px, 100%) resolves
   // against the track and yields to it; fixed-px tile content (8px labels,
-  // 32px guard/player tokens) stays legible at the ~35px floor.
+  // 32px guard/player tokens) stays legible at the ~38px floor.
 
   // Pre-calculate all sightline cells and check if they are in shoot intent
   const sightlineTiles = new Map<string, { isShoot: boolean; guardId: string; facing: string }>();
@@ -136,7 +136,7 @@ export default function GameBoard({
   };
 
   return (
-    <div id="game-board-container" className="flex flex-col items-center justify-center p-4">
+    <div id="game-board-container" className="w-full flex flex-col items-center justify-center p-2 sm:p-4">
       {/* Legend / Status Overlay */}
       <div id="legend-overlay" className="w-full max-w-md flex flex-col gap-2 text-xs font-mono text-slate-400 mb-3 px-1">
         <div className="flex justify-between flex-wrap gap-2">
@@ -455,7 +455,7 @@ export default function GameBoard({
           </>
         ) : (
           <span className="text-amber-400 font-semibold flex items-center gap-1 justify-center">
-            <AlertTriangle size={12} /> Click any tile on the board to resolve carrier ({activeCarrierAction.toUpperCase()}) effect.
+            <AlertTriangle size={12} /> Select any tile on the board to resolve carrier ({activeCarrierAction.toUpperCase()}) effect.
           </span>
         )}
       </div>
