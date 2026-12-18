@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 """Migrated game Lua is the same game on every runtime (RNG Option 2, step 2).
 
-Before the migration the engine primitives drew from the VM's math.random, so a seed meant a
+Before the migration the engine primitives drew from the VM's built-in random function, so a seed meant a
 different sequence on Lua 5.3, Lua 5.4 and fengari. Now they draw from Framework.rng's default
 instance: this test loads the real primitives, seeds the default instance and requires all
 three runtimes to return the same values, equal to the pinned list below.

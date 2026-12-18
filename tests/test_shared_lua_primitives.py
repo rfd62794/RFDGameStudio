@@ -61,9 +61,10 @@ def test_no_behavior_regression_race_creation() -> None:
         "create_race", session.files.data["starter_horses"][0], session.files.data
     )
     assert error is None
+    # Updated for RNG Option 2 step 2 (Framework.rng mulberry32 replaces Lua VM random).
     assert (race["id"], race["name"], race["distance"], race["race_class"], race["entry_fee"]) == (
-        "race_292208",
-        "Tokyo Oaks",
+        "race_223568",
+        "Chantilly Sprint",
         1200,
         "Class II",
         75,

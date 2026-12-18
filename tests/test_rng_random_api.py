@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
-"""Framework.rng.random / default_random / seed_default: the math.random replacement (RNG Option 2, step 2).
+"""Framework.rng.random / default_random / seed_default: the VM random replacement (RNG Option 2, step 2).
 
 The draws are derived from the TypeScript-pinned mulberry32 stream (tests/test_rng_parity.py), so
-this file pins what is new: math.random's argument forms, the integer subtype, the empty-range
+this file pins what is new: Lua's classic argument forms, the integer subtype, the empty-range
 errors, and the default instance a host reseeds. Runs on Lua 5.3, Lua 5.4 and fengari.
 """
 
