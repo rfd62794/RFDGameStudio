@@ -24,11 +24,13 @@ const canvas = document.getElementById('screen');
 const ctx = canvas.getContext('2d');
 const image = ctx.createImageData(W, H);
 const startPanel = document.getElementById('start');
+const playButton = document.getElementById('play');
 const gameSelect = document.getElementById('game');
 const errorBox = document.getElementById('error');
 
 export const state = {
   ready: false,
+  loading: false,
   playing: false,
   frames: 0,
   game: params.get('game') || 'chimera_scrapyard',
@@ -90,10 +92,36 @@ export function putFile(root, relPath, bytes) {
   dirAt(root, parts).contents.set(name, new File(bytes));
 }
 
-export async function fetchRepoFile(relPath) {
-  const res = await fetch('/files/' + relPath, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`${relPath}: ${res.status}`);
-  return new Uint8Array(await res.arrayBuffer());
+const MAX_CONCURRENT_FETCHES = 6;
+const FETCH_MAX_ATTEMPTS = 4;
+const FETCH_RETRY_BASE_MS = 150;
+
+function isRetryableStatus(status) {
+  return status === 408 || status === 429 || status >= 500;
+}
+
+export async function fetchRepoFile(relPath, options = {}) {
+  const cache = (options.fresh || state.dev) ? 'no-store' : 'default';
+  const maxAttempts = Math.max(1, options.maxAttempts ?? FETCH_MAX_ATTEMPTS);
+  const retryBaseMs = Math.max(0, options.retryBaseMs ?? FETCH_RETRY_BASE_MS);
+  const fetchImpl = options.fetchImpl || fetch;
+  let lastError = null;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const res = await fetchImpl('/files/' + relPath, { cache });
+      if (res.ok) return new Uint8Array(await res.arrayBuffer());
+      lastError = new Error(`${relPath}: ${res.status}`);
+      if (!isRetryableStatus(res.status) || attempt + 1 >= maxAttempts) throw lastError;
+    } catch (e) {
+      // Permanent HTTP errors thrown above should not be retried.
+      if (e === lastError) throw e;
+      lastError = new Error(`${relPath}: ${(e && e.message) || e}`);
+      if (attempt + 1 >= maxAttempts) throw lastError;
+    }
+    const backoff = retryBaseMs * (2 ** attempt) + Math.floor(Math.random() * 50);
+    if (backoff > 0) await sleep(backoff);
+  }
+  throw lastError;
 }
 
 export async function loadManifest(game) {
@@ -102,18 +130,34 @@ export async function loadManifest(game) {
   return res.json();
 }
 
-async function loadRepo(game) {
-  const manifest = await loadManifest(game);
+export async function loadRepo(game, options = {}) {
+  const manifest = options.manifest || await loadManifest(game);
   manifestFiles = manifest.files;
   const root = new Directory(new Map());
-  const queueFiles = [...manifest.files];
-  const workers = Array.from({ length: 8 }, async () => {
-    while (queueFiles.length) {
-      const f = queueFiles.shift();
-      putFile(root, f.path, await fetchRepoFile(f.path));
+  const files = manifest.files;
+  const total = files.length;
+  const concurrency = Math.max(1, Math.min(options.concurrency ?? MAX_CONCURRENT_FETCHES, total || 1));
+  const fetcher = options.fetchFile || ((p) => fetchRepoFile(p));
+  let nextIndex = 0;
+  let done = 0;
+  let firstError = null;
+  const workers = Array.from({ length: concurrency }, async () => {
+    while (!firstError && nextIndex < total) {
+      const f = files[nextIndex++];
+      try {
+        const bytes = await fetcher(f.path);
+        if (firstError) return;
+        putFile(root, f.path, bytes);
+        done++;
+        options.onProgress?.(done, total);
+      } catch (e) {
+        if (!firstError) firstError = e;
+        return;
+      }
     }
   });
   await Promise.all(workers);
+  if (firstError) throw firstError;
   return { root, manifest };
 }
 
@@ -361,10 +405,19 @@ function quit() {
 }
 
 export async function begin() {
-  if (state.playing) return;
+  if (state.playing || state.loading) return;
+  state.loading = true;
+  if (playButton) {
+    playButton.disabled = true;
+    playButton.textContent = 'Loading…';
+  }
   try {
     if (!repoDir || state.loadedGame !== state.game) {
-      repoDir = (await loadRepo(state.game)).root;
+      repoDir = (await loadRepo(state.game, {
+        onProgress: (done, total) => {
+          if (playButton) playButton.textContent = `Loading… ${done}/${total}`;
+        },
+      })).root;
       state.loadedGame = state.game;
     }
     await startHost();
@@ -372,6 +425,12 @@ export async function begin() {
   } catch (e) {
     showError(String(e && e.message || e));
     startPanel.hidden = false;
+  } finally {
+    state.loading = false;
+    if (playButton) {
+      playButton.disabled = false;
+      playButton.textContent = 'Play';
+    }
   }
 }
 
@@ -511,7 +570,7 @@ async function scanOnce() {
     return !old || old.mtime !== f.mtime || old.size !== f.size;
   });
   if (!changed.length) return 0;
-  for (const f of changed) putFile(repoDir, f.path, await fetchRepoFile(f.path));
+  for (const f of changed) putFile(repoDir, f.path, await fetchRepoFile(f.path, { fresh: true }));
   manifestFiles = manifest.files;
   marker++;
   putFile(repoDir, 'reload', new TextEncoder().encode(String(marker) + ' ' + changed.map((f) => f.path).join(' ')));

@@ -46,15 +46,36 @@ function games() {
     .sort();
 }
 
+const SKIP_DIRS = new Set(['__pycache__', 'docs']);
+const SKIP_EXTS = new Set(['.md', '.py', '.pyc', '.pyo']);
+
+/** Excludes non-runtime docs, Python caches/sources, and hidden files from the manifest. */
+function isRuntimeFile(relPath) {
+  const parts = relPath.split('/');
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    if (!part || part.startsWith('.')) return false;
+    if (i < parts.length - 1 && SKIP_DIRS.has(part.toLowerCase())) return false;
+  }
+  const ext = path.extname(parts[parts.length - 1]).toLowerCase();
+  return !SKIP_EXTS.has(ext);
+}
+
 function walk(rel, out) {
   const abs = path.join(REPO, rel);
   if (!fs.existsSync(abs)) return;
   const stat = fs.statSync(abs);
+  const posix = rel.split(path.sep).join('/');
   if (stat.isFile()) {
-    out.push({ path: rel.split(path.sep).join('/'), size: stat.size, mtime: Math.floor(stat.mtimeMs) });
+    if (isRuntimeFile(posix)) {
+      out.push({ path: posix, size: stat.size, mtime: Math.floor(stat.mtimeMs) });
+    }
     return;
   }
-  for (const name of fs.readdirSync(abs).sort()) walk(path.join(rel, name), out);
+  for (const name of fs.readdirSync(abs).sort()) {
+    if (name.startsWith('.') || SKIP_DIRS.has(name.toLowerCase())) continue;
+    walk(path.join(rel, name), out);
+  }
 }
 
 function manifest(game) {
@@ -171,4 +192,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createServer, manifest, games, SHARED_ROOTS, contain, allowed };
+module.exports = { createServer, manifest, games, SHARED_ROOTS, contain, allowed, isRuntimeFile };
