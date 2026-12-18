@@ -3,11 +3,17 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   vectorFromKeys, vectorFromStick, actionForKey, createInput,
-  createHud, HUD_ZONES, HUD_ROOT_ID, COACH_PREFIX,
+  createHud, HUD_ZONES, HUD_ROOT_ID, HUD_STYLE_ID, HUD_CSS, LADDER, COACH_PREFIX,
   enrollGame, kitButtons, manifestClasses, validateManifest, type StudioUiManifest,
 } from '../src/mobile';
 
-afterEach(() => { document.body.innerHTML = ''; document.documentElement.className = ''; });
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  document.body.innerHTML = '';
+  document.head.innerHTML = '';
+  document.documentElement.className = '';
+});
 
 describe('input layer', () => {
   it('turns held movement keys into a normalised vector', () => {
@@ -33,6 +39,70 @@ describe('input layer', () => {
     expect(onAction.mock.calls).toEqual([['fire', 'down', 'key'], ['fire', 'up', 'key']]);
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'd' }));
     expect(onVector).toHaveBeenLastCalledWith(1, 0);
+    inp.destroy();
+  });
+  it('clears held keys and actions on window blur and visibilitychange', () => {
+    const onAction = vi.fn(); const onVector = vi.fn();
+    const inp = createInput({ actions: [{ id: 'fire', keys: [' '] }], onAction, onVector });
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'w' }));
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+    expect(inp.held('fire')).toBe(true);
+    expect(inp.vector()).toEqual([0, -1]);
+
+    window.dispatchEvent(new Event('blur'));
+    expect(inp.held('fire')).toBe(false);
+    expect(inp.vector()).toEqual([0, 0]);
+    expect(onAction).toHaveBeenLastCalledWith('fire', 'up', 'key');
+    expect(onVector).toHaveBeenLastCalledWith(0, 0);
+
+    window.dispatchEvent(new Event('focus'));
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(inp.held('fire')).toBe(false);
+    expect(inp.vector()).toEqual([0, 0]);
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+    inp.destroy();
+  });
+  it('polls already-connected gamepads and releases state on disconnect', () => {
+    const rafQueue: FrameRequestCallback[] = [];
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { rafQueue.push(cb); return rafQueue.length; });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+    let connected = true;
+    const gp = {
+      connected: true,
+      axes: [1, 0],
+      buttons: [{ pressed: true }],
+    };
+    Object.defineProperty(navigator, 'getGamepads', {
+      configurable: true,
+      value: () => (connected ? [gp] : [null]),
+    });
+    const onAction = vi.fn(); const onVector = vi.fn();
+    const inp = createInput({
+      actions: [
+        { id: 'fire', pad: [0] },
+        { id: 'confirm', pad: [0] },
+      ],
+      onAction,
+      onVector,
+    });
+    expect(rafQueue.length).toBe(1);
+    rafQueue.shift()!(16);
+    expect(inp.held('fire')).toBe(true);
+    expect(inp.held('confirm')).toBe(true);
+    expect(inp.vector()[0]).toBeCloseTo(1);
+
+    connected = false;
+    gp.connected = false;
+    window.dispatchEvent(new Event('gamepaddisconnected'));
+    expect(inp.held('fire')).toBe(false);
+    expect(inp.held('confirm')).toBe(false);
+    expect(inp.vector()).toEqual([0, 0]);
+    expect(onAction).toHaveBeenCalledWith('fire', 'up', 'pad');
+    expect(onAction).toHaveBeenCalledWith('confirm', 'up', 'pad');
+    expect(onVector).toHaveBeenLastCalledWith(0, 0);
     inp.destroy();
   });
 });
@@ -72,6 +142,49 @@ describe('HUD manager', () => {
     expect(hud.zone('banner').textContent).toBe('two');
     hud.banner(null);
     expect(hud.zone('banner').textContent).toBe('');
+  });
+  it('places zones directly in root stacking context above .mk-pad for modals', () => {
+    const hud = createHud({ storage: null });
+    const style = document.getElementById(HUD_STYLE_ID);
+    expect(style?.textContent).toBe(HUD_CSS);
+    expect(HUD_CSS).not.toContain(`#${HUD_ROOT_ID}{position:fixed`);
+    expect(HUD_CSS).toContain(`#${HUD_ROOT_ID} [data-zone]{position:fixed;z-index:${LADDER.hud}`);
+    expect(HUD_CSS).toContain(`[data-zone=center]{inset:0;margin:auto;align-items:center;justify-content:center;z-index:${LADDER.modals}}`);
+    expect(HUD_CSS).toContain(`[data-zone=toast]{bottom:calc(`);
+    expect(HUD_CSS).toContain(`z-index:${LADDER.toasts}}`);
+    expect(LADDER.modals).toBeGreaterThan(35);
+    hud.destroy();
+  });
+  it('tracks and cancels toast timers on clear, destroy, and completion', () => {
+    vi.useFakeTimers();
+    const hud = createHud({ storage: null });
+    const t1 = hud.toast('Saved', 1000);
+    expect(hud.zone('toast').contains(t1)).toBe(true);
+    vi.advanceTimersByTime(1000);
+    expect(t1.style.opacity).toBe('0');
+    vi.advanceTimersByTime(300);
+    expect(t1.isConnected).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
+
+    const t2 = hud.toast('First', 2000);
+    const t3 = hud.toast('Second', 2000);
+    expect(vi.getTimerCount()).toBe(2);
+    hud.clear();
+    expect(vi.getTimerCount()).toBe(0);
+    expect(t2.isConnected).toBe(false);
+    expect(t3.isConnected).toBe(false);
+
+    const t4 = hud.toast('Closing', 500);
+    vi.advanceTimersByTime(500);
+    expect(t4.style.opacity).toBe('0');
+    expect(vi.getTimerCount()).toBe(1);
+    hud.destroy();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+  it('ignores throwing storage.getItem in coach', () => {
+    const hud = createHud({ storage: { getItem() { throw new Error('blocked'); }, setItem() {} } });
+    expect(hud.coach('safe', 'Hello')).not.toBeNull();
+    hud.destroy();
   });
 });
 

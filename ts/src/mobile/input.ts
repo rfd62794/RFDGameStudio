@@ -58,13 +58,17 @@ export interface InputHandle {
 
 export function createInput(o: InputOptions): InputHandle {
   const win = o.win ?? window;
-  const down = new Set<string>();
+  const doc = win.document;
+  const keyDown = new Set<string>();
+  const padDown = new Set<string>();
   const keysHeld = new Set<string>();
   let padVec: [number, number] = [0, 0];
   let lastVec: [number, number] = [0, 0];
-  const padPrev = new Map<number, boolean>();
+  const padPrev = new Map<string, boolean>();
   let raf = 0;
+  let blurred = false;
 
+  const isHeld = (id: string) => keyDown.has(id) || padDown.has(id);
   const vec = (): [number, number] => {
     const k = vectorFromKeys(keysHeld);
     return k[0] || k[1] ? k : padVec;
@@ -74,9 +78,33 @@ export function createInput(o: InputOptions): InputHandle {
     if (v[0] !== lastVec[0] || v[1] !== lastVec[1]) { lastVec = v; o.onVector?.(v[0], v[1]); }
   };
   const set = (id: string, on: boolean, src: 'key' | 'pad') => {
-    if (on === down.has(id)) return;
-    if (on) down.add(id); else down.delete(id);
-    o.onAction?.(id, on ? 'down' : 'up', src);
+    const was = isHeld(id);
+    const bucket = src === 'key' ? keyDown : padDown;
+    if (on) bucket.add(id); else bucket.delete(id);
+    const now = isHeld(id);
+    if (now !== was) o.onAction?.(id, now ? 'down' : 'up', src);
+  };
+  const stopRaf = () => {
+    if (raf) { win.cancelAnimationFrame(raf); raf = 0; }
+  };
+  const releasePad = () => {
+    padVec = [0, 0];
+    emitVec();
+    padPrev.clear();
+    for (const id of [...padDown]) set(id, false, 'pad');
+  };
+  const releaseAll = () => {
+    stopRaf();
+    keysHeld.clear();
+    padVec = [0, 0];
+    emitVec();
+    for (const id of [...keyDown]) set(id, false, 'key');
+    for (const id of [...padDown]) set(id, false, 'pad');
+    padPrev.clear();
+  };
+  const hasConnectedPad = () => {
+    const pads = win.navigator?.getGamepads?.() ?? [];
+    return [...pads].some((p) => p && p.connected);
   };
   const onKey = (e: KeyboardEvent) => {
     const on = e.type === 'keydown';
@@ -87,29 +115,49 @@ export function createInput(o: InputOptions): InputHandle {
   };
   const poll = () => {
     raf = 0;
-    const pads = win.navigator.getGamepads?.() ?? [];
+    if (blurred || doc?.hidden) { releasePad(); return; }
+    const pads = win.navigator?.getGamepads?.() ?? [];
     const gp = [...pads].find((p) => p && p.connected);
-    if (!gp) return;
+    if (!gp) { releasePad(); return; }
     padVec = vectorFromStick(gp.axes[0] ?? 0, gp.axes[1] ?? 0);
     emitVec();
-    for (const a of o.actions) for (const i of a.pad ?? []) {
-      const p = !!gp.buttons[i]?.pressed;
-      if (p !== padPrev.get(i)) { padPrev.set(i, p); set(a.id, p, 'pad'); }
+    for (const a of o.actions) {
+      if (!a.pad?.length) continue;
+      const p = a.pad.some((i) => !!gp.buttons[i]?.pressed);
+      if (p !== (padPrev.get(a.id) ?? false)) { padPrev.set(a.id, p); set(a.id, p, 'pad'); }
     }
     raf = win.requestAnimationFrame(poll);
   };
-  const onPad = () => { if (!raf) raf = win.requestAnimationFrame(poll); };
+  const onPad = () => { if (!raf && !blurred && !doc?.hidden) raf = win.requestAnimationFrame(poll); };
+  const onPadDisconnect = () => {
+    if (!hasConnectedPad()) { stopRaf(); releasePad(); }
+  };
+  const onBlur = () => { blurred = true; releaseAll(); };
+  const onFocus = () => { blurred = false; if (hasConnectedPad()) onPad(); };
+  const onVis = () => {
+    if (doc?.hidden) releaseAll();
+    else if (!blurred && hasConnectedPad()) onPad();
+  };
   win.addEventListener('keydown', onKey);
   win.addEventListener('keyup', onKey);
   win.addEventListener('gamepadconnected', onPad);
+  win.addEventListener('gamepaddisconnected', onPadDisconnect);
+  win.addEventListener('blur', onBlur);
+  win.addEventListener('focus', onFocus);
+  doc?.addEventListener('visibilitychange', onVis);
+  if (hasConnectedPad()) onPad();
   return {
-    held: (id) => down.has(id),
+    held: isHeld,
     vector: vec,
     destroy() {
       win.removeEventListener('keydown', onKey);
       win.removeEventListener('keyup', onKey);
       win.removeEventListener('gamepadconnected', onPad);
-      if (raf) win.cancelAnimationFrame(raf);
+      win.removeEventListener('gamepaddisconnected', onPadDisconnect);
+      win.removeEventListener('blur', onBlur);
+      win.removeEventListener('focus', onFocus);
+      doc?.removeEventListener('visibilitychange', onVis);
+      stopRaf();
     },
   };
 }
