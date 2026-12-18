@@ -38,7 +38,7 @@ function select_evolution_pool(all_cards, count)
   local pool = {}
   for _, c in ipairs(all_cards) do pool[#pool+1] = c end
   for i = #pool, 2, -1 do
-    local j = math.random(1, i)
+    local j = Framework.rng.default_random(1, i)
     pool[i], pool[j] = pool[j], pool[i]
   end
   local out = {}
@@ -62,15 +62,15 @@ end
 
 function generate_npc(npc_profiles, npc_stats, arena, index)
   local p   = npc_profiles[(index % #npc_profiles) + 1]
-  local r   = npc_stats.min_radius + math.random()*(npc_stats.max_radius-npc_stats.min_radius)
-  local spd = npc_stats.min_speed  + math.random()*(npc_stats.max_speed -npc_stats.min_speed)
+  local r   = npc_stats.min_radius + Framework.rng.default_random()*(npc_stats.max_radius-npc_stats.min_radius)
+  local spd = npc_stats.min_speed  + Framework.rng.default_random()*(npc_stats.max_speed -npc_stats.min_speed)
   local len = npc_stats.min_initial_length +
-              math.floor(math.random()*(npc_stats.max_initial_length-npc_stats.min_initial_length+1))
+              math.floor(Framework.rng.default_random()*(npc_stats.max_initial_length-npc_stats.min_initial_length+1))
   return {
     name=p.name.." "..(index+1), color=p.color, head_color=p.head_color,
-    x=math.random()*(arena.map_width-200)+100,
-    y=math.random()*(arena.map_height-200)+100,
-    angle=math.random()*math.pi*2,
+    x=Framework.rng.default_random()*(arena.map_width-200)+100,
+    y=Framework.rng.default_random()*(arena.map_height-200)+100,
+    angle=Framework.rng.default_random()*math.pi*2,
     speed=spd, radius=r, initial_length=len,
   }
 end
@@ -90,7 +90,7 @@ function decide_npc_action(npc_head, npc_angle, nearby_fruits, arena)
     end
     return atan2(nearest.y-npc_head.y, nearest.x-npc_head.x)
   end
-  return npc_angle + (math.random()*1.2 - 0.6)
+  return npc_angle + (Framework.rng.default_random()*1.2 - 0.6)
 end
 
 -- Returns a safe summary of GAME_STATE for external inspection.

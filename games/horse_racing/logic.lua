@@ -50,11 +50,11 @@ function create_race(player_horse, data)
                 " is not eligible for any race class"
   end
 
-  local race_class = eligible[math.random(#eligible)]
-  local dist_entry = distances[math.random(#distances)]
+  local race_class = eligible[Framework.rng.default_random(#eligible)]
+  local dist_entry = distances[Framework.rng.default_random(#distances)]
   local distance   = dist_entry.meters
-  local venue      = venues[math.random(#venues)]
-  local race_type  = types[math.random(#types)]
+  local venue      = venues[Framework.rng.default_random(#venues)]
+  local race_type  = types[Framework.rng.default_random(#types)]
   local race_name  = venue .. " " .. race_type
 
   local participants = {}
@@ -105,7 +105,7 @@ function create_race(player_horse, data)
   local prize_split = race_class.prize_split or {0.60, 0.25, 0.15}
 
   return {
-    id           = "race_" .. tostring(math.random(100000, 999999)),
+    id           = "race_" .. tostring(Framework.rng.default_random(100000, 999999)),
     name         = race_name,
     description  = (race_class.name or "Race") .. " \xc2\xb7 " .. tostring(distance) ..
                    "m \xc2\xb7 Prize $" .. tostring(race_class.prize_pool or 0),
@@ -153,9 +153,9 @@ function create_ai_race(race_class, data)
   local suffixes   = data.name_suffixes
   local field_size = (data.race and data.race.field_size) or 6
 
-  local dist_entry = distances[math.random(#distances)]
-  local venue      = venues[math.random(#venues)]
-  local race_type  = types[math.random(#types)]
+  local dist_entry = distances[Framework.rng.default_random(#distances)]
+  local venue      = venues[Framework.rng.default_random(#venues)]
+  local race_type  = types[Framework.rng.default_random(#types)]
   local race_name  = venue .. " " .. race_type
 
   local npc_min  = race_class.stat_min or 10
@@ -197,7 +197,7 @@ function create_ai_race(race_class, data)
   local prize_split = race_class.prize_split or {0.60, 0.25, 0.15}
 
   return {
-    id          = "race_" .. tostring(math.random(100000, 999999)),
+    id          = "race_" .. tostring(Framework.rng.default_random(100000, 999999)),
     name        = race_name,
     description = (race_class.name or "Race") .. " \xc2\xb7 " ..
                   tostring(dist_entry.meters) .. "m \xc2\xb7 Prize $" ..
@@ -234,7 +234,7 @@ function tick_race(participants, distance, delta_time)
       -- Speed calculation: base from speed stat, modified by energy and temperament
       -- Temperament adds volatility: low temperament = wider random swings
       local volatility = (100 - h.temperament) / 100
-      local random_factor = 1 + (math.random() - 0.5) * volatility * 0.3
+      local random_factor = 1 + (Framework.rng.default_random() - 0.5) * volatility * 0.3
 
       local base_speed = (h.speed / 100) * 12  -- max ~12 m/s
       local energy_factor = 0.4 + (p.energy / 100) * 0.6  -- never drops below 40%
@@ -385,15 +385,15 @@ function run_balance_test(speed, stamina, acceleration, temperament)
   }}
 
   for i = 2, field_size do
-    local base = player_avg + (math.random() - 0.5) * 20
+    local base = player_avg + (Framework.rng.default_random() - 0.5) * 20
     base = math.max(10, math.min(100, base))
     local npc = {
       id           = "npc_" .. i,
       name         = "NPC " .. i,
-      speed        = math.max(10, math.min(100, base + (math.random()-0.5)*10)),
-      stamina      = math.max(10, math.min(100, base + (math.random()-0.5)*10)),
-      acceleration = math.max(10, math.min(100, base + (math.random()-0.5)*10)),
-      temperament  = math.max(10, math.min(100, 60 + math.random()*20)),
+      speed        = math.max(10, math.min(100, base + (Framework.rng.default_random()-0.5)*10)),
+      stamina      = math.max(10, math.min(100, base + (Framework.rng.default_random()-0.5)*10)),
+      acceleration = math.max(10, math.min(100, base + (Framework.rng.default_random()-0.5)*10)),
+      temperament  = math.max(10, math.min(100, 60 + Framework.rng.default_random()*20)),
     }
     table.insert(participants, {
       horse            = npc,

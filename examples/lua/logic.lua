@@ -14,12 +14,12 @@ end
 
 -- Random integer in range [min, max]
 function rand_int(min_val, max_val)
-  return math.floor(min_val + math.random() * (max_val - min_val))
+  return math.floor(min_val + Framework.rng.default_random() * (max_val - min_val))
 end
 
 -- Random item from a table (array)
 function rand_item(arr)
-  return arr[math.random(#arr)]
+  return arr[Framework.rng.default_random(#arr)]
 end
 
 -- Generate a horse name from prefix + suffix pools
@@ -38,7 +38,7 @@ function generate_color_profile(coat_colors)
     total_weight = total_weight + c.weight
   end
   
-  local roll = math.random() * total_weight
+  local roll = Framework.rng.default_random() * total_weight
   for _, profile in ipairs(coat_colors) do
     if roll < profile.weight then
       return {
@@ -65,7 +65,7 @@ function generate_horse(options, coat_colors, silk_colors, prefixes, suffixes)
   local max_stat = options.max_stat or 65
   local generation = options.generation or 1
   local player_owned = options.player_owned or false
-  local gender = options.gender or (math.random() > 0.5 and "Stallion" or "Mare")
+  local gender = options.gender or (Framework.rng.default_random() > 0.5 and "Stallion" or "Mare")
 
   local speed        = rand_int(min_stat, max_stat)
   local stamina      = rand_int(min_stat, max_stat)
@@ -73,12 +73,12 @@ function generate_horse(options, coat_colors, silk_colors, prefixes, suffixes)
   local temperament  = rand_int(min_stat, max_stat)
 
   local avg_stat = (speed + stamina + acceleration + temperament) / 4
-  local price = math.floor(avg_stat * avg_stat * 0.35 + (generation * 100) + math.random() * 50)
+  local price = math.floor(avg_stat * avg_stat * 0.35 + (generation * 100) + Framework.rng.default_random() * 50)
 
   local colors = generate_color_profile(coat_colors)
 
   return {
-    id             = "horse_" .. tostring(math.random(100000, 999999)),
+    id             = "horse_" .. tostring(Framework.rng.default_random(100000, 999999)),
     name           = generate_horse_name(prefixes, suffixes),
     gender         = gender,
     generation     = generation,
@@ -111,7 +111,7 @@ function breed_stat(stat_a, stat_b)
   local parent_avg = (stat_a + stat_b) / 2
   -- Approximate normal distribution: sum of 3 uniform randoms centered on 0
   -- Range: approximately -15 to +15, centered on 0
-  local mutation = (math.random() + math.random() + math.random() - 1.5) * 10
+  local mutation = (Framework.rng.default_random() + Framework.rng.default_random() + Framework.rng.default_random() - 1.5) * 10
   -- Generational boost: +2.0 average
   local final_stat = math.round and math.round(parent_avg + mutation + 2.0)
     or math.floor(parent_avg + mutation + 2.0 + 0.5)
@@ -129,7 +129,7 @@ function breed_horses(sire, dam, coat_colors, silk_colors, prefixes, suffixes)
   end
 
   local next_gen = math.max(sire.generation, dam.generation) + 1
-  local gender   = math.random() > 0.5 and "Stallion" or "Mare"
+  local gender   = Framework.rng.default_random() > 0.5 and "Stallion" or "Mare"
 
   local speed        = breed_stat(sire.speed, dam.speed)
   local stamina      = breed_stat(sire.stamina, dam.stamina)
@@ -137,7 +137,7 @@ function breed_horses(sire, dam, coat_colors, silk_colors, prefixes, suffixes)
   local temperament  = breed_stat(sire.temperament, dam.temperament)
 
   -- Color inheritance: 45% sire, 45% dam, 10% random mutation
-  local color_roll = math.random()
+  local color_roll = Framework.rng.default_random()
   local color_body, color_mane, color_socks
 
   if color_roll <= 0.45 then
@@ -156,7 +156,7 @@ function breed_horses(sire, dam, coat_colors, silk_colors, prefixes, suffixes)
   end
 
   -- Jockey silk: random from parents
-  local color_silk = math.random() > 0.5 and sire.color_silk or dam.color_silk
+  local color_silk = Framework.rng.default_random() > 0.5 and sire.color_silk or dam.color_silk
 
   -- Child name: sire prefix + dam suffix
   local sire_parts = {}
@@ -168,7 +168,7 @@ function breed_horses(sire, dam, coat_colors, silk_colors, prefixes, suffixes)
                      (dam_parts[2] or rand_item(suffixes))
 
   return {
-    id             = "horse_" .. tostring(math.random(100000, 999999)),
+    id             = "horse_" .. tostring(Framework.rng.default_random(100000, 999999)),
     name           = child_name,
     gender         = gender,
     generation     = next_gen,
@@ -263,7 +263,7 @@ function tick_race(participants, distance, delta_time)
       -- Speed calculation: base from speed stat, modified by energy and temperament
       -- Temperament adds volatility: low temperament = wider random swings
       local volatility = (100 - h.temperament) / 100
-      local random_factor = 1 + (math.random() - 0.5) * volatility * 0.3
+      local random_factor = 1 + (Framework.rng.default_random() - 0.5) * volatility * 0.3
 
       local base_speed = (h.speed / 100) * 12  -- max ~12 m/s
       local energy_factor = 0.4 + (p.energy / 100) * 0.6  -- never drops below 40%

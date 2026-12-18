@@ -5,7 +5,7 @@
 -- prefix: string identifying the entity type (e.g. "horse", "bot", "segment")
 -- Returns: string ID
 function generate_id(prefix)
-  return (prefix or "entity") .. "_" .. tostring(math.random(100000, 999999))
+  return (prefix or "entity") .. "_" .. tostring(Framework.rng.default_random(100000, 999999))
 end
 
 -- Deep-copy an entity table (prevents mutation of inputs in actions).

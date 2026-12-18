@@ -1,6 +1,6 @@
 -- scrapcrawl/logic.lua — Phase A core loop port
 -- Faithful port of the certified ScrapCrawl TS implementation.
--- All randomness is caller-owned where determinism matters; otherwise math.random.
+-- All randomness is caller-owned where determinism matters; otherwise the default Framework.rng instance.
 
 local function clamp(val, min, max)
   return math.max(min, math.min(max, val))
@@ -152,7 +152,7 @@ function craft(data, player, room, catalog_id, tier)
   local slot = entry.slot
   local max_life = lookup_tier(entry.maxLife, resolved_tier)
   local new_equipment = {
-    id = catalog_id .. "_" .. tostring(math.random(100000, 999999)),
+    id = catalog_id .. "_" .. tostring(Framework.rng.default_random(100000, 999999)),
     slot = slot,
     catalogId = catalog_id,
     tier = resolved_tier,
@@ -186,7 +186,7 @@ function resolve_fight(data, player, room, roll, scrap_reward)
   local proficiency_xp = player.proficiencyXp.weapon or 0
   local contribution = weapon_atk * growth_factor(data, proficiency_xp)
 
-  local used_roll = roll or math.random(1, 20)
+  local used_roll = roll or Framework.rng.default_random(1, 20)
   local score = used_roll + contribution
   local won = score >= difficulty
 
@@ -201,7 +201,7 @@ function resolve_fight(data, player, room, roll, scrap_reward)
 
   local scrap_gained = 0
   if won then
-    scrap_gained = scrap_reward or math.random(data.constants.scrap_reward_min, data.constants.scrap_reward_max)
+    scrap_gained = scrap_reward or Framework.rng.default_random(data.constants.scrap_reward_min, data.constants.scrap_reward_max)
     next.scrap = next.scrap + scrap_gained
 
     next.proficiencyXp.weapon = (next.proficiencyXp.weapon or 0) + data.constants.proficiency_win_xp

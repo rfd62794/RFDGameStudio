@@ -1,5 +1,7 @@
 import * as fengariNs from 'fengari-web';
 import { LuaError } from './types';
+// RNG Option 2: every VM loads the Lua twin of mulberry32 first; game Lua never calls math.random.
+import rngLua from '../../../engine/framework/rng.lua?raw';
 
 const fengari = (fengariNs as unknown as { default: typeof fengariNs & { to_jsstring: (s: unknown) => string; to_luastring: (s: string) => unknown } }).default ?? fengariNs;
 const lua = fengari.lua;
@@ -27,6 +29,12 @@ export class LuaExecutor {
   constructor(luaSource: string, seed: number = 42, engineSource: string = '') {
     this.L = lauxlib.luaL_newstate();
     lualib.luaL_openlibs(this.L);
+    const rngStatus = lauxlib.luaL_dostring(this.L, to_luastring(rngLua) as string);
+    if (rngStatus !== lua.LUA_OK) {
+      const err = errFromStack(this.L);
+      lua.lua_pop(this.L, 1);
+      throw new LuaError(`Lua load error (framework/rng.lua): ${err}`);
+    }
     this.seedRandom(seed);
     const combined = engineSource ? engineSource + '\n\n' + luaSource : luaSource;
     const status = lauxlib.luaL_dostring(this.L, to_luastring(combined) as string);
@@ -64,7 +72,7 @@ export class LuaExecutor {
   }
 
   private seedRandom(seed: number): void {
-    lauxlib.luaL_dostring(this.L, to_luastring(`math.randomseed(${seed})`) as string);
+    lauxlib.luaL_dostring(this.L, to_luastring(`Framework.rng.seed_default(${seed})`) as string);
   }
 
   private pushValue(val: unknown): void {

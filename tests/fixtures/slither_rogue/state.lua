@@ -67,13 +67,13 @@ function init_game(config)
   local prof = config.npc_profiles
   for i = 1, a.num_npcs do
     local p   = prof[((i-1) % #prof) + 1]
-    local r   = ns.min_radius + math.random() * (ns.max_radius  - ns.min_radius)
-    local spd = ns.min_speed  + math.random() * (ns.max_speed   - ns.min_speed)
+    local r   = ns.min_radius + Framework.rng.default_random() * (ns.max_radius  - ns.min_radius)
+    local spd = ns.min_speed  + Framework.rng.default_random() * (ns.max_speed   - ns.min_speed)
     local len = ns.min_initial_length +
-                math.floor(math.random() * (ns.max_initial_length - ns.min_initial_length + 1))
-    local nx  = math.random() * (a.map_width  - 200) + 100
-    local ny  = math.random() * (a.map_height - 200) + 100
-    local na  = math.random() * math.pi * 2
+                math.floor(Framework.rng.default_random() * (ns.max_initial_length - ns.min_initial_length + 1))
+    local nx  = Framework.rng.default_random() * (a.map_width  - 200) + 100
+    local ny  = Framework.rng.default_random() * (a.map_height - 200) + 100
+    local na  = Framework.rng.default_random() * math.pi * 2
     npcs[i] = {
       id           = "npc_" .. i,
       name         = p.name .. " " .. i,
@@ -86,7 +86,7 @@ function init_game(config)
       radius       = r,
       is_slowing   = false,
       slow_timer   = 0,
-      ai_timer     = math.random() * 0.4,
+      ai_timer     = Framework.rng.default_random() * 0.4,
     }
   end
 

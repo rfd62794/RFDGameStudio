@@ -83,7 +83,7 @@ local function spawn_wave_enemies(data, state)
   
   for _, spec in ipairs(enemy_list) do
     if spec.spawn_turn == round_id then
-      local next_id = "enemy_" .. tostring(#enemies + 1) .. "_" .. tostring(math.random(1000))
+      local next_id = "enemy_" .. tostring(#enemies + 1) .. "_" .. tostring(Framework.rng.default_random(1000))
       table.insert(enemies, {
         id = next_id,
         type = spec.type,
