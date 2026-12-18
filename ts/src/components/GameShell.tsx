@@ -6,6 +6,7 @@ import { getGlossary, GlossaryPanel, glossaryPanelRequested } from '../foundatio
 import { ErrorBoundary } from '../ui/components/ErrorBoundary';
 import { installGlobalDiagnostics } from '../engine/diagnostics/diagnostics';
 import { devTuningEnabled } from '../engine/tuning';
+import { mountMobileShell } from '../mobile';
 
 const TuningPanel = lazy(() => import('./TuningPanel'));
 
@@ -54,6 +55,14 @@ export function GameShell({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     return installGlobalDiagnostics(window);
+  }, []);
+
+  // Shared mobile kit: viewport-fit=cover, safe areas, screen classes, and the site's arcade pill hidden in favour of
+  // this header's own back button so it never covers the page header on a phone.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const shell = mountMobileShell(window, document);
+    return () => shell.destroy();
   }, []);
 
   return (
