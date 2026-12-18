@@ -1,5 +1,5 @@
 //! The three shots of a fight, each from its own size of art: the wide shot
-//! (the fight, `s55`), the comparison card before it and the impact frame on a
+//! (the fight, `s65`), the comparison card before it and the impact frame on a
 //! hit (both `s75`).
 //!
 //! ```text

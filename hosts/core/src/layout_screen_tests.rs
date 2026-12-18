@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use yaml_rust2::YamlLoader;
 
 use super::*;
-use crate::contract::{self, Figure, Session};
+use crate::contract::{self, Figure, Session, View};
 use crate::sprites::{Art, Sprites};
 
 const POSES: [&str; 3] = ["idle", "beaten", "triumph"];
@@ -20,6 +20,29 @@ pub fn host() -> PathBuf {
 fn session() -> Session {
     contract::load(&host().join("../.."), &host().join("screens"), "chimera_wilds", 1)
         .expect("the game loads")
+}
+
+/// A battle view as the full-size layout draws it: without its shot, and each
+/// creature in the full-size name of its stance. The Scrapyard screen sends the
+/// shots of the battle art in its fights, so the tests of what the full-size
+/// layout does with its words, panels and parts read its views this way.
+pub fn full_size(view: &mut View) {
+    let Some(battle) = view.battle.as_mut() else {
+        return;
+    };
+    battle.shot = None;
+    battle.foreground = None;
+    battle.impact = None;
+    battle.card = None;
+    for side in [&mut battle.mine, &mut battle.theirs] {
+        side.core.short = None;
+        side.figure.pose = match side.figure.pose.as_str() {
+            "triumph" => "triumph",
+            "down" => "beaten",
+            _ => "idle",
+        }
+        .to_string();
+    }
 }
 
 pub fn sprites() -> Sprites {

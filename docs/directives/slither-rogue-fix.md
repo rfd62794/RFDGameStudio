@@ -28,3 +28,17 @@ read the array as the single render state, so `time_left` was undefined. Fixed o
 
 ## Reverse
 `git revert <merge sha>`
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | claude |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-05 16:46 · agentflow-tick · none → Queued — suggested by heartbeat: Done record from outside agent; needs independent review + verify record on head sha, then merge/Done
+<!-- queue:end -->

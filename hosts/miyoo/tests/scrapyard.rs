@@ -61,10 +61,12 @@ const TO_FIRST_LADDER: &str = "confirm,confirm,confirm";
 /// The pages said as the first fight opens: the Handler's two waking pages and
 /// the three of meeting Wobble.
 const OPENING_PAGES: usize = 5;
+/// And the comparison card that follows them, which Fight leaves for the menu.
+const CARD_PRESSES: usize = 1;
 
 /// The words of the last view after `script`, pressed in the first fight.
 fn run(script: &str) -> Vec<String> {
-    let opening = ",confirm".repeat(OPENING_PAGES);
+    let opening = ",confirm".repeat(OPENING_PAGES + CARD_PRESSES);
     said(&format!("{TO_FIRST_LADDER}{opening},{script}"))
 }
 

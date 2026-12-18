@@ -41,8 +41,8 @@ end
 local MOD = 2147483648   -- 2^31
 local MULT = 1103515245
 local INC = 12345
-local MULT_HI = math.floor(MULT / 65536)   -- 16842
-local MULT_LO = MULT % 65536               -- 19173
+local MULT_HI = math.floor(MULT / 65536)   -- 16838
+local MULT_LO = MULT % 65536               -- 20077
 
 function make_prng(seed)
     local s = seed or os.time()

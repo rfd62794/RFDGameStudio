@@ -1,5 +1,7 @@
 # Directive: One seeded RNG for Lua and TypeScript rule code, plus ordered iteration
 
+> **Superseded** by RNG Option 2 (approved by Robert Floyd Dugger on Dec 12, 2026, 6:42 PM ET: "I approve RNG Option 2: migrate the Studio's Lua RNG to match TypeScript, with parity tests as the merge gate."). `engine/framework/rng.lua` is now mulberry32, bit-identical to `ts/src/engine/shared/seededRandom.ts`, with the parity gate in `tests/test_rng_parity.py` (PR #415). This directive's plan to grow one generator from Scrapyard's is no longer the direction.
+
 **Assignee:** devin. **Size:** M. **Status:** Draft.
 **Base branch:** `integration/scrapyard-demo` — the current-form
 `ts/tests/test_chimera_scrapyard_determinism.ts` (reads `content.lua` + `logic.lua`, skips `basic`

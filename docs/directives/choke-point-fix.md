@@ -32,3 +32,17 @@ focused Restart button, not a game bug.
 
 ## Reverse
 `git revert <merge sha>`
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | claude |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-05 11:26 · agentflow-tick · none → Queued — suggested by heartbeat: Done report; verify branch/main state, merge on gates, then safe-deploy /arcade/choke_point/
+<!-- queue:end -->

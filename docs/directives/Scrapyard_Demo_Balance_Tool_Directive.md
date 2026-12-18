@@ -148,3 +148,17 @@ fight and report-order tests load the real game.
 
 Pull request body: test tails, one sample report (seed 1), the turn statistics, and any figure that
 says a rule or part needs the owner's attention.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | claude |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-02 19:16 · agentflow-tick · none → Queued — suggested by heartbeat: Do not rebuild: tool files already exist. Verify branch, review and merge state, then close; reassign to devin only if undelivered.
+<!-- queue:end -->

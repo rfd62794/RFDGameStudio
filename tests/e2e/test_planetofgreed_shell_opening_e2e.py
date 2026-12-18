@@ -11,6 +11,7 @@ Verifies:
 
 from __future__ import annotations
 
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -44,7 +45,8 @@ def vite_server():
         cwd=str(TS_DIR),
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        shell=True,
+        # A list argv with shell=True runs only "npx" on POSIX (vite never starts); the shell is needed only for npx.cmd on Windows.
+        shell=(os.name == "nt"),
     )
     try:
         _wait_for_vite(port)
