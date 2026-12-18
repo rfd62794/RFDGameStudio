@@ -32,6 +32,7 @@ import { RaidBossBanners } from './raid/RaidBossBanners';
 import { RaidCombatTicker } from './raid/RaidCombatTicker';
 import { RaidHotbar } from './raid/RaidHotbar';
 import { RaidVirtualDpad } from './raid/RaidVirtualDpad';
+import { RaidTouchControls, useTouchScheme } from './raid/RaidTouchControls';
 import { RaidHelpModal } from './raid/RaidHelpModal';
 import { RaidResolutionModal } from './raid/RaidResolutionModal';
 import { BuildModeDock } from './BuildModeDock';
@@ -63,6 +64,7 @@ export const RaidView: React.FC<RaidViewProps> = ({
   onNewRun,
   onOpenInspector,
 }) => {
+  const [scheme, setScheme] = useTouchScheme();
   const {
     containerRef,
     canvasRef,
@@ -365,8 +367,9 @@ export const RaidView: React.FC<RaidViewProps> = ({
         onSelectBlueprint={handleSelectBlueprint}
       />
 
-      {/* VIRTUAL D-PAD CONTROLS */}
-      <RaidVirtualDpad onMove={handleMove} />
+      {/* VIRTUAL D-PAD CONTROLS: click d-pad on mouse devices, the mobile kit's move pad and buttons on touch */}
+      {scheme !== 'touch' && <RaidVirtualDpad onMove={handleMove} />}
+      <RaidTouchControls onScheme={setScheme} />
 
       {/* INSTRUCTIONS MODAL POPUP */}
       <RaidHelpModal showHelp={showHelp} onClose={() => setShowHelp(false)} />

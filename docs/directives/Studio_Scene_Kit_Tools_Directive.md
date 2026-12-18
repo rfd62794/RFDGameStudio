@@ -123,9 +123,9 @@ Head sha, test tail, one sample command's output, and anything you could not rep
 
 | Field | Value |
 |---|---|
-| Status | Blocked |
+| Status | Queued |
 | Assigned to | devin |
-| Branch | directive/rfdgamestudio-studio-scene-kit-tools-directive |
+| Branch | directive/rfdgamestudio-scene-kit-salvage |
 | Base branch | main |
 | Base commit | eb2e14b5b07613761bf14bc5f69d5bd4708ba2f8 |
 
@@ -141,4 +141,5 @@ Head sha, test tail, one sample command's output, and anything you could not rep
 - 2026-12-01 21:44 · dispatcher · Approved → In progress — dispatched devin on hometower in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-studio-scene-kit-tools-directive; base origin/directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 (local directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 differs); lane=default; model=swe-2-1-high; perm=smart; persona=steady-builder; agent_id=01M8TA7ERVPPAXJ1HPMJVSGARZ
 - 2026-12-01 21:46 · dispatcher · launched pid=13864; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-studio-scene-kit-tools-directive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (7 declared need(s), repo-scoped only))
 - 2026-12-10 00:31 · agentflow-tick · In progress → Blocked — death-classifier: uncommitted_at_death - the run died with uncommitted work; salvaged rather than lost
+- 2026-12-12 21:08 · devin-overseer (delegated) · Blocked → Queued — requeue per robert-claude-laptop #869571: salvage map + CHANGES-NEEDED fixes are in the directive text (102f381e + a6f10147, black backdrop + game names). Fresh branch off main - old row branch is 494 behind and conflicts.; under delegate.requeue
 <!-- queue:end -->

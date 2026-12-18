@@ -1,0 +1,4202 @@
+{
+ "version": 1,
+ "dt": 0.05,
+ "seeds": [
+  1,
+  941965238,
+  20261212
+ ],
+ "checkpoints": [
+  0,
+  60,
+  600,
+  2000
+ ],
+ "runs": [
+  {
+   "seed": 1,
+   "scenario": "balanced",
+   "checkpoints": [
+    {
+     "tick": 0,
+     "tick_count": 0,
+     "counts": {
+      "fish": 60,
+      "sharks": 8,
+      "algae": 48,
+      "chunks": 0
+     },
+     "hash": "23bd0076",
+     "fish": [
+      {
+       "id": "fish_55",
+       "x": 728.11,
+       "depth": 324.891,
+       "angle": 0.405,
+       "hunger": 0
+      },
+      {
+       "id": "fish_56",
+       "x": 1039.83,
+       "depth": 286.082,
+       "angle": 0.157,
+       "hunger": 0
+      },
+      {
+       "id": "fish_57",
+       "x": 467.097,
+       "depth": 174.472,
+       "angle": 2.642,
+       "hunger": 0
+      },
+      {
+       "id": "fish_58",
+       "x": 499.084,
+       "depth": 212.233,
+       "angle": -0.372,
+       "hunger": 0
+      },
+      {
+       "id": "fish_59",
+       "x": 255.164,
+       "depth": 385.458,
+       "angle": -0.189,
+       "hunger": 0
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_115",
+       "x": 244.693,
+       "depth": 373.266,
+       "angle": -2.716,
+       "hunger": 0
+      },
+      {
+       "id": "shark_116",
+       "x": 190.948,
+       "depth": 615.302,
+       "angle": 2.835,
+       "hunger": 0
+      },
+      {
+       "id": "shark_117",
+       "x": 718.815,
+       "depth": 461.04,
+       "angle": -2.612,
+       "hunger": 0
+      },
+      {
+       "id": "shark_118",
+       "x": 737.18,
+       "depth": 432.761,
+       "angle": 1.145,
+       "hunger": 0
+      },
+      {
+       "id": "shark_119",
+       "x": 453.685,
+       "depth": 373.765,
+       "angle": -2.302,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 60,
+     "tick_count": 60,
+     "counts": {
+      "fish": 57,
+      "sharks": 8,
+      "algae": 35,
+      "chunks": 3
+     },
+     "hash": "5432a074",
+     "fish": [
+      {
+       "id": "fish_55",
+       "x": 765.112,
+       "depth": 73.559,
+       "angle": -1.094,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_56",
+       "x": 1078.417,
+       "depth": 152.763,
+       "angle": -1.176,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_57",
+       "x": 512.856,
+       "depth": 97.911,
+       "angle": -0.54,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_58",
+       "x": 637.191,
+       "depth": 90.942,
+       "angle": -1.201,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_59",
+       "x": 532.228,
+       "depth": 366.77,
+       "angle": -0.326,
+       "hunger": 0.15
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_115",
+       "x": 506.949,
+       "depth": 385.357,
+       "angle": -0.317,
+       "hunger": 3
+      },
+      {
+       "id": "shark_116",
+       "x": 113.39,
+       "depth": 395.874,
+       "angle": -2.809,
+       "hunger": 3
+      },
+      {
+       "id": "shark_117",
+       "x": 638.391,
+       "depth": 210.315,
+       "angle": -2.201,
+       "hunger": 0.25
+      },
+      {
+       "id": "shark_118",
+       "x": 625.51,
+       "depth": 196.547,
+       "angle": -2.145,
+       "hunger": 0.5
+      },
+      {
+       "id": "shark_119",
+       "x": 697.072,
+       "depth": 508.047,
+       "angle": 0.203,
+       "hunger": 3
+      }
+     ]
+    },
+    {
+     "tick": 600,
+     "tick_count": 600,
+     "counts": {
+      "fish": 59,
+      "sharks": 3,
+      "algae": 20,
+      "chunks": 6
+     },
+     "hash": "15adc9a9",
+     "fish": [
+      {
+       "id": "fish_55",
+       "x": 61.226,
+       "depth": 305.709,
+       "angle": 1.36,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_56",
+       "x": 1161.241,
+       "depth": 315.55,
+       "angle": -2.182,
+       "hunger": 1.5
+      },
+      {
+       "id": "fish_57",
+       "x": 568.329,
+       "depth": 105.425,
+       "angle": 0.318,
+       "hunger": 0.5
+      },
+      {
+       "id": "fish_59",
+       "x": 810.827,
+       "depth": 142.064,
+       "angle": 0.188,
+       "hunger": 0.3
+      },
+      {
+       "id": "fish_60",
+       "x": 1019.801,
+       "depth": 169.603,
+       "angle": -0.607,
+       "hunger": 0.6
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_117",
+       "x": 467.016,
+       "depth": 800,
+       "angle": 0.226,
+       "hunger": 11.25
+      },
+      {
+       "id": "shark_119",
+       "x": 74.06,
+       "depth": 200.841,
+       "angle": 1.572,
+       "hunger": 14.25
+      },
+      {
+       "id": "shark_122",
+       "x": 306.783,
+       "depth": 800,
+       "angle": 3.126,
+       "hunger": 6.75
+      }
+     ]
+    },
+    {
+     "tick": 2000,
+     "tick_count": 2000,
+     "counts": {
+      "fish": 86,
+      "sharks": 0,
+      "algae": 31,
+      "chunks": 6
+     },
+     "hash": "e6962910",
+     "fish": [
+      {
+       "id": "fish_55",
+       "x": 386.861,
+       "depth": 166.74,
+       "angle": 0.039,
+       "hunger": 0.85
+      },
+      {
+       "id": "fish_56",
+       "x": 121.256,
+       "depth": 329.955,
+       "angle": 1.715,
+       "hunger": 1.062
+      },
+      {
+       "id": "fish_57",
+       "x": 263.257,
+       "depth": 289.939,
+       "angle": -0.081,
+       "hunger": 1
+      },
+      {
+       "id": "fish_59",
+       "x": 657.284,
+       "depth": 190.364,
+       "angle": -0.367,
+       "hunger": 0.8
+      },
+      {
+       "id": "fish_60",
+       "x": 394.937,
+       "depth": 235.86,
+       "angle": -0.533,
+       "hunger": 0.388
+      }
+     ],
+     "sharks": []
+    }
+   ]
+  },
+  {
+   "seed": 941965238,
+   "scenario": "balanced",
+   "checkpoints": [
+    {
+     "tick": 0,
+     "tick_count": 0,
+     "counts": {
+      "fish": 60,
+      "sharks": 8,
+      "algae": 48,
+      "chunks": 0
+     },
+     "hash": "fece101b",
+     "fish": [
+      {
+       "id": "fish_55",
+       "x": 303.22,
+       "depth": 287.069,
+       "angle": -0.494,
+       "hunger": 0
+      },
+      {
+       "id": "fish_56",
+       "x": 1154.539,
+       "depth": 144.496,
+       "angle": 2.574,
+       "hunger": 0
+      },
+      {
+       "id": "fish_57",
+       "x": 404.575,
+       "depth": 342.647,
+       "angle": 0.052,
+       "hunger": 0
+      },
+      {
+       "id": "fish_58",
+       "x": 699.096,
+       "depth": 258.074,
+       "angle": 2.585,
+       "hunger": 0
+      },
+      {
+       "id": "fish_59",
+       "x": 205.761,
+       "depth": 139.622,
+       "angle": -2.844,
+       "hunger": 0
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_115",
+       "x": 953.557,
+       "depth": 398.809,
+       "angle": 1.836,
+       "hunger": 0
+      },
+      {
+       "id": "shark_116",
+       "x": 480.761,
+       "depth": 531.583,
+       "angle": 2.649,
+       "hunger": 0
+      },
+      {
+       "id": "shark_117",
+       "x": 130.365,
+       "depth": 421.174,
+       "angle": -2.243,
+       "hunger": 0
+      },
+      {
+       "id": "shark_118",
+       "x": 238.996,
+       "depth": 599.954,
+       "angle": -2.488,
+       "hunger": 0
+      },
+      {
+       "id": "shark_119",
+       "x": 59.504,
+       "depth": 624.742,
+       "angle": -2.911,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 60,
+     "tick_count": 60,
+     "counts": {
+      "fish": 57,
+      "sharks": 8,
+      "algae": 33,
+      "chunks": 4
+     },
+     "hash": "454b54ec",
+     "fish": [
+      {
+       "id": "fish_55",
+       "x": 437.205,
+       "depth": 80.416,
+       "angle": -0.607,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_56",
+       "x": 1175.233,
+       "depth": 0,
+       "angle": -0.739,
+       "hunger": 0.075
+      },
+      {
+       "id": "fish_57",
+       "x": 412.534,
+       "depth": 100.381,
+       "angle": -1.193,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_58",
+       "x": 499.185,
+       "depth": 185.937,
+       "angle": -2.459,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_59",
+       "x": 118.325,
+       "depth": 205.074,
+       "angle": -2.594,
+       "hunger": 0
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_115",
+       "x": 1190.57,
+       "depth": 248.067,
+       "angle": -0.797,
+       "hunger": 0
+      },
+      {
+       "id": "shark_116",
+       "x": 385.417,
+       "depth": 268.607,
+       "angle": -1.734,
+       "hunger": 3
+      },
+      {
+       "id": "shark_117",
+       "x": 251.148,
+       "depth": 178.27,
+       "angle": -1.599,
+       "hunger": 3
+      },
+      {
+       "id": "shark_118",
+       "x": 230.663,
+       "depth": 384.528,
+       "angle": -1.685,
+       "hunger": 3
+      },
+      {
+       "id": "shark_119",
+       "x": 40.463,
+       "depth": 409.274,
+       "angle": -1.621,
+       "hunger": 3
+      }
+     ]
+    },
+    {
+     "tick": 600,
+     "tick_count": 600,
+     "counts": {
+      "fish": 62,
+      "sharks": 0,
+      "algae": 26,
+      "chunks": 9
+     },
+     "hash": "a169d759",
+     "fish": [
+      {
+       "id": "fish_55",
+       "x": 186.168,
+       "depth": 348.302,
+       "angle": -0.722,
+       "hunger": 1.5
+      },
+      {
+       "id": "fish_56",
+       "x": 215.854,
+       "depth": 202.533,
+       "angle": -2.714,
+       "hunger": 0.762
+      },
+      {
+       "id": "fish_57",
+       "x": 224.363,
+       "depth": 216.085,
+       "angle": -0.2,
+       "hunger": 0.837
+      },
+      {
+       "id": "fish_58",
+       "x": 406.638,
+       "depth": 167.094,
+       "angle": 0.034,
+       "hunger": 0.275
+      },
+      {
+       "id": "fish_59",
+       "x": 211.981,
+       "depth": 319.655,
+       "angle": -0.709,
+       "hunger": 1.35
+      }
+     ],
+     "sharks": []
+    },
+    {
+     "tick": 2000,
+     "tick_count": 2000,
+     "counts": {
+      "fish": 88,
+      "sharks": 0,
+      "algae": 51,
+      "chunks": 0
+     },
+     "hash": "d882dad4",
+     "fish": [
+      {
+       "id": "fish_55",
+       "x": 583.292,
+       "depth": 296.669,
+       "angle": -1.348,
+       "hunger": 1.812
+      },
+      {
+       "id": "fish_56",
+       "x": 341.553,
+       "depth": 316.889,
+       "angle": 1.28,
+       "hunger": 1.287
+      },
+      {
+       "id": "fish_57",
+       "x": 1159.8,
+       "depth": 310.453,
+       "angle": 0.088,
+       "hunger": 1.337
+      },
+      {
+       "id": "fish_58",
+       "x": 947.479,
+       "depth": 247.343,
+       "angle": 0.497,
+       "hunger": 0.375
+      },
+      {
+       "id": "fish_59",
+       "x": 319.846,
+       "depth": 160.685,
+       "angle": 0.084,
+       "hunger": 0.85
+      }
+     ],
+     "sharks": []
+    }
+   ]
+  },
+  {
+   "seed": 20261212,
+   "scenario": "balanced",
+   "checkpoints": [
+    {
+     "tick": 0,
+     "tick_count": 0,
+     "counts": {
+      "fish": 60,
+      "sharks": 8,
+      "algae": 48,
+      "chunks": 0
+     },
+     "hash": "7126f441",
+     "fish": [
+      {
+       "id": "fish_55",
+       "x": 72.378,
+       "depth": 339.737,
+       "angle": 0.845,
+       "hunger": 0
+      },
+      {
+       "id": "fish_56",
+       "x": 1082.642,
+       "depth": 262.214,
+       "angle": 0.128,
+       "hunger": 0
+      },
+      {
+       "id": "fish_57",
+       "x": 254.571,
+       "depth": 209.331,
+       "angle": 0.42,
+       "hunger": 0
+      },
+      {
+       "id": "fish_58",
+       "x": 829.279,
+       "depth": 296.257,
+       "angle": 2.308,
+       "hunger": 0
+      },
+      {
+       "id": "fish_59",
+       "x": 737.079,
+       "depth": 248.774,
+       "angle": 0.546,
+       "hunger": 0
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_115",
+       "x": 562.474,
+       "depth": 672.884,
+       "angle": -0.491,
+       "hunger": 0
+      },
+      {
+       "id": "shark_116",
+       "x": 412.264,
+       "depth": 580.171,
+       "angle": -2.236,
+       "hunger": 0
+      },
+      {
+       "id": "shark_117",
+       "x": 360.704,
+       "depth": 554.795,
+       "angle": -2.307,
+       "hunger": 0
+      },
+      {
+       "id": "shark_118",
+       "x": 1147.868,
+       "depth": 551.093,
+       "angle": -1.102,
+       "hunger": 0
+      },
+      {
+       "id": "shark_119",
+       "x": 852.056,
+       "depth": 626.244,
+       "angle": -2.822,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 60,
+     "tick_count": 60,
+     "counts": {
+      "fish": 59,
+      "sharks": 8,
+      "algae": 23,
+      "chunks": 0
+     },
+     "hash": "cb5144b9",
+     "fish": [
+      {
+       "id": "fish_55",
+       "x": 61.637,
+       "depth": 146.217,
+       "angle": -2.241,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_56",
+       "x": 1064.316,
+       "depth": 103.788,
+       "angle": -1.967,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_57",
+       "x": 161.327,
+       "depth": 151.004,
+       "angle": -2.789,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_58",
+       "x": 928.086,
+       "depth": 152.825,
+       "angle": -1.092,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_59",
+       "x": 924.387,
+       "depth": 150.513,
+       "angle": -0.802,
+       "hunger": 0.15
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_115",
+       "x": 539.705,
+       "depth": 441.023,
+       "angle": -1.848,
+       "hunger": 0
+      },
+      {
+       "id": "shark_116",
+       "x": 350.777,
+       "depth": 403.005,
+       "angle": 2.878,
+       "hunger": 3
+      },
+      {
+       "id": "shark_117",
+       "x": 414.294,
+       "depth": 414.712,
+       "angle": 0.02,
+       "hunger": 3
+      },
+      {
+       "id": "shark_118",
+       "x": 1117.086,
+       "depth": 251.257,
+       "angle": -1.814,
+       "hunger": 3
+      },
+      {
+       "id": "shark_119",
+       "x": 809.184,
+       "depth": 374.954,
+       "angle": -1.707,
+       "hunger": 3
+      }
+     ]
+    },
+    {
+     "tick": 600,
+     "tick_count": 600,
+     "counts": {
+      "fish": 54,
+      "sharks": 1,
+      "algae": 24,
+      "chunks": 23
+     },
+     "hash": "8e4b8e68",
+     "fish": [
+      {
+       "id": "fish_55",
+       "x": 27.92,
+       "depth": 230.634,
+       "angle": -3.041,
+       "hunger": 0.562
+      },
+      {
+       "id": "fish_57",
+       "x": 1057.141,
+       "depth": 240.363,
+       "angle": -3.137,
+       "hunger": 0.962
+      },
+      {
+       "id": "fish_61",
+       "x": 768.673,
+       "depth": 263.526,
+       "angle": 3.077,
+       "hunger": 0.862
+      },
+      {
+       "id": "fish_62",
+       "x": 674.009,
+       "depth": 286.718,
+       "angle": -2.986,
+       "hunger": 1.5
+      },
+      {
+       "id": "fish_63",
+       "x": 1177.276,
+       "depth": 276.223,
+       "angle": 1.873,
+       "hunger": 1.125
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_121",
+       "x": 872.977,
+       "depth": 576.976,
+       "angle": 1.765,
+       "hunger": 13.5
+      }
+     ]
+    },
+    {
+     "tick": 2000,
+     "tick_count": 2000,
+     "counts": {
+      "fish": 85,
+      "sharks": 0,
+      "algae": 41,
+      "chunks": 0
+     },
+     "hash": "8b3229b0",
+     "fish": [
+      {
+       "id": "fish_55",
+       "x": 1055.441,
+       "depth": 221.34,
+       "angle": 1.508,
+       "hunger": 1.062
+      },
+      {
+       "id": "fish_57",
+       "x": 1129.585,
+       "depth": 301.374,
+       "angle": -0.397,
+       "hunger": 2.462
+      },
+      {
+       "id": "fish_61",
+       "x": 307.064,
+       "depth": 375.298,
+       "angle": 3.01,
+       "hunger": 2.362
+      },
+      {
+       "id": "fish_62",
+       "x": 654.603,
+       "depth": 284.034,
+       "angle": -0.959,
+       "hunger": 2
+      },
+      {
+       "id": "fish_63",
+       "x": 1120.401,
+       "depth": 304.464,
+       "angle": 0.04,
+       "hunger": 2.625
+      }
+     ],
+     "sharks": []
+    }
+   ]
+  },
+  {
+   "seed": 1,
+   "scenario": "sparse",
+   "checkpoints": [
+    {
+     "tick": 0,
+     "tick_count": 0,
+     "counts": {
+      "fish": 30,
+      "sharks": 4,
+      "algae": 32,
+      "chunks": 0
+     },
+     "hash": "8447c7e0",
+     "fish": [
+      {
+       "id": "fish_37",
+       "x": 987.542,
+       "depth": 103.176,
+       "angle": -0.636,
+       "hunger": 0
+      },
+      {
+       "id": "fish_38",
+       "x": 416.281,
+       "depth": 371.022,
+       "angle": -1.19,
+       "hunger": 0
+      },
+      {
+       "id": "fish_39",
+       "x": 728.11,
+       "depth": 324.891,
+       "angle": 0.405,
+       "hunger": 0
+      },
+      {
+       "id": "fish_40",
+       "x": 1039.83,
+       "depth": 286.082,
+       "angle": 0.157,
+       "hunger": 0
+      },
+      {
+       "id": "fish_41",
+       "x": 467.097,
+       "depth": 174.472,
+       "angle": 2.642,
+       "hunger": 0
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_67",
+       "x": 893.021,
+       "depth": 452.294,
+       "angle": 2.552,
+       "hunger": 0
+      },
+      {
+       "id": "shark_68",
+       "x": 117.719,
+       "depth": 537.684,
+       "angle": -2.279,
+       "hunger": 0
+      },
+      {
+       "id": "shark_69",
+       "x": 935.448,
+       "depth": 584.399,
+       "angle": 2.055,
+       "hunger": 0
+      },
+      {
+       "id": "shark_70",
+       "x": 114.371,
+       "depth": 685.13,
+       "angle": 1.167,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 60,
+     "tick_count": 60,
+     "counts": {
+      "fish": 30,
+      "sharks": 4,
+      "algae": 23,
+      "chunks": 0
+     },
+     "hash": "e24b8462",
+     "fish": [
+      {
+       "id": "fish_37",
+       "x": 27.412,
+       "depth": 138.94,
+       "angle": -0.239,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_38",
+       "x": 381.256,
+       "depth": 154.414,
+       "angle": -2.044,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_39",
+       "x": 701.339,
+       "depth": 148.691,
+       "angle": -1.826,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_40",
+       "x": 1108.462,
+       "depth": 146.176,
+       "angle": -0.588,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_41",
+       "x": 260.628,
+       "depth": 116.452,
+       "angle": -2.881,
+       "hunger": 0.15
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_67",
+       "x": 948.755,
+       "depth": 182.04,
+       "angle": -1.009,
+       "hunger": 3
+      },
+      {
+       "id": "shark_68",
+       "x": 13.349,
+       "depth": 267.19,
+       "angle": -1.752,
+       "hunger": 3
+      },
+      {
+       "id": "shark_69",
+       "x": 902.657,
+       "depth": 394.32,
+       "angle": -1.914,
+       "hunger": 3
+      },
+      {
+       "id": "shark_70",
+       "x": 144.922,
+       "depth": 494.297,
+       "angle": -1.431,
+       "hunger": 3
+      }
+     ]
+    },
+    {
+     "tick": 600,
+     "tick_count": 600,
+     "counts": {
+      "fish": 36,
+      "sharks": 1,
+      "algae": 29,
+      "chunks": 6
+     },
+     "hash": "d8d937e4",
+     "fish": [
+      {
+       "id": "fish_37",
+       "x": 375.041,
+       "depth": 193.764,
+       "angle": 0.016,
+       "hunger": 0.525
+      },
+      {
+       "id": "fish_38",
+       "x": 279.914,
+       "depth": 191.236,
+       "angle": 0.014,
+       "hunger": 0.525
+      },
+      {
+       "id": "fish_39",
+       "x": 591.139,
+       "depth": 326.279,
+       "angle": 1.854,
+       "hunger": 1.212
+      },
+      {
+       "id": "fish_40",
+       "x": 224.774,
+       "depth": 189.568,
+       "angle": 0.063,
+       "hunger": 0.775
+      },
+      {
+       "id": "fish_41",
+       "x": 311.027,
+       "depth": 395.052,
+       "angle": -2.183,
+       "hunger": 0.5
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_70",
+       "x": 117.236,
+       "depth": 796.751,
+       "angle": 2.323,
+       "hunger": 11
+      }
+     ]
+    },
+    {
+     "tick": 2000,
+     "tick_count": 2000,
+     "counts": {
+      "fish": 68,
+      "sharks": 0,
+      "algae": 42,
+      "chunks": 0
+     },
+     "hash": "09e1d96c",
+     "fish": [
+      {
+       "id": "fish_37",
+       "x": 354.648,
+       "depth": 272.172,
+       "angle": 0.832,
+       "hunger": 1.162
+      },
+      {
+       "id": "fish_38",
+       "x": 318.433,
+       "depth": 290.452,
+       "angle": 2.674,
+       "hunger": 2.025
+      },
+      {
+       "id": "fish_39",
+       "x": 199.107,
+       "depth": 179.314,
+       "angle": -0.206,
+       "hunger": 0.925
+      },
+      {
+       "id": "fish_40",
+       "x": 349.536,
+       "depth": 274.088,
+       "angle": 2.577,
+       "hunger": 3.275
+      },
+      {
+       "id": "fish_41",
+       "x": 462.594,
+       "depth": 206.887,
+       "angle": 0.319,
+       "hunger": 1
+      }
+     ],
+     "sharks": []
+    }
+   ]
+  },
+  {
+   "seed": 941965238,
+   "scenario": "sparse",
+   "checkpoints": [
+    {
+     "tick": 0,
+     "tick_count": 0,
+     "counts": {
+      "fish": 30,
+      "sharks": 4,
+      "algae": 32,
+      "chunks": 0
+     },
+     "hash": "421abdbe",
+     "fish": [
+      {
+       "id": "fish_37",
+       "x": 1197.428,
+       "depth": 385.219,
+       "angle": 2.586,
+       "hunger": 0
+      },
+      {
+       "id": "fish_38",
+       "x": 1096.808,
+       "depth": 125.993,
+       "angle": 0.446,
+       "hunger": 0
+      },
+      {
+       "id": "fish_39",
+       "x": 303.22,
+       "depth": 287.069,
+       "angle": -0.494,
+       "hunger": 0
+      },
+      {
+       "id": "fish_40",
+       "x": 1154.539,
+       "depth": 144.496,
+       "angle": 2.574,
+       "hunger": 0
+      },
+      {
+       "id": "fish_41",
+       "x": 404.575,
+       "depth": 342.647,
+       "angle": 0.052,
+       "hunger": 0
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_67",
+       "x": 1023.317,
+       "depth": 314.165,
+       "angle": -0.433,
+       "hunger": 0
+      },
+      {
+       "id": "shark_68",
+       "x": 376.132,
+       "depth": 330.941,
+       "angle": 0.301,
+       "hunger": 0
+      },
+      {
+       "id": "shark_69",
+       "x": 192.089,
+       "depth": 456.664,
+       "angle": 3.012,
+       "hunger": 0
+      },
+      {
+       "id": "shark_70",
+       "x": 29.981,
+       "depth": 512.475,
+       "angle": -0.086,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 60,
+     "tick_count": 60,
+     "counts": {
+      "fish": 29,
+      "sharks": 4,
+      "algae": 28,
+      "chunks": 1
+     },
+     "hash": "0ff3ce51",
+     "fish": [
+      {
+       "id": "fish_37",
+       "x": 14.561,
+       "depth": 186.064,
+       "angle": -1.531,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_38",
+       "x": 108.441,
+       "depth": 86.088,
+       "angle": -0.415,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_39",
+       "x": 246.018,
+       "depth": 64.29,
+       "angle": -1.482,
+       "hunger": 0
+      },
+      {
+       "id": "fish_40",
+       "x": 131.105,
+       "depth": 133.189,
+       "angle": -0.985,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_42",
+       "x": 559.311,
+       "depth": 175.929,
+       "angle": 2.971,
+       "hunger": 0.15
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_67",
+       "x": 1187.857,
+       "depth": 562.261,
+       "angle": 0.875,
+       "hunger": 3
+      },
+      {
+       "id": "shark_68",
+       "x": 658.458,
+       "depth": 365.535,
+       "angle": -0.056,
+       "hunger": 0.25
+      },
+      {
+       "id": "shark_69",
+       "x": 238.13,
+       "depth": 164.334,
+       "angle": -1.22,
+       "hunger": 3
+      },
+      {
+       "id": "shark_70",
+       "x": 11.693,
+       "depth": 215.649,
+       "angle": -1.519,
+       "hunger": 3
+      }
+     ]
+    },
+    {
+     "tick": 600,
+     "tick_count": 600,
+     "counts": {
+      "fish": 31,
+      "sharks": 1,
+      "algae": 18,
+      "chunks": 10
+     },
+     "hash": "9556b681",
+     "fish": [
+      {
+       "id": "fish_38",
+       "x": 235.558,
+       "depth": 225.06,
+       "angle": -0.669,
+       "hunger": 1.5
+      },
+      {
+       "id": "fish_39",
+       "x": 210.55,
+       "depth": 266.076,
+       "angle": -1.331,
+       "hunger": 1.35
+      },
+      {
+       "id": "fish_42",
+       "x": 808.406,
+       "depth": 151.436,
+       "angle": 3.131,
+       "hunger": 0.275
+      },
+      {
+       "id": "fish_44",
+       "x": 958.673,
+       "depth": 195.6,
+       "angle": -3.052,
+       "hunger": 0.575
+      },
+      {
+       "id": "fish_45",
+       "x": 212.353,
+       "depth": 230.343,
+       "angle": -2.36,
+       "hunger": 1.5
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_67",
+       "x": 568.087,
+       "depth": 793.105,
+       "angle": 2.409,
+       "hunger": 7.5
+      }
+     ]
+    },
+    {
+     "tick": 2000,
+     "tick_count": 2000,
+     "counts": {
+      "fish": 63,
+      "sharks": 0,
+      "algae": 25,
+      "chunks": 5
+     },
+     "hash": "c517c2d0",
+     "fish": [
+      {
+       "id": "fish_38",
+       "x": 323.193,
+       "depth": 299.749,
+       "angle": -2.855,
+       "hunger": 1
+      },
+      {
+       "id": "fish_42",
+       "x": 444.091,
+       "depth": 330.82,
+       "angle": 1.279,
+       "hunger": 1.35
+      },
+      {
+       "id": "fish_44",
+       "x": 364.651,
+       "depth": 139.596,
+       "angle": 2.801,
+       "hunger": 1.075
+      },
+      {
+       "id": "fish_45",
+       "x": 593.838,
+       "depth": 367.035,
+       "angle": -0.694,
+       "hunger": 2
+      },
+      {
+       "id": "fish_46",
+       "x": 428.53,
+       "depth": 310.303,
+       "angle": 1.696,
+       "hunger": 3
+      }
+     ],
+     "sharks": []
+    }
+   ]
+  },
+  {
+   "seed": 20261212,
+   "scenario": "sparse",
+   "checkpoints": [
+    {
+     "tick": 0,
+     "tick_count": 0,
+     "counts": {
+      "fish": 30,
+      "sharks": 4,
+      "algae": 32,
+      "chunks": 0
+     },
+     "hash": "85c80ff9",
+     "fish": [
+      {
+       "id": "fish_37",
+       "x": 546.556,
+       "depth": 152.193,
+       "angle": -2.98,
+       "hunger": 0
+      },
+      {
+       "id": "fish_38",
+       "x": 39.97,
+       "depth": 170.631,
+       "angle": 1.336,
+       "hunger": 0
+      },
+      {
+       "id": "fish_39",
+       "x": 337.247,
+       "depth": 174.898,
+       "angle": -0.598,
+       "hunger": 0
+      },
+      {
+       "id": "fish_40",
+       "x": 927.484,
+       "depth": 166.909,
+       "angle": -2.408,
+       "hunger": 0
+      },
+      {
+       "id": "fish_41",
+       "x": 72.378,
+       "depth": 339.737,
+       "angle": 0.845,
+       "hunger": 0
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_67",
+       "x": 542.69,
+       "depth": 695.499,
+       "angle": 0.669,
+       "hunger": 0
+      },
+      {
+       "id": "shark_68",
+       "x": 303.771,
+       "depth": 314.431,
+       "angle": -2.197,
+       "hunger": 0
+      },
+      {
+       "id": "shark_69",
+       "x": 277.971,
+       "depth": 618.941,
+       "angle": -2.706,
+       "hunger": 0
+      },
+      {
+       "id": "shark_70",
+       "x": 320.178,
+       "depth": 398.452,
+       "angle": 2.427,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 60,
+     "tick_count": 60,
+     "counts": {
+      "fish": 28,
+      "sharks": 4,
+      "algae": 27,
+      "chunks": 1
+     },
+     "hash": "e5f36a4f",
+     "fish": [
+      {
+       "id": "fish_37",
+       "x": 328.157,
+       "depth": 107.974,
+       "angle": -2.958,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_38",
+       "x": 218.201,
+       "depth": 128.243,
+       "angle": -0.322,
+       "hunger": 0.063
+      },
+      {
+       "id": "fish_39",
+       "x": 327.167,
+       "depth": 136.358,
+       "angle": 2.649,
+       "hunger": 0.1
+      },
+      {
+       "id": "fish_40",
+       "x": 995.82,
+       "depth": 98.275,
+       "angle": 0.359,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_41",
+       "x": 62.511,
+       "depth": 168.063,
+       "angle": -1.171,
+       "hunger": 0.15
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_67",
+       "x": 572.46,
+       "depth": 502.566,
+       "angle": -1.516,
+       "hunger": 3
+      },
+      {
+       "id": "shark_68",
+       "x": 294.866,
+       "depth": 344.429,
+       "angle": 0.095,
+       "hunger": 0.5
+      },
+      {
+       "id": "shark_69",
+       "x": 331.864,
+       "depth": 366.354,
+       "angle": -1.08,
+       "hunger": 0
+      },
+      {
+       "id": "shark_70",
+       "x": 559.448,
+       "depth": 255.394,
+       "angle": -0.529,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 600,
+     "tick_count": 600,
+     "counts": {
+      "fish": 35,
+      "sharks": 0,
+      "algae": 23,
+      "chunks": 4
+     },
+     "hash": "5c913460",
+     "fish": [
+      {
+       "id": "fish_37",
+       "x": 110.003,
+       "depth": 157.487,
+       "angle": -3.108,
+       "hunger": 0.525
+      },
+      {
+       "id": "fish_38",
+       "x": 235.32,
+       "depth": 176.253,
+       "angle": -2.631,
+       "hunger": 0.45
+      },
+      {
+       "id": "fish_39",
+       "x": 646.94,
+       "depth": 225.202,
+       "angle": -0.528,
+       "hunger": 1.325
+      },
+      {
+       "id": "fish_40",
+       "x": 233.291,
+       "depth": 212.156,
+       "angle": -2.819,
+       "hunger": 0.5
+      },
+      {
+       "id": "fish_41",
+       "x": 142.511,
+       "depth": 296.722,
+       "angle": -1.354,
+       "hunger": 1.5
+      }
+     ],
+     "sharks": []
+    },
+    {
+     "tick": 2000,
+     "tick_count": 2000,
+     "counts": {
+      "fish": 69,
+      "sharks": 0,
+      "algae": 32,
+      "chunks": 0
+     },
+     "hash": "bd7c6c89",
+     "fish": [
+      {
+       "id": "fish_37",
+       "x": 666.732,
+       "depth": 370.025,
+       "angle": 2.242,
+       "hunger": 2.025
+      },
+      {
+       "id": "fish_38",
+       "x": 393.592,
+       "depth": 292.625,
+       "angle": -1.85,
+       "hunger": 3.95
+      },
+      {
+       "id": "fish_39",
+       "x": 354.804,
+       "depth": 255.463,
+       "angle": -0.584,
+       "hunger": 1.262
+      },
+      {
+       "id": "fish_40",
+       "x": 903.738,
+       "depth": 168.569,
+       "angle": -0.907,
+       "hunger": 1
+      },
+      {
+       "id": "fish_41",
+       "x": 127.18,
+       "depth": 280.403,
+       "angle": -0.097,
+       "hunger": 3
+      }
+     ],
+     "sharks": []
+    }
+   ]
+  },
+  {
+   "seed": 1,
+   "scenario": "frenzy",
+   "checkpoints": [
+    {
+     "tick": 0,
+     "tick_count": 0,
+     "counts": {
+      "fish": 50,
+      "sharks": 16,
+      "algae": 40,
+      "chunks": 0
+     },
+     "hash": "5f5703de",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 416.281,
+       "depth": 371.022,
+       "angle": -1.19,
+       "hunger": 0
+      },
+      {
+       "id": "fish_47",
+       "x": 728.11,
+       "depth": 324.891,
+       "angle": 0.405,
+       "hunger": 0
+      },
+      {
+       "id": "fish_48",
+       "x": 1039.83,
+       "depth": 286.082,
+       "angle": 0.157,
+       "hunger": 0
+      },
+      {
+       "id": "fish_49",
+       "x": 467.097,
+       "depth": 174.472,
+       "angle": 2.642,
+       "hunger": 0
+      },
+      {
+       "id": "fish_50",
+       "x": 499.084,
+       "depth": 212.233,
+       "angle": -0.372,
+       "hunger": 0
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_96",
+       "x": 662.583,
+       "depth": 615.574,
+       "angle": 0.466,
+       "hunger": 0
+      },
+      {
+       "id": "shark_97",
+       "x": 81.731,
+       "depth": 620.234,
+       "angle": 0.175,
+       "hunger": 0
+      },
+      {
+       "id": "shark_98",
+       "x": 198.185,
+       "depth": 420.544,
+       "angle": -2.83,
+       "hunger": 0
+      },
+      {
+       "id": "shark_99",
+       "x": 1010.372,
+       "depth": 514.53,
+       "angle": -2.836,
+       "hunger": 0
+      },
+      {
+       "id": "shark_100",
+       "x": 25.487,
+       "depth": 443.253,
+       "angle": 0.082,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 60,
+     "tick_count": 60,
+     "counts": {
+      "fish": 48,
+      "sharks": 16,
+      "algae": 34,
+      "chunks": 2
+     },
+     "hash": "9c2bacee",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 184.806,
+       "depth": 221.814,
+       "angle": -2.415,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_47",
+       "x": 919.103,
+       "depth": 158.888,
+       "angle": -1.002,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_48",
+       "x": 1093.068,
+       "depth": 151.71,
+       "angle": -0.459,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_49",
+       "x": 330.961,
+       "depth": 93.215,
+       "angle": -3.114,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_50",
+       "x": 477.317,
+       "depth": 5.403,
+       "angle": -1.984,
+       "hunger": 0.15
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_96",
+       "x": 640.95,
+       "depth": 377.496,
+       "angle": -2.496,
+       "hunger": 3
+      },
+      {
+       "id": "shark_97",
+       "x": 190.327,
+       "depth": 395.154,
+       "angle": -1.037,
+       "hunger": 3
+      },
+      {
+       "id": "shark_98",
+       "x": 259.407,
+       "depth": 428.309,
+       "angle": -1.158,
+       "hunger": 2.25
+      },
+      {
+       "id": "shark_99",
+       "x": 879.803,
+       "depth": 250.397,
+       "angle": -1.793,
+       "hunger": 3
+      },
+      {
+       "id": "shark_100",
+       "x": 70.815,
+       "depth": 150.021,
+       "angle": -1.548,
+       "hunger": 3
+      }
+     ]
+    },
+    {
+     "tick": 600,
+     "tick_count": 600,
+     "counts": {
+      "fish": 43,
+      "sharks": 2,
+      "algae": 27,
+      "chunks": 21
+     },
+     "hash": "ea469197",
+     "fish": [
+      {
+       "id": "fish_47",
+       "x": 553.305,
+       "depth": 242.94,
+       "angle": 0.12,
+       "hunger": 0.762
+      },
+      {
+       "id": "fish_48",
+       "x": 659.864,
+       "depth": 220.083,
+       "angle": 0.011,
+       "hunger": 0.525
+      },
+      {
+       "id": "fish_49",
+       "x": 1188.851,
+       "depth": 340.369,
+       "angle": 1.64,
+       "hunger": 1.5
+      },
+      {
+       "id": "fish_50",
+       "x": 656.947,
+       "depth": 0,
+       "angle": -2.47,
+       "hunger": 0.3
+      },
+      {
+       "id": "fish_52",
+       "x": 339.907,
+       "depth": 274.948,
+       "angle": -1.22,
+       "hunger": 0.225
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_97",
+       "x": 739.31,
+       "depth": 27.727,
+       "angle": -2.096,
+       "hunger": 18
+      },
+      {
+       "id": "shark_106",
+       "x": 267.413,
+       "depth": 735.064,
+       "angle": 0.618,
+       "hunger": 12.75
+      }
+     ]
+    },
+    {
+     "tick": 2000,
+     "tick_count": 2000,
+     "counts": {
+      "fish": 79,
+      "sharks": 0,
+      "algae": 58,
+      "chunks": 4
+     },
+     "hash": "4b7c8f1c",
+     "fish": [
+      {
+       "id": "fish_47",
+       "x": 574.363,
+       "depth": 377.58,
+       "angle": 1.046,
+       "hunger": 1.262
+      },
+      {
+       "id": "fish_48",
+       "x": 469.868,
+       "depth": 224.793,
+       "angle": 0.469,
+       "hunger": 1.025
+      },
+      {
+       "id": "fish_50",
+       "x": 197.092,
+       "depth": 234.733,
+       "angle": -2.259,
+       "hunger": 2.8
+      },
+      {
+       "id": "fish_52",
+       "x": 220.206,
+       "depth": 265.234,
+       "angle": -2.174,
+       "hunger": 2.725
+      },
+      {
+       "id": "fish_55",
+       "x": 1137.587,
+       "depth": 219.718,
+       "angle": -0.104,
+       "hunger": 0.113
+      }
+     ],
+     "sharks": []
+    }
+   ]
+  },
+  {
+   "seed": 941965238,
+   "scenario": "frenzy",
+   "checkpoints": [
+    {
+     "tick": 0,
+     "tick_count": 0,
+     "counts": {
+      "fish": 50,
+      "sharks": 16,
+      "algae": 40,
+      "chunks": 0
+     },
+     "hash": "9c6bf18d",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 1096.808,
+       "depth": 125.993,
+       "angle": 0.446,
+       "hunger": 0
+      },
+      {
+       "id": "fish_47",
+       "x": 303.22,
+       "depth": 287.069,
+       "angle": -0.494,
+       "hunger": 0
+      },
+      {
+       "id": "fish_48",
+       "x": 1154.539,
+       "depth": 144.496,
+       "angle": 2.574,
+       "hunger": 0
+      },
+      {
+       "id": "fish_49",
+       "x": 404.575,
+       "depth": 342.647,
+       "angle": 0.052,
+       "hunger": 0
+      },
+      {
+       "id": "fish_50",
+       "x": 699.096,
+       "depth": 258.074,
+       "angle": 2.585,
+       "hunger": 0
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_96",
+       "x": 925.877,
+       "depth": 417.817,
+       "angle": 3.134,
+       "hunger": 0
+      },
+      {
+       "id": "shark_97",
+       "x": 296.368,
+       "depth": 539.04,
+       "angle": -2.646,
+       "hunger": 0
+      },
+      {
+       "id": "shark_98",
+       "x": 171.082,
+       "depth": 324.824,
+       "angle": 0.078,
+       "hunger": 0
+      },
+      {
+       "id": "shark_99",
+       "x": 280.519,
+       "depth": 317.815,
+       "angle": 1.931,
+       "hunger": 0
+      },
+      {
+       "id": "shark_100",
+       "x": 441.378,
+       "depth": 319.045,
+       "angle": -0.66,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 60,
+     "tick_count": 60,
+     "counts": {
+      "fish": 48,
+      "sharks": 16,
+      "algae": 29,
+      "chunks": 4
+     },
+     "hash": "e0fdc1f2",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 1168.443,
+       "depth": 121.912,
+       "angle": -1.05,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_47",
+       "x": 353.288,
+       "depth": 55.241,
+       "angle": -1.514,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_48",
+       "x": 69.892,
+       "depth": 115.933,
+       "angle": -1.102,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_49",
+       "x": 193.76,
+       "depth": 471.247,
+       "angle": 2.811,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_50",
+       "x": 586.065,
+       "depth": 163.013,
+       "angle": -1.845,
+       "hunger": 0.15
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_96",
+       "x": 676.527,
+       "depth": 245.984,
+       "angle": -2.485,
+       "hunger": 3
+      },
+      {
+       "id": "shark_97",
+       "x": 157.993,
+       "depth": 376.376,
+       "angle": 2.902,
+       "hunger": 3
+      },
+      {
+       "id": "shark_98",
+       "x": 181.111,
+       "depth": 264.744,
+       "angle": 2.571,
+       "hunger": 3
+      },
+      {
+       "id": "shark_99",
+       "x": 567.098,
+       "depth": 254.335,
+       "angle": -0.251,
+       "hunger": 0
+      },
+      {
+       "id": "shark_100",
+       "x": 206.491,
+       "depth": 471.263,
+       "angle": 2.775,
+       "hunger": 3
+      }
+     ]
+    },
+    {
+     "tick": 600,
+     "tick_count": 600,
+     "counts": {
+      "fish": 39,
+      "sharks": 3,
+      "algae": 19,
+      "chunks": 14
+     },
+     "hash": "da887ed4",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 131.241,
+       "depth": 125.447,
+       "angle": -0.221,
+       "hunger": 0.5
+      },
+      {
+       "id": "fish_47",
+       "x": 676.164,
+       "depth": 220.327,
+       "angle": 2.939,
+       "hunger": 1.5
+      },
+      {
+       "id": "fish_48",
+       "x": 536.108,
+       "depth": 212.105,
+       "angle": -0.329,
+       "hunger": 0.5
+      },
+      {
+       "id": "fish_50",
+       "x": 1074.776,
+       "depth": 323.586,
+       "angle": 1.044,
+       "hunger": 1.5
+      },
+      {
+       "id": "fish_51",
+       "x": 239.439,
+       "depth": 151.22,
+       "angle": -1.165,
+       "hunger": 0.125
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_96",
+       "x": 439.81,
+       "depth": 211.249,
+       "angle": -0.064,
+       "hunger": 1
+      },
+      {
+       "id": "shark_100",
+       "x": 1131.398,
+       "depth": 173.17,
+       "angle": 1.523,
+       "hunger": 9.25
+      },
+      {
+       "id": "shark_108",
+       "x": 731.848,
+       "depth": 713.853,
+       "angle": -0.266,
+       "hunger": 18
+      }
+     ]
+    },
+    {
+     "tick": 2000,
+     "tick_count": 2000,
+     "counts": {
+      "fish": 73,
+      "sharks": 0,
+      "algae": 36,
+      "chunks": 2
+     },
+     "hash": "36833b84",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 45.3,
+       "depth": 222.082,
+       "angle": 0.058,
+       "hunger": 1
+      },
+      {
+       "id": "fish_47",
+       "x": 448.5,
+       "depth": 164.395,
+       "angle": -0.048,
+       "hunger": 1
+      },
+      {
+       "id": "fish_48",
+       "x": 166.45,
+       "depth": 174.609,
+       "angle": 0.163,
+       "hunger": 1
+      },
+      {
+       "id": "fish_50",
+       "x": 100.988,
+       "depth": 354.701,
+       "angle": 1.103,
+       "hunger": 2
+      },
+      {
+       "id": "fish_51",
+       "x": 108.28,
+       "depth": 345.082,
+       "angle": 1.651,
+       "hunger": 1.712
+      }
+     ],
+     "sharks": []
+    }
+   ]
+  },
+  {
+   "seed": 20261212,
+   "scenario": "frenzy",
+   "checkpoints": [
+    {
+     "tick": 0,
+     "tick_count": 0,
+     "counts": {
+      "fish": 50,
+      "sharks": 16,
+      "algae": 40,
+      "chunks": 0
+     },
+     "hash": "44f00e6c",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 39.97,
+       "depth": 170.631,
+       "angle": 1.336,
+       "hunger": 0
+      },
+      {
+       "id": "fish_47",
+       "x": 337.247,
+       "depth": 174.898,
+       "angle": -0.598,
+       "hunger": 0
+      },
+      {
+       "id": "fish_48",
+       "x": 927.484,
+       "depth": 166.909,
+       "angle": -2.408,
+       "hunger": 0
+      },
+      {
+       "id": "fish_49",
+       "x": 72.378,
+       "depth": 339.737,
+       "angle": 0.845,
+       "hunger": 0
+      },
+      {
+       "id": "fish_50",
+       "x": 1082.642,
+       "depth": 262.214,
+       "angle": 0.128,
+       "hunger": 0
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_96",
+       "x": 352.82,
+       "depth": 415.703,
+       "angle": 2.619,
+       "hunger": 0
+      },
+      {
+       "id": "shark_97",
+       "x": 655.686,
+       "depth": 516.147,
+       "angle": 0.432,
+       "hunger": 0
+      },
+      {
+       "id": "shark_98",
+       "x": 29.63,
+       "depth": 409.288,
+       "angle": 3.025,
+       "hunger": 0
+      },
+      {
+       "id": "shark_99",
+       "x": 900.588,
+       "depth": 394.606,
+       "angle": 3.055,
+       "hunger": 0
+      },
+      {
+       "id": "shark_100",
+       "x": 726.032,
+       "depth": 539.708,
+       "angle": 1.662,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 60,
+     "tick_count": 60,
+     "counts": {
+      "fish": 48,
+      "sharks": 16,
+      "algae": 19,
+      "chunks": 3
+     },
+     "hash": "53ede31c",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 213.326,
+       "depth": 53.822,
+       "angle": -1.187,
+       "hunger": 0.05
+      },
+      {
+       "id": "fish_47",
+       "x": 194.115,
+       "depth": 47.722,
+       "angle": -2.33,
+       "hunger": 0.088
+      },
+      {
+       "id": "fish_48",
+       "x": 1080.747,
+       "depth": 19.433,
+       "angle": -0.753,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_49",
+       "x": 236.714,
+       "depth": 186.296,
+       "angle": -1.124,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_50",
+       "x": 25.065,
+       "depth": 114.502,
+       "angle": -0.473,
+       "hunger": 0.15
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_96",
+       "x": 368.124,
+       "depth": 130.701,
+       "angle": -1.359,
+       "hunger": 3
+      },
+      {
+       "id": "shark_97",
+       "x": 579.595,
+       "depth": 249.029,
+       "angle": -1.707,
+       "hunger": 3
+      },
+      {
+       "id": "shark_98",
+       "x": 19.283,
+       "depth": 197.265,
+       "angle": -1.413,
+       "hunger": 1
+      },
+      {
+       "id": "shark_99",
+       "x": 913.171,
+       "depth": 137.081,
+       "angle": -1.414,
+       "hunger": 0.5
+      },
+      {
+       "id": "shark_100",
+       "x": 598.29,
+       "depth": 297.935,
+       "angle": -1.877,
+       "hunger": 3
+      }
+     ]
+    },
+    {
+     "tick": 600,
+     "tick_count": 600,
+     "counts": {
+      "fish": 39,
+      "sharks": 2,
+      "algae": 37,
+      "chunks": 25
+     },
+     "hash": "761d761d",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 256.201,
+       "depth": 335.547,
+       "angle": 2.712,
+       "hunger": 1.4
+      },
+      {
+       "id": "fish_47",
+       "x": 928.102,
+       "depth": 253.699,
+       "angle": -0.056,
+       "hunger": 0.138
+      },
+      {
+       "id": "fish_48",
+       "x": 772.852,
+       "depth": 152.626,
+       "angle": -0.422,
+       "hunger": 0.213
+      },
+      {
+       "id": "fish_49",
+       "x": 299.308,
+       "depth": 399.284,
+       "angle": 2.225,
+       "hunger": 0.625
+      },
+      {
+       "id": "fish_50",
+       "x": 420.647,
+       "depth": 247.879,
+       "angle": -0.014,
+       "hunger": 1.5
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_98",
+       "x": 459.272,
+       "depth": 0,
+       "angle": -0.175,
+       "hunger": 0.25
+      },
+      {
+       "id": "shark_110",
+       "x": 594.943,
+       "depth": 648.736,
+       "angle": 1.648,
+       "hunger": 14
+      }
+     ]
+    },
+    {
+     "tick": 2000,
+     "tick_count": 2000,
+     "counts": {
+      "fish": 76,
+      "sharks": 0,
+      "algae": 58,
+      "chunks": 2
+     },
+     "hash": "c90cb9cf",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 227.096,
+       "depth": 253.937,
+       "angle": -2.748,
+       "hunger": 1.9
+      },
+      {
+       "id": "fish_47",
+       "x": 295.136,
+       "depth": 175.479,
+       "angle": -0.526,
+       "hunger": 0.662
+      },
+      {
+       "id": "fish_48",
+       "x": 716.551,
+       "depth": 162.566,
+       "angle": 0.04,
+       "hunger": 0.712
+      },
+      {
+       "id": "fish_49",
+       "x": 282.603,
+       "depth": 249.203,
+       "angle": -0.564,
+       "hunger": 2.125
+      },
+      {
+       "id": "fish_50",
+       "x": 192.943,
+       "depth": 164.71,
+       "angle": -0.232,
+       "hunger": 0.337
+      }
+     ],
+     "sharks": []
+    }
+   ]
+  },
+  {
+   "seed": 1,
+   "scenario": "lush",
+   "checkpoints": [
+    {
+     "tick": 0,
+     "tick_count": 0,
+     "counts": {
+      "fish": 70,
+      "sharks": 4,
+      "algae": 80,
+      "chunks": 0
+     },
+     "hash": "83f381c3",
+     "fish": [
+      {
+       "id": "fish_91",
+       "x": 52.109,
+       "depth": 384.609,
+       "angle": -2.258,
+       "hunger": 0
+      },
+      {
+       "id": "fish_92",
+       "x": 530.251,
+       "depth": 370.257,
+       "angle": -1.208,
+       "hunger": 0
+      },
+      {
+       "id": "fish_93",
+       "x": 683.725,
+       "depth": 138.217,
+       "angle": -1.602,
+       "hunger": 0
+      },
+      {
+       "id": "fish_94",
+       "x": 572.353,
+       "depth": 192.133,
+       "angle": -0.098,
+       "hunger": 0
+      },
+      {
+       "id": "fish_95",
+       "x": 429.862,
+       "depth": 183.696,
+       "angle": -2.786,
+       "hunger": 0
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_161",
+       "x": 1051.139,
+       "depth": 501.604,
+       "angle": 0.941,
+       "hunger": 0
+      },
+      {
+       "id": "shark_162",
+       "x": 725.75,
+       "depth": 498.538,
+       "angle": 1.145,
+       "hunger": 0
+      },
+      {
+       "id": "shark_163",
+       "x": 53.557,
+       "depth": 653.141,
+       "angle": 3.116,
+       "hunger": 0
+      },
+      {
+       "id": "shark_164",
+       "x": 694.595,
+       "depth": 303.978,
+       "angle": -3.041,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 60,
+     "tick_count": 60,
+     "counts": {
+      "fish": 70,
+      "sharks": 4,
+      "algae": 65,
+      "chunks": 0
+     },
+     "hash": "31b5cc92",
+     "fish": [
+      {
+       "id": "fish_91",
+       "x": 26.531,
+       "depth": 181.275,
+       "angle": -1.726,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_92",
+       "x": 356.673,
+       "depth": 247.284,
+       "angle": -2.417,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_93",
+       "x": 664.891,
+       "depth": 0,
+       "angle": -1.967,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_94",
+       "x": 370.72,
+       "depth": 142.5,
+       "angle": -3.009,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_95",
+       "x": 327.457,
+       "depth": 226.967,
+       "angle": -2.784,
+       "hunger": 0.15
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_161",
+       "x": 1117.49,
+       "depth": 220.492,
+       "angle": -1.606,
+       "hunger": 3
+      },
+      {
+       "id": "shark_162",
+       "x": 738.441,
+       "depth": 211.803,
+       "angle": -1.638,
+       "hunger": 3
+      },
+      {
+       "id": "shark_163",
+       "x": 31.753,
+       "depth": 443.995,
+       "angle": -1.662,
+       "hunger": 3
+      },
+      {
+       "id": "shark_164",
+       "x": 760.395,
+       "depth": 15.602,
+       "angle": -1.129,
+       "hunger": 3
+      }
+     ]
+    },
+    {
+     "tick": 600,
+     "tick_count": 600,
+     "counts": {
+      "fish": 75,
+      "sharks": 0,
+      "algae": 53,
+      "chunks": 8
+     },
+     "hash": "87214d2b",
+     "fish": [
+      {
+       "id": "fish_91",
+       "x": 973.037,
+       "depth": 232.118,
+       "angle": -0.105,
+       "hunger": 1.5
+      },
+      {
+       "id": "fish_92",
+       "x": 958.891,
+       "depth": 250.278,
+       "angle": 2.252,
+       "hunger": 1.5
+      },
+      {
+       "id": "fish_93",
+       "x": 1068.795,
+       "depth": 259.475,
+       "angle": 0.61,
+       "hunger": 1.5
+      },
+      {
+       "id": "fish_94",
+       "x": 264.557,
+       "depth": 266.87,
+       "angle": 2.929,
+       "hunger": 1.5
+      },
+      {
+       "id": "fish_95",
+       "x": 916.953,
+       "depth": 143.875,
+       "angle": 2.994,
+       "hunger": 1.012
+      }
+     ],
+     "sharks": []
+    },
+    {
+     "tick": 2000,
+     "tick_count": 2000,
+     "counts": {
+      "fish": 97,
+      "sharks": 0,
+      "algae": 68,
+      "chunks": 0
+     },
+     "hash": "27bac69c",
+     "fish": [
+      {
+       "id": "fish_91",
+       "x": 1003.094,
+       "depth": 151.5,
+       "angle": 3.013,
+       "hunger": 1
+      },
+      {
+       "id": "fish_92",
+       "x": 607.515,
+       "depth": 233.51,
+       "angle": 1.328,
+       "hunger": 2
+      },
+      {
+       "id": "fish_93",
+       "x": 42.2,
+       "depth": 151.259,
+       "angle": -3.05,
+       "hunger": 0.525
+      },
+      {
+       "id": "fish_94",
+       "x": 482.47,
+       "depth": 286.041,
+       "angle": 0.802,
+       "hunger": 2.362
+      },
+      {
+       "id": "fish_95",
+       "x": 671.014,
+       "depth": 241.488,
+       "angle": 2.004,
+       "hunger": 2.512
+      }
+     ],
+     "sharks": []
+    }
+   ]
+  },
+  {
+   "seed": 941965238,
+   "scenario": "lush",
+   "checkpoints": [
+    {
+     "tick": 0,
+     "tick_count": 0,
+     "counts": {
+      "fish": 70,
+      "sharks": 4,
+      "algae": 80,
+      "chunks": 0
+     },
+     "hash": "29894540",
+     "fish": [
+      {
+       "id": "fish_91",
+       "x": 692.542,
+       "depth": 70.039,
+       "angle": 0.71,
+       "hunger": 0
+      },
+      {
+       "id": "fish_92",
+       "x": 1091.497,
+       "depth": 238.164,
+       "angle": 0.445,
+       "hunger": 0
+      },
+      {
+       "id": "fish_93",
+       "x": 477.484,
+       "depth": 350.046,
+       "angle": -2.249,
+       "hunger": 0
+      },
+      {
+       "id": "fish_94",
+       "x": 438.306,
+       "depth": 259.091,
+       "angle": -0.219,
+       "hunger": 0
+      },
+      {
+       "id": "fish_95",
+       "x": 595.277,
+       "depth": 170.87,
+       "angle": 2.498,
+       "hunger": 0
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_161",
+       "x": 753.832,
+       "depth": 641.596,
+       "angle": -0.572,
+       "hunger": 0
+      },
+      {
+       "id": "shark_162",
+       "x": 481.096,
+       "depth": 370.675,
+       "angle": -2.23,
+       "hunger": 0
+      },
+      {
+       "id": "shark_163",
+       "x": 72.5,
+       "depth": 687.147,
+       "angle": 1.777,
+       "hunger": 0
+      },
+      {
+       "id": "shark_164",
+       "x": 347.335,
+       "depth": 685.248,
+       "angle": -2.547,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 60,
+     "tick_count": 60,
+     "counts": {
+      "fish": 69,
+      "sharks": 4,
+      "algae": 59,
+      "chunks": 1
+     },
+     "hash": "0933df51",
+     "fish": [
+      {
+       "id": "fish_91",
+       "x": 615.987,
+       "depth": 113.897,
+       "angle": 2.995,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_92",
+       "x": 1130.968,
+       "depth": 142.52,
+       "angle": -0.455,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_94",
+       "x": 299.359,
+       "depth": 44.631,
+       "angle": -2.216,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_95",
+       "x": 649.415,
+       "depth": 77.944,
+       "angle": 0.177,
+       "hunger": 0.013
+      },
+      {
+       "id": "fish_96",
+       "x": 1099.604,
+       "depth": 184.338,
+       "angle": -0.909,
+       "hunger": 0.15
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_161",
+       "x": 765.071,
+       "depth": 426.313,
+       "angle": -1.62,
+       "hunger": 3
+      },
+      {
+       "id": "shark_162",
+       "x": 445.289,
+       "depth": 209.34,
+       "angle": 2.004,
+       "hunger": 1.5
+      },
+      {
+       "id": "shark_163",
+       "x": 41.583,
+       "depth": 501.094,
+       "angle": -1.718,
+       "hunger": 3
+      },
+      {
+       "id": "shark_164",
+       "x": 285.895,
+       "depth": 427.69,
+       "angle": -2.032,
+       "hunger": 3
+      }
+     ]
+    },
+    {
+     "tick": 600,
+     "tick_count": 600,
+     "counts": {
+      "fish": 74,
+      "sharks": 2,
+      "algae": 52,
+      "chunks": 14
+     },
+     "hash": "d67d4069",
+     "fish": [
+      {
+       "id": "fish_91",
+       "x": 545.93,
+       "depth": 262.572,
+       "angle": 0.048,
+       "hunger": 0.975
+      },
+      {
+       "id": "fish_92",
+       "x": 573.648,
+       "depth": 300.833,
+       "angle": -2.211,
+       "hunger": 1.337
+      },
+      {
+       "id": "fish_95",
+       "x": 164.288,
+       "depth": 260.642,
+       "angle": -0.961,
+       "hunger": 1.362
+      },
+      {
+       "id": "fish_96",
+       "x": 735.505,
+       "depth": 231.782,
+       "angle": -0.127,
+       "hunger": 0.6
+      },
+      {
+       "id": "fish_98",
+       "x": 776.058,
+       "depth": 168.853,
+       "angle": -0.015,
+       "hunger": 0.875
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_161",
+       "x": 811.683,
+       "depth": 727.394,
+       "angle": -3.073,
+       "hunger": 16
+      },
+      {
+       "id": "shark_163",
+       "x": 541.879,
+       "depth": 799.612,
+       "angle": -0.005,
+       "hunger": 8
+      }
+     ]
+    },
+    {
+     "tick": 2000,
+     "tick_count": 2000,
+     "counts": {
+      "fish": 95,
+      "sharks": 0,
+      "algae": 49,
+      "chunks": 0
+     },
+     "hash": "a8178ec3",
+     "fish": [
+      {
+       "id": "fish_91",
+       "x": 344.997,
+       "depth": 265.488,
+       "angle": -1.645,
+       "hunger": 3.475
+      },
+      {
+       "id": "fish_92",
+       "x": 368.079,
+       "depth": 256.535,
+       "angle": 3.048,
+       "hunger": 1.287
+      },
+      {
+       "id": "fish_95",
+       "x": 374.897,
+       "depth": 295.125,
+       "angle": -2.265,
+       "hunger": 0.862
+      },
+      {
+       "id": "fish_96",
+       "x": 437.694,
+       "depth": 212.998,
+       "angle": -3.036,
+       "hunger": 0.662
+      },
+      {
+       "id": "fish_98",
+       "x": 680.262,
+       "depth": 401.313,
+       "angle": 1.788,
+       "hunger": 1.812
+      }
+     ],
+     "sharks": []
+    }
+   ]
+  },
+  {
+   "seed": 20261212,
+   "scenario": "lush",
+   "checkpoints": [
+    {
+     "tick": 0,
+     "tick_count": 0,
+     "counts": {
+      "fish": 70,
+      "sharks": 4,
+      "algae": 80,
+      "chunks": 0
+     },
+     "hash": "bf005c92",
+     "fish": [
+      {
+       "id": "fish_91",
+       "x": 981.605,
+       "depth": 221.92,
+       "angle": -3.127,
+       "hunger": 0
+      },
+      {
+       "id": "fish_92",
+       "x": 766.606,
+       "depth": 172.371,
+       "angle": 0.234,
+       "hunger": 0
+      },
+      {
+       "id": "fish_93",
+       "x": 166.111,
+       "depth": 168.922,
+       "angle": -0.436,
+       "hunger": 0
+      },
+      {
+       "id": "fish_94",
+       "x": 577.671,
+       "depth": 218.824,
+       "angle": 2.401,
+       "hunger": 0
+      },
+      {
+       "id": "fish_95",
+       "x": 742.63,
+       "depth": 115.026,
+       "angle": -1.714,
+       "hunger": 0
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_161",
+       "x": 521.899,
+       "depth": 565.763,
+       "angle": -1.359,
+       "hunger": 0
+      },
+      {
+       "id": "shark_162",
+       "x": 1103.776,
+       "depth": 369.189,
+       "angle": 2.627,
+       "hunger": 0
+      },
+      {
+       "id": "shark_163",
+       "x": 289.641,
+       "depth": 660.444,
+       "angle": -0.762,
+       "hunger": 0
+      },
+      {
+       "id": "shark_164",
+       "x": 838.562,
+       "depth": 375.653,
+       "angle": -2.147,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 60,
+     "tick_count": 60,
+     "counts": {
+      "fish": 69,
+      "sharks": 4,
+      "algae": 59,
+      "chunks": 3
+     },
+     "hash": "53fb3b30",
+     "fish": [
+      {
+       "id": "fish_91",
+       "x": 1119.703,
+       "depth": 40.147,
+       "angle": -0.514,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_92",
+       "x": 774.569,
+       "depth": 50.842,
+       "angle": -2.149,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_93",
+       "x": 295.551,
+       "depth": 186.166,
+       "angle": 0.789,
+       "hunger": 0.138
+      },
+      {
+       "id": "fish_94",
+       "x": 461.213,
+       "depth": 132.551,
+       "angle": -2.694,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_95",
+       "x": 749.377,
+       "depth": 117.816,
+       "angle": -2.872,
+       "hunger": 0.15
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_161",
+       "x": 652.61,
+       "depth": 331.406,
+       "angle": -0.748,
+       "hunger": 0
+      },
+      {
+       "id": "shark_162",
+       "x": 85.271,
+       "depth": 181.988,
+       "angle": -0.733,
+       "hunger": 3
+      },
+      {
+       "id": "shark_163",
+       "x": 294.618,
+       "depth": 444.23,
+       "angle": -1.551,
+       "hunger": 3
+      },
+      {
+       "id": "shark_164",
+       "x": 900.086,
+       "depth": 80.533,
+       "angle": -1.302,
+       "hunger": 3
+      }
+     ]
+    },
+    {
+     "tick": 600,
+     "tick_count": 600,
+     "counts": {
+      "fish": 73,
+      "sharks": 1,
+      "algae": 48,
+      "chunks": 8
+     },
+     "hash": "fc0b3283",
+     "fish": [
+      {
+       "id": "fish_91",
+       "x": 111.845,
+       "depth": 150.222,
+       "angle": 3.13,
+       "hunger": 0.9
+      },
+      {
+       "id": "fish_93",
+       "x": 508.044,
+       "depth": 282.588,
+       "angle": 1.217,
+       "hunger": 1.487
+      },
+      {
+       "id": "fish_94",
+       "x": 1018.036,
+       "depth": 257.791,
+       "angle": -2.431,
+       "hunger": 1.5
+      },
+      {
+       "id": "fish_95",
+       "x": 894.946,
+       "depth": 219.939,
+       "angle": -2.881,
+       "hunger": 0.025
+      },
+      {
+       "id": "fish_96",
+       "x": 340.111,
+       "depth": 441.37,
+       "angle": 2.869,
+       "hunger": 0.5
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_161",
+       "x": 674.973,
+       "depth": 800,
+       "angle": 0.293,
+       "hunger": 16.5
+      }
+     ]
+    },
+    {
+     "tick": 2000,
+     "tick_count": 2000,
+     "counts": {
+      "fish": 96,
+      "sharks": 0,
+      "algae": 53,
+      "chunks": 0
+     },
+     "hash": "3c84dc28",
+     "fish": [
+      {
+       "id": "fish_91",
+       "x": 624.749,
+       "depth": 262.093,
+       "angle": 1.744,
+       "hunger": 1.137
+      },
+      {
+       "id": "fish_93",
+       "x": 88.514,
+       "depth": 181.429,
+       "angle": 2.938,
+       "hunger": 0.987
+      },
+      {
+       "id": "fish_94",
+       "x": 376.581,
+       "depth": 270.741,
+       "angle": -2.434,
+       "hunger": 2
+      },
+      {
+       "id": "fish_95",
+       "x": 648.07,
+       "depth": 261.317,
+       "angle": -1.386,
+       "hunger": 1.312
+      },
+      {
+       "id": "fish_96",
+       "x": 590.769,
+       "depth": 314.331,
+       "angle": -1.395,
+       "hunger": 1.462
+      }
+     ],
+     "sharks": []
+    }
+   ]
+  },
+  {
+   "seed": 1,
+   "scenario": "tools",
+   "checkpoints": [
+    {
+     "tick": 0,
+     "tick_count": 0,
+     "counts": {
+      "fish": 40,
+      "sharks": 6,
+      "algae": 40,
+      "chunks": 0
+     },
+     "hash": "4903e826",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 416.281,
+       "depth": 371.022,
+       "angle": -1.19,
+       "hunger": 0
+      },
+      {
+       "id": "fish_47",
+       "x": 728.11,
+       "depth": 324.891,
+       "angle": 0.405,
+       "hunger": 0
+      },
+      {
+       "id": "fish_48",
+       "x": 1039.83,
+       "depth": 286.082,
+       "angle": 0.157,
+       "hunger": 0
+      },
+      {
+       "id": "fish_49",
+       "x": 467.097,
+       "depth": 174.472,
+       "angle": 2.642,
+       "hunger": 0
+      },
+      {
+       "id": "fish_50",
+       "x": 499.084,
+       "depth": 212.233,
+       "angle": -0.372,
+       "hunger": 0
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_86",
+       "x": 196.418,
+       "depth": 546.09,
+       "angle": 3.058,
+       "hunger": 0
+      },
+      {
+       "id": "shark_87",
+       "x": 350.677,
+       "depth": 648.865,
+       "angle": 0.475,
+       "hunger": 0
+      },
+      {
+       "id": "shark_88",
+       "x": 1074.61,
+       "depth": 537.905,
+       "angle": -1.331,
+       "hunger": 0
+      },
+      {
+       "id": "shark_89",
+       "x": 785.95,
+       "depth": 576.208,
+       "angle": -2.447,
+       "hunger": 0
+      },
+      {
+       "id": "shark_90",
+       "x": 977.895,
+       "depth": 376.544,
+       "angle": -2.374,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 60,
+     "tick_count": 60,
+     "counts": {
+      "fish": 34,
+      "sharks": 7,
+      "algae": 36,
+      "chunks": 14
+     },
+     "hash": "1cd262d9",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 396.223,
+       "depth": 170.549,
+       "angle": -1.916,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_48",
+       "x": 1173.655,
+       "depth": 57.535,
+       "angle": -1.013,
+       "hunger": 0.013
+      },
+      {
+       "id": "fish_49",
+       "x": 325.342,
+       "depth": 160.53,
+       "angle": -2.373,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_50",
+       "x": 381.605,
+       "depth": 150.124,
+       "angle": -2.464,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_51",
+       "x": 367.299,
+       "depth": 144.565,
+       "angle": -1.005,
+       "hunger": 0.15
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_86",
+       "x": 238.266,
+       "depth": 272.391,
+       "angle": -1.365,
+       "hunger": 3
+      },
+      {
+       "id": "shark_87",
+       "x": 379.155,
+       "depth": 444.034,
+       "angle": -1.526,
+       "hunger": 3
+      },
+      {
+       "id": "shark_88",
+       "x": 1105.678,
+       "depth": 309.726,
+       "angle": -1.158,
+       "hunger": 3
+      },
+      {
+       "id": "shark_89",
+       "x": 768.89,
+       "depth": 302.524,
+       "angle": -1.722,
+       "hunger": 3
+      },
+      {
+       "id": "shark_90",
+       "x": 796.366,
+       "depth": 150.949,
+       "angle": -2.743,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 600,
+     "tick_count": 600,
+     "counts": {
+      "fish": 41,
+      "sharks": 2,
+      "algae": 30,
+      "chunks": 14
+     },
+     "hash": "436f2c4e",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 280.299,
+       "depth": 243.722,
+       "angle": 1.029,
+       "hunger": 1.175
+      },
+      {
+       "id": "fish_49",
+       "x": 197.659,
+       "depth": 211.254,
+       "angle": 3.105,
+       "hunger": 0.213
+      },
+      {
+       "id": "fish_50",
+       "x": 841.478,
+       "depth": 234.176,
+       "angle": 3.041,
+       "hunger": 0.038
+      },
+      {
+       "id": "fish_51",
+       "x": 901.716,
+       "depth": 209.965,
+       "angle": 3.087,
+       "hunger": 0.025
+      },
+      {
+       "id": "fish_52",
+       "x": 320.351,
+       "depth": 254.623,
+       "angle": 1.054,
+       "hunger": 1.425
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_86",
+       "x": 824.912,
+       "depth": 800,
+       "angle": 0.085,
+       "hunger": 7.5
+      },
+      {
+       "id": "shark_87",
+       "x": 810.432,
+       "depth": 800,
+       "angle": 0.09,
+       "hunger": 16.75
+      }
+     ]
+    },
+    {
+     "tick": 2000,
+     "tick_count": 2000,
+     "counts": {
+      "fish": 78,
+      "sharks": 0,
+      "algae": 46,
+      "chunks": 0
+     },
+     "hash": "95faa303",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 248.329,
+       "depth": 297.741,
+       "angle": 0.884,
+       "hunger": 2.675
+      },
+      {
+       "id": "fish_49",
+       "x": 1089.996,
+       "depth": 224.675,
+       "angle": -2.917,
+       "hunger": 0.95
+      },
+      {
+       "id": "fish_50",
+       "x": 1134.895,
+       "depth": 283.353,
+       "angle": -2.296,
+       "hunger": 0.087
+      },
+      {
+       "id": "fish_51",
+       "x": 257.878,
+       "depth": 291.232,
+       "angle": 0.006,
+       "hunger": 1.675
+      },
+      {
+       "id": "fish_52",
+       "x": 215.335,
+       "depth": 293.819,
+       "angle": 1.659,
+       "hunger": 1.925
+      }
+     ],
+     "sharks": []
+    }
+   ]
+  },
+  {
+   "seed": 941965238,
+   "scenario": "tools",
+   "checkpoints": [
+    {
+     "tick": 0,
+     "tick_count": 0,
+     "counts": {
+      "fish": 40,
+      "sharks": 6,
+      "algae": 40,
+      "chunks": 0
+     },
+     "hash": "03414a2a",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 1096.808,
+       "depth": 125.993,
+       "angle": 0.446,
+       "hunger": 0
+      },
+      {
+       "id": "fish_47",
+       "x": 303.22,
+       "depth": 287.069,
+       "angle": -0.494,
+       "hunger": 0
+      },
+      {
+       "id": "fish_48",
+       "x": 1154.539,
+       "depth": 144.496,
+       "angle": 2.574,
+       "hunger": 0
+      },
+      {
+       "id": "fish_49",
+       "x": 404.575,
+       "depth": 342.647,
+       "angle": 0.052,
+       "hunger": 0
+      },
+      {
+       "id": "fish_50",
+       "x": 699.096,
+       "depth": 258.074,
+       "angle": 2.585,
+       "hunger": 0
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_86",
+       "x": 298.513,
+       "depth": 491.876,
+       "angle": -0.118,
+       "hunger": 0
+      },
+      {
+       "id": "shark_87",
+       "x": 670.211,
+       "depth": 373.148,
+       "angle": 2.568,
+       "hunger": 0
+      },
+      {
+       "id": "shark_88",
+       "x": 358.717,
+       "depth": 492.449,
+       "angle": 2.868,
+       "hunger": 0
+      },
+      {
+       "id": "shark_89",
+       "x": 311.616,
+       "depth": 522.51,
+       "angle": -2.5,
+       "hunger": 0
+      },
+      {
+       "id": "shark_90",
+       "x": 462.59,
+       "depth": 374.231,
+       "angle": -2.348,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 60,
+     "tick_count": 60,
+     "counts": {
+      "fish": 37,
+      "sharks": 7,
+      "algae": 37,
+      "chunks": 9
+     },
+     "hash": "66c8e3c4",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 1160.418,
+       "depth": 196.739,
+       "angle": 0.539,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_48",
+       "x": 71.394,
+       "depth": 175.538,
+       "angle": -0.304,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_49",
+       "x": 254.304,
+       "depth": 164.64,
+       "angle": -2.055,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_50",
+       "x": 741.049,
+       "depth": 9.652,
+       "angle": -1.356,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_51",
+       "x": 63.708,
+       "depth": 130.852,
+       "angle": -2.897,
+       "hunger": 0.15
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_86",
+       "x": 294.806,
+       "depth": 231.714,
+       "angle": -1.569,
+       "hunger": 0
+      },
+      {
+       "id": "shark_87",
+       "x": 718.593,
+       "depth": 86.864,
+       "angle": -1.576,
+       "hunger": 0
+      },
+      {
+       "id": "shark_88",
+       "x": 311.189,
+       "depth": 235.613,
+       "angle": -2.07,
+       "hunger": 3
+      },
+      {
+       "id": "shark_89",
+       "x": 297.308,
+       "depth": 253.613,
+       "angle": -1.757,
+       "hunger": 3
+      },
+      {
+       "id": "shark_90",
+       "x": 580.043,
+       "depth": 130.351,
+       "angle": -1.192,
+       "hunger": 0.5
+      }
+     ]
+    },
+    {
+     "tick": 600,
+     "tick_count": 600,
+     "counts": {
+      "fish": 44,
+      "sharks": 2,
+      "algae": 33,
+      "chunks": 7
+     },
+     "hash": "b38afc1c",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 596.299,
+       "depth": 221.391,
+       "angle": -0.11,
+       "hunger": 0.562
+      },
+      {
+       "id": "fish_48",
+       "x": 934.977,
+       "depth": 110.974,
+       "angle": -2.195,
+       "hunger": 1.237
+      },
+      {
+       "id": "fish_49",
+       "x": 1199.208,
+       "depth": 337.239,
+       "angle": -0.602,
+       "hunger": 1.5
+      },
+      {
+       "id": "fish_50",
+       "x": 505.035,
+       "depth": 0,
+       "angle": -3.037,
+       "hunger": 1.5
+      },
+      {
+       "id": "fish_51",
+       "x": 911.132,
+       "depth": 231.314,
+       "angle": -0.066,
+       "hunger": 0.163
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_86",
+       "x": 559.376,
+       "depth": 19.746,
+       "angle": 2.658,
+       "hunger": 15.5
+      },
+      {
+       "id": "shark_89",
+       "x": 994.476,
+       "depth": 800,
+       "angle": 2.831,
+       "hunger": 14
+      }
+     ]
+    },
+    {
+     "tick": 2000,
+     "tick_count": 2000,
+     "counts": {
+      "fish": 82,
+      "sharks": 0,
+      "algae": 44,
+      "chunks": 3
+     },
+     "hash": "0c44c2c6",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 842.749,
+       "depth": 264.806,
+       "angle": 0.146,
+       "hunger": 1.062
+      },
+      {
+       "id": "fish_48",
+       "x": 78.943,
+       "depth": 302.159,
+       "angle": 1.783,
+       "hunger": 2.337
+      },
+      {
+       "id": "fish_49",
+       "x": 854.549,
+       "depth": 301.689,
+       "angle": -1.326,
+       "hunger": 3
+      },
+      {
+       "id": "fish_50",
+       "x": 643.885,
+       "depth": 257.258,
+       "angle": -2.716,
+       "hunger": 1.3
+      },
+      {
+       "id": "fish_51",
+       "x": 154.756,
+       "depth": 286.637,
+       "angle": 2.256,
+       "hunger": 1.662
+      }
+     ],
+     "sharks": []
+    }
+   ]
+  },
+  {
+   "seed": 20261212,
+   "scenario": "tools",
+   "checkpoints": [
+    {
+     "tick": 0,
+     "tick_count": 0,
+     "counts": {
+      "fish": 40,
+      "sharks": 6,
+      "algae": 40,
+      "chunks": 0
+     },
+     "hash": "73777288",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 39.97,
+       "depth": 170.631,
+       "angle": 1.336,
+       "hunger": 0
+      },
+      {
+       "id": "fish_47",
+       "x": 337.247,
+       "depth": 174.898,
+       "angle": -0.598,
+       "hunger": 0
+      },
+      {
+       "id": "fish_48",
+       "x": 927.484,
+       "depth": 166.909,
+       "angle": -2.408,
+       "hunger": 0
+      },
+      {
+       "id": "fish_49",
+       "x": 72.378,
+       "depth": 339.737,
+       "angle": 0.845,
+       "hunger": 0
+      },
+      {
+       "id": "fish_50",
+       "x": 1082.642,
+       "depth": 262.214,
+       "angle": 0.128,
+       "hunger": 0
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_86",
+       "x": 660.397,
+       "depth": 382.184,
+       "angle": 2.561,
+       "hunger": 0
+      },
+      {
+       "id": "shark_87",
+       "x": 343.831,
+       "depth": 464.851,
+       "angle": 0.279,
+       "hunger": 0
+      },
+      {
+       "id": "shark_88",
+       "x": 407.911,
+       "depth": 348.292,
+       "angle": 2.916,
+       "hunger": 0
+      },
+      {
+       "id": "shark_89",
+       "x": 720.021,
+       "depth": 455.677,
+       "angle": 1.953,
+       "hunger": 0
+      },
+      {
+       "id": "shark_90",
+       "x": 31.328,
+       "depth": 693.241,
+       "angle": 2.258,
+       "hunger": 0
+      }
+     ]
+    },
+    {
+     "tick": 60,
+     "tick_count": 60,
+     "counts": {
+      "fish": 38,
+      "sharks": 7,
+      "algae": 34,
+      "chunks": 6
+     },
+     "hash": "fa404fb8",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 182.772,
+       "depth": 114.415,
+       "angle": -1.349,
+       "hunger": 0.063
+      },
+      {
+       "id": "fish_47",
+       "x": 247.35,
+       "depth": 60.118,
+       "angle": -1.983,
+       "hunger": 0.1
+      },
+      {
+       "id": "fish_48",
+       "x": 1044.549,
+       "depth": 112.971,
+       "angle": -0.291,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_49",
+       "x": 33.154,
+       "depth": 133.39,
+       "angle": -2.424,
+       "hunger": 0.15
+      },
+      {
+       "id": "fish_50",
+       "x": 42.046,
+       "depth": 120.575,
+       "angle": -0.643,
+       "hunger": 0.15
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_86",
+       "x": 382.382,
+       "depth": 379.105,
+       "angle": -2.882,
+       "hunger": 0.5
+      },
+      {
+       "id": "shark_87",
+       "x": 225.038,
+       "depth": 206.694,
+       "angle": -2.17,
+       "hunger": 0
+      },
+      {
+       "id": "shark_88",
+       "x": 539.48,
+       "depth": 592.556,
+       "angle": 0.917,
+       "hunger": 0.5
+      },
+      {
+       "id": "shark_89",
+       "x": 443.825,
+       "depth": 385.315,
+       "angle": -2.873,
+       "hunger": 0
+      },
+      {
+       "id": "shark_90",
+       "x": 2.051,
+       "depth": 498.223,
+       "angle": -1.703,
+       "hunger": 3
+      }
+     ]
+    },
+    {
+     "tick": 600,
+     "tick_count": 600,
+     "counts": {
+      "fish": 49,
+      "sharks": 1,
+      "algae": 20,
+      "chunks": 14
+     },
+     "hash": "3a7e4e5b",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 278.162,
+       "depth": 384.556,
+       "angle": -0.764,
+       "hunger": 0.2
+      },
+      {
+       "id": "fish_49",
+       "x": 1083.42,
+       "depth": 423.961,
+       "angle": -2.351,
+       "hunger": 0.45
+      },
+      {
+       "id": "fish_50",
+       "x": 570.71,
+       "depth": 128.808,
+       "angle": 0.876,
+       "hunger": 1.5
+      },
+      {
+       "id": "fish_51",
+       "x": 872.228,
+       "depth": 171.792,
+       "angle": -0.861,
+       "hunger": 0.5
+      },
+      {
+       "id": "fish_52",
+       "x": 429.356,
+       "depth": 311.732,
+       "angle": -0.885,
+       "hunger": 0.125
+      }
+     ],
+     "sharks": [
+      {
+       "id": "shark_93",
+       "x": 36.975,
+       "depth": 666.792,
+       "angle": 1.556,
+       "hunger": 4.5
+      }
+     ]
+    },
+    {
+     "tick": 2000,
+     "tick_count": 2000,
+     "counts": {
+      "fish": 82,
+      "sharks": 0,
+      "algae": 49,
+      "chunks": 0
+     },
+     "hash": "8ea3add1",
+     "fish": [
+      {
+       "id": "fish_46",
+       "x": 1116.66,
+       "depth": 250.451,
+       "angle": -2.464,
+       "hunger": 0.05
+      },
+      {
+       "id": "fish_49",
+       "x": 1081.634,
+       "depth": 141.923,
+       "angle": -0.091,
+       "hunger": 0.95
+      },
+      {
+       "id": "fish_50",
+       "x": 558.572,
+       "depth": 315.955,
+       "angle": -2.838,
+       "hunger": 2
+      },
+      {
+       "id": "fish_51",
+       "x": 478.605,
+       "depth": 307.083,
+       "angle": -2.578,
+       "hunger": 2
+      },
+      {
+       "id": "fish_52",
+       "x": 595.726,
+       "depth": 283.631,
+       "angle": -2.542,
+       "hunger": 1.475
+      }
+     ],
+     "sharks": []
+    }
+   ]
+  }
+ ]
+}
