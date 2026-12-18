@@ -4,6 +4,9 @@
 looping tracks, there's at-least 2 or 3 different themes within." and "I welcome Open Source Music, as
 well as Free Sheet Music that we can compile into ChipTune types".
 
+**Order:** sound is step 4 of the owner's plan of 2026-12-09. It comes after fight animation smoothing, the
+chapter content tool and the timing-test scene (step 3, no directive yet: it needs the owner's OK for story text).
+
 **Read first:** `AGENTS.md`, `docs/design/Scrapyard_Data_First_and_Title_Music_Design.md`,
 `studio/music/README.md` (present after step 0), `hosts/miyoo/README.md`, `hosts/core/src/runner.rs`,
 `hosts/core/src/contract.rs`, `hosts/miyoo/src/main.rs`, `hosts/miyoo/src/device.rs`,
@@ -250,6 +253,7 @@ checked (device, Docker, `miyoo/src/audio.rs`), and any refused command verbatim
 | Assigned to | devin |
 | Branch | - |
 | Base branch | - |
+| Depends on | Scrapyard_Fight_Animation_Smoothing_Directive.md, Scrapyard_Chapter_Command_Directive.md |
 
 **Status log**
 - 2026-12-09 22:02 · robert-claude-laptop · none → Queued — Owner 2026-12-09: short looping in-game themes, no menu music. Approve only after PR #308 is merged (brings studio/music).
