@@ -14,7 +14,7 @@ const fs = require('fs');
 const net = require('net');
 const os = require('os');
 const path = require('path');
-const { createServer, contain, allowed } = require('../scripts/serve.js');
+const { createServer, contain, allowed, manifest, isRuntimeFile } = require('../scripts/serve.js');
 
 const evil = [
   '../x', '..', 'a/../../x', 'a/..', './a', 'a/./b', 'a//b', '/a', '//a', 'a/',
@@ -89,6 +89,22 @@ async function main() {
     fs.rmSync(link, { force: true });
     fs.rmSync(outside, { recursive: true, force: true });
     server.close();
+  }
+  // Runtime manifest excludes docs/README.md, Python sources/caches, and dotfiles.
+  assert.strictEqual(isRuntimeFile('hosts/miyoo/sprites/README.md'), false);
+  assert.strictEqual(isRuntimeFile('hosts/miyoo/sprites/docs/notes.txt'), false);
+  assert.strictEqual(isRuntimeFile('engine/__init__.py'), false);
+  assert.strictEqual(isRuntimeFile('engine/__pycache__/resolver.cpython-312.pyc'), false);
+  assert.strictEqual(isRuntimeFile('hosts/miyoo/sprites/.DS_Store'), false);
+  assert.strictEqual(isRuntimeFile('games/chimera_scrapyard/VERSION'), true);
+  assert.strictEqual(isRuntimeFile('hosts/miyoo/sprites/layout.json'), true);
+  const repoRoot = path.resolve(__dirname, '..', '..', '..');
+  const m = manifest('chimera_scrapyard');
+  assert(m.files.length > 0, 'manifest should list runtime files');
+  for (const f of m.files) {
+    assert(isRuntimeFile(f.path), `non-runtime file leaked into manifest: ${f.path}`);
+    assert(!f.path.toLowerCase().endsWith('.md'), `markdown file in manifest: ${f.path}`);
+    assert(fs.existsSync(path.join(repoRoot, f.path)), `manifest entry missing on disk: ${f.path}`);
   }
   console.log(`serve check: ${evil.length * 2} refused paths x2 rules, ${good.length * 2} allowed paths, server attacks refused, symlink escape refused`);
 }
