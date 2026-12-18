@@ -582,6 +582,9 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   display: flex;
   flex-direction: column;
   height: 100%;
+  /* #root only has a min-height, so height:100% does not resolve; grow to fill it instead. Once this file is
+     imported in layer(base), Tailwind bg utilities on the shell show, and a short shell left a colour step. */
+  flex: 1 0 auto;
   background: var(--bg);
   overflow: hidden;
 }
