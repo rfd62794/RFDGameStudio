@@ -144,6 +144,20 @@ step-1 WASI build's headless frames (step 1 proves those are the PC host's). It
 also checks that nothing leaves the viewport and that saves persist across a
 reload, and writes screenshots to `hosts/web/out/shots/`.
 
+**Save storage when the browser misbehaves.** A stored save that is not base64 is
+ignored instead of stopping the game. When the browser refuses to store a save
+(storage full or blocked), play goes on and the page notes it in
+`window.__harness.storageWarning`. A `.save` the host removes (a damaged save it
+sets aside as `<kind>.save.bad`) is dropped from storage too, so it does not
+return on reload. After a quit, *Export saves* exports what is stored, so a save
+imported on the start panel comes out unchanged. *Import saves* refuses a file
+larger than 1 MiB. A live-reload scan that fails (a file gone between listing and
+fetch) is skipped and tried again on the next scan.
+
+```bash
+cd hosts/web && node tests/saves.test.js
+```
+
 `node tests/serve.test.js` (no browser) checks the server's path containment: `contain()` is run under both POSIX and Windows (`path.win32`) rules, and the live server is sent raw request lines with `..`, encoded and double-encoded dots and separators, backslashes, drive letters, NUL, trailing dots and a symlink that leaves the served folder. All must be refused (400/403/404).
 
 | Piece | Version | Licence | Origin |
