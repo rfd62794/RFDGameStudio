@@ -173,7 +173,7 @@ counts, and which findings each commit addresses.
 
 | Field | Value |
 |---|---|
-| Status | Review |
+| Status | Superseded |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-save-and-continue-directive |
 | Base branch | docs/scrapyard-save |
@@ -193,4 +193,5 @@ counts, and which findings each commit addresses.
 - 2026-11-30 02:13 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-save-and-continue-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8NMSV05CC87Q39VMYF1GXVH
 - 2026-11-30 02:20 · dispatcher · launched pid=5000; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-save-and-continue-directive; resynced: merged docs/scrapyard-save into directive/rfdgamestudio-scrapyard-save-and-continue-directive (1 commit(s), clean); provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (4 declared need(s), repo-scoped only))
 - 2026-11-30 03:16 · devin · In progress → Review — Head f6854513. Fixed all 4 review findings on 99ee19e9: (1) write_save now File::create+write_all+sync_all+rename; (2) screen.new trial-renders a run save (pcall resume+view on a state copy) before lighting Continue - crafted saves that read well but crash play are marked broken and set aside; (3) unreadable <kind>.save is surfaced to the screen as empty damaged text so .bad set-aside runs; (4) newer-version detected by structured flag from Framework.save.unpack, not substring match. Verify: pytest tests/test_miyoo_scrapyard_screen.py 109 passed; cargo test hosts/core 73 passed incl new unreadable-save test; cargo build hosts/pc ok; cargo test hosts/miyoo all pass; test_framework_core.py 61 passed; pre-push hook green (1448 py, 2994+16 ts). Files: engine/framework/save.lua, games/chimera_scrapyard/save/shape.lua, hosts/core/src/host.rs, hosts/core/src/save_tests.rs, hosts/miyoo/screens/chimera_scrapyard.lua, tests/test_miyoo_scrapyard_screen.py. No regenerated frames. [origin] spent: devin 133 min est. n/a
+- 2026-12-02 12:56 · robert-claude-laptop · Review → Superseded — superseded_by: commit:f6854513 - note: branch head f6854513 is an ancestor of main (independent review 12-02); landed via #327
 <!-- queue:end -->

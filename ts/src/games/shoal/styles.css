@@ -1,4 +1,7 @@
 .shoal-app {
+/* Unified theme (Dec 2026): the active-tool highlight was the old blue
+   accent (#3b82f6) and now follows --accent. The slate game palette is
+   deliberately game-local and kept. */
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -29,8 +32,8 @@
 }
 
 .shoal-tool.active {
-  background: #3b82f6;
-  border-color: #3b82f6;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .shoal-canvas-wrap {
@@ -436,4 +439,36 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
+}
+
+.shoal-reef-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.shoal-a2ui-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+}
+
+.shoal-a2ui-dom .a2ui-root {
+  width: auto;
+  height: auto;
+}
+
+.shoal-a2ui-canvas {
+  right: 0;
+  bottom: 0;
+}
+
+.shoal-a2ui-canvas > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
 }

@@ -86,3 +86,17 @@ happens, STOP and report. Do not install anything.
 
 Pull request body: test tails, frame list, timing figures, anything cramped at 640x480. Controller
 afterwards: visual check, device capture, assessment time on the device.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-02 14:17 · agentflow-tick · none → Queued — suggested by heartbeat: Hold dispatch until Demo 3, 5 and 6 (with sprite approvals) are merged and hosts/miyoo is free.
+<!-- queue:end -->

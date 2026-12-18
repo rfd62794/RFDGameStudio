@@ -27,3 +27,15 @@ No further phases: no gameplay edits, no Tier B.
 3. Fix stale source-path comments (config.ts, ADR-023) - S - none.
 ## Open question for Robert
 Hide the tile (recommended) or keep a labelled "(Origin)" card as the slimebreeder exhibit does? One rule for all Origins is simpler; default: follow whatever slimebreeder does.
+
+```yaml direction
+version: 1
+answered: 2026-11-17 robert-claude
+purpose: 'The AI Studio (Gemini-built) core-loop prototype that Dissonance Depths grew from: turn-based combat, relation-based combination, Locked/Hinted/Discovered stabilization (ts/src/games/dissonance_prototype/config.ts:13).'
+done_when: []
+do_not:
+- 'No work queued: parked by Robert 2026-11-17; un-park needs Robert.'
+audience: players
+hours_per_week: 1-3
+stakes: medium
+```

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Break Streamer — MVP</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="off-stream-ui">
+      <header class="back-office__header">
+        <h1>Break Streamer</h1>
+        <p>Back office. Stage the slots, then go live.</p>
+      </header>
+      <section class="slot-shelf" aria-label="Staged slots">
+        <div class="card-composite">
+          <img class="card-layer card-layer--base" src="/assets/base-creature.svg" alt="Base creature" />
+          <img class="card-layer card-layer--frame" src="/assets/variant-frame.svg" alt="Variant frame" />
+        </div>
+      </section>
+      <button id="go-live-button" class="go-live-button" type="button">GO LIVE</button>
+    </div>
+
+    <div id="on-stream-ui" class="hidden">
+      <header class="stream-overlay__header">
+        <span class="live-badge">LIVE</span>
+        <span id="stream-timer" class="stream-timer" aria-live="polite">60</span>
+      </header>
+      <section class="stream-stage" aria-label="On-stream stage">
+        <div class="card-composite card-composite--large">
+          <img class="card-layer card-layer--base" src="/assets/base-creature.svg" alt="Base creature" />
+          <img class="card-layer card-layer--frame" src="/assets/variant-frame.svg" alt="Variant frame" />
+        </div>
+      </section>
+      <p class="divert-hint">Divert: sell slots while the clock runs.</p>
+      <button id="end-stream-button" class="end-stream-button" type="button">END STREAM</button>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

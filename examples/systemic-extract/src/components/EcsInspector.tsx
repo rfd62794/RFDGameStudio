@@ -40,7 +40,7 @@ export const EcsInspector: React.FC<EcsInspectorProps> = ({ onClose }) => {
   }, []);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div data-sx-modal="inspector" className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-[#0f172a] border border-[#334155] rounded-2xl max-w-4xl w-full h-[85vh] flex flex-col shadow-2xl overflow-hidden font-mono text-xs">
         {/* MODAL HEADER */}
         <div className="border-b border-[#1e293b] px-6 py-4 flex items-center justify-between bg-[#141d2b]">

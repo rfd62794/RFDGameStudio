@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Mobile kit: the touch move pad and action buttons. Ported from the author's own engine-kit move pad (MIT, same
 // author; see docs/MOBILE_KIT_PROVENANCE.md): a thumb joystick with a dead zone and travel, drawn as a ring and a
 // knob, that drives the SAME movement keys the keyboard holds, plus big buttons that press existing key actions
@@ -63,6 +64,7 @@ export function createMovePad(opts: MovePadOptions = {}): MovePadHandle {
   base.append(knob, word);
   (opts.parent ?? doc.body).appendChild(base);
 
+  const win = doc.defaultView;
   let held = new Set<Key>();
   let pid: number | null = null;
   let ox = 0;
@@ -74,19 +76,31 @@ export function createMovePad(opts: MovePadOptions = {}): MovePadHandle {
     opts.onVector?.(dx, dy);
     if (emitKeys) held = syncHeld(target, held, stickToKeys(dx, dy, MOVE_PAD_DATA.numbers.stickDead));
   };
+  const unhook = () => {
+    win?.removeEventListener('pointermove', onMove);
+    win?.removeEventListener('pointerup', onUp);
+    win?.removeEventListener('pointercancel', onUp);
+  };
   const release = () => {
+    unhook();
     pid = null;
     base.classList.remove('held');
     setVec(0, 0);
   };
   const onDown = (e: PointerEvent) => {
     if (pid !== null) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return; // only the primary button starts the stick
     pid = e.pointerId;
     const r = base.getBoundingClientRect();
     ox = r.left + r.width / 2;
     oy = r.top + r.height / 2;
     base.classList.add('held');
-    try { base.setPointerCapture(e.pointerId); } catch { /* capture not available */ }
+    try { base.setPointerCapture(e.pointerId); } catch {
+      // capture not available: follow the finger on the window so a lift outside the pad still releases the keys
+      win?.addEventListener('pointermove', onMove);
+      win?.addEventListener('pointerup', onUp);
+      win?.addEventListener('pointercancel', onUp);
+    }
     e.preventDefault();
     const v = stickVector(ox, oy, e.clientX, e.clientY, STICK_MAX);
     setVec(v.dx, v.dy);
@@ -102,7 +116,6 @@ export function createMovePad(opts: MovePadOptions = {}): MovePadHandle {
   base.addEventListener('pointermove', onMove);
   base.addEventListener('pointerup', onUp);
   base.addEventListener('pointercancel', onUp);
-  const win = doc.defaultView;
   const onBlur = () => release();
   win?.addEventListener('blur', onBlur);
   return {

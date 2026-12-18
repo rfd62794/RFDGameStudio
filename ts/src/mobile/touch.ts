@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Mobile kit: touch input, pure logic (no DOM). Ported from the author's own engine-kit touch module
 // (MIT, same author; see docs/MOBILE_KIT_PROVENANCE.md). Capability signals only, never a user-agent string.
 

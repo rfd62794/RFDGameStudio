@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="RFD IT Services">
+  <title>RFD IT Services</title>
+  <!-- four doors: arched rectangles in one row, code-drawn, recolour with currentColor -->
+  <g fill="currentColor">
+    <path d="M4 40V20a5 5 0 0 1 10 0v20z"/>
+    <path d="M14.5 40V14a5 5 0 0 1 10 0v26z" opacity="0.8"/>
+    <path d="M25 40V14a5 5 0 0 1 10 0v26z" opacity="0.6"/>
+    <path d="M35.5 40V20a5 5 0 0 1 10 0v20z" opacity="0.4"/>
+  </g>
+</svg>

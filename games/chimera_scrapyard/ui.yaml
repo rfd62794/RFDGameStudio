@@ -18,3 +18,20 @@ regions:
   footer:
     component: app_footer
     text: "© 2026 Chimera Scrapyard — RFD IT Services Ltd."
+
+battle_view:
+  card_title: "TALE OF THE TAPE"
+  stances:
+    rest: guard
+    braced: guard
+    guard_move: guard          # moves of kind guard or utility, and skills
+    move: {right_arm: jab, left_arm: cross, right_leg: kick, left_leg: kick, head: ram, chest: ram, core: ram}
+    skill_attack: ram
+    miss_defender: duck
+    impact_defender: struck
+    hurt: hit
+    won: triumph
+    lost: down
+  foreground:
+    rows:                      # the last row whose flags are all set wins
+      - {id: r1, requires: [], frames: [foreground-a]}

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react';
 import { useGameLoop } from '../../hooks';
 import { GameShell } from '../../components';
 import { Button, EndStateScreen, MoreGamesByMe, useOnboardingGate } from '../../ui/components';
@@ -41,6 +41,7 @@ import { initY8 } from '../../engine/shared/portalAdapter/adapters/y8';
 import { detectPortalEnvironment } from '../../engine/shared/portalAdapter/detection';
 import { SHOAL_Y8_CONFIG } from './y8Config';
 import RotateHint from './components/RotateHint';
+import { settingsRendererFrom } from './components/settingsRenderer';
 import './styles.css';
 
 // Age-aware batch color: quantizes hue to a band AND applies age saturation,
@@ -55,6 +56,8 @@ function getAgeAwareBatchColor(lineageColor: string, mature: boolean): string {
   return applyAgeSaturation(bandHue, 0.7, ageStage, 0.55);
 }
 
+
+const ShoalSettings = lazy(() => import('./components/ShoalSettings'));
 
 let backgroundCache: HTMLCanvasElement | null = null;
 
@@ -159,6 +162,7 @@ export default function App({ session }: GameRendererProps) {
   const [reefEnded, setReefEnded] = useState(false);
   const [endSnapshot, setEndSnapshot] = useState<ReefEndSnapshot | null>(null);
   const [soundMuted, setSoundMuted] = useState(!sound.isSoundEnabled());
+  const [settingsRenderer] = useState(() => settingsRendererFrom(typeof window === 'undefined' ? '' : window.location.search));
 
   // First-run reef primer: fires only on a genuinely first start, via the
   // shared OnboardingGate (boolean mode) + persisted tutorial-seen flag.
@@ -355,7 +359,16 @@ export default function App({ session }: GameRendererProps) {
           />
           <NewReefControl onNewReef={handleReplay} />
         </div>
-        <ShoalCanvas key={reefKey} session={session} tool={tool} onStats={handleStats} />
+        <div className="shoal-reef-stage">
+          <ShoalCanvas key={reefKey} session={session} tool={tool} onStats={handleStats} />
+          <Suspense fallback={null}>
+            <ShoalSettings
+              renderer={settingsRenderer}
+              soundOn={!soundMuted}
+              onSoundChange={(on) => setSoundMuted(!on)}
+            />
+          </Suspense>
+        </div>
         {primer}
         {showMechanics && (
           <div className="shoal-mechanics-overlay" onClick={() => setShowMechanics(false)}>

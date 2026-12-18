@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 // Mobile kit: HUD zones. A slim port of the author's own engine-kit HUD-zone layout (MIT, same author; see
 // docs/MOBILE_KIT_PROVENANCE.md). Named screen zones are computed once from the visible size, the safe-area insets
 // and the space the arcade back control reserves at the top; widgets register into a zone instead of hard-coding
@@ -20,6 +21,17 @@ export function pickPreset(vw: number, vh: number, fine: boolean): Preset {
 /** Size of a touch control for a preset (px): at least the 44 px platform minimum. */
 export function controlSize(preset: Preset): number {
   return preset === 'desktop' ? 40 : preset.startsWith('tablet') ? 64 : 56;
+}
+
+/**
+ * Responsive HUD scale: 1 on a desktop, and on a touch screen the short side over a 390 px phone, clamped to
+ * 0.9..1.3 so chips and text stay legible on a small phone and do not balloon on a tablet. Written to --mk-hud-scale.
+ */
+export function hudScale(vw: number, vh: number, preset: Preset): number {
+  if (preset === 'desktop') return 1;
+  const s = Math.min(vw, vh) / 390;
+  const clamped = Math.max(0.9, Math.min(1.3, isFinite(s) ? s : 1));
+  return Math.round(clamped * 100) / 100;
 }
 
 /**

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
 import { detectFromWindow } from '../../../mobile';
 import type { ControlType } from '../types';
 
