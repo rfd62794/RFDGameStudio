@@ -441,7 +441,10 @@ export default function GameBoard({
       {/* Movement Action Reminder */}
       <div id="movement-help" className="mt-2 text-xs text-slate-400 font-mono text-center">
         {!activeCarrierAction ? (
-          <span>Click highlighted cells to <b>move</b>, or click your own cell to <b>pick up items</b>.</span>
+          <>
+            <span className="pointer-coarse:hidden">Click highlighted cells to <b>move</b>, or click your own cell to <b>pick up items</b>.</span>
+            <span className="hidden pointer-coarse:inline">Tap highlighted cells to <b>move</b>, or tap your own cell to <b>pick up items</b>.</span>
+          </>
         ) : (
           <span className="text-amber-400 font-semibold flex items-center gap-1 justify-center">
             <AlertTriangle size={12} /> Click any tile on the board to resolve carrier ({activeCarrierAction.toUpperCase()}) effect.
