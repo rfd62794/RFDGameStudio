@@ -1,5 +1,6 @@
 /* Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services) */
 * { box-sizing: border-box; }
+:root { --k: 48px; }
 html, body { margin: 0; height: 100%; background: #14161b; color: #e8e8e8;
   font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
 body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -21,9 +22,9 @@ body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; 
 #pad button.down-now { background: #3d7bd9; }
 .shoulders { grid-area: sh; display: flex; justify-content: space-between; }
 .shoulders button { width: 30%; min-height: 36px; }
-.dpad { grid-area: dpad; display: grid; grid-template: repeat(3, 48px) / repeat(3, 48px); justify-content: center; }
+.dpad { grid-area: dpad; display: grid; grid-template: repeat(3, var(--k)) / repeat(3, var(--k)); justify-content: center; }
 .dpad .up { grid-area: 1 / 2; } .dpad .left { grid-area: 2 / 1; } .dpad .right { grid-area: 2 / 3; } .dpad .down { grid-area: 3 / 2; }
-.face { grid-area: face; display: grid; grid-template: repeat(3, 48px) / repeat(3, 48px); justify-content: center; }
+.face { grid-area: face; display: grid; grid-template: repeat(3, var(--k)) / repeat(3, var(--k)); justify-content: center; }
 .face button { border-radius: 50%; font-weight: 700; }
 .face .x { grid-area: 1 / 2; } .face .b { grid-area: 3 / 2; } .face .a { grid-area: 2 / 3; background: #8b2f2f; }
 .system { grid-area: sys; display: flex; justify-content: center; gap: 10px; }
@@ -35,4 +36,26 @@ body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; 
   #screen-wrap { width: min(calc(100vw - 340px), calc((100dvh - 60px) * 4 / 3)); }
   #pad { width: 300px; grid-template-columns: 1fr; grid-template-areas: "sh" "dpad" "face" "sys"; }
   #tools { flex-basis: 100%; }
+}
+/* A phone held sideways: the screen in the middle at the height of the display, the handheld's
+   buttons on either side of it (shoulders on top, D-pad left, A/B/X right, SELECT/MENU/START under
+   the screen), so nothing scrolls and every button is under a thumb. */
+@media (orientation: landscape) and (max-height: 560px) and (pointer: coarse) {
+  :root { --k: clamp(34px, calc((100dvh - 24px) / 7), 52px); --sys: 40px; }
+  #shell { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 12px; row-gap: 6px; align-items: center; justify-items: center; height: 100dvh; min-height: 0; overflow: hidden;
+    padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+  #pad, .shoulders { display: contents; }
+  #screen-wrap { grid-column: 2; grid-row: 1 / 3; min-width: 0;
+    width: min(calc((100dvh - 30px - var(--sys)) * 4 / 3), calc(100vw - 6 * var(--k) - 56px)); }
+  #btn-l1, #btn-r1 { width: calc(3 * var(--k)); min-height: calc(var(--k) * 0.8); }
+  #btn-l1 { grid-column: 1; grid-row: 1; justify-self: start; }
+  #btn-r1 { grid-column: 3; grid-row: 1; justify-self: end; }
+  .dpad { grid-column: 1; grid-row: 2; justify-self: start; }
+  .face { grid-column: 3; grid-row: 2; justify-self: end; }
+  .system { grid-column: 2; grid-row: 3; }
+  .system button { min-height: var(--sys); }
+  /* Developer tools (live reload, save export/import) share the strip under the left column and scroll. */
+  #tools { grid-column: 1; grid-row: 3; justify-self: start; align-self: end; max-height: var(--sys); overflow: auto; gap: 4px; }
+  #tools button, #tools label { font-size: 0.7em; padding: 3px 6px; }
 }
