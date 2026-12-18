@@ -16,6 +16,7 @@ const config: GameConfig = {
   genre: 'roguelike',
   tags: ['origin-project', 'ai-studio-source'],
   embedUrl: '/arcade/dissonance_prototype/',
+  source: { kind: 'example', slug: 'dissonance-prototype' },
 };
 
 export default config;

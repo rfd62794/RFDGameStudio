@@ -32,3 +32,15 @@ Does coin_pusher_arcade stay beside SlimeCoin? Recommended default: PARK at dev 
 - Verdict changes from PARK to REDESIGN as a pachinko-style RPG (Robert 17:17: "Coin pusher can be reworked into a pachinko style rpg I think").
 - Concept and replan: docs/demos/coin_pusher_arcade/CONCEPT_PACHINKO_RPG.md; the Replan above is superseded.
 - coin_pusher_arcade stays held back from the publish (status dev, not featured) until the rework passes a playtest.
+
+```yaml direction
+version: 1
+answered: 2026-11-17 robert-claude
+purpose: 'An AI Studio export of a physics coin pusher: drops, combos, a reward wheel, special pocket coins, named pressure levels (Neon Entryway, Slate Boulevard...) with push targets, and localStorage meta-progression (examples/coin-pusher-arcade/src/data.ts:182; metadata.json).'
+done_when: []
+do_not:
+- 'No work queued: parked by Robert 2026-11-17; un-park needs Robert.'
+audience: players
+hours_per_week: 1-3
+stakes: medium
+```

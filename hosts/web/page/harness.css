@@ -1,0 +1,38 @@
+/* Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services) */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #14161b; color: #e8e8e8;
+  font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#shell { display: flex; flex-direction: column; align-items: center; gap: 12px;
+  min-height: 100%; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
+#screen-wrap { position: relative; width: min(100%, 960px, calc((100dvh - 250px) * 4 / 3)); min-width: 240px; aspect-ratio: 4 / 3; }
+#screen { width: 100%; height: 100%; display: block; image-rendering: pixelated; background: #000; border-radius: 6px; }
+#start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; background: rgba(10, 12, 16, 0.92); border-radius: 6px; padding: 12px; text-align: center; }
+#start[hidden] { display: none; }
+#start h1 { margin: 0; font-size: 1.4em; }
+#start p { margin: 0; max-width: 32em; }
+#start select, #start button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid #3a3f4b; background: #222631; color: inherit; }
+#start button { background: #2f7d5b; border-color: #2f7d5b; min-width: 8em; }
+.hint { opacity: 0.7; font-size: 0.85em; }
+#error { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 8px; background: #6b1d1d; border-radius: 6px; font-size: 0.85em; white-space: pre-wrap; }
+#pad { width: min(100%, 520px); display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "sh sh" "dpad face" "sys sys"; gap: 10px 16px; touch-action: none; }
+#pad button { font: inherit; color: #e8e8e8; background: #2a2e39; border: 1px solid #3a3f4b; border-radius: 10px; touch-action: none; }
+#pad button.down-now { background: #3d7bd9; }
+.shoulders { grid-area: sh; display: flex; justify-content: space-between; }
+.shoulders button { width: 30%; min-height: 36px; }
+.dpad { grid-area: dpad; display: grid; grid-template: repeat(3, 48px) / repeat(3, 48px); justify-content: center; }
+.dpad .up { grid-area: 1 / 2; } .dpad .left { grid-area: 2 / 1; } .dpad .right { grid-area: 2 / 3; } .dpad .down { grid-area: 3 / 2; }
+.face { grid-area: face; display: grid; grid-template: repeat(3, 48px) / repeat(3, 48px); justify-content: center; }
+.face button { border-radius: 50%; font-weight: 700; }
+.face .x { grid-area: 1 / 2; } .face .b { grid-area: 3 / 2; } .face .a { grid-area: 2 / 3; background: #8b2f2f; }
+.system { grid-area: sys; display: flex; justify-content: center; gap: 10px; }
+.system button { min-height: 32px; padding: 0 12px; font-size: 0.8em; }
+#tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+#tools button, #tools label { font: inherit; font-size: 0.85em; padding: 6px 10px; border-radius: 8px; border: 1px solid #3a3f4b; background: #222631; color: inherit; }
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  #shell { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; }
+  #screen-wrap { width: min(calc(100vw - 340px), calc((100dvh - 60px) * 4 / 3)); }
+  #pad { width: 300px; grid-template-columns: 1fr; grid-template-areas: "sh" "dpad" "face" "sys"; }
+  #tools { flex-basis: 100%; }
+}

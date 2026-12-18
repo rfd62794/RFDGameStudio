@@ -91,7 +91,7 @@ describe('Arcade Registry Directive — July 2026', () => {
   });
 
   // Legacy/Origin Projects (ADR-023): the Dissonance Loop Prototype
-  // (tmp/dissonance-src/) is the original AI Studio source behind the
+  // (examples/dissonance-prototype/) is the original AI Studio source behind the
   // current, live Dissonance Depths.
   it('test_registry_dissonance_prototype_present_as_legacy_origin', () => {
     const entry = GAME_REGISTRY.find(g => g.gameId === 'dissonance_prototype');
@@ -100,13 +100,13 @@ describe('Arcade Registry Directive — July 2026', () => {
     expect(entry!.description).toContain('Dissonance Depths');
   });
 
-  // tmp/ is gitignored: the original AI Studio source only exists in a local
-  // checkout, so this skips in a fresh clone or CI.
-  it.skipIf(!existsSync(resolve(import.meta.dirname, '../../tmp/dissonance-src')))('test_dissonance_prototype_source_intact', () => {
+  // The source is tracked at examples/dissonance-prototype/ and the registry
+  // entry names it through GameConfig.source, so this runs in every clone.
+  it('test_dissonance_prototype_source_intact', () => {
     const repoRoot = resolve(import.meta.dirname, '../..');
-    const dir = resolve(repoRoot, 'tmp/dissonance-src');
-    expect(existsSync(dir), 'tmp/dissonance-src missing').toBe(true);
-    expect(lstatSync(dir).isDirectory(), 'tmp/dissonance-src is not a directory').toBe(true);
+    const dir = resolve(repoRoot, 'examples/dissonance-prototype');
+    expect(existsSync(dir), 'examples/dissonance-prototype missing').toBe(true);
+    expect(lstatSync(dir).isDirectory(), 'examples/dissonance-prototype is not a directory').toBe(true);
     // Real, original AI Studio source files.
     expect(existsSync(resolve(dir, 'metadata.json'))).toBe(true);
     expect(existsSync(resolve(dir, 'src', 'App.tsx'))).toBe(true);
