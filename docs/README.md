@@ -31,7 +31,7 @@ None yet. The nearest is the "Quick start" in the root [`README.md`](../README.m
 |---|---|
 | Current status, devices, hosts, engine kit | [`status.md`](status.md) |
 | Generated studio status board and per-project state | [`state/`](state/) (`state/StatusBoard.md` is generated) |
-| Where every engine kit file came from | `ENGINE_KIT_PROVENANCE.md` (on branch `docs/kit-provenance` until merged) |
+| Where every engine kit file came from | [`ENGINE_KIT_PROVENANCE.md`](ENGINE_KIT_PROVENANCE.md) |
 | Shared engine systems | [`ENGINE_SYSTEMS.md`](ENGINE_SYSTEMS.md), [`CREATURE_SYSTEM.md`](CREATURE_SYSTEM.md) |
 | Graphics and styles | [`GRAPHICS.md`](GRAPHICS.md) |
 | Publishing contract between this repo and the publisher | [`PUBLISHING_CONTRACT.md`](PUBLISHING_CONTRACT.md) |
