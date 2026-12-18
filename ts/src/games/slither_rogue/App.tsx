@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { call } from '../../engine/runtime';
 import type { GameRendererProps } from '../../engine/types';
-import type { EvolutionCard, HighScore } from './types';
+import type { ControlType, EvolutionCard, HighScore } from './types';
+import { defaultControlType } from './utils/controlDefault';
 import { GameShell } from '../../components';
 import { useOnboardingGate } from '../../ui/components/OnboardingGate';
 import { loadSave, writeSave } from '../../engine/shared/persistence';
@@ -16,7 +17,7 @@ import TutorialPrimer from './components/TutorialPrimer';
 import './styles.css';
 
 interface RunSettings {
-  controlType: 'mouse' | 'keyboard';
+  controlType: ControlType;
   playerColor: string;
   playerHeadColor: string;
   gameDuration: number;
@@ -25,7 +26,7 @@ interface RunSettings {
 export default function App({ session }: GameRendererProps) {
   const [screen, setScreen] = useState<'menu' | 'primer' | 'game' | 'gameover'>('menu');
 
-  const [controlType, setControlType] = useState<'mouse' | 'keyboard'>('mouse');
+  const [controlType, setControlType] = useState<ControlType>(defaultControlType);
   const [playerColor, setPlayerColor] = useState('#14b8a6');
   const [playerHeadColor, setPlayerHeadColor] = useState('#06b6d4');
   const [gameDuration, setGameDuration] = useState(300);

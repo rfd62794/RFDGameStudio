@@ -1,18 +1,19 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
-  Trophy, Sparkles, MousePointer, Keyboard, HelpCircle,
+  Trophy, Sparkles, MousePointer, Keyboard, HelpCircle, Hand,
   ShieldAlert
 } from 'lucide-react';
 import type { GameSession } from '../../../engine/types';
 import { loadSave } from '../../../engine/shared/persistence';
-import type { HighScore } from '../types';
+import type { ControlType, HighScore } from '../types';
+import { defaultControlType } from '../utils/controlDefault';
 import { MenuShell, OptionSelectGroup } from '../../../components';
 
 interface MainMenuProps {
   session: GameSession;
   onStartGame: (settings: {
-    controlType: 'mouse' | 'keyboard';
+    controlType: ControlType;
     playerColor: string;
     playerHeadColor: string;
     gameDuration: number;
@@ -34,7 +35,7 @@ const DURATIONS = [
 ];
 
 export default function MainMenu({ onStartGame }: MainMenuProps) {
-  const [controlType, setControlType] = useState<'mouse' | 'keyboard'>('mouse');
+  const [controlType, setControlType] = useState<ControlType>(defaultControlType);
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
   const [gameDuration, setGameDuration] = useState(300);
   const [highScores, setHighScores] = useState<HighScore[]>([]);
@@ -117,6 +118,7 @@ export default function MainMenu({ onStartGame }: MainMenuProps) {
         <OptionSelectGroup
           label={<span className="sr-label-sm">Movement Controls</span>}
           options={[
+            { value: 'touch' as const, title: 'Touch Follow', subtitle: 'Snake chases your finger' },
             { value: 'mouse' as const, title: 'Mouse Follow', subtitle: '360° fluid slither' },
             { value: 'keyboard' as const, title: 'Keyboard', subtitle: 'WASD & Arrows' },
           ]}
@@ -124,7 +126,9 @@ export default function MainMenu({ onStartGame }: MainMenuProps) {
           onSelect={(v) => setControlType(v)}
           renderOption={(opt) => (
             <>
-              {opt.value === 'mouse' ? (
+              {opt.value === 'touch' ? (
+                <Hand className="sr-icon-md" />
+              ) : opt.value === 'mouse' ? (
                 <MousePointer className="sr-icon-md" />
               ) : (
                 <Keyboard className="sr-icon-md" />

@@ -15,8 +15,8 @@ size, at 390x844 (phone), 820x1180 (tablet) and 1280x800 (desktop), Modal open a
 test_a2ui_canvas_parity_actions: the same clicks and keys at the same page coordinates (taken
 from the DOM page) give the same data model and the same actions from both renderers.
 
-Marked `slow` and `e2e`. Needs Playwright's Chromium (`uv run playwright install chromium`);
-skipped, with that reason, when no Chromium executable is installed.
+Marked `slow` and `e2e`. Needs npm and Playwright's Chromium (`uv run playwright install chromium`);
+fails, like the other browser tests here, when either is missing.
 """
 
 from __future__ import annotations
@@ -30,7 +30,6 @@ import threading
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import Page, sync_playwright
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -59,8 +58,7 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
 def demo_url():
     """Build the demo and serve ts/dist-a2ui_demo on a free local port."""
     npm = shutil.which("npm")
-    if npm is None:
-        pytest.skip("npm is not on PATH; cannot build the A2UI demo")
+    assert npm is not None, "npm is not on PATH; cannot build the A2UI demo"
     subprocess.run(
         [npm, "run", "build:a2ui_demo"],
         cwd=str(TS_DIR),
@@ -84,14 +82,7 @@ def demo_url():
 @pytest.fixture(scope="module")
 def browser():
     with sync_playwright() as p:
-        try:
-            b = p.chromium.launch()
-        except PlaywrightError as exc:
-            if "Executable doesn't exist" in str(exc):
-                pytest.skip(
-                    "Playwright's Chromium is not installed: run `uv run playwright install chromium`"
-                )
-            raise
+        b = p.chromium.launch()
         try:
             yield b
         finally:
