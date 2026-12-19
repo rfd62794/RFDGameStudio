@@ -16,6 +16,9 @@ from __future__ import annotations
 
 import copy
 import os
+import shutil
+import tempfile
+import time
 from pathlib import Path
 
 import pytest
@@ -120,6 +123,54 @@ GAME_TEST_FILE_PREFIXES = {
     "test_slimeworld": "slimeworld",
     "test_slither_rogue": "slither_rogue",
 }
+
+
+# ---- Per-session temp dirs ------------------------------------------------------
+# tmp_path lives inside the worktree (not the shared system temp, whose
+# pytest-current symlink rotation crashed concurrent Windows runs, see b474b49d),
+# but each session gets its OWN folder under .pytest-tmp/. A fixed
+# --basetemp=.pytest-tmp is wiped by pytest at the start of every session, so a
+# second pytest in the same worktree (a verify rerun, a flaky isolator, another
+# agent) raced the first one's: FileExistsError / "Directory not empty" errors
+# at tmp_path setup, seen as flakes in test_demos.py, which builds a fixture
+# repo under tmp_path in most of its tests. An explicit
+# --basetemp (command line or PYTEST_ADDOPTS) is still honoured as given.
+_SESSION_TMP_ROOT = ".pytest-tmp"
+_STALE_SESSION_SECONDS = 6 * 3600  # far longer than any full run, even under load
+_SESSION_DIR_KEY = pytest.StashKey[Path]()
+
+
+def _clear_stale_sessions(root: Path) -> None:
+    cutoff = time.time() - _STALE_SESSION_SECONDS
+    for child in root.iterdir():
+        try:
+            if child.stat().st_mtime < cutoff:
+                if child.is_dir() and not child.is_symlink():
+                    shutil.rmtree(child, ignore_errors=True)
+                else:
+                    child.unlink()
+        except OSError:
+            pass
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_configure(config: pytest.Config) -> None:
+    if config.option.basetemp is not None:
+        return
+    root = config.rootpath / _SESSION_TMP_ROOT
+    root.mkdir(exist_ok=True)
+    _clear_stale_sessions(root)
+    config.option.basetemp = tempfile.mkdtemp(prefix="run-", dir=root)
+    config.stash[_SESSION_DIR_KEY] = Path(config.option.basetemp)
+
+
+def pytest_unconfigure(config: pytest.Config) -> None:
+    session_dir = config.stash.get(_SESSION_DIR_KEY, None)
+    if session_dir is not None:
+        try:
+            session_dir.rmdir()  # only when no test used tmp_path; keeps failures' files
+        except OSError:
+            pass
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
