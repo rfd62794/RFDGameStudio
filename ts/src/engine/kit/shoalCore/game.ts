@@ -11,11 +11,12 @@ import { createAi, GRACE_RESPAWN, GRACE_START } from './ai'
 import { SPECIES, STEP, SYNERGIES, SYNERGY_IDS, TIERS, TIER_DEF, TRAITS, TRAIT_IDS, WORLD } from './data'
 import { applyTraitMorph, BASE_GENOME, blend, clamp, ease, lerp } from './genome'
 import { makeRng } from './rng'
-import type { Creature, DebugOptions, Game, GameOptions, Input, Player, Snapshot, SynergyId, TierId, TraitId, Vec3 } from './types'
+import { bandY, zoneRadii } from './world'
+import type { Creature, WorldDims, DebugOptions, Game, GameOptions, Input, Player, Snapshot, SynergyId, TierId, TraitId, Vec3 } from './types'
 
 export const sizeOf = (p: Pick<Player, 'baseSize' | 'growth'>): number => p.baseSize + p.growth * 0.05
 
-export function createGame({ seed = 1, tier = 'pond', chase }: GameOptions = {}): Game {
+export function createGame({ seed = 1, tier = 'pond', chase, world }: GameOptions = {}): Game {
   const R = makeRng(seed)
   let nextId = 1
   const g = {
@@ -36,6 +37,8 @@ export function createGame({ seed = 1, tier = 'pond', chase }: GameOptions = {})
   }
   g.player = newPlayer()
 
+  /** the active tier's water volume: the one place the core reads the world size from */
+  const worldDims = (): WorldDims => (world?.size?.[g.tier] ?? WORLD)
   const psize = () => g.player.baseSize + g.player.growth * 0.05
   const has = (t: TraitId) => g.player.traits.includes(t)
   const eatRatio = () => (has('wide_jaws') ? 1.12 : 0.92)
@@ -44,6 +47,7 @@ export function createGame({ seed = 1, tier = 'pond', chase }: GameOptions = {})
   const maxHp = () => 3 + (has('spiny_shell') ? 2 : 0) + (syn('reef_guardian') ? 1 : 0)
   /** the player's top speed at full throttle without a dash: the one formula the player step and the chase speed cap share */
   const playerTopSpeed = () => (5.2 + psize() * 0.6) * (has('swift_fins') ? 1.25 : 1) * (syn('tide_runner') ? 1.1 : 1)
+  g.worldOn = !!world
   g.playerSize = psize
   g.maxHp = maxHp
   g.synergies = synergies
@@ -51,18 +55,19 @@ export function createGame({ seed = 1, tier = 'pond', chase }: GameOptions = {})
 
   function rand(a: number, b: number): number { return a + (b - a) * R() }
   function place(margin = 3): Vec3 {
-    const a = R() * Math.PI * 2, r = Math.sqrt(R()) * (WORLD.r - margin)
-    return { x: Math.cos(a) * r, z: Math.sin(a) * r, y: rand(WORLD.floor + 0.8, WORLD.top - 0.8) }
+    const a = R() * Math.PI * 2, r = Math.sqrt(R()) * (worldDims().r - margin)
+    return { x: Math.cos(a) * r, z: Math.sin(a) * r, y: rand(worldDims().floor + 0.8, worldDims().top - 0.8) }
   }
 
   function spawnOne(kind: string, near?: Vec3): Creature {
     const S = SPECIES[kind], p = near || place()
     const c: Creature = {
-      id: nextId++, kind, x: p.x, y: kind === 'snail' ? WORLD.floor + 0.4 : p.y, z: p.z, yaw: R() * Math.PI * 2, pitch: 0, size: S.size,
+      id: nextId++, kind, x: p.x, y: kind === 'snail' ? worldDims().floor + 0.4 : p.y, z: p.z, yaw: R() * Math.PI * 2, pitch: 0, size: S.size,
       state: 'wander', wanderT: 0, tx: 0, ty: 0, tz: 0, bob: R() * 6.28, respawn: 0, eaten: false,
     }
-    if (S.food) c.y = kind === 'morsel' ? rand(WORLD.top - 3.5, WORLD.top - 0.4) : c.y
+    if (S.food) c.y = kind === 'morsel' ? rand(worldDims().top - 3.5, worldDims().top - 0.4) : c.y
     g.creatures.push(c)
+    if (world && !near && g.covers.length) settle(c)
     return c
   }
 
@@ -72,18 +77,38 @@ export function createGame({ seed = 1, tier = 'pond', chase }: GameOptions = {})
     g.stats.eaten++; g.stats.meals[c.kind] = (g.stats.meals[c.kind] || 0) + 1
     blend(p, c.kind)
     g.events.push({ type: 'eat', kind: c.kind, x: c.x, y: c.y, z: c.z })
-    if (S.food) { const q = place(); c.x = q.x; c.z = q.z; c.y = c.kind === 'morsel' ? rand(WORLD.top - 3.5, WORLD.top - 0.4) : q.y }
+    if (S.food) { const q = place(); c.x = q.x; c.z = q.z; c.y = c.kind === 'morsel' ? rand(worldDims().top - 3.5, worldDims().top - 0.4) : q.y; if (world) settle(c) }
     else { c.eaten = true; c.respawn = 5; c.state = 'gone' }
   }
 
   function bounds(o: { x: number; y: number; z: number; yaw?: number }, m = 0.5): void {
-    const r = Math.hypot(o.x, o.z), lim = WORLD.r - m
+    const r = Math.hypot(o.x, o.z), lim = worldDims().r - m
     if (r > lim) { o.x *= lim / r; o.z *= lim / r; if (o.yaw !== undefined) o.yaw = Math.atan2(-o.z, -o.x) + rand(-0.4, 0.4) }
-    o.y = clamp(o.y, WORLD.floor + m * 0.6, WORLD.top - m * 0.4)
+    o.y = clamp(o.y, worldDims().floor + m * 0.6, worldDims().top - m * 0.4)
+  }
+
+  /**
+   * opt-in world only: put a creature inside its band and zone. Draw order, all AFTER the creature's own spawn draws: (1) zone pick, only
+   * when the species has 2+ zones; (2) cover pick, then angle, then radius, for a cover zone, or one radius draw for a ring zone (the angle
+   * it already has is kept); (3) one draw for the height inside the band. Species with neither a band nor zones draw nothing.
+   */
+  function settle(c: Creature): void {
+    const w = worldDims(), zs = world?.zones?.[c.kind], by = bandY(world, c.kind, w)
+    if (zs && zs.length) {
+      const z = zs.length > 1 ? zs[Math.min(zs.length - 1, Math.floor(R() * zs.length))] : zs[0]
+      if (z === 'cover' && g.covers.length) {
+        const cv = g.covers[Math.min(g.covers.length - 1, Math.floor(R() * g.covers.length))], a = R() * Math.PI * 2, rr = Math.sqrt(R()) * cv.r * 0.9
+        c.x = cv.x + Math.cos(a) * rr; c.z = cv.z + Math.sin(a) * rr
+      } else {
+        const [lo, hi] = zoneRadii(z === 'cover' ? 'shallows' : z, w.r), a = Math.atan2(c.z, c.x), rr = lo + (hi - lo) * R()
+        c.x = Math.cos(a) * rr; c.z = Math.sin(a) * rr
+      }
+    }
+    if (by) c.y = by[0] + (by[1] - by[0]) * R()
   }
 
   // creatures: relations, safe starts, wandering, steps and contact (ai.ts)
-  const ai = createAi(g, { R, place, rand, bounds, psize, has, syn, eatRatio, eat, chase, playerTopSpeed })
+  const ai = createAi(g, { R, place, rand, bounds, psize, has, syn, eatRatio, eat, chase, playerTopSpeed, world: worldDims, worldTuning: world, settle })
   g.relation = ai.relation
 
   function buildTier(tier: TierId): void {
@@ -91,16 +116,17 @@ export function createGame({ seed = 1, tier = 'pond', chase }: GameOptions = {})
     const D = TIER_DEF[tier]
     for (const [kind, n] of Object.entries(D.pop)) for (let i = 0; i < n; i++) spawnOne(kind)
     for (let i = 0; i < D.coverCount; i++) {
-      const a = (i / D.coverCount) * Math.PI * 2 + R() * 0.5, r = 9 + R() * 18
+      const a = (i / D.coverCount) * Math.PI * 2 + R() * 0.5, r = (9 + R() * 18) * (world ? worldDims().r / WORLD.r : 1)
       const surface = D.cover === 'lily'
       g.covers.push({
-        id: i, kind: D.cover, x: Math.cos(a) * r, z: Math.sin(a) * r, y: surface ? WORLD.top : WORLD.floor,
+        id: i, kind: D.cover, x: Math.cos(a) * r, z: Math.sin(a) * r, y: surface ? worldDims().top : worldDims().floor,
         r: surface ? 2.6 + R() * 1.0 : 2.4 + R() * 0.8, rot: R() * 6.28,
       })
     }
     const p = g.player
     p.x = 0; p.z = 0; p.y = 7; p.yaw = 0; p.pitch = 0; p.vx = p.vy = p.vz = 0
     // keep the start safe: every predator starts well outside its aggro range, plus an opening grace period
+    if (world) for (const c of g.creatures) settle(c)
     ai.safeStart(GRACE_START)
     g.ascendReady = false
   }
@@ -110,7 +136,7 @@ export function createGame({ seed = 1, tier = 'pond', chase }: GameOptions = {})
     for (const cv of g.covers) {
       const d = Math.hypot(cv.x - p.x, cv.z - p.z)
       if (d > cv.r) continue
-      if (cv.kind === 'lily' ? p.y > WORLD.top - 3.2 : p.y < WORLD.floor + 4.2) return true
+      if (cv.kind === 'lily' ? p.y > worldDims().top - 3.2 : p.y < worldDims().floor + 4.2) return true
     }
     return false
   }
@@ -203,7 +229,7 @@ export function createGame({ seed = 1, tier = 'pond', chase }: GameOptions = {})
   }
 
   buildTier(TIERS.includes(tier as TierId) ? (tier as TierId) : 'pond')
-  return Object.assign(g, { step, evolve, ascend, respawnTier, restartRun, canEvolve, continueAfterApex, debug, spawnOne, inCover })
+  return Object.assign(g, { worldDims, step, evolve, ascend, respawnTier, restartRun, canEvolve, continueAfterApex, debug, spawnOne, inCover })
 }
 
 /** A plain, renderer-agnostic snapshot (JSON-safe) for any renderer: 3D uses x/y/z, a top-down 2D view uses x/z with y as depth. */
@@ -219,6 +245,6 @@ export function snapshot(g: Game): Snapshot {
     creatures: g.creatures.filter((c) => !c.eaten).map((c) => ({
       id: c.id, kind: c.kind, x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch, size: c.size, state: c.state, relation: g.relation(c),
     })),
-    covers: g.covers, stats: g.stats,
+    covers: g.covers, stats: g.stats, ...(g.worldOn ? { world: g.worldDims() } : {}),
   }))
 }

@@ -10,6 +10,7 @@ export { STEP, TIERS, TIER_NAMES, WORLD, TRAITS, TRAIT_IDS, SYNERGIES, SYNERGY_I
 export { BASE_GENOME, GENE_KEYS, PAL_KEYS, GENE_RANGE, hex, clamp, lerp, blend, applyTraitMorph, ease } from './genome'
 export { GRACE_START, GRACE_RESPAWN, createAi } from './ai'
 export { CHASE_FAIR, CHASE_CLASSIC, rotateToward } from './chase'
+export { WORLD_BANDS, WORLD_SIZES, inZone, bandY } from './world'
 export { createGame, snapshot, sizeOf } from './game'
 export { hash, makeRng } from './rng'
 export type * from './types'

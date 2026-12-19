@@ -5,8 +5,9 @@
 // and to the core's helpers in ctx. The order of every random draw is the core's. No DOM, no three.js, no randomness of its own.
 import { SPECIES, WORLD } from './data'
 import { clamp, lerp } from './genome'
+import { bandY, zoneRadii } from './world'
 import { chaseActive, ratioFor, rotateToward, stepChaseTimers } from './chase'
-import type { AiCtx, Creature, Game, Player, Relation } from './types'
+import type { AiCtx, Creature, Game, Player, Relation, WorldDims } from './types'
 
 export const GRACE_START = 15
 export const GRACE_RESPAWN = 5
@@ -25,7 +26,11 @@ export interface Ai {
 
 export function createAi(g: Game, ctx: AiCtx): Ai {
   const { R, place, bounds, psize, has, syn, eatRatio, eat } = ctx
-  const chaseOn = chaseActive(ctx.chase), tune = ctx.chase ?? {}
+  const worldTune = ctx.worldTuning, worldOn = !!worldTune
+  const W = (): WorldDims => (ctx.world ? ctx.world() : WORLD)
+  // the fair-chase code path also carries the opt-in world rules for threats (an empty chase record behaves like the classic chase there)
+  const chaseOn = chaseActive(ctx.chase) || worldOn, tune = ctx.chase ?? {}
+  const clampN = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
   function relation(c: Creature): Relation {
     const S = SPECIES[c.kind], ps = psize()
@@ -41,14 +46,14 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
   /** a predator is any creature that cannot be eaten right now and is not food (threats, and neutrals that become threats) */
   function isPredator(c: Creature): boolean { const rel = relation(c); return rel === 'threat' || rel === 'neutral' }
   /** safe horizontal radius for a predator around the player: at least its aggro range + 10 (about 22-26) */
-  function safeRadius(c: Creature): number { return Math.max(24, aggroRange(c) + 12) }
+  function safeRadius(c: Creature): number { return Math.max(worldOn ? 24 * W().r / WORLD.r : 24, aggroRange(c) + 12) }
   /** move a predator out to its safe radius around the player (deterministic: keeps its angle, or picks one from its id) */
   function pushSafe(c: Creature): void {
     const p = g.player, dx = c.x - p.x, dz = c.z - p.z, d = Math.hypot(dx, dz), R0 = safeRadius(c)
     if (d >= R0) return
     const a = d > 1e-3 ? Math.atan2(dz, dx) : (c.id * 2.399963) % (Math.PI * 2)
     c.x = p.x + Math.cos(a) * R0; c.z = p.z + Math.sin(a) * R0
-    const lim = WORLD.r - 1.5
+    const lim = W().r - 1.5
     let rr = Math.hypot(c.x, c.z)
     if (rr > lim) {
       c.x *= lim / rr; c.z *= lim / rr
@@ -68,9 +73,9 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       c.wanderT = 2 + R() * 3; const a = R() * Math.PI * 2
       c.wx = Math.cos(a); c.wz = Math.sin(a); c.wy = (R() - 0.5) * (c.kind === 'snail' ? 0 : 0.5)
       // gentle pull back toward the middle
-      const r = Math.hypot(c.x, c.z); if (r > WORLD.r * 0.8) { c.wx -= c.x / r; c.wz -= c.z / r }
+      const r = Math.hypot(c.x, c.z); if (r > W().r * 0.8) { c.wx -= c.x / r; c.wz -= c.z / r }
     }
-    if (c.kind === 'snail') c.y = lerp(c.y, WORLD.floor + 0.4, 0.05)
+    if (c.kind === 'snail') c.y = lerp(c.y, W().floor + 0.4, 0.05)
   }
 
   /** contact: the player eats food and prey in bite range, and a threat in reach bites the player */
@@ -79,7 +84,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
     const bite = ps * 1.25 + c.size * 0.8 + (has('wide_jaws') ? ps * 0.35 : 0)
     const rel2 = relation(c)
     if ((rel2 === 'food' || rel2 === 'prey') && d2 < bite) { eat(c); return }
-    if (rel2 === 'threat' && d2 < reach(c, ps) && p.invuln <= 0 && !p.hidden && g.grace <= 0) {
+    if (rel2 === 'threat' && d2 < reach(c, ps) && reachable(c, p) && p.invuln <= 0 && !p.hidden && g.grace <= 0) {
       const dmg = (has('spiny_shell') ? 0.5 : 1) * (syn('fortress') ? 0.75 : 1)
       p.hp = Math.max(0, p.hp - dmg); p.invuln = 1.4; p.hurtAnim = 0.4; g.stats.bites++
       const kx = (p.x - c.x) / (d2 || 1), ky = (p.y - c.y) / (d2 || 1), kz = (p.z - c.z) / (d2 || 1)
@@ -89,13 +94,70 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
     }
   }
 
+  /** opt-in world only: height range (band edge +- 0.1 of the column) a chaser will follow the player through; undefined = unlimited */
+  function reachY(c: Creature): [number, number] | undefined {
+    const w = W(), b = bandY(worldTune, c.kind, w); if (!b) return undefined
+    const m = 0.1 * (w.top - w.floor); return [b[0] - m, b[1] + m]
+  }
+  /** false when the player sits beyond the chaser's depth margin (then it cannot bite either) */
+  function reachable(c: Creature, p: Player): boolean {
+    if (!worldOn) return true
+    const r = reachY(c); return !r || (p.y >= r[0] && p.y <= r[1])
+  }
+  /** opt-in world only: a soft vertical push back toward the band, and a soft radial push back toward the allowed zones (no teleport) */
+  function steerHome(c: Creature, dir: [number, number, number]): [number, number, number] {
+    const w = W(), H = w.top - w.floor, b = bandY(worldTune, c.kind, w)
+    let [x, y, z] = dir
+    if (b) {
+      const lo = b[0] + 0.03 * H, hi = b[1] - 0.03 * H
+      if (c.y < lo) y += Math.min(1, (lo - c.y) / (0.15 * H)) * 1.2
+      else if (c.y > hi) y -= Math.min(1, (c.y - hi) / (0.15 * H)) * 1.2
+    }
+    const zs = worldTune?.zones?.[c.kind]
+    if (zs && zs.length) {
+      const r = Math.hypot(c.x, c.z) || 1e-6
+      let best: [number, number] | undefined, bd = Infinity
+      for (const zn of zs) {
+        if (zn === 'cover') {
+          for (const cv of g.covers) { const d = Math.hypot(cv.x - c.x, cv.z - c.z); if (d <= cv.r * 0.9) return [x, y, z]; if (d < bd) { bd = d; best = [(cv.x - c.x) / (d || 1), (cv.z - c.z) / (d || 1)] } }
+        } else {
+          const [lo, hi] = zoneRadii(zn, w.r)
+          if (r >= lo && r <= hi) return [x, y, z]
+          const d = r < lo ? lo - r : r - hi
+          if (d < bd) { bd = d; const sgn = r < lo ? 1 : -1; best = [sgn * c.x / r, sgn * c.z / r] }
+        }
+      }
+      if (best) { const k = Math.min(1, bd / (0.1 * w.r)) * 1.2; x += best[0] * k; z += best[1] * k }
+    }
+    return [x, y, z]
+  }
+  /** opt-in world: after a chaser moved, keep it out of cover discs (unless it lives there) and out of the shallows after 2 s (unless it lives there) */
+  function limitChaser(c: Creature, ox: number, oz: number, dt: number): void {
+    const zs = worldTune?.zones?.[c.kind] ?? []
+    if (!zs.includes('cover')) {
+      const inside = (x: number, z: number) => g.covers.some((cv) => Math.hypot(x - cv.x, z - cv.z) <= cv.r)
+      if (inside(c.x, c.z) && !inside(ox, oz)) { c.x = ox; c.z = oz }
+    }
+    if (!zs.includes('shallows')) {
+      const w = W()
+      if (Math.hypot(c.x, c.z) >= zoneRadii('shallows', w.r)[0]) {
+        c.shalT = (c.shalT ?? 0) + dt
+        if (c.shalT >= 2) { c.shalT = 0; c.chaseT = 0; c.calmT = tune.cooldownS || 3 }
+      } else c.shalT = 0
+    }
+  }
+
   /** opt-in fair chase for one threat: timers, give-up, turn limit and speed cap. Uses no randomness of its own. Returns dir (unit or zero) and speed. */
   function fairThreat(c: Creature, dt: number, p: Player, ps: number, d: [number, number, number], dist: number, aggro: number) {
     const want = dist < aggro && !p.hidden && g.grace <= 0
-    const T = stepChaseTimers(c.chaseT ?? 0, c.calmT ?? 0, want, dist < reach(c, ps), dt, tune)
+    const can = reachable(c, p)
+    const T = stepChaseTimers(c.chaseT ?? 0, c.calmT ?? 0, want, can && dist < reach(c, ps), dt, tune)
     c.chaseT = T.chaseT; c.calmT = T.calmT
     if (T.chase) {
-      const tx = d[0] / dist, ty = d[1] / dist, tz = d[2] / dist
+      // beyond its depth margin a chaser aims at the nearest height it may follow to (it stops at the margin) and reads the player as 'lost'
+      let dl = dist
+      if (!can) { const r = reachY(c) as [number, number]; d = [d[0], clampN(p.y, r[0], r[1]) - c.y, d[2]]; dl = Math.hypot(d[0], d[1], d[2]) || 1e-6 }
+      const tx = d[0] / dl, ty = d[1] / dl, tz = d[2] / dl
       let h: [number, number, number] = [tx, ty, tz]
       if (tune.turnRate !== undefined && Number.isFinite(tune.turnRate)) {
         const cp = Math.cos(c.pitch)
@@ -105,13 +167,13 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       let sp = 3.6 + c.size * 0.9
       const ratio = ratioFor(tune, g.tier), top = ctx.playerTopSpeed
       if (ratio !== undefined && top) sp = Math.min(sp, ratio * top())
-      c.state = 'chase'
-      return { dir: h, sp }
+      c.state = can ? 'chase' : 'lost'
+      return { dir: h, sp, chasing: true }
     }
     if (T.gaveUp) { c.wx = -d[0] / dist; c.wy = -d[1] / dist * 0.5; c.wz = -d[2] / dist; c.wanderT = Math.max(tune.cooldownS ?? 0, 1) }
     wander(c, dt)
     c.state = (p.hidden || g.grace > 0 || T.calmT > 0) && dist < aggro ? 'lost' : 'patrol'
-    return { dir: [c.wx as number, c.wy as number, c.wz as number] as [number, number, number], sp: 2.6 }
+    return { dir: [c.wx as number, c.wy as number, c.wz as number] as [number, number, number], sp: 2.6, chasing: false }
   }
 
   /** one creature for one step: respawn when eaten, else choose a heading (food drifts, prey flees or is lured, threats patrol or chase), move, contact */
@@ -121,14 +183,16 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       c.respawn -= dt
       if (c.respawn <= 0) {
         const q = place(); c.x = q.x; c.y = q.y; c.z = q.z; c.eaten = false; c.state = 'wander'
-        if (chaseOn) { c.chaseT = 0; c.calmT = 0; c.hx = undefined }
+        if (chaseOn) { c.chaseT = 0; c.calmT = 0; c.hx = undefined; c.shalT = 0 }
+        if (worldOn && ctx.settle) ctx.settle(c)
         if (isPredator(c)) pushSafe(c)
       }
       return
     }
     const dx = p.x - c.x, dy = p.y - c.y, dz = p.z - c.z, dist = Math.hypot(dx, dy, dz) || 1e-6
     const rel = relation(c)
-    let sp = S.food ? 0.15 : S.slow ? 1.1 : 2.6, dirx = 0, diry = 0, dirz = 0
+    let sp = S.food ? 0.15 : S.slow ? 1.1 : 2.6, dirx = 0, diry = 0, dirz = 0, chasing = false
+    const ox = c.x, oz = c.z
     c.bob += dt
     if (S.food) {
       dirx = Math.sin(c.bob * 0.7) * 0.3; dirz = Math.cos(c.bob * 0.5) * 0.3; diry = Math.sin(c.bob) * 0.2
@@ -149,7 +213,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
         dirx = -dx / dist; diry = 0; dirz = -dz / dist; sp = 2.4; c.state = 'patrol'
       } else if (chaseOn) {
         const f = fairThreat(c, dt, p, ps, [dx, dy, dz], dist, aggro)
-        dirx = f.dir[0]; diry = f.dir[1]; dirz = f.dir[2]; sp = f.sp
+        dirx = f.dir[0]; diry = f.dir[1]; dirz = f.dir[2]; sp = f.sp; chasing = f.chasing
       } else if (dist < aggro && !p.hidden && g.grace <= 0) {
         dirx = dx / dist; diry = dy / dist; dirz = dz / dist; sp = 3.6 + c.size * 0.9; c.state = 'chase'
       } else {
@@ -158,6 +222,17 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       }
     } else { wander(c, dt); dirx = c.wx as number; diry = c.wy as number; dirz = c.wz as number; c.state = 'wander' }
     if (chaseOn && rel !== 'threat' && c.chaseT) c.chaseT = 0 // a creature that stopped being a threat forgets its chase
+    if (worldOn && chasing) { // a chaser never leaves its depth margin, even when its turn limit swings it round the player
+      const r = reachY(c)
+      if (r && ((c.y >= r[1] && diry > 0) || (c.y <= r[0] && diry < 0))) diry = 0
+    }
+    if (worldOn && !chasing) { // opt-in world: stay in band and zone (soft pushes; fleeing and lured prey only stop at their band edge)
+      if (c.state === 'flee' || c.state === 'lured') {
+        const b = bandY(worldTune, c.kind, W())
+        if (b && ((c.y >= b[1] && diry > 0) || (c.y <= b[0] && diry < 0))) diry = 0
+      } else [dirx, diry, dirz] = steerHome(c, [dirx, diry, dirz])
+      if (c.shalT) c.shalT = 0
+    }
     const dl = Math.hypot(dirx, diry, dirz)
     if (dl > 1e-4) {
       dirx /= dl; diry /= dl; dirz /= dl
@@ -166,6 +241,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       const wy = Math.atan2(dirz, dirx); let dd = wy - c.yaw; while (dd > Math.PI) dd -= 2 * Math.PI; while (dd < -Math.PI) dd += 2 * Math.PI
       c.yaw += dd * Math.min(1, dt * 6); c.pitch = lerp(c.pitch, Math.asin(clamp(diry, -1, 1)), Math.min(1, dt * 6))
     }
+    if (worldOn && chasing) limitChaser(c, ox, oz, dt)
     bounds(c, 0.6)
     skirmish(c, p, ps)
   }

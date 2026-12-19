@@ -33,6 +33,8 @@ export interface Creature {
   wx?: number; wy?: number; wz?: number
   /** opt-in fair chase only (see chase.ts): the creature's real heading (unit vector), seconds of continuous chase, seconds of cooldown left. Unset on the default path. */
   hx?: number; hy?: number; hz?: number; chaseT?: number; calmT?: number
+  /** opt-in world option only: seconds a chaser has spent in the shallows */
+  shalT?: number
 }
 export interface Cover { id: number; kind: string; x: number; y: number; z: number; r: number; rot: number }
 
@@ -65,7 +67,16 @@ export interface ChaseTuning {
   /** seconds after giving up before the same creature may chase again (default 0) */
   cooldownS?: number
 }
-export interface GameOptions { seed?: number | string; tier?: string; chase?: ChaseTuning }
+/** where creatures may live (see world.ts). Fractions of the water column: 0 = floor, 1 = surface. */
+export type Zone = 'shallows' | 'open' | 'heart' | 'cover'
+export interface WorldDims { r: number; floor: number; top: number }
+/** opt-in world tuning: per-tier size, per-species depth bands and area zones. An empty record changes nothing. Preset: WORLD_BANDS. */
+export interface WorldTuning {
+  size?: Partial<Record<TierId, WorldDims>>
+  bands?: Record<string, [number, number]>
+  zones?: Record<string, Zone[]>
+}
+export interface GameOptions { seed?: number | string; tier?: string; chase?: ChaseTuning; world?: WorldTuning }
 export interface DebugOptions {
   tier?: TierId; growth?: number; dna?: number; hp?: number; traits?: TraitId[]; clearCreatures?: boolean; grace?: number
 }
@@ -80,6 +91,10 @@ export interface Game {
   evolve(id: string): boolean; ascend(): boolean; respawnTier(): boolean; restartRun(): boolean
   canEvolve(): boolean; continueAfterApex(): void; debug(o?: DebugOptions): void
   spawnOne(kind: string, near?: Vec3): Creature; inCover(): boolean
+  /** the active tier's water volume; always WORLD unless GameOptions.world sets per-tier sizes */
+  worldDims(): WorldDims
+  /** true when GameOptions.world was given */
+  worldOn: boolean
 }
 
 /** the helpers the core hands the creature module (see ai.ts) */
@@ -97,6 +112,12 @@ export interface AiCtx {
   chase?: ChaseTuning
   /** the player's full-throttle, non-dash top speed right now (the same formula the player step uses) */
   playerTopSpeed?: () => number
+  /** the active tier's world size (default: the one WORLD constant) */
+  world?: () => WorldDims
+  /** opt-in world tuning (GameOptions.world) */
+  worldTuning?: WorldTuning
+  /** move a creature into its band and zone (opt-in world only); extra draws come after the creature's existing ones */
+  settle?: (c: Creature) => void
 }
 
 export interface SnapshotCreature {
@@ -110,4 +131,6 @@ export interface Snapshot {
     stamina: number; hidden: boolean; invuln: number; traits: TraitId[]; synergies: SynergyId[]; genome: Genome; target: Genome; morphFlash: number
   }
   creatures: SnapshotCreature[]; covers: Cover[]; stats: Stats
+  /** only present when GameOptions.world is set: the active tier's water volume (radius, floor and surface heights) */
+  world?: WorldDims
 }
