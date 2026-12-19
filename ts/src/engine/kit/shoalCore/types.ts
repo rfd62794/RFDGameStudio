@@ -31,6 +31,8 @@ export interface Creature {
   id: number; kind: string; x: number; y: number; z: number; yaw: number; pitch: number; size: number; state: string
   wanderT: number; tx: number; ty: number; tz: number; bob: number; respawn: number; eaten: boolean
   wx?: number; wy?: number; wz?: number
+  /** opt-in fair chase only (see chase.ts): the creature's real heading (unit vector), seconds of continuous chase, seconds of cooldown left. Unset on the default path. */
+  hx?: number; hy?: number; hz?: number; chaseT?: number; calmT?: number
 }
 export interface Cover { id: number; kind: string; x: number; y: number; z: number; r: number; rot: number }
 
@@ -52,7 +54,18 @@ export type GameEvent =
   | { type: 'ascend'; tier: TierId }
 
 export interface Input { dir?: Vec3; throttle?: number; dash?: boolean }
-export interface GameOptions { seed?: number | string; tier?: string }
+/** opt-in tuning for how threats chase (all fields optional; an empty record is today's behaviour). Presets: CHASE_FAIR, CHASE_CLASSIC. */
+export interface ChaseTuning {
+  /** max heading change while chasing, rad/s; undefined or Infinity = instant homing */
+  turnRate?: number
+  /** cap chase speed at this ratio x the player's current full-throttle, non-dash speed (one number, or per tier); undefined = no cap */
+  speedRatio?: number | Partial<Record<TierId, number>>
+  /** seconds of continuous chase without reaching bite range before giving up; undefined = never */
+  giveUpS?: number
+  /** seconds after giving up before the same creature may chase again (default 0) */
+  cooldownS?: number
+}
+export interface GameOptions { seed?: number | string; tier?: string; chase?: ChaseTuning }
 export interface DebugOptions {
   tier?: TierId; growth?: number; dna?: number; hp?: number; traits?: TraitId[]; clearCreatures?: boolean; grace?: number
 }
@@ -80,6 +93,10 @@ export interface AiCtx {
   syn: (s: SynergyId) => boolean
   eatRatio: () => number
   eat: (c: Creature) => void
+  /** opt-in chase tuning (GameOptions.chase); absent = the original chase */
+  chase?: ChaseTuning
+  /** the player's full-throttle, non-dash top speed right now (the same formula the player step uses) */
+  playerTopSpeed?: () => number
 }
 
 export interface SnapshotCreature {

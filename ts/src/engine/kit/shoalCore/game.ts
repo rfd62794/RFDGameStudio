@@ -15,7 +15,7 @@ import type { Creature, DebugOptions, Game, GameOptions, Input, Player, Snapshot
 
 export const sizeOf = (p: Pick<Player, 'baseSize' | 'growth'>): number => p.baseSize + p.growth * 0.05
 
-export function createGame({ seed = 1, tier = 'pond' }: GameOptions = {}): Game {
+export function createGame({ seed = 1, tier = 'pond', chase }: GameOptions = {}): Game {
   const R = makeRng(seed)
   let nextId = 1
   const g = {
@@ -42,6 +42,8 @@ export function createGame({ seed = 1, tier = 'pond' }: GameOptions = {}): Game 
   const synergies = (): SynergyId[] => SYNERGY_IDS.filter((s) => SYNERGIES[s].traits.every(has))
   const syn = (s: SynergyId) => synergies().includes(s)
   const maxHp = () => 3 + (has('spiny_shell') ? 2 : 0) + (syn('reef_guardian') ? 1 : 0)
+  /** the player's top speed at full throttle without a dash: the one formula the player step and the chase speed cap share */
+  const playerTopSpeed = () => (5.2 + psize() * 0.6) * (has('swift_fins') ? 1.25 : 1) * (syn('tide_runner') ? 1.1 : 1)
   g.playerSize = psize
   g.maxHp = maxHp
   g.synergies = synergies
@@ -81,7 +83,7 @@ export function createGame({ seed = 1, tier = 'pond' }: GameOptions = {}): Game 
   }
 
   // creatures: relations, safe starts, wandering, steps and contact (ai.ts)
-  const ai = createAi(g, { R, place, rand, bounds, psize, has, syn, eatRatio, eat })
+  const ai = createAi(g, { R, place, rand, bounds, psize, has, syn, eatRatio, eat, chase, playerTopSpeed })
   g.relation = ai.relation
 
   function buildTier(tier: TierId): void {
@@ -139,7 +141,7 @@ export function createGame({ seed = 1, tier = 'pond' }: GameOptions = {}): Game 
     if (input.dash && p.dashCd <= 0 && p.stamina >= 30) { p.dash = 0.42; p.dashCd = 0.5; p.stamina -= 30; g.events.push({ type: 'dash' }) }
     const regen = has('swift_fins') ? 30 : 20
     if (p.dash <= 0) p.stamina = Math.min(100, p.stamina + regen * dt)
-    const speed = (5.2 + psize() * 0.6) * (has('swift_fins') ? 1.25 : 1) * (syn('tide_runner') ? 1.1 : 1) * throttle * (p.dash > 0 ? 2.3 : 1)
+    const speed = playerTopSpeed() * throttle * (p.dash > 0 ? 2.3 : 1)
     const fx = Math.cos(p.yaw) * Math.cos(p.pitch), fy = Math.sin(p.pitch), fz = Math.sin(p.yaw) * Math.cos(p.pitch)
     const acc = 1 - Math.exp(-dt * 6)
     p.vx = lerp(p.vx, fx * speed, acc); p.vy = lerp(p.vy, fy * speed, acc); p.vz = lerp(p.vz, fz * speed, acc)

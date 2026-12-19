@@ -5,6 +5,7 @@
 // and to the core's helpers in ctx. The order of every random draw is the core's. No DOM, no three.js, no randomness of its own.
 import { SPECIES, WORLD } from './data'
 import { clamp, lerp } from './genome'
+import { chaseActive, ratioFor, rotateToward, stepChaseTimers } from './chase'
 import type { AiCtx, Creature, Game, Player, Relation } from './types'
 
 export const GRACE_START = 15
@@ -24,6 +25,7 @@ export interface Ai {
 
 export function createAi(g: Game, ctx: AiCtx): Ai {
   const { R, place, bounds, psize, has, syn, eatRatio, eat } = ctx
+  const chaseOn = chaseActive(ctx.chase), tune = ctx.chase ?? {}
 
   function relation(c: Creature): Relation {
     const S = SPECIES[c.kind], ps = psize()
@@ -33,6 +35,8 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
     return 'neutral'
   }
 
+  /** a threat bites the player inside this distance (also the 'contact' that resets the give-up timer) */
+  const reach = (c: Creature, ps: number) => ps * 0.7 + c.size * 0.75
   const aggroRange = (c: Creature) => 8 + c.size * 3
   /** a predator is any creature that cannot be eaten right now and is not food (threats, and neutrals that become threats) */
   function isPredator(c: Creature): boolean { const rel = relation(c); return rel === 'threat' || rel === 'neutral' }
@@ -75,7 +79,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
     const bite = ps * 1.25 + c.size * 0.8 + (has('wide_jaws') ? ps * 0.35 : 0)
     const rel2 = relation(c)
     if ((rel2 === 'food' || rel2 === 'prey') && d2 < bite) { eat(c); return }
-    if (rel2 === 'threat' && d2 < ps * 0.7 + c.size * 0.75 && p.invuln <= 0 && !p.hidden && g.grace <= 0) {
+    if (rel2 === 'threat' && d2 < reach(c, ps) && p.invuln <= 0 && !p.hidden && g.grace <= 0) {
       const dmg = (has('spiny_shell') ? 0.5 : 1) * (syn('fortress') ? 0.75 : 1)
       p.hp = Math.max(0, p.hp - dmg); p.invuln = 1.4; p.hurtAnim = 0.4; g.stats.bites++
       const kx = (p.x - c.x) / (d2 || 1), ky = (p.y - c.y) / (d2 || 1), kz = (p.z - c.z) / (d2 || 1)
@@ -85,6 +89,31 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
     }
   }
 
+  /** opt-in fair chase for one threat: timers, give-up, turn limit and speed cap. Uses no randomness of its own. Returns dir (unit or zero) and speed. */
+  function fairThreat(c: Creature, dt: number, p: Player, ps: number, d: [number, number, number], dist: number, aggro: number) {
+    const want = dist < aggro && !p.hidden && g.grace <= 0
+    const T = stepChaseTimers(c.chaseT ?? 0, c.calmT ?? 0, want, dist < reach(c, ps), dt, tune)
+    c.chaseT = T.chaseT; c.calmT = T.calmT
+    if (T.chase) {
+      const tx = d[0] / dist, ty = d[1] / dist, tz = d[2] / dist
+      let h: [number, number, number] = [tx, ty, tz]
+      if (tune.turnRate !== undefined && Number.isFinite(tune.turnRate)) {
+        const cp = Math.cos(c.pitch)
+        const h0: [number, number, number] = c.hx === undefined ? [Math.cos(c.yaw) * cp, Math.sin(c.pitch), Math.sin(c.yaw) * cp] : [c.hx, c.hy as number, c.hz as number]
+        h = rotateToward(h0, [tx, ty, tz], tune.turnRate * dt)
+      }
+      let sp = 3.6 + c.size * 0.9
+      const ratio = ratioFor(tune, g.tier), top = ctx.playerTopSpeed
+      if (ratio !== undefined && top) sp = Math.min(sp, ratio * top())
+      c.state = 'chase'
+      return { dir: h, sp }
+    }
+    if (T.gaveUp) { c.wx = -d[0] / dist; c.wy = -d[1] / dist * 0.5; c.wz = -d[2] / dist; c.wanderT = Math.max(tune.cooldownS ?? 0, 1) }
+    wander(c, dt)
+    c.state = (p.hidden || g.grace > 0 || T.calmT > 0) && dist < aggro ? 'lost' : 'patrol'
+    return { dir: [c.wx as number, c.wy as number, c.wz as number] as [number, number, number], sp: 2.6 }
+  }
+
   /** one creature for one step: respawn when eaten, else choose a heading (food drifts, prey flees or is lured, threats patrol or chase), move, contact */
   function creatureStep(c: Creature, dt: number, p: Player, ps: number, lure: boolean): void {
     const S = SPECIES[c.kind]
@@ -92,6 +121,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       c.respawn -= dt
       if (c.respawn <= 0) {
         const q = place(); c.x = q.x; c.y = q.y; c.z = q.z; c.eaten = false; c.state = 'wander'
+        if (chaseOn) { c.chaseT = 0; c.calmT = 0; c.hx = undefined }
         if (isPredator(c)) pushSafe(c)
       }
       return
@@ -117,6 +147,9 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       const aggro = 8 + c.size * 3
       if (g.grace > 0 && dist < safeRadius(c) + 1) { // opening grace: predators keep their distance
         dirx = -dx / dist; diry = 0; dirz = -dz / dist; sp = 2.4; c.state = 'patrol'
+      } else if (chaseOn) {
+        const f = fairThreat(c, dt, p, ps, [dx, dy, dz], dist, aggro)
+        dirx = f.dir[0]; diry = f.dir[1]; dirz = f.dir[2]; sp = f.sp
       } else if (dist < aggro && !p.hidden && g.grace <= 0) {
         dirx = dx / dist; diry = dy / dist; dirz = dz / dist; sp = 3.6 + c.size * 0.9; c.state = 'chase'
       } else {
@@ -124,9 +157,11 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
         c.state = (p.hidden || g.grace > 0) && dist < aggro ? 'lost' : 'patrol'
       }
     } else { wander(c, dt); dirx = c.wx as number; diry = c.wy as number; dirz = c.wz as number; c.state = 'wander' }
+    if (chaseOn && rel !== 'threat' && c.chaseT) c.chaseT = 0 // a creature that stopped being a threat forgets its chase
     const dl = Math.hypot(dirx, diry, dirz)
     if (dl > 1e-4) {
       dirx /= dl; diry /= dl; dirz /= dl
+      if (chaseOn && c.calmT !== undefined) { c.hx = dirx; c.hy = diry; c.hz = dirz } // fair-chase threats remember the heading they actually moved along
       c.x += dirx * sp * dt; c.y += diry * sp * dt; c.z += dirz * sp * dt
       const wy = Math.atan2(dirz, dirx); let dd = wy - c.yaw; while (dd > Math.PI) dd -= 2 * Math.PI; while (dd < -Math.PI) dd += 2 * Math.PI
       c.yaw += dd * Math.min(1, dt * 6); c.pitch = lerp(c.pitch, Math.asin(clamp(diry, -1, 1)), Math.min(1, dt * 6))

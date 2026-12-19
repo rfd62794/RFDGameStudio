@@ -9,6 +9,7 @@ export const SHOAL_CORE_API = 1
 export { STEP, TIERS, TIER_NAMES, WORLD, TRAITS, TRAIT_IDS, SYNERGIES, SYNERGY_IDS, SPECIES, TIER_DEF } from './data'
 export { BASE_GENOME, GENE_KEYS, PAL_KEYS, GENE_RANGE, hex, clamp, lerp, blend, applyTraitMorph, ease } from './genome'
 export { GRACE_START, GRACE_RESPAWN, createAi } from './ai'
+export { CHASE_FAIR, CHASE_CLASSIC, rotateToward } from './chase'
 export { createGame, snapshot, sizeOf } from './game'
 export { hash, makeRng } from './rng'
 export type * from './types'
