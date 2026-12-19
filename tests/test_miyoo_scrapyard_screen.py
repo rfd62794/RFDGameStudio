@@ -1065,6 +1065,117 @@ def test_looking_at_the_gallery_leaves_a_run_alone():
     assert runs[0] == runs[1]
 
 
+def test_gallery_opens_from_the_menu_and_b_returns_to_it(runtime_name):
+    s = Screen(runtime_name, at="title")
+    _found_all(s)
+    _open_gallery(s)
+    assert s.run("return s.glevel") == "list"
+    view = s.view()
+    assert view.battle is None and view.focus == 0
+    assert view.prompt == "Look at a model"
+    assert list(view.menu["items"].values()) == [f"{n} 6/6" for n in _model_names()]
+    s.press("cancel")
+    assert s.mode == "title" and s.view().menu.focus == 3
+    s.press("confirm")
+    assert s.mode == "gallery" and s.run("return s.glevel") == "list"
+    s.press("confirm")
+    assert s.mode == "gallery" and s.run("return s.glevel") == "model"
+    s.press("cancel")
+    assert s.mode == "gallery" and s.run("return s.glevel") == "list"
+    s.press("cancel")
+    assert s.mode == "title" and s.view().menu.focus == 3
+
+
+def test_the_gallery_hides_a_part_not_found_yet():
+    s = Screen(at="title")
+    _open_gallery(s)
+    assert list(s.view().menu["items"].values()) == [f"{n} 0/6" for n in _model_names()]
+    s.press("confirm")
+    whole_view = s.view()
+    assert list(whole_view.figure.parts.values()) == []
+    assert list(whole_view.actions.values())[0] == "Found 0/6"
+    assert whole_view.status == "Found 0/30"
+    s.press("focus_down")
+    part_view = s.view()
+    assert list(part_view.figure.parts.values()) == []
+    assert list(part_view.figure.names.values()) == ["???"]
+    assert list(part_view.actions.values()) == ["Not found yet."]
+    assert part_view.status == "Found 0/30"
+    _found_all(s)
+    revealed = s.view()
+    assert revealed.status == "Found 30/30"
+    assert list(revealed.figure.parts.values()) != []
+    assert list(revealed.figure.names.values()) != ["???"]
+
+
+def test_the_gallery_shows_every_part_once_in_family_and_slot_order():
+    s = Screen(at="title")
+    _found_all(s)
+    _open_gallery(s)
+    wanted = _gallery_order()
+    assert s.run("return #s.gallery") == len(wanted) == 30
+    families = {}
+    for part in wanted:
+        families.setdefault(part.get("pool", "scrap"), []).append(part)
+    seen_ids = []
+    for family, parts in families.items():
+        s.press("confirm")
+        whole = s.view()
+        assert whole.title == f"{family.capitalize()} whole"
+        assert (whole.page, whole.pages) == (1, len(parts) + 1)
+        for i, part in enumerate(parts, 1):
+            s.press("focus_down")
+            view = s.view()
+            assert list(view.figure.parts.values()) == [part["id"]]
+            assert list(view.figure.names.values()) == [part["name"]]
+            assert view.title == f"{family.capitalize()} {KIND[part['slot']]}"
+            assert view.status == "Found 30/30"
+            assert view.page == i + 1
+            seen_ids.append(part["id"])
+        s.press("cancel", "focus_down")
+    assert seen_ids == [p["id"] for p in wanted]
+
+
+def test_left_and_right_wrap_and_up_and_down_jump_families():
+    s = Screen(at="title")
+    _found_all(s)
+    _open_gallery(s)
+    names = _model_names()
+    assert s.run("return s.gcursor") == 1
+    s.press("focus_up")
+    assert s.run("return s.gcursor") == len(names)
+    for idx in range(1, len(names) + 1):
+        s.press("focus_down")
+        assert s.run("return s.gcursor") == idx
+    s.press("confirm")
+    assert s.view().figure.pose == "idle"
+    s.press("focus_left")
+    assert s.view().figure.pose == "triumph"
+    s.press("focus_right")
+    assert s.view().figure.pose == "idle"
+    pages = s.view().pages
+    s.press("focus_up")
+    assert s.view().page == pages
+    s.press("focus_down")
+    assert s.view().page == 1
+
+
+def test_a_turns_a_page_and_b_returns_to_the_menu_on_gallery():
+    s = Screen(at="title")
+    _found_all(s)
+    _open_gallery(s)
+    s.press("confirm")
+    assert s.run("return s.glevel") == "model" and s.view().page == 1
+    s.press("confirm")
+    assert s.view().page == 2
+    s.press("cancel")
+    assert s.mode == "gallery" and s.run("return s.glevel") == "list"
+    s.press("cancel")
+    assert s.mode == "title" and s.view().menu.focus == 3
+    s.press("confirm")
+    assert s.mode == "gallery" and s.run("return s.glevel") == "list"
+
+
 # ---- pressing A plays on -------------------------------------------------------------
 
 
@@ -1972,6 +2083,23 @@ def test_the_help_pages_count_and_point_sideways(runtime_name):
     # Up and down do nothing on a sideways-paged view.
     s.press("focus_up", "focus_down")
     assert s.run("return s.page") == 3
+
+
+def test_the_gallery_counts_its_pages_and_shows_arrows(runtime_name):
+    s = Screen(runtime_name, at="title")
+    _open_gallery(s)
+    s.press("confirm")
+    assert s.mode == "gallery"
+    view = s.view()
+    assert (view.page, view.pages) == (1, 13)
+    assert view.can_left and view.can_right
+    assert view.can_up and view.can_down
+    s.press("focus_down")
+    assert s.view().page == 2
+    s.press("cancel", "focus_down", "confirm")
+    view = s.view()
+    assert (view.page, view.pages) == (1, 7)
+    assert view.can_left and view.can_right and view.can_up and view.can_down
 
 
 def test_speech_marks_a_next_page_with_a_down_arrow(runtime_name):
