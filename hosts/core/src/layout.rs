@@ -131,6 +131,9 @@ pub struct Placed<'a> {
     pub at: (isize, isize),
     pub art: Art<'a>,
     pub mark: Option<(Mark, u32)>,
+    /// 0 to 100: how much darker the figure is drawn (its colours scaled, no blending
+    /// with what is under it beyond its own alpha).
+    pub dim: u8,
 }
 
 /// The state of the pause menu a canvas is asked to draw.
