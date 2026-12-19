@@ -1,4 +1,4 @@
-# Plan: Shoal and the be-a-fish sequel on the Miyoo, in 2D
+# Plan: Shoal and the be-a-fish demake on the Miyoo, in 2D
 
 **Status:** plan only. Nothing here is built, queued or dispatched. The owner approved this planning on 2026-12-19 and has the Miyoo device in hand.
 **Words used:** "expected" and "emulated" until a device run is recorded; "supported" only after it (ADR-025, ADR-028).
@@ -8,9 +8,9 @@
 | # | Game | What it is on the handheld | Where its plan lives |
 |---|---|---|---|
 | 1 | **Shoal** (the aquarium) | The existing Lua rules, a D-pad cursor, cull and feed tools | `docs/directives/Miyoo_Shoal_Port_Directive.md` (Draft, five steps, written 2026-12-18) |
-| 2 | **The sequel** (be one fish, eat, grow) | A new 2D side-on game on top of the same Lua reef | This file |
+| 2 | **The demake** (be one fish, eat, grow) | The be-a-fish sequel rebuilt as a new 2D side-on game on top of the same Lua reef | This file |
 
-The sequel cannot start before the Shoal port has answered two things the port's directive already asks: whether the handheld's processor can run the reef at a playable speed (its step 2 and step 5), and whether the host can draw many small sprites at world positions (its step 3). Both are open today. Until they are answered, every slice below from E2 on is conditional.
+The demake cannot start before the Shoal port has answered two things the port's directive already asks: whether the handheld's processor can run the reef at a playable speed (its step 2 and step 5), and whether the host can draw many small sprites at world positions (its step 3). Both are open today. Until they are answered, every slice below from E2 on is conditional.
 
 ## 2. Why 2D is the right shape here
 
@@ -18,23 +18,25 @@ The sequel cannot start before the Shoal port has answered two things the port's
 - The handheld has a D-pad and buttons, no touch and no stick. A D-pad maps exactly onto across and rise/dive. This is the digital adapter described in the 3D game's control plan (ElderIchor repository, `docs/shoal3d-pond-evolve-spec.md`, "Control schemes by device"), with nothing left over.
 - The depth bands that make the 3D pond readable (floor, mid-water, surface) are simply the top, middle and bottom of a side-on screen.
 
-## 3. The name (working titles)
+## 3. The name (working titles) and who designs it
 
-The sequel's name is open. The owner's current working title is **Shoal Eco**. Candidates kept on the list, none decided:
+This game is a **demake**: the be-a-fish sequel (Shoal: Evolve, the 3D pond game and the 2D TypeScript roadmap) rebuilt small and 2D for the handheld. The sequel keeps its name. Only the demake's name is open, and the owner is rethinking it (2026-12-19).
 
-| Working title | What it says |
+| Working title | Note |
 |---|---|
-| Shoal Eco | the living system; the owner's pick for now |
-| Shoal: Big Pond | small fish, big pond; fits the pond setting and the climb |
-| Shoal: Little Fish | who you are at the start |
-| Shoal: Food Chain | what you climb |
-| Shoal: Evolve | the name in the existing direction and roadmap |
+| Shoal Devolve | the owner's original cheeky name: Evolve, made smaller |
+| Shoal Eco | the owner's later suggestion |
+| Shoal: Small Fry | suggestion: a young fish, and a small version |
+| Shoal: Little Fish | suggestion: who you are at the start |
+| Shoal Pocket | suggestion: plain and says what it is |
 
-Rule so the name can change freely: the internal id stays `shoal_evolve` everywhere (folders, tests, save keys, this roadmap). The title a player sees is one string in the game's data. A rename is then a one-line data change and never a code or save migration.
+Nothing is decided. So the name can change freely, this plan calls the game "the demake", its internal id is chosen once in slice E0's directive and is not derived from any title, and the title a player sees is one string in the game's data.
+
+**Design ownership.** The owner had intended Grok to design the demake. No separate design from Grok was found in this repository, the ElderIchor repository or the mailbox when this plan was written. The owner then confirmed (2026-12-19) that this Miyoo plan is the same concept, so this file is the demake's design of record. Any agent may revise it through a pull request.
 
 ## 4. Controls on the handheld
 
-| Button | Sequel (be a fish) | Shoal (aquarium), per its directive |
+| Button | Demake (be a fish) | Shoal (aquarium), per its directive |
 |---|---|---|
 | D-pad | Swim: left/right across, up rises, down dives. Eased in and out so the fish does not snap | Move the cursor over the reef |
 | A | Dash, once a growth stage unlocks it | Use the chosen tool |
@@ -46,7 +48,7 @@ Letting go of the D-pad leaves the fish drifting calmly; it does not sink or sta
 
 ## 5. What has to be decided before building (one decided, two open)
 
-1. **Where the sequel's rules live. DECIDED 2026-12-19 (owner): one shared growth stage table, read by every version. See section 6.** No be-a-fish rule exists in any language yet. Three places could hold them: the TypeScript roadmap in this folder (`ROADMAP.md`, M1 to M3, all pending), the 3D pond game in the ElderIchor repository (its own JavaScript sim), and Lua for the handheld. ADR-010 and ADR-013 forbid translating working TypeScript into Lua, so the order matters. **Recommendation:** write the growth and tier rules as a data table first (stage thresholds, food per stage, speeds, what eats what), shared word for word by every version, and keep each version's code down to "read the table, apply it". For the handheld, the rules are written in Lua from the start as a new game with a native target, which ADR-025 allows.
+1. **Where the be-a-fish rules live. DECIDED 2026-12-19 (owner): one shared growth stage table, read by every version. See section 6.** No be-a-fish rule exists in any language yet. Three places could hold them: the TypeScript roadmap in this folder (`ROADMAP.md`, M1 to M3, all pending), the 3D pond game in the ElderIchor repository (its own JavaScript sim), and Lua for the handheld. ADR-010 and ADR-013 forbid translating working TypeScript into Lua, so the order matters. **Recommendation:** write the growth and tier rules as a data table first (stage thresholds, food per stage, speeds, what eats what), shared word for word by every version, and keep each version's code down to "read the table, apply it". For the handheld, the rules are written in Lua from the start as a new game with a native target, which ADR-025 allows.
 2. **How the player's fish gets into the reef.** Today the Lua rules take one kind of input: a tool and a tap position (`handle_input` in `games/shoal/logic.lua`). Steering one fish needs a small optional steering input. That is a change to shared Shoal rules, so it needs its own directive, must leave the aquarium's behaviour identical when no player exists, and is gated by the existing Shoal tests. The Shoal port's directive forbids any change under `games/`; this seam is therefore explicitly not part of the port.
 3. **How much of the reef fits on a 640 by 480 screen.** Showing the whole 1200 by 800 world makes a fish a few pixels long. **Recommendation:** a view that follows the player's fish at roughly one screen-pixel per world unit, scrolling across (the world already wraps) and up and down, with a thin depth gauge at the edge.
 
@@ -54,7 +56,7 @@ Letting go of the D-pad leaves the fish drifting calmly; it does not sink or sta
 
 One table says what the stages are. Every version of the game reads it and none of them restates it in code.
 
-**Home.** This repository, as data beside the sequel's Lua rules (the four-file contract already puts a game's numbers in `data.yaml`). The exact path is fixed by slice E0's directive. The TypeScript version and the 3D pond game each get a generated copy, locked to one commit of this repository with a recorded hash, the way the 3D game already vendors the Shoal sim (ADR-027).
+**Home.** This repository, as data beside the demake's Lua rules (the four-file contract already puts a game's numbers in `data.yaml`). The exact path is fixed by slice E0's directive. The TypeScript version and the 3D pond game each get a generated copy, locked to one commit of this repository with a recorded hash, the way the 3D game already vendors the Shoal sim (ADR-027).
 
 **What a row holds.** Words and numbers only, no behaviour:
 
