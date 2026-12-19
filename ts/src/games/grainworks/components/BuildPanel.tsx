@@ -134,9 +134,9 @@ export const BuildPanel: React.FC<BuildPanelProps> = ({
   const currentItems = getActiveTabItems();
 
   return (
-    <div className="w-full md:w-80 bg-[#0c101d] border-t md:border-t-0 md:border-l border-[#1f293d] flex flex-col h-full overflow-hidden text-xs text-slate-300 select-none shadow-2xl z-20">
+    <div className="w-full md:landscape:w-80 lg:w-80 bg-[#0c101d] border-t md:landscape:border-t-0 md:landscape:border-l lg:border-t-0 lg:border-l border-[#1f293d] flex flex-col flex-1 min-h-0 overflow-hidden text-xs text-slate-300 select-none shadow-2xl z-20">
       {/* 3A: Current Goal Bar (60px height) */}
-      <div className="h-[60px] min-h-[60px] px-3 py-2 bg-[#090d18] border-b border-[#1f293d] flex flex-col justify-center relative overflow-hidden">
+      <div className="h-[60px] min-h-[60px] shrink-0 px-3 py-2 bg-[#090d18] border-b border-[#1f293d] flex flex-col justify-center relative overflow-hidden">
         {unlockBanner && unlockBanner.show ? (
           <div className="flex items-center gap-2 bg-gradient-to-r from-emerald-950/80 to-cyan-950/80 border border-emerald-500/60 p-1.5 rounded-lg text-emerald-300 animate-pulse">
             <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
@@ -175,9 +175,9 @@ export const BuildPanel: React.FC<BuildPanelProps> = ({
       </div>
 
       {/* Main Body: Vertical Category Tabs (Left 40px) + Item Grid (Right 280px) */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 min-h-0 flex overflow-hidden">
         {/* Left Vertical Category Tab Strip (40px) */}
-        <div className="w-10 min-w-[40px] bg-[#080b15] border-r border-[#1a2336] flex flex-col items-center py-2 gap-2">
+        <div className="w-10 min-w-[40px] bg-[#080b15] border-r border-[#1a2336] flex flex-col items-center py-2 gap-2 overflow-y-auto [scrollbar-width:none]">
           {/* Collectors Tab */}
           <button
             onClick={() => handleSelectTab('COLLECTORS')}
@@ -287,7 +287,7 @@ export const BuildPanel: React.FC<BuildPanelProps> = ({
         </div>
 
         {/* Right Item Grid (280px wide) */}
-        <div className="flex-1 flex flex-col overflow-hidden bg-[#0c101d]">
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#0c101d]">
           {/* Category Header & Currency Info */}
           <div className="px-3 py-2 bg-[#0e1424] border-b border-[#1b253b] flex items-center justify-between">
             <span className="font-semibold text-slate-200 text-[11px] tracking-wide uppercase">
