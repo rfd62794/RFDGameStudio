@@ -1,0 +1,14 @@
+// Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
+// SHOAL CORE barrel and bundle entry (npm run build:shoal-core). Imports only this folder and shared/seededRandom.
+// The export names are a superset of the classic core's public API (STEP, TIERS, TIER_NAMES, WORLD, TRAITS, TRAIT_IDS, SYNERGIES,
+// SYNERGY_IDS, SPECIES, TIER_DEF, BASE_GENOME, GENE_KEYS, hex, sizeOf, hash, createGame, snapshot), so a consumer pinned to this bundle
+// keeps working unchanged. Removing or renaming a name bumps SHOAL_CORE_API.
+
+export const SHOAL_CORE_API = 1
+
+export { STEP, TIERS, TIER_NAMES, WORLD, TRAITS, TRAIT_IDS, SYNERGIES, SYNERGY_IDS, SPECIES, TIER_DEF } from './data'
+export { BASE_GENOME, GENE_KEYS, PAL_KEYS, GENE_RANGE, hex, clamp, lerp, blend, applyTraitMorph, ease } from './genome'
+export { GRACE_START, GRACE_RESPAWN, createAi } from './ai'
+export { createGame, snapshot, sizeOf } from './game'
+export { hash, makeRng } from './rng'
+export type * from './types'
