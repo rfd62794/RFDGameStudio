@@ -27,6 +27,16 @@ FENGARI_RUNNER = Path(__file__).parent / "fengari_run.js"
 
 BACKENDS = ("lua53", "lua54", "fengari")
 
+# CPU seconds used by every fengari node process this Python process has run,
+# as each one reports it. Callers that budget work (studio.dev) read the
+# difference around a cycle, the same way on every OS.
+_helper_cpu_seconds = 0.0
+
+
+def helper_cpu_seconds() -> float:
+    """Total CPU seconds reported by the helper processes (fengari's node) run so far."""
+    return _helper_cpu_seconds
+
 
 class FrameworkLuaError(Exception):
     """Lua failed to load or run. The message names the file and line when Lua gave them."""
@@ -83,6 +93,7 @@ def _run_lupa(version: str, sources: list[Source], request: str) -> str:
 
 
 def _run_fengari(sources: list[Source], request: str) -> str:
+    global _helper_cpu_seconds
     if not fengari_available():
         raise FrameworkLuaError("fengari is not installed (run npm ci in ts/)")
     job = json.dumps({"sources": [{"name": s.name, "text": s.text} for s in sources], "request": request})
@@ -93,6 +104,7 @@ def _run_fengari(sources: list[Source], request: str) -> str:
     if proc.returncode != 0:
         raise FrameworkLuaError(f"node failed: {proc.stderr.strip()[:500]}")
     reply = json.loads(proc.stdout)
+    _helper_cpu_seconds += float(reply.get("cpu_seconds", 0.0))
     if not reply["ok"]:
         raise FrameworkLuaError(reply["error"])
     return reply["result"]
