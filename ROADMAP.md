@@ -96,6 +96,13 @@ Actionable after "Now" items are resolved, or pending a design decision.
 - **ADR-026, native clients.** Rust core with embedded Lua; Bevy for desktop and Android; a software renderer for the Miyoo.
 - **Device-harness package.** Put a build on a device, replay a recorded session, collect evidence, write the proof record. Extracted from existing harnesses once two share real code (ADR-014).
 
+### Shared Controls and Shared Deploy (M12, M13)
+
+Two milestones added 2026-12-19, with their phase directives in the ElderIchor repository (`docs/phases/shared-controls.md`, `docs/phases/shared-deploy-framework.md`) and the Studio steps in [`docs/ROADMAP.md`](docs/ROADMAP.md). The live web fix and the game ship script come first, in ElderIchor.
+
+- **M12.** The vocabulary file `docs/controls-vocabulary.md` maps the Miyoo's 12 intents onto the shared role names, and a test in `hosts/core` pins it beside `names_round_trip`. No code is shared with the web module; the names are mirrored.
+- **M13.** The itch tools in `packages/itch_publisher` stay self-contained and are called by the shared deploy core (recommended home: ElderIchor `tools/ship/`). 2D builds get a manifest with `sourceCommit`, and each game's builder and targets are listed. The handheld target gets a dry run and a recovery proof.
+
 ### Graphics & Styles
 
 In plan order ([`docs/superpowers/specs/2026-09-24-graphics-and-styles-plan.md`](docs/superpowers/specs/2026-09-24-graphics-and-styles-plan.md)). Each step merges on its own, and games that don't adopt it are unchanged.
