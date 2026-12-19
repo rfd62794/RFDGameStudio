@@ -1,0 +1,4463 @@
+{
+ "about": "Golden vectors for the Shoal Evolve core, recorded from the classic JS core before the crossing to the Studio TypeScript kit. Recipe: test/golden/recipe.mjs.",
+ "recipe": {
+  "seeds": [
+   1,
+   7,
+   42,
+   1337,
+   "shoal-evolve"
+  ],
+  "tiers": [
+   "pond",
+   "reef",
+   "ocean"
+  ],
+  "scripts": {
+   "circle": 1500,
+   "idle": 1200,
+   "hunt": 3000,
+   "lifecycle": 3600
+  },
+  "checkEvery": 300,
+  "hash": "FNV-1a over the snapshot rounded to 3 decimals; trace rolls every step (snapshot + events)"
+ },
+ "runs": [
+  {
+   "script": "circle",
+   "seed": 1,
+   "tier": "pond",
+   "steps": 1500,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "e3e730dc",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "91babbb8",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "8d848082",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1200,
+     "snapshot": "1061a693",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1500,
+     "snapshot": "3bc5db79",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "b192f837",
+   "events": {
+    "dash": 15,
+    "bite": 1
+   },
+   "modes": {
+    "play": 1500
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 1,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "circle",
+   "seed": 1,
+   "tier": "reef",
+   "steps": 1500,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "2b36587e",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "6c653b71",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "0103e4a7",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "f6649f9d",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1500,
+     "snapshot": "65bdacd6",
+     "mode": "play",
+     "tier": "reef"
+    }
+   ],
+   "trace": "d19cd00c",
+   "events": {
+    "dash": 15,
+    "bite": 1
+   },
+   "modes": {
+    "play": 1500
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 1,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "circle",
+   "seed": 1,
+   "tier": "ocean",
+   "steps": 1500,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "82299774",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "2063a530",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "622c4f4d",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "679aa306",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "3dd20ea3",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "3b9d8553",
+   "events": {
+    "dash": 15,
+    "bite": 1
+   },
+   "modes": {
+    "play": 1500
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 1,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "circle",
+   "seed": 7,
+   "tier": "pond",
+   "steps": 1500,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "391d742d",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "cf4069f5",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "1df6a004",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1200,
+     "snapshot": "9520ef21",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1500,
+     "snapshot": "3c81e703",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "473e29ef",
+   "events": {
+    "dash": 15,
+    "bite": 1
+   },
+   "modes": {
+    "play": 1500
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 1,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "circle",
+   "seed": 7,
+   "tier": "reef",
+   "steps": 1500,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "a3d91eba",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "d95e7851",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "864f601f",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "1a896106",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1500,
+     "snapshot": "b624481d",
+     "mode": "play",
+     "tier": "reef"
+    }
+   ],
+   "trace": "3941812c",
+   "events": {
+    "dash": 15,
+    "eat": 1
+   },
+   "modes": {
+    "play": 1500
+   },
+   "actions": [],
+   "final": {
+    "eaten": 1,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "circle",
+   "seed": 7,
+   "tier": "ocean",
+   "steps": 1500,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "054f14c3",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "648ec935",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "ae7009e3",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "951edad8",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "4f70ed23",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "e1382b5b",
+   "events": {
+    "dash": 15,
+    "eat": 1,
+    "bite": 1
+   },
+   "modes": {
+    "play": 1500
+   },
+   "actions": [],
+   "final": {
+    "eaten": 1,
+    "bites": 1,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "circle",
+   "seed": 42,
+   "tier": "pond",
+   "steps": 1500,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "f77381c3",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "14f9154c",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "5fffa8b9",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1200,
+     "snapshot": "3c6b49db",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1500,
+     "snapshot": "10e069db",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "8e399b8e",
+   "events": {
+    "dash": 15
+   },
+   "modes": {
+    "play": 1500
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "circle",
+   "seed": 42,
+   "tier": "reef",
+   "steps": 1500,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "dd863377",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "01c85118",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "8fa2f24a",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "437ee0e1",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1500,
+     "snapshot": "45e03d4d",
+     "mode": "play",
+     "tier": "reef"
+    }
+   ],
+   "trace": "cabd148e",
+   "events": {
+    "dash": 15
+   },
+   "modes": {
+    "play": 1500
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "circle",
+   "seed": 42,
+   "tier": "ocean",
+   "steps": 1500,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "89b6593b",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "127dedf9",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "83d01035",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "63fae982",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "937305ec",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "1c504d36",
+   "events": {
+    "dash": 15
+   },
+   "modes": {
+    "play": 1500
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "circle",
+   "seed": 1337,
+   "tier": "pond",
+   "steps": 1500,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "8e294e44",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "e5720bcb",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "a68741d0",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1200,
+     "snapshot": "bead3943",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1500,
+     "snapshot": "aa36596e",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "dc143d9e",
+   "events": {
+    "dash": 15
+   },
+   "modes": {
+    "play": 1500
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "circle",
+   "seed": 1337,
+   "tier": "reef",
+   "steps": 1500,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "5bc9b8ee",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "7d41ec80",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "41379adc",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "29fc9206",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1500,
+     "snapshot": "126ac435",
+     "mode": "play",
+     "tier": "reef"
+    }
+   ],
+   "trace": "c5027019",
+   "events": {
+    "dash": 15
+   },
+   "modes": {
+    "play": 1500
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "circle",
+   "seed": 1337,
+   "tier": "ocean",
+   "steps": 1500,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "5eeaa3b1",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "76fbbdb5",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "0376a45a",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "74be14b4",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "3e730899",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "4ef5c8c6",
+   "events": {
+    "dash": 15,
+    "bite": 1
+   },
+   "modes": {
+    "play": 1500
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 1,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "circle",
+   "seed": "shoal-evolve",
+   "tier": "pond",
+   "steps": 1500,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "6eb1a813",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "922e4e25",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "3f39b5cb",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1200,
+     "snapshot": "b0627bcd",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1500,
+     "snapshot": "085544c0",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "5c6c5727",
+   "events": {
+    "dash": 15
+   },
+   "modes": {
+    "play": 1500
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "circle",
+   "seed": "shoal-evolve",
+   "tier": "reef",
+   "steps": 1500,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "be573a87",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "9bf61dc7",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "eaa4e66a",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "2c972437",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1500,
+     "snapshot": "7a5b075d",
+     "mode": "play",
+     "tier": "reef"
+    }
+   ],
+   "trace": "fa77e83b",
+   "events": {
+    "dash": 15,
+    "bite": 1
+   },
+   "modes": {
+    "play": 1500
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 1,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "circle",
+   "seed": "shoal-evolve",
+   "tier": "ocean",
+   "steps": 1500,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "5cc44ac4",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "820ec7ff",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "ba4a0383",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "5036a357",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "bbdb95ad",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "1b5bd9ef",
+   "events": {
+    "dash": 15
+   },
+   "modes": {
+    "play": 1500
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "idle",
+   "seed": 1,
+   "tier": "pond",
+   "steps": 1200,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "b45b5d6f",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "e4b6afcc",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "99dfeff6",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1200,
+     "snapshot": "53748723",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "079d3989",
+   "events": {},
+   "modes": {
+    "play": 1200
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "idle",
+   "seed": 1,
+   "tier": "reef",
+   "steps": 1200,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "074dd637",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "0ce24c3c",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "ac9baf03",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "590bdf00",
+     "mode": "play",
+     "tier": "reef"
+    }
+   ],
+   "trace": "f937069c",
+   "events": {},
+   "modes": {
+    "play": 1200
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "idle",
+   "seed": 1,
+   "tier": "ocean",
+   "steps": 1200,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "0df4b2f8",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "5acbdcde",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "a723e0e8",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "8ecf78ba",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "292d7cee",
+   "events": {},
+   "modes": {
+    "play": 1200
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "idle",
+   "seed": 7,
+   "tier": "pond",
+   "steps": 1200,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "b79748eb",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "2e83b605",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "c613d1f1",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1200,
+     "snapshot": "616cead2",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "a2843b97",
+   "events": {},
+   "modes": {
+    "play": 1200
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "idle",
+   "seed": 7,
+   "tier": "reef",
+   "steps": 1200,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "6ab53bbd",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "e08c2b12",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "d233bc3d",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "03949db4",
+     "mode": "play",
+     "tier": "reef"
+    }
+   ],
+   "trace": "30c9f451",
+   "events": {},
+   "modes": {
+    "play": 1200
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "idle",
+   "seed": 7,
+   "tier": "ocean",
+   "steps": 1200,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "bf3d4289",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "1de8c49c",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "a48777fd",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "82f0e808",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "091365b7",
+   "events": {},
+   "modes": {
+    "play": 1200
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "idle",
+   "seed": 42,
+   "tier": "pond",
+   "steps": 1200,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "a84577ef",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "b5316468",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "28985a77",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1200,
+     "snapshot": "fe786745",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "62ba096d",
+   "events": {},
+   "modes": {
+    "play": 1200
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "idle",
+   "seed": 42,
+   "tier": "reef",
+   "steps": 1200,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "0379c8af",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "ff5a9c92",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "6283ad04",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "66505146",
+     "mode": "play",
+     "tier": "reef"
+    }
+   ],
+   "trace": "2fb5d1aa",
+   "events": {},
+   "modes": {
+    "play": 1200
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "idle",
+   "seed": 42,
+   "tier": "ocean",
+   "steps": 1200,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "475ec413",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "487da39c",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "08c60d79",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "daa8ccba",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "c6aeb03b",
+   "events": {},
+   "modes": {
+    "play": 1200
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "idle",
+   "seed": 1337,
+   "tier": "pond",
+   "steps": 1200,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "3f9d96db",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "aa712654",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "ae5111cc",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1200,
+     "snapshot": "0eec2395",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "36cdb09f",
+   "events": {},
+   "modes": {
+    "play": 1200
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "idle",
+   "seed": 1337,
+   "tier": "reef",
+   "steps": 1200,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "3e9cee31",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "0089a400",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "43c7a6f5",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "6506966d",
+     "mode": "play",
+     "tier": "reef"
+    }
+   ],
+   "trace": "d04857a4",
+   "events": {},
+   "modes": {
+    "play": 1200
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "idle",
+   "seed": 1337,
+   "tier": "ocean",
+   "steps": 1200,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "fb76f6b2",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "8e63f5da",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "aac41ecc",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "bcd26e26",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "f16b94c9",
+   "events": {},
+   "modes": {
+    "play": 1200
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "idle",
+   "seed": "shoal-evolve",
+   "tier": "pond",
+   "steps": 1200,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "465636b2",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "90183bef",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "05e32d1c",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1200,
+     "snapshot": "0080d29f",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "83c30896",
+   "events": {},
+   "modes": {
+    "play": 1200
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "idle",
+   "seed": "shoal-evolve",
+   "tier": "reef",
+   "steps": 1200,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "cb6878ad",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "1a122992",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "781cd2c0",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "77e2a558",
+     "mode": "play",
+     "tier": "reef"
+    }
+   ],
+   "trace": "97bfe046",
+   "events": {},
+   "modes": {
+    "play": 1200
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "idle",
+   "seed": "shoal-evolve",
+   "tier": "ocean",
+   "steps": 1200,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "25ba2807",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "c4c0497c",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "40da84b5",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "5315dc76",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "38f15eab",
+   "events": {},
+   "modes": {
+    "play": 1200
+   },
+   "actions": [],
+   "final": {
+    "eaten": 0,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "hunt",
+   "seed": 1,
+   "tier": "pond",
+   "steps": 3000,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "002875bd",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "5d2fb1eb",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "1183cc59",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1200,
+     "snapshot": "4c06d05d",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1500,
+     "snapshot": "606c4e45",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1800,
+     "snapshot": "dff304af",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 2100,
+     "snapshot": "4be4b064",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 2400,
+     "snapshot": "767336c9",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "351a7fad",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "338dc954",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "77db55d9",
+   "events": {
+    "eat": 76,
+    "dash": 8,
+    "apex": 1
+   },
+   "modes": {
+    "play": 2940,
+    "victory": 60
+   },
+   "actions": [
+    "evolve:480:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:840:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:1200:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "ascend:1539:true:[{\"type\":\"ascend\",\"tier\":\"reef\"}]",
+    "evolve:1560:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:2231:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]",
+    "continue:2841::[]"
+   ],
+   "final": {
+    "eaten": 76,
+    "bites": 0,
+    "evolutions": 4,
+    "ascensions": 2
+   }
+  },
+  {
+   "script": "hunt",
+   "seed": 1,
+   "tier": "reef",
+   "steps": 3000,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "33e13019",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "4363c55a",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "eaac04d9",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "880cb986",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1500,
+     "snapshot": "054cf9cc",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1800,
+     "snapshot": "e464ee53",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "41d20a66",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "b248ab22",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "b484d2ac",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "9d51b55b",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "41f1837f",
+   "events": {
+    "eat": 92,
+    "dash": 14,
+    "apex": 1
+   },
+   "modes": {
+    "play": 2940,
+    "victory": 60
+   },
+   "actions": [
+    "evolve:480:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:720:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:960:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:1200:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:1695:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]",
+    "continue:2337::[]"
+   ],
+   "final": {
+    "eaten": 92,
+    "bites": 0,
+    "evolutions": 4,
+    "ascensions": 1
+   }
+  },
+  {
+   "script": "hunt",
+   "seed": 1,
+   "tier": "ocean",
+   "steps": 3000,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "043890b8",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "71a32913",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "f5a63d6e",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "8f9c006e",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "4ea06dcd",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "bcf06f58",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "46d720df",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "03d6d46b",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "67edd339",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "ade883f5",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "bc6c152d",
+   "events": {
+    "eat": 37,
+    "dash": 22
+   },
+   "modes": {
+    "play": 3000
+   },
+   "actions": [
+    "evolve:480:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:840:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:1320:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:2040:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]"
+   ],
+   "final": {
+    "eaten": 37,
+    "bites": 0,
+    "evolutions": 4,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "hunt",
+   "seed": 7,
+   "tier": "pond",
+   "steps": 3000,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "95b4e363",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "6840080d",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "a1da8666",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1200,
+     "snapshot": "450e3ea3",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1500,
+     "snapshot": "76f8bc27",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1800,
+     "snapshot": "45e40915",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 2100,
+     "snapshot": "b482c608",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 2400,
+     "snapshot": "6dfe9e08",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 2700,
+     "snapshot": "348cca7a",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 3000,
+     "snapshot": "9a142e48",
+     "mode": "play",
+     "tier": "reef"
+    }
+   ],
+   "trace": "69f51b15",
+   "events": {
+    "eat": 35,
+    "dash": 23
+   },
+   "modes": {
+    "play": 3000
+   },
+   "actions": [
+    "evolve:480:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:840:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:1680:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:2520:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:2535:true:[{\"type\":\"ascend\",\"tier\":\"reef\"}]"
+   ],
+   "final": {
+    "eaten": 35,
+    "bites": 0,
+    "evolutions": 4,
+    "ascensions": 1
+   }
+  },
+  {
+   "script": "hunt",
+   "seed": 7,
+   "tier": "reef",
+   "steps": 3000,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "71036eff",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "0e8cecc5",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "dd10b4d3",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "1864f2b2",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1500,
+     "snapshot": "9de3b7ea",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1800,
+     "snapshot": "d3817284",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 2100,
+     "snapshot": "338ad794",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 2400,
+     "snapshot": "178e5a2c",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "6b9fd7e5",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "d7d70bdf",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "0190f236",
+   "events": {
+    "dash": 14,
+    "eat": 65,
+    "apex": 1
+   },
+   "modes": {
+    "play": 2940,
+    "victory": 60
+   },
+   "actions": [
+    "evolve:480:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:960:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:1200:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:1800:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:2172:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]",
+    "continue:2937::[]"
+   ],
+   "final": {
+    "eaten": 65,
+    "bites": 0,
+    "evolutions": 4,
+    "ascensions": 1
+   }
+  },
+  {
+   "script": "hunt",
+   "seed": 7,
+   "tier": "ocean",
+   "steps": 3000,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "98439031",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "88dc4573",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "ccb05e6e",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "d1d5c475",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "5e0a543d",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "a59aca9f",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "79d95838",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "cdd65378",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "eb83550c",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "7cfd0883",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "91af2cd4",
+   "events": {
+    "dash": 28,
+    "eat": 14,
+    "bite": 1
+   },
+   "modes": {
+    "play": 3000
+   },
+   "actions": [
+    "evolve:480:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:1800:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]"
+   ],
+   "final": {
+    "eaten": 14,
+    "bites": 1,
+    "evolutions": 2,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "hunt",
+   "seed": 42,
+   "tier": "pond",
+   "steps": 3000,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "731cde24",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "7367c461",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "845bcc5b",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1200,
+     "snapshot": "e74d42b7",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1500,
+     "snapshot": "0a5635d5",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1800,
+     "snapshot": "8b4a9533",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 2100,
+     "snapshot": "a9f6c4b3",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 2400,
+     "snapshot": "b615f826",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "03470261",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "3865e534",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "894f9e14",
+   "events": {
+    "dash": 22,
+    "eat": 71
+   },
+   "modes": {
+    "play": 3000
+   },
+   "actions": [
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:840:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:1080:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "ascend:1522:true:[{\"type\":\"ascend\",\"tier\":\"reef\"}]",
+    "evolve:1560:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:2333:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]"
+   ],
+   "final": {
+    "eaten": 71,
+    "bites": 0,
+    "evolutions": 4,
+    "ascensions": 2
+   }
+  },
+  {
+   "script": "hunt",
+   "seed": 42,
+   "tier": "reef",
+   "steps": 3000,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "10371faf",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "cfc33b25",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "7fc93955",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "8f274869",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1500,
+     "snapshot": "656c1ec2",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1800,
+     "snapshot": "ac1afb1b",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 2100,
+     "snapshot": "7dd1b949",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 2400,
+     "snapshot": "683db6dd",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 2700,
+     "snapshot": "178a9174",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 3000,
+     "snapshot": "169e32e9",
+     "mode": "play",
+     "tier": "reef"
+    }
+   ],
+   "trace": "9594dd2a",
+   "events": {
+    "eat": 28,
+    "dash": 24
+   },
+   "modes": {
+    "play": 3000
+   },
+   "actions": [
+    "evolve:480:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:840:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:1560:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:2520:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]"
+   ],
+   "final": {
+    "eaten": 28,
+    "bites": 0,
+    "evolutions": 4,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "hunt",
+   "seed": 42,
+   "tier": "ocean",
+   "steps": 3000,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "bcb58c52",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "2f1f8d93",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "9712c4d8",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "a0176b3e",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "0672615c",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "311ce972",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "14b0684a",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "f4a6f65f",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "84d802a5",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "b6692b74",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "29dfee71",
+   "events": {
+    "eat": 23,
+    "dash": 26,
+    "bite": 1
+   },
+   "modes": {
+    "play": 3000
+   },
+   "actions": [
+    "evolve:480:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:960:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:2400:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:2880:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]"
+   ],
+   "final": {
+    "eaten": 23,
+    "bites": 1,
+    "evolutions": 4,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "hunt",
+   "seed": 1337,
+   "tier": "pond",
+   "steps": 3000,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "68ff251c",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "8789a131",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "434966a8",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1200,
+     "snapshot": "42982f5b",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1500,
+     "snapshot": "f27e2d6b",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1800,
+     "snapshot": "b37a2b8f",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 2100,
+     "snapshot": "d0567ee7",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 2400,
+     "snapshot": "4a3cc0f4",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "d0f1546b",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "e2f094a1",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "516f8bd2",
+   "events": {
+    "eat": 73,
+    "dash": 9,
+    "apex": 1
+   },
+   "modes": {
+    "play": 2940,
+    "victory": 60
+   },
+   "actions": [
+    "evolve:480:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:840:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:1200:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:1440:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:1458:true:[{\"type\":\"ascend\",\"tier\":\"reef\"}]",
+    "ascend:2143:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]",
+    "continue:2840::[]"
+   ],
+   "final": {
+    "eaten": 73,
+    "bites": 0,
+    "evolutions": 4,
+    "ascensions": 2
+   }
+  },
+  {
+   "script": "hunt",
+   "seed": 1337,
+   "tier": "reef",
+   "steps": 3000,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "74008f7a",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "a0f4ec1a",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "ffbe5fa6",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "3a37f313",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1500,
+     "snapshot": "ab7ad78b",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1800,
+     "snapshot": "aac89659",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 2100,
+     "snapshot": "6033c41e",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 2400,
+     "snapshot": "592304b6",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 2700,
+     "snapshot": "6166cee3",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 3000,
+     "snapshot": "12f75ea7",
+     "mode": "play",
+     "tier": "reef"
+    }
+   ],
+   "trace": "843b10d2",
+   "events": {
+    "eat": 26,
+    "dash": 25,
+    "bite": 1
+   },
+   "modes": {
+    "play": 3000
+   },
+   "actions": [
+    "evolve:480:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:840:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:2040:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:2400:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]"
+   ],
+   "final": {
+    "eaten": 26,
+    "bites": 1,
+    "evolutions": 4,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "hunt",
+   "seed": 1337,
+   "tier": "ocean",
+   "steps": 3000,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "cb287a48",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "23f9d46a",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "271711e8",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "1ebe3fd4",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "88b3c6a7",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "34898d4f",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "fa9a847c",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "9c9dad52",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "afe0dfdc",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "5f0795b7",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "d8d68b70",
+   "events": {
+    "eat": 35,
+    "dash": 19
+   },
+   "modes": {
+    "play": 3000
+   },
+   "actions": [
+    "evolve:480:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:840:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:1200:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:1680:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]"
+   ],
+   "final": {
+    "eaten": 35,
+    "bites": 0,
+    "evolutions": 4,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "hunt",
+   "seed": "shoal-evolve",
+   "tier": "pond",
+   "steps": 3000,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "f85d424e",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "1fb0e2cc",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "a4f87f7f",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1200,
+     "snapshot": "cf5620d1",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 1500,
+     "snapshot": "bdc35de6",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1800,
+     "snapshot": "3e8c1649",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 2100,
+     "snapshot": "4284fa85",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "98fff4e6",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "828607db",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "f46ff26d",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "fa0701d5",
+   "events": {
+    "eat": 73,
+    "dash": 8,
+    "apex": 1
+   },
+   "modes": {
+    "play": 2940,
+    "victory": 60
+   },
+   "actions": [
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:720:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:1080:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:1320:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:1322:true:[{\"type\":\"ascend\",\"tier\":\"reef\"}]",
+    "ascend:2042:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]",
+    "continue:2763::[]"
+   ],
+   "final": {
+    "eaten": 73,
+    "bites": 0,
+    "evolutions": 4,
+    "ascensions": 2
+   }
+  },
+  {
+   "script": "hunt",
+   "seed": "shoal-evolve",
+   "tier": "reef",
+   "steps": 3000,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "2ba48a6d",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "31d0914f",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "5bd95153",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "838e71c7",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1500,
+     "snapshot": "e9de0a30",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1800,
+     "snapshot": "a7c6aced",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "b23ddbcf",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "fcbac269",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "ec11da4e",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "33962926",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "f2715157",
+   "events": {
+    "eat": 102,
+    "dash": 12,
+    "apex": 1
+   },
+   "modes": {
+    "play": 2940,
+    "victory": 60
+   },
+   "actions": [
+    "evolve:480:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:840:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:1080:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:1320:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:1671:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]",
+    "continue:2383::[]"
+   ],
+   "final": {
+    "eaten": 102,
+    "bites": 0,
+    "evolutions": 4,
+    "ascensions": 1
+   }
+  },
+  {
+   "script": "hunt",
+   "seed": "shoal-evolve",
+   "tier": "ocean",
+   "steps": 3000,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "eed4984d",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "73d8fb6c",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "402160d8",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "9bad2ba5",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "94031a9d",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "e6ef86c1",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "9b12fe8a",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "3ef74a14",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "2f32c1a9",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "cedf55fa",
+     "mode": "play",
+     "tier": "ocean"
+    }
+   ],
+   "trace": "47581f0b",
+   "events": {
+    "eat": 56,
+    "dash": 20,
+    "bite": 2
+   },
+   "modes": {
+    "play": 3000
+   },
+   "actions": [
+    "evolve:480:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:960:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:1320:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:1680:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]"
+   ],
+   "final": {
+    "eaten": 56,
+    "bites": 2,
+    "evolutions": 4,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "lifecycle",
+   "seed": 1,
+   "tier": "pond",
+   "steps": 3600,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "7e489f2c",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "e56da6e8",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "bb07b291",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "a560ff5f",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1500,
+     "snapshot": "bb6649eb",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "bc520276",
+     "mode": "victory",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "f217d10b",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "da94510f",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "c6f4860c",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "815cfdef",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3300,
+     "snapshot": "a683f23a",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3600,
+     "snapshot": "cf04c70a",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "04fd6484",
+   "events": {
+    "eat": 82,
+    "dash": 13,
+    "apex": 1,
+    "bite": 1,
+    "dead": 1
+   },
+   "modes": {
+    "play": 3510,
+    "victory": 60,
+    "dead": 30
+   },
+   "actions": [
+    "evolve:0:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:120:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:240:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:601:true:[{\"type\":\"ascend\",\"tier\":\"reef\"}]",
+    "ascend:1201:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]",
+    "continue:1801::[]",
+    "respawn:2230:true:[]",
+    "restart:3300:true:[]"
+   ],
+   "final": {
+    "eaten": 3,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "lifecycle",
+   "seed": 1,
+   "tier": "reef",
+   "steps": 3600,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "830ebd1e",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "43a5515c",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "312e2c63",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "f3b5addf",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "2a4702f6",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "8ed1a8bd",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "264ba014",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "947eddf8",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "c9ca23a9",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "1c755bca",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3300,
+     "snapshot": "cb576f78",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3600,
+     "snapshot": "0cb18014",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "02697f7c",
+   "events": {
+    "eat": 95,
+    "dash": 14,
+    "apex": 1,
+    "bite": 1,
+    "dead": 1
+   },
+   "modes": {
+    "play": 3510,
+    "victory": 60,
+    "dead": 30
+   },
+   "actions": [
+    "evolve:0:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:120:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:240:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:601:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]",
+    "continue:1260::[]",
+    "respawn:2230:true:[]",
+    "restart:3300:true:[]"
+   ],
+   "final": {
+    "eaten": 4,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "lifecycle",
+   "seed": 1,
+   "tier": "ocean",
+   "steps": 3600,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "11b94950",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "2306ac32",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "055b4025",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "8b413074",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "7df4b29e",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "506e0d0a",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "43e0667e",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "bb8c0b36",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "36110a5e",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "3765ead0",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3300,
+     "snapshot": "cac80ddf",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3600,
+     "snapshot": "5d496eca",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "cf01c5f6",
+   "events": {
+    "eat": 128,
+    "dash": 18,
+    "apex": 1,
+    "bite": 1,
+    "dead": 1
+   },
+   "modes": {
+    "play": 3510,
+    "victory": 60,
+    "dead": 30
+   },
+   "actions": [
+    "evolve:0:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:120:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:240:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "continue:660::[]",
+    "respawn:2230:true:[]",
+    "restart:3300:true:[]"
+   ],
+   "final": {
+    "eaten": 4,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "lifecycle",
+   "seed": 7,
+   "tier": "pond",
+   "steps": 3600,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "1e5b38a0",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "93dc3e06",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "2db633d4",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "a59f37d2",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "7cefae1c",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "7e8c94b2",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "4353debd",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "64322169",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "bbe67cd8",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "bf6e7c32",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3300,
+     "snapshot": "30735f28",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3600,
+     "snapshot": "b270dd37",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "8fd5a274",
+   "events": {
+    "eat": 99,
+    "dash": 12,
+    "apex": 1,
+    "bite": 1,
+    "dead": 1
+   },
+   "modes": {
+    "play": 3510,
+    "victory": 60,
+    "dead": 30
+   },
+   "actions": [
+    "evolve:0:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:120:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:240:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:601:true:[{\"type\":\"ascend\",\"tier\":\"reef\"}]",
+    "ascend:1143:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]",
+    "continue:1260::[]",
+    "respawn:2230:true:[]",
+    "restart:3300:true:[]"
+   ],
+   "final": {
+    "eaten": 4,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "lifecycle",
+   "seed": 7,
+   "tier": "reef",
+   "steps": 3600,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "0ba49ac2",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "93c2a94d",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "e965ac87",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "65b57c6b",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "b7f0725b",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "a85b0dc9",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "e83bf140",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "bdca8b38",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "13897af9",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "458cca78",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3300,
+     "snapshot": "11c630f1",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3600,
+     "snapshot": "25333530",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "aa844849",
+   "events": {
+    "dash": 13,
+    "eat": 115,
+    "apex": 1,
+    "bite": 1,
+    "dead": 1
+   },
+   "modes": {
+    "play": 3510,
+    "victory": 60,
+    "dead": 30
+   },
+   "actions": [
+    "evolve:0:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:120:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:240:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:601:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]",
+    "continue:1199::[]",
+    "respawn:2230:true:[]",
+    "restart:3300:true:[]"
+   ],
+   "final": {
+    "eaten": 1,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "lifecycle",
+   "seed": 7,
+   "tier": "ocean",
+   "steps": 3600,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "602ba19d",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "385c237a",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "a2c21eda",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "97b2705d",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "18f734db",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "0c095b28",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "827d007c",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "8a10170a",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "46b9df64",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "3bf40189",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3300,
+     "snapshot": "cc5851e9",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3600,
+     "snapshot": "6f5f00e8",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "7706eda7",
+   "events": {
+    "dash": 17,
+    "eat": 113,
+    "apex": 1,
+    "bite": 1,
+    "dead": 1
+   },
+   "modes": {
+    "play": 3510,
+    "victory": 60,
+    "dead": 30
+   },
+   "actions": [
+    "evolve:0:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:120:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:240:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "continue:660::[]",
+    "respawn:2230:true:[]",
+    "restart:3300:true:[]"
+   ],
+   "final": {
+    "eaten": 4,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "lifecycle",
+   "seed": 42,
+   "tier": "pond",
+   "steps": 3600,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "c3362598",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "db0966ee",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "8b61d036",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "ac225c95",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1500,
+     "snapshot": "f5cdea07",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "e9f41a2e",
+     "mode": "victory",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "a6b01eec",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "e076f220",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "aee215e6",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "91b2c62e",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3300,
+     "snapshot": "b3cf4902",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3600,
+     "snapshot": "f4b6dee5",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "bb1723fb",
+   "events": {
+    "dash": 12,
+    "eat": 84,
+    "apex": 1,
+    "bite": 1,
+    "dead": 1
+   },
+   "modes": {
+    "play": 3510,
+    "victory": 60,
+    "dead": 30
+   },
+   "actions": [
+    "evolve:0:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:120:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:240:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:601:true:[{\"type\":\"ascend\",\"tier\":\"reef\"}]",
+    "ascend:1201:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]",
+    "continue:1847::[]",
+    "respawn:2230:true:[]",
+    "restart:3300:true:[]"
+   ],
+   "final": {
+    "eaten": 4,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "lifecycle",
+   "seed": 42,
+   "tier": "reef",
+   "steps": 3600,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "51c881ab",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "2e01b47f",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "a62b8da9",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "92a848c5",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "f2dc03a9",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "3dad553a",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "f1143952",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "a7330603",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "dc3053a3",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "84c0af30",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3300,
+     "snapshot": "643a7fca",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3600,
+     "snapshot": "b907954f",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "2fcc17ad",
+   "events": {
+    "eat": 104,
+    "dash": 17,
+    "apex": 1,
+    "bite": 1,
+    "dead": 1
+   },
+   "modes": {
+    "play": 3510,
+    "victory": 60,
+    "dead": 30
+   },
+   "actions": [
+    "evolve:0:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:120:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:240:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:601:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]",
+    "continue:1129::[]",
+    "respawn:2230:true:[]",
+    "restart:3300:true:[]"
+   ],
+   "final": {
+    "eaten": 5,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "lifecycle",
+   "seed": 42,
+   "tier": "ocean",
+   "steps": 3600,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "0767aa23",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "29f82a08",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "73e5a1c9",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "66fd7452",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "90d78cbd",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "406b291b",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "70b20abc",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "85e89a75",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "897ead76",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "cad8911a",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3300,
+     "snapshot": "80806582",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3600,
+     "snapshot": "13e100a6",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "ae2185b8",
+   "events": {
+    "eat": 121,
+    "dash": 16,
+    "apex": 1,
+    "bite": 1,
+    "dead": 1
+   },
+   "modes": {
+    "play": 3510,
+    "victory": 60,
+    "dead": 30
+   },
+   "actions": [
+    "evolve:0:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:120:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:240:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "continue:660::[]",
+    "respawn:2230:true:[]",
+    "restart:3300:true:[]"
+   ],
+   "final": {
+    "eaten": 4,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "lifecycle",
+   "seed": 1337,
+   "tier": "pond",
+   "steps": 3600,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "3ab987be",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "f5a3bfd2",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "081cfce3",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "097056ce",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1500,
+     "snapshot": "3f9ec89a",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "a7947402",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "08e6da14",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "d7076e8c",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "c9bfc471",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "cd4741d3",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3300,
+     "snapshot": "a8b3ed88",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3600,
+     "snapshot": "5ba82182",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "30886476",
+   "events": {
+    "eat": 79,
+    "dash": 11,
+    "apex": 1,
+    "bite": 1,
+    "dead": 1
+   },
+   "modes": {
+    "play": 3510,
+    "victory": 60,
+    "dead": 30
+   },
+   "actions": [
+    "evolve:0:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:120:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:240:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:601:true:[{\"type\":\"ascend\",\"tier\":\"reef\"}]",
+    "ascend:1201:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]",
+    "continue:1860::[]",
+    "respawn:2230:true:[]",
+    "restart:3300:true:[]"
+   ],
+   "final": {
+    "eaten": 5,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "lifecycle",
+   "seed": 1337,
+   "tier": "reef",
+   "steps": 3600,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "379b605b",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "3756af85",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "1c72fa4d",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "f2cd55f5",
+     "mode": "victory",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "b4ba3449",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "8085b59f",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "ee72fcb3",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "b9e99e2c",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "02330efc",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "c4ae1d2e",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3300,
+     "snapshot": "038490d1",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3600,
+     "snapshot": "d4cfcdad",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "89995c2a",
+   "events": {
+    "eat": 100,
+    "dash": 12,
+    "apex": 1,
+    "bite": 1,
+    "dead": 1
+   },
+   "modes": {
+    "play": 3510,
+    "victory": 60,
+    "dead": 30
+   },
+   "actions": [
+    "evolve:0:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:120:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:240:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:601:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]",
+    "continue:1206::[]",
+    "respawn:2230:true:[]",
+    "restart:3300:true:[]"
+   ],
+   "final": {
+    "eaten": 5,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "lifecycle",
+   "seed": 1337,
+   "tier": "ocean",
+   "steps": 3600,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "0dd4280c",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "a0397fb1",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "1ffd5dcd",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "d878f399",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "f0226190",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "253b2287",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "0d37d96f",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "dcb81062",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "c7b1abcb",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "2516ec90",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3300,
+     "snapshot": "7f36aee0",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3600,
+     "snapshot": "7e5d49f6",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "4bc09f01",
+   "events": {
+    "eat": 110,
+    "dash": 17,
+    "apex": 1,
+    "bite": 1,
+    "dead": 1
+   },
+   "modes": {
+    "play": 3510,
+    "victory": 60,
+    "dead": 30
+   },
+   "actions": [
+    "evolve:0:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:120:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:240:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "continue:660::[]",
+    "respawn:2230:true:[]",
+    "restart:3300:true:[]"
+   ],
+   "final": {
+    "eaten": 3,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "lifecycle",
+   "seed": "shoal-evolve",
+   "tier": "pond",
+   "steps": 3600,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "5a687b15",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 600,
+     "snapshot": "a68098c5",
+     "mode": "play",
+     "tier": "pond"
+    },
+    {
+     "step": 900,
+     "snapshot": "8c3a21d8",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1200,
+     "snapshot": "ad3e612b",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 1500,
+     "snapshot": "dbd271d0",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "f8d6cb3e",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "11d1977b",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "280b9f37",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "10650bb7",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "1ab03ce2",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3300,
+     "snapshot": "73d6684c",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3600,
+     "snapshot": "537d8bbe",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "24686bb7",
+   "events": {
+    "eat": 86,
+    "dash": 10,
+    "apex": 1,
+    "bite": 1,
+    "dead": 1
+   },
+   "modes": {
+    "play": 3510,
+    "victory": 60,
+    "dead": 30
+   },
+   "actions": [
+    "evolve:0:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:120:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:240:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:601:true:[{\"type\":\"ascend\",\"tier\":\"reef\"}]",
+    "ascend:1201:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]",
+    "continue:1860::[]",
+    "respawn:2230:true:[]",
+    "restart:3300:true:[]"
+   ],
+   "final": {
+    "eaten": 3,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "lifecycle",
+   "seed": "shoal-evolve",
+   "tier": "reef",
+   "steps": 3600,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "d509f46b",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 600,
+     "snapshot": "29eaf8f9",
+     "mode": "play",
+     "tier": "reef"
+    },
+    {
+     "step": 900,
+     "snapshot": "9cac1b35",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "a7d141ad",
+     "mode": "victory",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "339243f8",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "b2ed4858",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "3632b6bf",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "6b1d3a95",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "1be8e762",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "b2793c09",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3300,
+     "snapshot": "2fd7c322",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3600,
+     "snapshot": "030825bd",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "ec4fd698",
+   "events": {
+    "eat": 96,
+    "dash": 12,
+    "apex": 1,
+    "bite": 1,
+    "dead": 1
+   },
+   "modes": {
+    "play": 3510,
+    "victory": 60,
+    "dead": 30
+   },
+   "actions": [
+    "evolve:0:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:120:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:240:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "ascend:601:true:[{\"type\":\"ascend\",\"tier\":\"ocean\"}]",
+    "continue:1255::[]",
+    "respawn:2230:true:[]",
+    "restart:3300:true:[]"
+   ],
+   "final": {
+    "eaten": 4,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  },
+  {
+   "script": "lifecycle",
+   "seed": "shoal-evolve",
+   "tier": "ocean",
+   "steps": 3600,
+   "checkpoints": [
+    {
+     "step": 300,
+     "snapshot": "c58c6be0",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 600,
+     "snapshot": "68982ee7",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 900,
+     "snapshot": "5ce572f6",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1200,
+     "snapshot": "0ec5e1ec",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1500,
+     "snapshot": "f4eb978a",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 1800,
+     "snapshot": "4d372043",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2100,
+     "snapshot": "2bc29bd6",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2400,
+     "snapshot": "9d6b6783",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 2700,
+     "snapshot": "1f4c61cf",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3000,
+     "snapshot": "9b6705da",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3300,
+     "snapshot": "f1237a3c",
+     "mode": "play",
+     "tier": "ocean"
+    },
+    {
+     "step": 3600,
+     "snapshot": "35ae6019",
+     "mode": "play",
+     "tier": "pond"
+    }
+   ],
+   "trace": "101be10c",
+   "events": {
+    "eat": 101,
+    "dash": 16,
+    "apex": 1,
+    "bite": 1,
+    "dead": 1
+   },
+   "modes": {
+    "play": 3510,
+    "victory": 60,
+    "dead": 30
+   },
+   "actions": [
+    "evolve:0:true:[{\"type\":\"evolve\",\"id\":\"swift_fins\"}]",
+    "evolve:120:true:[{\"type\":\"evolve\",\"id\":\"wide_jaws\"}]",
+    "evolve:240:true:[{\"type\":\"evolve\",\"id\":\"spiny_shell\"}]",
+    "evolve:360:true:[{\"type\":\"evolve\",\"id\":\"bio_lure\"}]",
+    "continue:660::[]",
+    "respawn:2230:true:[]",
+    "restart:3300:true:[]"
+   ],
+   "final": {
+    "eaten": 4,
+    "bites": 0,
+    "evolutions": 0,
+    "ascensions": 0
+   }
+  }
+ ]
+}
