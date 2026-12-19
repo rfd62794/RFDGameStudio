@@ -13,6 +13,7 @@ Marked both `slow` (real browser + dev server) and `e2e` (L3 layer).
 
 from __future__ import annotations
 
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -48,7 +49,8 @@ def vite_server():
         cwd=str(TS_DIR),
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        shell=True,
+        # A list argv with shell=True runs only "npx" on POSIX (vite never starts); the shell is needed only for npx.cmd on Windows.
+        shell=(os.name == "nt"),
     )
     try:
         _wait_for_vite(port)
@@ -62,15 +64,31 @@ def vite_server():
 
 
 def _dismiss_event_modal(page) -> bool:
-    """Dismiss daily event modal if present by clicking first available choice."""
-    modal = page.locator("#daily-event-modal")
-    if modal.count() > 0 and modal.is_visible():
+    """Dismiss daily event modals if present by clicking the first available choice.
+
+    Resolving one event can reveal the next one straight away, so keep going
+    until no modal is showing (bounded, so a stuck modal cannot hang the test).
+    """
+    dismissed = False
+    for _ in range(5):
+        modal = page.locator("#daily-event-modal")
+        if modal.count() == 0 or not modal.is_visible():
+            break
         buttons = modal.locator("button:not([disabled])")
-        if buttons.count() > 0:
-            buttons.first.click()
-            time.sleep(0.5)
-            return True
-    return False
+        if buttons.count() == 0:
+            break
+        buttons.first.click()
+        time.sleep(0.5)
+        dismissed = True
+    return dismissed
+
+
+def _click_speed_4x(page) -> None:
+    """Click the 4x speed button once any daily event modal covering it is resolved."""
+    _dismiss_event_modal(page)
+    speed_4x = page.locator("#btn-speed-4x")
+    if speed_4x.count() > 0:
+        speed_4x.click()
 
 
 @pytest.mark.slow
@@ -89,6 +107,9 @@ def test_e2e_house_selection_to_combat(vite_server: str) -> None:
             page.goto(f"{vite_server}/?game=planetofgreed", wait_until="networkidle", timeout=30000)
             page.evaluate("localStorage.removeItem('corpworld_state')")
             page.reload(wait_until="networkidle", timeout=30000)
+            # The title screen and opening sequence come before culture selection.
+            page.locator("text=New Campaign").click()
+            page.locator("[data-testid='pog-skip-opening']").click()
 
             # 1. Culture selection screen
             culture_btn = page.locator("[data-testid='pog-culture-ember']")
@@ -108,9 +129,7 @@ def test_e2e_house_selection_to_combat(vite_server: str) -> None:
             time.sleep(1)
 
             # 5. Set speed to 4x and advance through multiple weeks
-            speed_4x = page.locator("#btn-speed-4x")
-            if speed_4x.count() > 0:
-                speed_4x.click()
+            _click_speed_4x(page)
 
             # Run for 30 seconds, handling planning phases and events
             for i in range(6):
@@ -121,9 +140,7 @@ def test_e2e_house_selection_to_combat(vite_server: str) -> None:
                 if planning_btn.count() > 0 and planning_btn.is_visible():
                     planning_btn.click()
                     time.sleep(0.5)
-                    speed_4x = page.locator("#btn-speed-4x")
-                    if speed_4x.count() > 0:
-                        speed_4x.click()
+                    _click_speed_4x(page)
 
             # 6. Verify no JS errors during the entire flow
             assert not errors, f"Unexpected page errors during E2E flow: {errors}"
@@ -147,6 +164,9 @@ def test_e2e_rank_display_updates(vite_server: str) -> None:
             page.goto(f"{vite_server}/?game=planetofgreed", wait_until="networkidle", timeout=30000)
             page.evaluate("localStorage.removeItem('corpworld_state')")
             page.reload(wait_until="networkidle", timeout=30000)
+            # The title screen and opening sequence come before culture selection.
+            page.locator("text=New Campaign").click()
+            page.locator("[data-testid='pog-skip-opening']").click()
 
             # Select culture
             page.locator("[data-testid='pog-culture-ember']").click()
@@ -181,6 +201,9 @@ def test_e2e_fragment_transfer_visible(vite_server: str) -> None:
             page.goto(f"{vite_server}/?game=planetofgreed", wait_until="networkidle", timeout=30000)
             page.evaluate("localStorage.removeItem('corpworld_state')")
             page.reload(wait_until="networkidle", timeout=30000)
+            # The title screen and opening sequence come before culture selection.
+            page.locator("text=New Campaign").click()
+            page.locator("[data-testid='pog-skip-opening']").click()
 
             # Select culture
             page.locator("[data-testid='pog-culture-ember']").click()
@@ -219,6 +242,9 @@ def test_e2e_ending_trigger_fires(vite_server: str) -> None:
             page.goto(f"{vite_server}/?game=planetofgreed", wait_until="networkidle", timeout=30000)
             page.evaluate("localStorage.removeItem('corpworld_state')")
             page.reload(wait_until="networkidle", timeout=30000)
+            # The title screen and opening sequence come before culture selection.
+            page.locator("text=New Campaign").click()
+            page.locator("[data-testid='pog-skip-opening']").click()
 
             # Select culture
             page.locator("[data-testid='pog-culture-ember']").click()
@@ -227,7 +253,7 @@ def test_e2e_ending_trigger_fires(vite_server: str) -> None:
             # Authorize planning and set 4x speed
             page.locator("[data-testid='pog-authorize-planning']").click()
             time.sleep(1)
-            page.locator("#btn-speed-4x").click()
+            _click_speed_4x(page)
 
             # Run for 90 seconds, handling planning phases and events
             ending_reached = False
@@ -239,9 +265,7 @@ def test_e2e_ending_trigger_fires(vite_server: str) -> None:
                 if planning_btn.count() > 0 and planning_btn.is_visible():
                     planning_btn.click()
                     time.sleep(0.5)
-                    speed_4x = page.locator("#btn-speed-4x")
-                    if speed_4x.count() > 0:
-                        speed_4x.click()
+                    _click_speed_4x(page)
 
                 # Check for ending placeholder
                 ending = page.locator("[data-testid='pog-ending-placeholder']")

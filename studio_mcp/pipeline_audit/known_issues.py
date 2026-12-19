@@ -58,7 +58,11 @@ def _count_occurrences(root: Path, pattern: str, suffixes: set[str] | None = Non
         )
         if result.returncode == 0:
             files = [root / p for p in result.stdout.splitlines() if p.strip()]
-            return _count_in_paths(files, pattern, suffixes)
+            # An empty listing means root sits inside a parent repo but none of
+            # its own files are tracked (e.g. a pytest tmp fixture): ls-files
+            # would undercount, so fall through to the walk.
+            if files:
+                return _count_in_paths(files, pattern, suffixes)
     except (subprocess.SubprocessError, FileNotFoundError):
         pass
 

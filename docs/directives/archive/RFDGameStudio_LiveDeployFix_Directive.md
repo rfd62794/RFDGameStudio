@@ -163,10 +163,11 @@ state, not a narrative summary.
 | Field | Value |
 |---|---|
 | Status | Queued |
-| Assigned to | robert |
+| Assigned to | devin |
 | Branch | - |
 | Base branch | - |
 
 **Status log**
 - 2026-10-15 05:46 · agentflow-tick · none → Queued — suggested by heartbeat: Code shipped; only live corpworld deploy and HTTP 200 confirmation remain
+- 2026-11-30 08:12 · devin-overseer (delegated) · assignee robert -> devin — Robert 2026-11-30: all open robert-assigned work moves to Devin/Claude; robert removed as assignee option. Live-deploy steps still gated (no deploys by agents).; under delegate.envelope
 <!-- queue:end -->

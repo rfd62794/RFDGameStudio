@@ -1,0 +1,16 @@
+game:
+  id: __ID__
+  name: __NAME__
+  version: "0.1.0"
+  studio: RFD IT Services
+
+player:
+  hp: 30
+  attack_min: 3
+  attack_max: 7
+  heal: 6
+enemy:
+  name: Scrap Beast
+  hp: 28
+  attack_min: 2
+  attack_max: 6

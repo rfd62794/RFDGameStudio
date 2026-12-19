@@ -1,0 +1,23 @@
+game chimera_wilds seed 19144155
+fb0: 640x480 virtual 640x1440 bpp 32 stride 2560 yoffset 0
+frame 1 draw_us 2827 present_us 16298
+frame 2 draw_us 3657 present_us 14387
+frame 3 draw_us 3706 present_us 15265
+frame 4 draw_us 4389 present_us 12593
+frame 5 draw_us 4213 present_us 7789
+frame 6 draw_us 4252 present_us 23328
+frame 7 draw_us 4264 present_us 21516
+frame 8 draw_us 4399 present_us 7773
+frame 9 draw_us 4246 present_us 21513
+frame 10 draw_us 4285 present_us 14386
+frame 11 draw_us 3214 present_us 19817
+frame 12 draw_us 4227 present_us 7673
+frame 13 draw_us 4227 present_us 21370
+frame 14 draw_us 4382 present_us 19555
+frame 15 draw_us 4830 present_us 7177
+frame 16 draw_us 4272 present_us 18118
+frame 17 draw_us 5057 present_us 8741
+frame 18 draw_us 4825 present_us 21124
+quit
+frames 18 avg_us 19649 max_us 27580
+exit 0

@@ -161,6 +161,30 @@ local function record_synergy_fire(kind_id, coin1, coin2)
   GAME_STATE.synergy_fired[kind_id] = (GAME_STATE.synergy_fired[kind_id] or 0) + 1
 end
 
+-- Fill the shelf with the starting 8x10 grid (80 coins).
+-- Called by init_game and by start_round so every round starts with a full shelf.
+local function populate_shelf()
+  local start_types = {'basic', 'basic', 'basic', 'heavy', 'light', 'sticky', 'dense', 'rare'}
+  for row = 0, 7 do
+    for col = 0, 9 do
+      local idx = (row * 10 + col) % 8 + 1
+      local type_id = start_types[idx]
+      local slime = SLIME_TYPES[type_id]
+      table.insert(GAME_STATE.shelf_coins, {
+        id = next_id(),
+        type_id = type_id,
+        x = 15 + col * 38,
+        y = 20 + row * 30,
+        vx = 0,
+        vy = 0,
+        mass = slime.mass,
+        radius = slime.radius,
+        value = slime.value,
+      })
+    end
+  end
+end
+
 -- ── Initialization ─────────────────────────────────────────────────────────
 
 function init_game(config)
@@ -220,25 +244,7 @@ function init_game(config)
   }
 
   -- Populate starting shelf (8 rows × 10 cols = 80 coins)
-  local start_types = {'basic', 'basic', 'basic', 'heavy', 'light', 'sticky', 'dense', 'rare'}
-  for row = 0, 7 do
-    for col = 0, 9 do
-      local idx = (row * 10 + col) % 8 + 1
-      local type_id = start_types[idx]
-      local slime = SLIME_TYPES[type_id]
-      table.insert(GAME_STATE.shelf_coins, {
-        id = next_id(),
-        type_id = type_id,
-        x = 15 + col * 38,
-        y = 20 + row * 30,
-        vx = 0,
-        vy = 0,
-        mass = slime.mass,
-        radius = slime.radius,
-        value = slime.value,
-      })
-    end
-  end
+  populate_shelf()
   
   return {success = true}
 end
@@ -258,8 +264,10 @@ function start_round(round_num)
   -- Increase pusher speed
   GAME_STATE.pusher_speed = 1.0 + (round_num - 1) * 0.1
 
-  -- v0.3: Clear shelf for new round, but floor persists
+  -- v0.3: Clear shelf for new round, but floor persists.
+  -- Refill it with a fresh grid so every round starts playable.
   GAME_STATE.shelf_coins = {}
+  populate_shelf()
   -- floor_coins NOT cleared - persists across rounds
 
   -- v0.3: Reset exchange counter for new round

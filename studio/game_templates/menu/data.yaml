@@ -1,0 +1,18 @@
+game:
+  id: __ID__
+  name: __NAME__
+  version: "0.1.0"
+  studio: RFD IT Services
+
+menu:
+  title:
+    - { label: Start, intent: start }
+    - { label: Settings, intent: settings }
+    - { label: About, intent: about }
+    - { label: Quit, intent: quit }
+
+play:
+  roll_min: 1
+  roll_max: 6
+
+about: "Made with the RFD studio game framework."
