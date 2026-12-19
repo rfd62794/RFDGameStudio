@@ -7,7 +7,7 @@
 
 | # | Game | What it is on the handheld | Where its plan lives |
 |---|---|---|---|
-| 1 | **Shoal** (the aquarium) | The existing Lua rules, a D-pad cursor, cull and feed tools | `docs/directives/Miyoo_Shoal_Port_Directive.md` (Draft, five steps, written 2026-12-18) |
+| 1 | **Shoal** (the aquarium) | The existing Lua rules, a D-pad cursor, cull and feed tools | `docs/directives/Miyoo_Shoal_Port_Directive.md` (five steps, written 2026-12-18, queued 2026-12-19, not yet dispatched) |
 | 2 | **The demake** (be one fish, eat, grow) | The be-a-fish sequel rebuilt as a new 2D side-on game on top of the same Lua reef | This file |
 
 The demake cannot start before the Shoal port has answered two things the port's directive already asks: whether the handheld's processor can run the reef at a playable speed (its step 2 and step 5), and whether the host can draw many small sprites at world positions (its step 3). Both are open today. Until they are answered, every slice below from E2 on is conditional.
