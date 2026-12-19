@@ -134,3 +134,17 @@ happens, STOP and report. Do not install anything.
 Pull request body: test tails, seed used, one golden frame name per step, press count from start to
 the end of the first fight. Controller afterwards: visual check of frames, device capture, and one
 person who has not seen the game plays it.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-02 09:11 · agentflow-tick · none → Queued — suggested by heartbeat: Build task for Devin; wait for Demo 1 and 2 merged before dispatch
+<!-- queue:end -->

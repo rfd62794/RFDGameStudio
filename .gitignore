@@ -39,6 +39,7 @@ ENV/
 # Pytest / coverage
 # =============================================================================
 .pytest_cache/
+.pytest-tmp/
 .coverage
 .coverage.*
 htmlcov/
@@ -225,3 +226,6 @@ archive/rpgCore/logs/
 archive/rpgCore/saves/
 archive/rpgCore/data/*.sqlite
 archive/rpgCore/**/*.log
+
+# In-repo worktrees belong under C:/Github/.worktrees; ignore strays created here
+.worktrees/

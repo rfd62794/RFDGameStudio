@@ -22,7 +22,7 @@ export const RaidResolutionModal: React.FC<RaidResolutionModalProps> = ({
   if (!raidFinished || !extractSummary) return null;
 
   return (
-    <div id="raid-resolution-modal" className="absolute inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div id="raid-resolution-modal" data-sx-modal="resolution" className="absolute inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
       <div className="bg-[#0f172a] border border-[#334155] rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl text-center space-y-4 sm:space-y-6 max-h-[92vh] overflow-y-auto">
         <div className="space-y-2">
           <div

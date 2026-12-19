@@ -1,0 +1,44 @@
+/* fonts.css — Shared site font set (Inter 400/600/800, Sora 700, JetBrains Mono 400).
+   Vendored copies of the Consulting site kit's latin-subset woff2 files, SIL OFL 1.1
+   (licence text beside them in ./fonts/OFL.txt; sha256 pins in shared/site-kit/fonts/README.md).
+   Vite bundles them, so the Arcade, every standalone build and the dev server all
+   serve the fonts from their own origin: no cross-origin font fetch, no CORS dependence on
+   the live site, and it works offline. No Google Fonts anywhere (kit rule).
+   Known gap (same as the kit): no Inter 700 file ships here, so Inter text
+   asking for 700 renders with the 800 face or a synthesised bold. */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/inter-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./fonts/inter-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("./fonts/inter-latin-800-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Sora";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/sora-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+}

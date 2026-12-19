@@ -5,6 +5,7 @@
 // second AudioContext stack. Noise bursts that used a lo/hi band become a bandpass at
 // the geometric mean. See docs/design/studio-component-harvest.md (H8).
 
+import { BUILTIN_SFX_EVENTS } from '../../engine/shared/sfx/events';
 import type { SfxEventDef, SfxNote } from '../../engine/shared/sfx/types';
 
 const tone = (
@@ -54,7 +55,56 @@ export const HARVEST_SFX_GAP: Record<string, number> = {
   coin: 0.06, hurt: 0.15, campHit: 0.15, down: 0.06, crumble: 0.06,
 };
 
-/** Merge the recipes into an event table a SfxEngine already holds (does not replace other names). */
-export function registerHarvestSfx(events: Record<string, SfxEventDef>): Record<string, SfxEventDef> {
-  return { ...events, ...HARVEST_SFX };
+/** Minimal registration surface satisfied by `SfxEngine`. */
+export interface HarvestSfxRegistry {
+  register(name: string, def: SfxEventDef): void;
+  has?(name: string): boolean;
+}
+
+export interface RegisterHarvestSfxOptions {
+  /** Overwrite built-in or already-registered event names (default: false). */
+  overwrite?: boolean;
+}
+
+function isSfxRegistry(
+  target: HarvestSfxRegistry | Record<string, SfxEventDef>,
+): target is HarvestSfxRegistry {
+  return typeof (target as HarvestSfxRegistry).register === 'function';
+}
+
+function isBuiltinSfxName(name: string): boolean {
+  return Object.prototype.hasOwnProperty.call(BUILTIN_SFX_EVENTS, name);
+}
+
+/**
+ * Register Ready Hands recipes onto a `SfxEngine` (or `{ register, has? }`
+ * registry), or merge them into a plain event map. Built-in (`hit`, `coin`,
+ * `win`, `lose`) and already-registered names are preserved by default; pass
+ * `{ overwrite: true }` to replace them.
+ */
+export function registerHarvestSfx<T extends HarvestSfxRegistry>(
+  target: T,
+  options?: RegisterHarvestSfxOptions,
+): T;
+export function registerHarvestSfx(
+  events: Record<string, SfxEventDef>,
+  options?: RegisterHarvestSfxOptions,
+): Record<string, SfxEventDef>;
+export function registerHarvestSfx(
+  target: HarvestSfxRegistry | Record<string, SfxEventDef>,
+  options: RegisterHarvestSfxOptions = {},
+): HarvestSfxRegistry | Record<string, SfxEventDef> {
+  const overwrite = options.overwrite === true;
+  if (isSfxRegistry(target)) {
+    for (const [name, def] of Object.entries(HARVEST_SFX)) {
+      if (!overwrite) {
+        const exists = target.has ? target.has(name) : isBuiltinSfxName(name);
+        if (exists) continue;
+      }
+      target.register(name, def);
+    }
+    return target;
+  }
+
+  return overwrite ? { ...target, ...HARVEST_SFX } : { ...HARVEST_SFX, ...target };
 }

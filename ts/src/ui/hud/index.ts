@@ -57,4 +57,10 @@ export { createCoach, createOnceHint, type CoachStep } from './coach';
 
 export { createToasts, TOAST_STYLE, TOAST_DEFAULT_MS, type ToastItem, type ToastTone } from './toast';
 
-export { HARVEST_SFX, HARVEST_SFX_GAP, registerHarvestSfx } from './sfxRecipes';
+export {
+  HARVEST_SFX,
+  HARVEST_SFX_GAP,
+  registerHarvestSfx,
+  type HarvestSfxRegistry,
+  type RegisterHarvestSfxOptions,
+} from './sfxRecipes';

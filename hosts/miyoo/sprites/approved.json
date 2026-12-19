@@ -1,11 +1,11 @@
 {
  "sprites": {
-    "title/backdrop.png": "da1bc8978677c1cf043e01585452d35d0aaf8ffc2191b55917f243b1eb5c32f6",
+  "title/backdrop.png": "da1bc8978677c1cf043e01585452d35d0aaf8ffc2191b55917f243b1eb5c32f6",
   "story_01/backdrop.png": "b1c0618b46a2360d7be5847463a4fc448a38f06478e7b27768d6d6df76767647",
   "story_02/backdrop.png": "ba33b889711c863fbcc880a75bbcda339714a0cb8cbac9b1ca263cd17df80aab",
   "story_03/backdrop.png": "7cba9b6611bcbf79cc0d588e25c752c05ded13c034dc43cb9dadd10cc7fa1f61",
   "story_04/backdrop.png": "95a78202b61898002b8756c501c3d0f380251cc93e061e5bb68fc78ad4e2b12d",
-  "story_05/backdrop.png": "078180369f29f7c186dc73a9cf1ced8c07678a12070ddc236ac30f491a354b8b",
+  "story_05/backdrop.png": "dd93eece6064ba7371e76c85d87131c5e10b531824c95b37568874cde4b0b6e0",
   "story_06/backdrop.png": "c1e72a66b5b2d956406e247484bb74eb23fe540e03e73d5e05fd3776bdbc8f60",
   "story_07/backdrop.png": "60328f274ebd7e0460e39874ea28806a12d39e6e0866d8fa4f1900864c9713ff",
   "story_08/backdrop.png": "a6c5a97c3258dc8b5fe5ae669d41754c57207e343b792f77a0b4ee97b8f68478",
@@ -15,9 +15,9 @@
   "story_12/backdrop.png": "f940e187c4d305db4795523d45e3fd4cc1014b508b7e0181803b40c00248be66",
   "story_13/backdrop.png": "2f766357086c03e516f0c3ee9b2ff19832ee3df9bff1c1a2a4ae14489da182fe",
   "story_14/backdrop.png": "075e997824f0400f3dd480626ec1078ea661823abf94b03ec78211b0baaa2fcf",
-  "story_15/backdrop.png": "9f8721ca17effc6bcb425bafe3c74bbb14f2ed245e1bbf9b4a9f759e4dd28b85",
-  "story_16/backdrop.png": "22f177feefa78be09b9da55202ba6817eea4ee47de97754f451ae8218b3ef437",
-  "story_17/backdrop.png": "d5c2b39be1b8eab2e026cf09106f7582634d19d4ec077ed3fc696320e7ff80ff",
+  "story_15/backdrop.png": "cfd7a8a11c5438936a93bbcf794f1459298ca39f398d220a673cfd5daabbffab",
+  "story_16/backdrop.png": "2aad6be9d0a2b0e7c020b2031af889458e55eb89125f079a345534ceaaf80441",
+  "story_17/backdrop.png": "a213cc7899c8e6f40d420d0c03f54ba4d0866f8ebf68b5813a81013fd00af6fe",
   "story_18/backdrop.png": "abc04c7c08140692ebfd6a9319c5c92bd0f6dd10a054f4f69dccee9c70abffff",
   "story_19/backdrop.png": "8d7be2c34e97572351fdd6c76e130e0af8cd0bdc5780846a4861792a2f1fe700",
   "story_20/backdrop.png": "a0707ad061632df91b710f9dcd3b359d63414aad1e1a66a5cca7da6cbfa0bd63",
@@ -131,8 +131,8 @@
   "layout.json": "16d2368ae2a705a5a8452e042dbcc2c2dbfd4da61aa0f81654b4ea69d8c2729b"
  },
  "sheets": {
-  "s55": "d92fe7e8ebad383ddbdf6158ea423bc1c94a65188ff4956c3a862b132de91c42",
-  "s75": "f2c6b49936abe4b316d18aedb11fcb3bc041ff74a752b06fe6e3f7118dd25caf",
-  "scene": "acd93a867b33ba9d292da1e68378a75a8cb232f60e1d13866d80a89803a9fa66"
+  "s65": "d38327e8cb2a857be8b276f3b0bc08a72b5e38abf0c9971d8ffe1d8b898b4f5b",
+  "s75": "cc6f7df8fcb0a242b2991555266d9a263cbda73dca1a171e3d4796f81fea6b9e",
+  "scene": "20b54a6f405461796b049316ef7fe13271a0bef04a0b6f492aad475e1c6d5e64"
  }
 }
