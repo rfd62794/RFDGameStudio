@@ -58,6 +58,7 @@ fn combatant(parts: &[&str], pose: &str, mirror: bool, long: bool) -> Combatant 
             .collect(),
         marked: None,
         clip: None,
+        dim: 0,
     }
 }
 
@@ -271,7 +272,7 @@ fn negative_origins_clip_without_panic_and_agree_with_the_whole_picture() {
     let draw_at = |at: (isize, isize)| {
         let mut canvas = Canvas::new();
         let placed = art.art(NEAR, mine, "guard");
-        let moved = Plan { placed: vec![crate::layout::Placed { at, art: placed, mark: None }], ..Plan::default() };
+        let moved = Plan { placed: vec![crate::layout::Placed { at, art: placed, mark: None, dim: 0 }], ..Plan::default() };
         canvas.draw(&moved, None);
         canvas
     };
@@ -820,4 +821,68 @@ fn an_unknown_foreground_or_shot_is_a_view_error() {
         .expect("a table");
     let error = battle_view::battle(&table).err().expect("unknown shot").to_string();
     assert!(error.contains("sideways"), "{error}");
+}
+
+fn dim_view(mine: u8, theirs: u8) -> Battle {
+    let mut view = plain_battle(Shot::Wide, &STARTER, &OTHER, ["guard", "guard"], false);
+    view.mine.dim = mine;
+    view.theirs.dim = theirs;
+    view
+}
+
+#[test]
+fn a_dimmed_creature_is_drawn_darker_and_the_other_side_is_untouched() {
+    let sprites = shared();
+    let plain = draw(&plan(&dim_view(0, 0), sprites, Skin::Pocket));
+    let channel = |p: u32, shift: u32| (p >> shift) & 0xFF;
+    for (mine, theirs, kept) in [(60, 0, 3 * WIDTH / 4..WIDTH), (0, 60, 0..WIDTH / 4)] {
+        let dimmed = draw(&plan(&dim_view(mine, theirs), sprites, Skin::Pocket));
+        let (mut darker, mut brighter) = (0usize, 0usize);
+        for y in 0..HEIGHT {
+            for x in 0..WIDTH {
+                let (a, b) = (plain.pixels[y * WIDTH + x], dimmed.pixels[y * WIDTH + x]);
+                if kept.contains(&x) {
+                    assert_eq!(a, b, "a pixel at {x},{y} on the undimmed side changed");
+                }
+                for shift in [0, 8, 16] {
+                    if channel(b, shift) > channel(a, shift) {
+                        brighter += 1;
+                    }
+                }
+                if b != a {
+                    darker += 1;
+                }
+            }
+        }
+        assert_eq!(brighter, 0, "dimming never brightens (mine {mine}, theirs {theirs})");
+        assert!(darker > 3_000, "the dimmed creature is visibly darker: {darker} pixels differ");
+    }
+    // Dimmed by 50 percent, an opaque pixel of the figure is half as bright.
+    let half = draw(&plan(&dim_view(50, 0), sprites, Skin::Pocket));
+    let lit = |c: &Canvas| c.pixels.iter().map(|p| channel(*p, 16) + channel(*p, 8) + channel(*p, 0)).map(u64::from).sum::<u64>();
+    assert!(lit(&half) < lit(&plain));
+}
+
+#[test]
+fn the_screen_reads_a_dim_and_holds_it_to_the_most_allowed() {
+    let lua = Lua::new();
+    let side = |dim: &str| {
+        format!(
+            "{{ owner = 'A', core = {{ text = '1', share = 50, exposed = false }}, \
+             figure = {{ parts = {{}}, names = {{}}, pose = 'idle' }}, pips = {{}}{dim} }}"
+        )
+    };
+    let read = |mine: &str, theirs: &str| {
+        let source = format!(
+            "return {{ mine = {}, theirs = {}, panel = {{ kind = 'lines', items = {{}} }}, message = '' }}",
+            side(mine),
+            side(theirs)
+        );
+        let table: mlua::Table = lua.load(&source).eval().expect("a table");
+        let battle = battle_view::battle(&table).ok().expect("a battle");
+        (battle.mine.dim, battle.theirs.dim)
+    };
+    assert_eq!(read("", ""), (0, 0), "absent means undimmed");
+    assert_eq!(read(", dim = 35", ", dim = 0"), (35, 0));
+    assert_eq!(read(", dim = 100", ""), (battle_view::DIM_MOST, 0), "held to the most");
 }
