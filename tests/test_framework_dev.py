@@ -7,7 +7,9 @@ program sharing the CPU (a gate run beside other worktrees measured 2.3 s
 idle-ish and 14-16 s under load for the same ~1.5 s of CPU), which made the
 old wall-clock asserts fail on unrelated PRs. A regression that adds real work
 still shows up in CPU time; one that adds waiting is caught by the watch test's
-detection-latency check below.
+detection-latency check below. Both tests also keep a generous wall-clock
+ceiling (WALL_CEILING_SECONDS, 10x the target) so a cycle that sleeps or blocks
+on I/O still fails, while a busy machine (14-16 s measured) stays well inside it.
 """
 
 import json
@@ -22,6 +24,8 @@ from studio.new_game import create_game
 
 pytestmark = pytest.mark.shared
 
+WALL_CEILING_SECONDS = 10 * TARGET_SECONDS
+
 
 @pytest.fixture
 def game(tmp_path):
@@ -34,6 +38,7 @@ def test_good_cycle_writes_screens_and_meets_time_target(game):
     res = run_cycle("demo", games, out)
     assert res.ok, res.errors
     assert 0 < res.cpu_seconds < TARGET_SECONDS, res
+    assert res.seconds < WALL_CEILING_SECONDS, res
     report = json.loads((out / "demo" / "report.json").read_text())
     assert report["cpu_seconds"] == round(res.cpu_seconds, 3)
     shots = json.loads((out / "demo" / "screens.json").read_text())
@@ -118,6 +123,7 @@ def test_watch_loop_reloads_on_save_within_target(game):
         report = json.loads((out / "demo" / "report.json").read_text())
         # The rebuild's own work fits the target...
         assert 0 < report["cpu_seconds"] < TARGET_SECONDS, report
+        assert report["seconds"] < WALL_CEILING_SECONDS, report
         # ...and the watcher noticed the save promptly: what is left of the wall
         # time once the cycle itself is taken out is polling (0.05 s here) plus a
         # directory scan, so a watcher that sleeps or stalls still fails this.
