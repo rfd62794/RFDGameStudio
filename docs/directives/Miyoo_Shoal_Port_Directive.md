@@ -118,11 +118,12 @@ Findings first (the benchmark verdict, what drew and what did not), then evidenc
 
 | Field | Value |
 |---|---|
-| Status | Draft |
+| Status | Queued |
 | Assigned to | - |
 | Branch | - |
 | Base branch | - |
 
 **Status log**
 - 2026-12-18 · claude-subagent · none → Draft — written for the controller to queue; the owner approved queuing it on 2026-12-18 ("Miyoo Shoal: the existing Lua rules, the screen script, the sprite bake, a benchmark + device run, with the harness cartridge as its first shippable slice").
+- 2026-12-19 08:38 · robert-claude-laptop · Draft → Queued — Owner, typed in session 2026-12-19: has the Miyoo device and "fully approve the planning for a 2D Miyoo Port of Shoal". Queued by the controller as the directive's header says; not yet approved or dispatched.
 <!-- queue:end -->
