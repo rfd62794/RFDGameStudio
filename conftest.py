@@ -14,9 +14,12 @@ a game's tests in isolation from `shared` — always `-m "{game} or shared"`.
 """
 from __future__ import annotations
 
+import copy
 import os
+from pathlib import Path
 
 import pytest
+import yaml
 
 # SDL dummy drivers for the whole suite, set here — before any test module's
 # pygame import. Several pygame-touching modules set only SDL_VIDEODRIVER (or
@@ -25,6 +28,56 @@ import pytest
 # native-crash risk (0xC0000005). See docs/directives/Pytest_Access_Violation_Directive.md.
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
+
+# ---- Test-run speed: memoize pure, repeated work (no assertion changes) --------
+# yaml.safe_load(text) is a pure function of its text, and pure-Python PyYAML is
+# slow: the same data.yaml/ui.yaml files are parsed thousands of times across the
+# suite (every load_game_files / load_game, and module-level reads). Parse each
+# distinct text once per run and hand every caller its own deep copy, so callers
+# still get a fresh, independently mutable object exactly as before. Streams and
+# bytes, and any text that fails to parse, take the original path every time.
+_yaml_safe_load = yaml.safe_load
+_YAML_PARSED: dict[str, object] = {}
+
+
+def _memoized_yaml_safe_load(stream):  # type: ignore[no-untyped-def]
+    if type(stream) is not str:
+        return _yaml_safe_load(stream)
+    try:
+        parsed = _YAML_PARSED[stream]
+    except KeyError:
+        parsed = _YAML_PARSED[stream] = _yaml_safe_load(stream)
+    return copy.deepcopy(parsed)
+
+
+yaml.safe_load = _memoized_yaml_safe_load
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _memoize_real_repo_git_dates():
+    """generate_game_metadata() runs ~200 `git log` walks over this repo's whole
+    history (~13 s), and several tests call it (directly or via
+    write_game_metadata). Commits never change during a test run, so for the
+    real repo the answer per (paths, exclude_files) is fixed: compute it once.
+    Any other cwd (a test's own temporary git repo) is never memoized. Tests that
+    import _git_dates directly still call the real, unmemoized function."""
+    from studio_mcp import game_metadata
+
+    real = game_metadata._git_dates
+    repo = game_metadata.REPO_ROOT.resolve()
+    memo: dict[tuple, tuple[str, str]] = {}
+
+    def git_dates(cwd, paths, exclude_files=None):  # type: ignore[no-untyped-def]
+        if Path(cwd).resolve() != repo:
+            return real(cwd, paths, exclude_files)
+        key = (tuple(paths), tuple(exclude_files or ()))
+        if key not in memo:
+            memo[key] = real(cwd, paths, exclude_files)
+        return memo[key]
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(game_metadata, "_git_dates", git_dates)
+        yield
 
 # Exact-filename matches -- these test genuinely shared/engine infrastructure
 # (studio_mcp tooling, the Lua bridge, the pygame renderer engine, generic
