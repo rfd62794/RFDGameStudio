@@ -55,7 +55,7 @@ describe('GrainWorks phone input and layout', () => {
     expect(read('hooks/useCanvasInput.ts')).toContain("if (toolMode === 'PAN') {");
   });
 
-  it('stacks the panel under the canvas on portrait phones/tablets and goes side-by-side on md+ landscape and lg+', () => {
+  it('stacks the panel under the canvas on phones and beside it from md up', () => {
     const app = read('App.tsx');
     expect(app).toContain('overflow-y-auto md:landscape:overflow-hidden lg:overflow-hidden');
     expect(app).toContain('flex-1 md:landscape:min-h-0 lg:min-h-0 flex flex-col md:landscape:flex-row lg:flex-row md:landscape:overflow-hidden lg:overflow-hidden relative');
