@@ -32,7 +32,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "tune": "vite-node tools/tune-sweep.ts --"
+    "tune": "vite-node tools/tune-sweep.ts --",
+    "anim:preview": "vite-node tools/anim-preview.ts --"
   },
   "dependencies": {
     "@a2ui/web_core": "0.17.0",
