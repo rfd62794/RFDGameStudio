@@ -47,10 +47,19 @@ Get-ChildItem Env:GIT_* | Remove-Item
 function Invoke-Step([string]$Name, [scriptblock]$Command) {
     Write-Host ""
     Write-Host "== $Name ==" -ForegroundColor Cyan
+    # $LASTEXITCODE is only written by native processes. A step that fails at the
+    # PowerShell layer (a cmdlet or script-shim error) commits no exit code, and a
+    # .ps1 shim can even re-export a stale 0 after the process inside it crashed —
+    # so a missing code means failure, not success. Never `exit $null` either:
+    # that exits 0. Collapse any failure without a real code to exit 1.
+    $global:LASTEXITCODE = $null
     & $Command
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "FAILED: $Name (exit $LASTEXITCODE)" -ForegroundColor Red
-        exit $LASTEXITCODE
+    $stepOk = $?
+    $rc = $LASTEXITCODE
+    if (-not $stepOk -or $null -eq $rc -or $rc -ne 0) {
+        if ($null -eq $rc -or $rc -eq 0) { $rc = 1 }
+        Write-Host "FAILED: $Name (exit $rc)" -ForegroundColor Red
+        exit $rc
     }
 }
 
@@ -94,10 +103,12 @@ if ($Affected -and -not ($Full -or $MergeCheck -or $env:CHECK_FULL -eq "1")) {
 if (-not ($SkipPython -and $SkipTypeScript)) {
     Invoke-Step "Sync Python environment" { uv sync --frozen }
     # The metadata generator loads ts/vite.config.ts, which needs ts/node_modules.
+    # npm.cmd, not npm: the npm.ps1 shim can re-export a stale $LASTEXITCODE, so
+    # Invoke-Step's gate only sees the truth when the last process was native.
     if (-not (Test-Path (Join-Path $RepoRoot "ts/node_modules"))) {
         Invoke-Step "Install TypeScript dependencies" {
             Push-Location (Join-Path $RepoRoot "ts")
-            try { npm ci } finally { Pop-Location }
+            try { npm.cmd ci } finally { Pop-Location }
         }
     }
     Invoke-Step "Generate game metadata" { uv run --no-sync python -m studio_mcp.game_metadata }
@@ -134,21 +145,24 @@ if (-not $SkipTypeScript) {
         # test_shoal_y8_integration.ts rebuilds ts/dist-shoal (npm run build:shoal),
         # which races with the tests that read that build when files run in
         # parallel. Run everything else first, then that file on its own.
-        Invoke-Step "TypeScript type check" { npx tsc --noEmit }
+        # npx.cmd, not npx: PowerShell resolves bare `npx` to npx.ps1, which runs
+        # node through Invoke-Expression and can end without a real exit code
+        # when the process inside it crashes — the gate then reads a stale 0.
+        Invoke-Step "TypeScript type check" { npx.cmd tsc --noEmit }
         $buildTest = "tests/test_shoal_y8_integration.ts"
         if ($SelectiveMode) {
             # Selector paths are repo-relative (ts/tests/x.ts); vitest runs inside ts/.
             $vt = @($VitestFiles | ForEach-Object { $_ -replace '^ts/', '' })
             $others = @($vt | Where-Object { $_ -ne $buildTest })
             if ($others.Count -gt 0) {
-                Invoke-Step "TypeScript tests (affected only)" { npx vitest run --retry=2 --exclude $buildTest @others }
+                Invoke-Step "TypeScript tests (affected only)" { npx.cmd vitest run --retry=2 --exclude $buildTest @others }
             }
             if ($vt -contains $buildTest) {
-                Invoke-Step "TypeScript build test (runs alone)" { npx vitest run --retry=2 $buildTest }
+                Invoke-Step "TypeScript build test (runs alone)" { npx.cmd vitest run --retry=2 $buildTest }
             }
         } else {
-            Invoke-Step "TypeScript tests" { npx vitest run --retry=2 --exclude $buildTest }
-            Invoke-Step "TypeScript build test (runs alone)" { npx vitest run --retry=2 $buildTest }
+            Invoke-Step "TypeScript tests" { npx.cmd vitest run --retry=2 --exclude $buildTest }
+            Invoke-Step "TypeScript build test (runs alone)" { npx.cmd vitest run --retry=2 $buildTest }
         }
     } finally {
         Pop-Location
