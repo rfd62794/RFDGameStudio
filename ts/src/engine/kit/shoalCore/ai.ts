@@ -75,6 +75,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
     for (const c of g.creatures) {
       if (!c.eaten && isPredator(c)) pushSafe(c)
       if (c.engaged || c.noticeT) { c.engaged = false; c.noticeT = 0; c.chaseT = 0 } // a respawn or a new level starts calm
+      if (chaseOn && (c.state === 'chase' || c.state === 'notice')) c.state = 'patrol' // and its label says so until the next step
     }
     g.grace = grace
   }

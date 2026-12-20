@@ -40,7 +40,9 @@ TARGET_SECONDS = 3.0
 def cpu_seconds() -> float:
     """CPU time spent on cycle work so far: this process plus the helper
     processes it ran (fengari's node). Unlike wall time it does not grow when
-    other programs share the CPU, so it is what the tests hold to the target."""
+    other programs share the CPU, so it is what the tests hold to their own
+    CPU budget (CPU_BUDGET_SECONDS in tests/test_framework_dev.py), not to the
+    3 s target."""
     return time.process_time() + helper_cpu_seconds()
 
 
@@ -52,7 +54,7 @@ class CycleResult:
     screens: int = 0
     backends: list[str] = field(default_factory=list)
     kept_last_good: bool = False
-    cpu_seconds: float = 0.0  # CPU time of the work itself; stable under load
+    cpu_seconds: float = 0.0  # CPU time of the work itself; follows the work done far more closely than wall time, but still varies with load
 
     def summary(self) -> str:
         if self.ok:

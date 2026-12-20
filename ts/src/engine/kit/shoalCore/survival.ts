@@ -5,6 +5,7 @@
 // and ts/tools/shoal-survival-report.ts). NOT play-tested by the owner yet. Katamari-style feel: small food stops mattering as you grow,
 // yesterday's danger becomes today's snack, the level seems to shrink around you. No names, art or text copied from any game.
 import { WORLD_BANDS } from './world'
+import { DODGE } from './dodge'
 import type { ChaseTuning, GameOptions, GrowthTuning, LureTuning, MagnetTuning, WorldTuning } from './types'
 
 export const SURVIVAL_CHASE: ChaseTuning = {
@@ -59,9 +60,11 @@ export const SURVIVAL_MAGNET: MagnetTuning = { reach: 1.5, maxSpeed: 1.6 }
 
 export const SURVIVAL_LURE: LureTuning = {
   radius: 5, synergyRadius: 6.5, maxRatio: 0.6, drift: 0.8, wakeR: 2.5, sightBoost: 0.15,
-  text: 'A soft glow calls small prey (under 60% of your size) a short way in, and lights deep water. Careful: hunters see a glowing fish from farther away.',
+  text: 'A soft glow calls small prey (under 60% of your size) a short way in. Prey you swim close to, or dash past, wakes and flees. Careful: hunters see a glowing fish from farther away.',
   synergyText: 'Lure + Swift Fins: the glow reaches a little farther.',
 }
 
-export type SurvivalPreset = Required<Pick<GameOptions, 'chase' | 'world' | 'growth' | 'magnet' | 'lure'>>
-export const SURVIVAL: SurvivalPreset = { chase: SURVIVAL_CHASE, world: SURVIVAL_WORLD, growth: SURVIVAL_GROWTH, magnet: SURVIVAL_MAGNET, lure: SURVIVAL_LURE }
+export const SURVIVAL_DODGE = DODGE
+
+export type SurvivalPreset = Required<Pick<GameOptions, 'chase' | 'world' | 'growth' | 'magnet' | 'lure' | 'dodge'>>
+export const SURVIVAL: SurvivalPreset = { chase: SURVIVAL_CHASE, world: SURVIVAL_WORLD, growth: SURVIVAL_GROWTH, magnet: SURVIVAL_MAGNET, lure: SURVIVAL_LURE, dodge: SURVIVAL_DODGE }

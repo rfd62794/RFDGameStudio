@@ -37,7 +37,7 @@ describe('survival: nothing changes without the options', () => {
       expect(g.creatures.length).toBe(Object.values(TIER_DEF[t].pop).reduce((a, b) => a + b, 0))
     }
   })
-  it('the preset is one object with the five parts', () => { expect(Object.keys(SURVIVAL).sort()).toEqual(['chase', 'growth', 'lure', 'magnet', 'world']) })
+  it('the preset is one object with the six parts (the dodge was added 2026-12-20)', () => { expect(Object.keys(SURVIVAL).sort()).toEqual(['chase', 'dodge', 'growth', 'lure', 'magnet', 'world']) })
 })
 
 describe('survival: notice, then chase', () => {
@@ -311,5 +311,41 @@ describe('survival: headless simulation (a simple bot, several seeds, every tier
   it('the lure does not make a level trivial: the careful bot with the lure is not much faster than without', () => {
     const a = simulate({ seed: 1, tier: 'pond', rules: 'survival', bot: 'careful', maxS: 600 }), b = simulate({ seed: 1, tier: 'pond', rules: 'survival', bot: 'careful', lure: true, maxS: 600 })
     expect(b.tAscend as number).toBeGreaterThan((a.tAscend as number) * 0.7)
+  })
+})
+
+describe('survival: review follow-ups (PR 442): the two rules the review found untested, the stale label, the lure text', () => {
+  it('a hunter walking straight at a sanctuary, with the player far away, never gets inside it (the end-of-step push-out)', () => {
+    for (const kind of ['koi', 'frog']) {
+      const g = arena('pond', 5); const s = g.sanctuaries[0]
+      // the player is far from sanctuary 0, so the hunter is only held back by the sanctuary rule itself
+      const farFrom = Math.hypot(g.player.x - s.x, g.player.z - s.z); expect(farFrom).toBeGreaterThan(s.r + 25)
+      const c = g.spawnOne(kind, { x: s.x + s.r + 6, y: g.player.y, z: s.z }); c.wx = -1; c.wy = 0; c.wz = 0; c.wanderT = 1e6
+      let min = Infinity, ran = 0
+      run(g, 12, () => { c.wx = -1; c.wz = 0; c.wanderT = 1e6; min = Math.min(min, Math.hypot(c.x - s.x, c.z - s.z)); ran++ })
+      expect(ran).toBeGreaterThan(300); expect(min, kind).toBeGreaterThanOrEqual(s.r - 0.01)
+    }
+  })
+  it('a hunter just outside the edge cannot bite a player just inside it (the edge-bite protection)', () => {
+    const g = arena('pond', 5); const s = g.sanctuaries[0]; g.debug({ growth: (1.0 - 0.48) / 0.05 }); g.player.hp = 3
+    g.player.x = s.x + (s.r - 0.1); g.player.z = s.z; g.player.y = 7; expect(g.sanctuaryAt()).toBeTruthy()
+    const c = g.spawnOne('koi', { x: s.x + s.r + 1.25, y: 7, z: s.z }); c.wx = 0; c.wy = 0; c.wz = 0; c.wanderT = 1e6
+    const reachNow = g.playerSize() * 0.7 + c.size * 0.75, d0 = Math.hypot(g.player.x - c.x, g.player.y - c.y, g.player.z - c.z)
+    expect(d0, 'the hunter must be inside bite reach, or this test proves nothing').toBeLessThan(reachNow)
+    expect(g.relation(c)).toBe('threat'); expect(g.player.invuln).toBe(0)
+    for (let i = 0; i < 20; i++) { g.player.x = s.x + (s.r - 0.1); g.player.z = s.z; g.player.vx = g.player.vz = 0; g.step({}, STEP); c.x = s.x + s.r + 1.25; c.z = s.z; c.y = 7 }
+    expect(g.stats.bites).toBe(0); expect(g.player.hp).toBe(3)
+  })
+  it('right after a respawn no hunter still carries the chase or notice label', () => {
+    for (const t of TIERS) {
+      const g = mk(t, 4); g.grace = 0; g.player.hp = 1e6; const kind = (SURVIVAL.world.layout?.[t]?.dens as string[])[0]
+      const c = g.creatures.find((q) => q.kind === kind) as Creature; c.state = 'chase'; c.engaged = true; c.x = g.player.x + 40; c.z = g.player.z; g.mode = 'dead'
+      expect(g.respawnTier()).toBe(true)
+      for (const q of g.creatures) expect(['chase', 'notice'], `${t} ${q.kind}`).not.toContain(q.state)
+    }
+  })
+  it('the lure text no longer promises lit deep water and names the wake-up rule', () => {
+    const g = mk(); const text = g.traitText('bio_lure')
+    expect(text).not.toContain('deep water'); expect(text.toLowerCase()).toContain('wakes and flees'); expect(text).toContain('60%')
   })
 })

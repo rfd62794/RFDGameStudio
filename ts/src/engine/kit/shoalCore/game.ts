@@ -14,11 +14,12 @@ import { makeRng } from './rng'
 import { bandY, makeLayout, pickSpot, zoneRadii } from './world'
 import type { Layout, Role } from './world'
 import { perTier } from './chase'
-import type { Creature, WorldDims, DebugOptions, Game, GameOptions, GrowthInfo, Input, LayoutTuning, Player, Sanctuary, Snapshot, SynergyId, TierId, TraitId, Vec3 } from './types'
+import { dodgeEase, dodgeRoll, dodgeSign, isDodgeKind, isLoop } from './dodge'
+import type { Creature, WorldDims, DebugOptions, DodgeInfo, DodgeKind, Game, GameOptions, GrowthInfo, Input, LayoutTuning, Player, Sanctuary, Snapshot, SynergyId, TierId, TraitId, Vec3 } from './types'
 
 export const sizeOf = (p: Pick<Player, 'baseSize' | 'growth'>): number => p.baseSize + p.growth * 0.05
 
-export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magnet, lure }: GameOptions = {}): Game {
+export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magnet, lure, dodge }: GameOptions = {}): Game {
   const R = makeRng(seed)
   let nextId = 1
   const g = {
@@ -49,7 +50,7 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
   const maxHp = () => 3 + (has('spiny_shell') ? 2 : 0) + (syn('reef_guardian') ? 1 : 0)
   /** the player's top speed at full throttle without a dash: the one formula the player step and the chase speed cap share */
   const playerTopSpeed = () => (5.2 + psize() * 0.6) * (has('swift_fins') ? 1.25 : 1) * (syn('tide_runner') ? 1.1 : 1)
-  g.worldOn = !!world; g.growthOn = !!growth; g.magnetOn = !!magnet; g.lureOn = !!lure
+  g.worldOn = !!world; g.growthOn = !!growth; g.magnetOn = !!magnet; g.lureOn = !!lure; g.dodgeOn = !!dodge
   /** survival layout of the active tier (sanctuaries, feeding grounds, dens); undefined without a world layout */
   let layout: Layout | undefined, layoutT: LayoutTuning | undefined
   const sanctuaryAt = (): Sanctuary | undefined => g.sanctuaries.find((s) => Math.hypot(g.player.x - s.x, g.player.z - s.z) < s.r)
@@ -88,6 +89,40 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
   g.maxHp = maxHp
   g.synergies = synergies
   g.eatRatio = eatRatio
+
+  /** dodge option: the flip in progress (start heading kept) and the cooldown left. Reset on death, respawn, a new level and a restart. */
+  let flip: { kind: DodgeKind; t: number; yaw0: number; pitch0: number } | undefined, dodgeCd = 0
+  const clearDodge = (): void => { flip = undefined; dodgeCd = 0 }
+  const wrapPi = (a: number): number => { while (a > Math.PI) a -= 2 * Math.PI; while (a <= -Math.PI) a += 2 * Math.PI; return a }
+  function dodgeInfo(): DodgeInfo | undefined {
+    if (!dodge) return undefined
+    const t = flip ? flip.t : 0
+    return { kind: flip ? flip.kind : null, t, roll: flip ? dodgeRoll(flip.kind, t) : 0, cd: dodgeCd, cooldownS: dodge.cooldownS, cost: dodge.cost, ready: g.mode === 'play' && !flip && dodgeCd <= 0 && g.player.stamina >= dodge.cost }
+  }
+  g.dodgeInfo = dodgeInfo
+  /** a request starts a flip only with the stamina and no cooldown running (otherwise nothing happens and nothing is spent); then the flip moves the heading */
+  function stepDodge(want: unknown, dt: number): boolean {
+    if (!dodge) return false
+    const p = g.player
+    dodgeCd = Math.max(0, dodgeCd - dt)
+    if (!flip && isDodgeKind(want) && dt > 0 && dodgeCd <= 0 && p.stamina >= dodge.cost) {
+      p.stamina -= dodge.cost; dodgeCd = dodge.cooldownS
+      flip = { kind: want, t: 0, yaw0: p.yaw, pitch0: p.pitch }
+      g.events.push({ type: 'dodge', kind: want })
+    }
+    if (!flip) return false
+    flip.t = Math.min(1, flip.t + dt / Math.max(1e-3, dodge.durationS))
+    applyFlip()
+    return true
+  }
+  /** the heading at the flip's progress: a turn swings the yaw by 180 degrees and levels the pitch; a loop swings the pitch a half circle (the climb or dive passes the vertical) */
+  function applyFlip(): void {
+    if (!flip) return
+    const p = g.player, e = dodgeEase(flip.t), s = dodgeSign(flip.kind)
+    if (flip.t >= 1) { p.yaw = wrapPi(flip.yaw0 + Math.PI); p.pitch = 0; return }
+    if (isLoop(flip.kind)) { p.yaw = flip.yaw0; p.pitch = flip.pitch0 + (s * Math.PI - flip.pitch0) * e } else { p.yaw = flip.yaw0 + s * Math.PI * e; p.pitch = flip.pitch0 * (1 - e) }
+    p.turn = isLoop(flip.kind) ? 0 : s * 2
+  }
 
   function rand(a: number, b: number): number { return a + (b - a) * R() }
   function place(margin = 3): Vec3 {
@@ -154,6 +189,7 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
 
   function buildTier(tier: TierId): void {
     g.tier = tier; g.creatures = []; g.covers = []
+    if (dodge) clearDodge()
     const D = TIER_DEF[tier]
     layoutT = world?.layout?.[tier]; layout = layoutT ? makeLayout(layoutT, worldDims(), R) : undefined
     g.sanctuaries = layout?.sanctuaries ?? []; g.grounds = layout?.grounds ?? []
@@ -200,14 +236,16 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
     if (g.mode === 'play') g.grace = Math.max(0, g.grace - dt)
     const p = g.player
     ease(p, dt)
-    if (g.mode !== 'play') return g
+    if (g.mode !== 'play') { if (dodge) clearDodge(); return g }
     p.invuln = Math.max(0, p.invuln - dt); p.biteAnim = Math.max(0, p.biteAnim - dt); p.hurtAnim = Math.max(0, p.hurtAnim - dt)
     p.dash = Math.max(0, p.dash - dt); p.dashCd = Math.max(0, p.dashCd - dt)
     capSize()
 
     // steering: input.dir is a world-space desired direction (already camera-relative from the page), input.throttle 0..1
     let throttle = 0
-    if (input.dir && (input.dir.x || input.dir.y || input.dir.z)) {
+    const flipping = stepDodge(input.dodge, dt) // dodge option only: a flip in progress takes the steering for its duration
+    if (flipping) throttle = 1
+    else if (input.dir && (input.dir.x || input.dir.y || input.dir.z)) {
       const L = Math.hypot(input.dir.x, input.dir.y, input.dir.z) || 1
       const dx = input.dir.x / L, dy = input.dir.y / L, dz = input.dir.z / L
       const wantYaw = Math.atan2(dz, dx), wantPitch = Math.asin(clamp(dy, -1, 1))
@@ -223,13 +261,16 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
     const speed = playerTopSpeed() * throttle * (p.dash > 0 ? 2.3 : 1)
     const fx = Math.cos(p.yaw) * Math.cos(p.pitch), fy = Math.sin(p.pitch), fz = Math.sin(p.yaw) * Math.cos(p.pitch)
     const acc = 1 - Math.exp(-dt * 6)
-    p.vx = lerp(p.vx, fx * speed, acc); p.vy = lerp(p.vy, fy * speed, acc); p.vz = lerp(p.vz, fz * speed, acc)
+    if (flipping) { p.vx = fx * speed; p.vy = fy * speed; p.vz = fz * speed } // the flip carries the player along its own heading
+    else { p.vx = lerp(p.vx, fx * speed, acc); p.vy = lerp(p.vy, fy * speed, acc); p.vz = lerp(p.vz, fz * speed, acc) }
     p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt
     bounds(p, psize() * 0.6)
+    if (flipping) { applyFlip(); if (flip && flip.t >= 1) { flip = undefined; p.turn = 0 } } // the world edge may turn the heading inward; a flip keeps its own heading (the position is still clamped)
     p.hidden = inCover()
 
     const ps = psize()
     ai.stepCreatures(dt)
+    if (dodge && g.mode !== 'play') clearDodge() // bitten to death this step
     // ascend readiness
     const D = TIER_DEF[g.tier]
     if (g.tier !== 'ocean') g.ascendReady = ps >= (D.ascendSize as number)
@@ -259,6 +300,7 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
   }
   function respawnTier(): boolean {
     if (g.mode !== 'dead') return false
+    if (dodge) clearDodge()
     const p = g.player; p.hp = maxHp(); p.invuln = 3; p.x = 0; p.z = 0; p.y = 7; p.vx = p.vy = p.vz = 0; p.stamina = 100
     ai.safeStart(GRACE_RESPAWN)
     g.mode = 'play'; return true
@@ -294,7 +336,7 @@ export function snapshot(g: Game): Snapshot {
     tier: g.tier, mode: g.mode, time: g.time, apex: g.apex, ascendReady: g.ascendReady, canEvolve: g.canEvolve(),
     player: {
       x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, size: g.playerSize(), growth: p.growth, dna: p.dna, hp: p.hp, maxHp: g.maxHp(),
-      ...(g.sanctuaries.length ? { safeId: g.sanctuaryAt()?.id } : {}),
+      ...(g.sanctuaries.length ? { safeId: g.sanctuaryAt()?.id } : {}), ...(g.dodgeOn ? { dodge: g.dodgeInfo() } : {}),
       stamina: p.stamina, hidden: p.hidden, invuln: p.invuln, traits: p.traits, synergies: g.synergies(), genome: p.genome, target: p.target,
       morphFlash: p.morphFlash,
     },
