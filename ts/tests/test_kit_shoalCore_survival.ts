@@ -397,7 +397,7 @@ describe('survival: calmer prey and more, better spread food (owner playtest 202
     }
   })
   it('a speedScale of 1 plays exactly like the option left out', () => {
-    const run1 = (prey: typeof SURVIVAL.prey) => { const g = createGame({ seed: 5, tier: 'pond', ...SURVIVAL, prey }); for (let i = 0; i < 300; i++) g.step({ dir: { x: 1, y: 0, z: 0.3 }, throttle: 1 }, STEP); return snapshot(g) }
+    const run1 = (prey: typeof SURVIVAL.prey | undefined) => { const g = createGame({ seed: 5, tier: 'pond', ...SURVIVAL, prey }); for (let i = 0; i < 300; i++) g.step({ dir: { x: 1, y: 0, z: 0.3 }, throttle: 1 }, STEP); return snapshot(g) }
     expect(run1({ speedScale: 1 })).toEqual(run1(undefined))
     expect(run1({ speedScale: 0.72 })).not.toEqual(run1(undefined))
   })
