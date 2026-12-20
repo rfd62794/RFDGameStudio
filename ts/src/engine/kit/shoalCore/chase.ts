@@ -21,14 +21,28 @@ export const CHASE_FAIR: ChaseTuning = { turnRate: 1.5, speedRatio: { pond: 0.9,
 /** true when any chase rule is set (an empty record, CHASE_CLASSIC, keeps the original code path) */
 export function chaseActive(t?: ChaseTuning): boolean {
   if (!t) return false
-  return (t.turnRate !== undefined && Number.isFinite(t.turnRate)) || t.speedRatio !== undefined || t.giveUpS !== undefined || (t.cooldownS ?? 0) > 0
+  return (t.turnRate !== undefined && Number.isFinite(t.turnRate)) || t.speedRatio !== undefined || t.giveUpS !== undefined || (t.cooldownS ?? 0) !== 0
+    || t.noticeS !== undefined || t.sightScale !== undefined || t.leash !== undefined || t.maxChasers !== undefined
+}
+
+/** a plain number, or a per-tier record, resolved for one tier (undefined when the record has no entry) */
+export function perTier(v: number | Partial<Record<string, number>> | undefined, tier: string): number | undefined {
+  return typeof v === 'number' ? v : v === undefined ? undefined : v[tier]
+}
+
+/** the tuning with every per-tier value resolved for `tier` (numbers only): what the timers and the AI read each step */
+export interface ChaseNow {
+  turnRate?: number; ratio?: number; giveUpS?: number; cooldownS: number; noticeS?: number; sightScale: number; leash?: number; maxChasers?: number
+}
+export function chaseNow(t: ChaseTuning, tier: string): ChaseNow {
+  return {
+    turnRate: t.turnRate, ratio: perTier(t.speedRatio, tier), giveUpS: perTier(t.giveUpS, tier), cooldownS: perTier(t.cooldownS, tier) ?? 0,
+    noticeS: perTier(t.noticeS, tier), sightScale: perTier(t.sightScale, tier) ?? 1, leash: t.leash, maxChasers: perTier(t.maxChasers, tier),
+  }
 }
 
 /** the speed ratio for a tier, or undefined for no cap */
-export function ratioFor(t: ChaseTuning, tier: string): number | undefined {
-  const r = t.speedRatio
-  return typeof r === 'number' ? r : r === undefined ? undefined : (r as Record<string, number | undefined>)[tier]
-}
+export function ratioFor(t: ChaseTuning, tier: string): number | undefined { return perTier(t.speedRatio, tier) }
 
 /**
  * Rotate unit vector `h` toward unit vector `t` by at most `maxAng` radians (3D). Returns a unit vector; `t` itself when within reach.
@@ -56,7 +70,7 @@ export interface ChaseTimers { chaseT: number; calmT: number; chase: boolean; ga
  * bite range this step. While calm (cooldown running) it never chases. chaseT counts continuous chase time without contact and resets on
  * contact or when the chase stops; reaching giveUpS ends the chase (`gaveUp`) and starts the cooldown.
  */
-export function stepChaseTimers(chaseT: number, calmT: number, want: boolean, contact: boolean, dt: number, tune: ChaseTuning): ChaseTimers {
+export function stepChaseTimers(chaseT: number, calmT: number, want: boolean, contact: boolean, dt: number, tune: { giveUpS?: number; cooldownS?: number }): ChaseTimers {
   if (calmT > 0) { calmT = Math.max(0, calmT - dt); if (calmT > 0) return { chaseT: 0, calmT, chase: false, gaveUp: false } }
   if (!want) return { chaseT: 0, calmT: 0, chase: false, gaveUp: false }
   chaseT = contact ? 0 : chaseT + dt
