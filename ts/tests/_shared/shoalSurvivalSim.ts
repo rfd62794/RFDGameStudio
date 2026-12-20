@@ -84,10 +84,9 @@ export function simulate(o: SimOpts): SimResult {
       if (c.state === 'notice') { if (!wasNotice.has(c.id)) { C.notices++; wasNotice.add(c.id) } } else wasNotice.delete(c.id)
     }
     if ([...wasChase.keys()].length) C.chasedS += dt
-    let eatenKinds = 0
     for (const e of g.events) {
       if (e.type === 'bite') C.bites++
-      if (e.type === 'eat') { C.eaten++; eatenKinds++; const isF = !!(e.kind && D.pop[e.kind] !== undefined && (g.creatures.find((c) => c.kind === e.kind)?.size ?? 1) < 0.35 && e.kind) }
+      if (e.type === 'eat') C.eaten++
     }
     // growth bookkeeping: attribute this step's size gain to the meals eaten in it (one meal per step in practice)
     const s = g.playerSize()
