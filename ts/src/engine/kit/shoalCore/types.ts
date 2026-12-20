@@ -31,6 +31,12 @@ export interface Creature {
   id: number; kind: string; x: number; y: number; z: number; yaw: number; pitch: number; size: number; state: string
   wanderT: number; tx: number; ty: number; tz: number; bob: number; respawn: number; eaten: boolean
   wx?: number; wy?: number; wz?: number
+  /** opt-in fair chase only (see chase.ts): the creature's real heading (unit vector), seconds of continuous chase, seconds of cooldown left. Unset on the default path. */
+  hx?: number; hy?: number; hz?: number; chaseT?: number; calmT?: number
+  /** opt-in world option only: seconds a chaser has spent in the shallows */
+  shalT?: number
+  /** opt-in survival only: seconds the hunter has spent noticing the player, whether it is in a chase now, a lure wake-up timer, its home ground id */
+  noticeT?: number; engaged?: boolean; wakeT?: number; home?: number
 }
 export interface Cover { id: number; kind: string; x: number; y: number; z: number; r: number; rot: number }
 
@@ -52,7 +58,86 @@ export type GameEvent =
   | { type: 'ascend'; tier: TierId }
 
 export interface Input { dir?: Vec3; throttle?: number; dash?: boolean }
-export interface GameOptions { seed?: number | string; tier?: string }
+/** opt-in tuning for how threats chase (all fields optional; an empty record is today's behaviour). Presets: CHASE_FAIR, CHASE_CLASSIC. */
+export type PerTier<T> = T | Partial<Record<TierId, T>>
+export interface ChaseTuning {
+  /** max heading change while chasing, rad/s; undefined or Infinity = instant homing */
+  turnRate?: number
+  /** cap chase speed at this ratio x the player's current full-throttle, non-dash speed (one number, or per tier); undefined = no cap */
+  speedRatio?: PerTier<number>
+  /** seconds of continuous chase without reaching bite range before giving up; undefined = never (a number, or per tier) */
+  giveUpS?: PerTier<number>
+  /** seconds after giving up before the same creature may chase again (default 0) (a number, or per tier) */
+  cooldownS?: PerTier<number>
+  /** survival: seconds a hunter that sees the player only turns toward it ('notice') before it chases; undefined = no notice stage */
+  noticeS?: PerTier<number>
+  /** survival: fraction of today's aggro range (8 + 3 x size) at which a hunter sees the player (default 1) */
+  sightScale?: PerTier<number>
+  /** survival: a chasing hunter drops the chase beyond this many times its sight range (undefined = sight range itself) */
+  leash?: number
+  /** survival: at most this many hunters chase at once (undefined = no limit) */
+  maxChasers?: PerTier<number>
+}
+/** opt-in growth by volume: newSize = cbrt(size^3 + k x foodSize^3), one meal capped, easing off to a per-level maximum size */
+export interface GrowthTuning {
+  k: PerTier<number>
+  /** one meal adds at most this fraction of the current size */
+  capFrac: number
+  /** each tier's maximum size */
+  maxSize: Record<TierId, number>
+  /** growth eases off over the last fraction of maxSize (0.1 = the last 10 percent) */
+  easeFrac: number
+  /** a meal's gain never eases below this share (so the cap is reached) */
+  easeFloor?: number
+  /** stamina a meal restores (food, prey) */
+  stamina?: [number, number]
+}
+/** opt-in food magnet: food the player can eat drifts in when close */
+export interface MagnetTuning { reach: number; maxSpeed: number }
+/** opt-in lure rework */
+export interface LureTuning {
+  radius: number; synergyRadius: number; maxRatio: number; drift: number; wakeR: number; sightBoost: number; text: string; synergyText: string
+}
+/** where creatures may live (see world.ts). Fractions of the water column: 0 = floor, 1 = surface. */
+export type Zone = 'shallows' | 'open' | 'heart' | 'cover'
+export interface WorldDims { r: number; floor: number; top: number }
+/** opt-in world tuning: per-tier size, per-species depth bands and area zones. An empty record changes nothing. Preset: WORLD_BANDS. */
+export interface WorldTuning {
+  size?: Partial<Record<TierId, WorldDims>>
+  bands?: Record<string, [number, number]>
+  zones?: Record<string, Zone[]>
+  /** survival: per-tier population override (replaces TIER_DEF.pop) */
+  pop?: Partial<Record<TierId, Record<string, number>>>
+  /** survival: per-tier number of cover pieces (replaces TIER_DEF.coverCount) */
+  covers?: Partial<Record<TierId, number>>
+  /** survival: sanctuaries, feeding grounds and hunter dens per tier; with it the creatures are placed in clusters */
+  layout?: Partial<Record<TierId, LayoutTuning>>
+}
+export interface LayoutTuning {
+  /** species that live in dens (hunters) */
+  dens: string[]
+  /** sanctuary count (the first sits on the start), radius range, and the distance of the ring of the others from the middle (fraction of world radius) */
+  sanctuaries: { count: number; r: [number, number]; ring: number }
+  /** hunter dens (each gets a rich food ground beside it) and plain meadows; radius ranges */
+  dens_n: number; denR: [number, number]; richR: [number, number]; meadows: number; meadowR: [number, number]
+  /** share of food (and of prey) placed in grounds; the rest is scattered */
+  foodShare: number; preyShare: number
+  /** pellets placed inside each sanctuary */
+  sanctuaryFood: number
+}
+export type GroundKind = 'meadow' | 'rich' | 'den'
+export interface Ground { id: number; kind: GroundKind; x: number; z: number; r: number }
+export interface Sanctuary { id: number; x: number; z: number; r: number }
+export interface GameOptions {
+  seed?: number | string; tier?: string; chase?: ChaseTuning; world?: WorldTuning; growth?: GrowthTuning; magnet?: MagnetTuning; lure?: LureTuning
+}
+/** what the HUD needs about growth (only with the growth option) */
+export interface GrowthInfo {
+  size: number; start: number; goal: number; maxSize: number
+  /** 0..1 from the start size to the ascend (or apex) size, and from the start size to the maximum */
+  toGoal: number; toMax: number
+  goalReached: boolean; atMax: boolean
+}
 export interface DebugOptions {
   tier?: TierId; growth?: number; dna?: number; hp?: number; traits?: TraitId[]; clearCreatures?: boolean; grace?: number
 }
@@ -67,6 +152,22 @@ export interface Game {
   evolve(id: string): boolean; ascend(): boolean; respawnTier(): boolean; restartRun(): boolean
   canEvolve(): boolean; continueAfterApex(): void; debug(o?: DebugOptions): void
   spawnOne(kind: string, near?: Vec3): Creature; inCover(): boolean
+  /** the active tier's water volume; always WORLD unless GameOptions.world sets per-tier sizes */
+  worldDims(): WorldDims
+  /** true when GameOptions.world was given */
+  worldOn: boolean
+  /** survival: safe areas, feeding grounds (meadows, rich food) and hunter dens (empty without a world layout) */
+  sanctuaries: Sanctuary[]; grounds: Ground[]
+  /** the sanctuary the player is in (any depth) or undefined */
+  sanctuaryAt(): Sanctuary | undefined
+  /** the level's maximum size, or undefined without the growth option */
+  maxSize(): number | undefined
+  growthInfo(): GrowthInfo | undefined
+  /** text of a trait and of a synergy, reflecting the lure option */
+  traitText(id: string): string
+  synergyText(id: string): string
+  /** true when each of these options was given */
+  growthOn: boolean; magnetOn: boolean; lureOn: boolean
 }
 
 /** the helpers the core hands the creature module (see ai.ts) */
@@ -80,6 +181,24 @@ export interface AiCtx {
   syn: (s: SynergyId) => boolean
   eatRatio: () => number
   eat: (c: Creature) => void
+  /** opt-in chase tuning (GameOptions.chase); absent = the original chase */
+  chase?: ChaseTuning
+  /** the player's full-throttle, non-dash top speed right now (the same formula the player step uses) */
+  playerTopSpeed?: () => number
+  /** the active tier's world size (default: the one WORLD constant) */
+  world?: () => WorldDims
+  /** opt-in world tuning (GameOptions.world) */
+  worldTuning?: WorldTuning
+  /** move a creature into its band and zone (opt-in world only); extra draws come after the creature's existing ones */
+  settle?: (c: Creature) => void
+  /** survival: the lure rework, the safe areas and the chase slot count (see ai.ts) */
+  lureTuning?: LureTuning
+  magnet?: MagnetTuning
+  sanctuaryAt?: () => Sanctuary | undefined
+  sanctuaries?: () => Sanctuary[]
+  grounds?: () => Ground[]
+  /** survival: where a respawned creature of this kind goes */
+  placeFor?: (kind: string) => Vec3
 }
 
 export interface SnapshotCreature {
@@ -91,6 +210,14 @@ export interface Snapshot {
   player: {
     x: number; y: number; z: number; yaw: number; pitch: number; size: number; growth: number; dna: number; hp: number; maxHp: number
     stamina: number; hidden: boolean; invuln: number; traits: TraitId[]; synergies: SynergyId[]; genome: Genome; target: Genome; morphFlash: number
+    /** only with a world layout: the sanctuary id the player is in */
+    safeId?: number
   }
   creatures: SnapshotCreature[]; covers: Cover[]; stats: Stats
+  /** only present when GameOptions.world is set: the active tier's water volume (radius, floor and surface heights) */
+  world?: WorldDims
+  /** only present with a world layout (survival): safe areas, feeding grounds and hunter dens */
+  sanctuaries?: Sanctuary[]; grounds?: Ground[]
+  /** only present with the growth option: size meter and maximum */
+  growth?: GrowthInfo
 }
