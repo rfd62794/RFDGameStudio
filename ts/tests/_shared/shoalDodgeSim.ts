@@ -33,7 +33,7 @@ const distToSegment = (px: number, pz: number, ax: number, az: number, bx: numbe
 }
 
 /** the start of a scenario: where the player is, which way it faces (and flees), and where the hunter is */
-function startOf(g: Game, o: Scenario): { px: number; pz: number; yaw: number; y: number } {
+export function startOf(g: Game, o: Scenario): { px: number; pz: number; yaw: number; y: number } {
   const R = rng(o.seed * 31 + 7), w = g.worldDims(), band = bandY(SURVIVAL.world, o.kind, w)
   const y = band ? (band[0] + band[1]) / 2 : (w.floor + w.top) / 2
   let best = { px: 0, pz: 0, yaw: 0, score: Infinity }
