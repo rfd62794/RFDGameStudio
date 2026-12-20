@@ -40,7 +40,7 @@ export interface Creature {
   /** opt-in dodge only: seconds the hunter still keeps its line after being dodged, seconds its turn is still limited after that, seconds before it can be fooled again */
   overT?: number; recT?: number; waryT?: number
   /** opt-in spiny only: seconds it still swims away after biting a spiny player, the calm it gets after that, hits taken, seconds until the hits are forgotten, seconds it still shows as just hurt */
-  deterT?: number; afterCalm?: number; hits?: number; hitT?: number; hurtT?: number
+  deterT?: number; spinyLock?: boolean; afterCalm?: number; hits?: number; hitT?: number; hurtT?: number
   /** opt-in prey tiring only: seconds of fleeing in a row so far, seconds since it last fled */
   fleeT?: number; restT?: number
 }
@@ -106,7 +106,7 @@ export interface GrowthTuning {
 /** opt-in prey speed: the flee and wander speed of prey (and of smaller creatures that swim) is multiplied by speedScale (1 = today's 3.0 + 0.8 x size and 2.6) */
 export interface PreyTuning {
   speedScale: number
-  /** a little bite grace for prey: the bite range is this many times wider ahead and to the sides in the player's heading (behind and above/below: 1) */
+  /** a little bite grace for prey: the bite range is this many times wider ahead and to the sides in the player's heading (straight behind and above/below: 1; behind and to the side the sideways part is still widened) */
   grace?: { ahead: number; side: number }
   /** prey tire: after fleeing for burstS seconds in a row its flee speed eases down to tireScale times, and it recovers after restS seconds without fleeing */
   burstS?: number; tireScale?: number; restS?: number
@@ -133,7 +133,7 @@ export interface SpinyTuning {
 /** opt-in food magnet: food the player can eat drifts in when close */
 export interface MagnetTuning {
   reach: number; maxSpeed: number
-  /** grace in the player's own heading: the pull reach and the bite range of a pellet are this many times wider ahead, to the left and right, and above and below (behind: always 1, today's). Absent = a ball around the player, as before. */
+  /** grace in the player's own heading: the pull reach and the bite range of a pellet are this many times wider ahead, to the left and right, and above and below (straight behind: 1, today's; behind and to the side the sideways part is still widened, see the contract). Absent = a ball around the player, as before. */
   grace?: { ahead: number; side: number; vert: number }
   /** the pull at the mouth is at least this many times the player's top speed (full throttle, no dash), so a pellet beside the mouth gets in before the player is past; absent = maxSpeed alone */
   peakRatio?: number

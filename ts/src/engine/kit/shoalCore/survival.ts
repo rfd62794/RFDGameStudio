@@ -61,7 +61,7 @@ export const SURVIVAL_GROWTH: GrowthTuning = {
  * food magnet. Owner's phone playtest 2026-12-20: "I end up swimming just next to food and missing it, so especially on left/right side, a bit of grace,
  * but also slightly stronger as you get closer." (it was { reach: 1.5, maxSpeed: 1.6 }: a ball around the player and a pull far below the swimming speed.)
  * Measured by tests/_shared/shoalMagnetSim.ts (docs/SHOAL_SURVIVAL_REPORT.md):
- *   grace.side 1.5, vert 1.2, ahead 1  the bite range and the pull reach are 1.5x wider to the left and right, 1.2x above and below, today's ahead; behind: today's
+ *   grace.side 1.5, vert 1.2, ahead 1  the bite range and the pull reach are 1.5x wider to the left and right, 1.2x above and below, today's ahead; straight behind: today's. In between it fades: only the forward axis stays plain behind the mouth, so the sideways reach is 1.5x at 90 degrees from the heading, 1.31x at 120, 1.18x at 135, 1.08x at 150, 1.02x at 165 (calculated)
  *   peakRatio 1.0   the pull at the mouth equals the player's top speed (full throttle), so a pellet beside the mouth gets in before the player is past (was 1.6 u/s of about 5.5)
  *   reach 1.5, curve 2  unchanged: the pull still starts at bite + 1.5 body sizes and grows with the square of closeness, so a pellet well off the path (about 3.5 body sizes or more) stays
  */
@@ -80,7 +80,7 @@ export const SURVIVAL_LURE: LureTuning = {
  * jinks) and the edge helps the player. So, in this order of preference (fair, not just slower):
  *   noticeScale 0.75   it notices at 75% of the old range (6 + 2 x size): a later reaction, it still darts when you come close
  *   burstS 0.9, tireScale 0.5, restS 5   a short burst, then it tires to 50% of its flee speed (it keeps swimming and still looks alive); fresh again after 5 s without fleeing
- *   grace 1.3 ahead, 1.6 to the sides   a little bite grace (behind and above/below: today's)
+ *   grace 1.3 ahead, 1.6 to the sides   a little bite grace (straight behind and above/below: today's; behind and to the side the sideways part is still widened)
  *   speedScale 0.72   unchanged (it was 1 before the first playtest): growth must not become trivial, so the speed is not lowered again
  */
 export const SURVIVAL_PREY: PreyTuning = { speedScale: 0.72, noticeScale: 0.75, grace: { ahead: 1.3, side: 1.6 }, burstS: 0.9, tireScale: 0.5, restS: 5 }

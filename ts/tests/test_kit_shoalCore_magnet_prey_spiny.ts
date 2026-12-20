@@ -274,11 +274,51 @@ describe('spiny shell: the bite-back', () => {
       expect(bites, t).toBe(0); expect(dist(g, c), t).toBeGreaterThan(8)
     }
   })
+  /** run a player that stays beside the hunter (the hunter is put back next to the player after every step) or follows it at full throttle; returns every bite with the time since the hunter's last hurt, the time it was last in 'notice', and the calm that was due */
+  function pester(t: TierId, mode: 'stay' | 'follow', kind: string, secs: number) {
+    const g = arena(t), c = ready(g, kind), out: { since: number; due: number; noticed: boolean; beaten: boolean }[] = []
+    let hurtAt = -1, due = 0, noticed = false, tick = 0
+    for (let i = 0; i < secs / STEP; i++) {
+      tick = i * STEP; g.player.hp = g.maxHp()
+      if (mode === 'stay') { c.x = g.player.x + 0.8; c.y = g.player.y; c.z = g.player.z } // the player does not move; the hunter is held beside it
+      else { const dx = c.x - g.player.x, dy = c.y - g.player.y, dz = c.z - g.player.z, L = Math.hypot(dx, dy, dz) || 1; g.step({ dir: { x: dx / L, y: dy / L, z: dz / L }, throttle: 1 }, STEP) }
+      if (mode === 'stay') g.step({}, STEP)
+      if (c.state === 'notice' && hurtAt >= 0) noticed = true
+      for (const e of g.events) {
+        if (e.type === 'bite' && hurtAt >= 0) out.push({ since: tick - hurtAt, due, noticed, beaten: due > 10 })
+        if (e.type === 'spiny') { const ev = e as unknown as { beaten: boolean; deterS: number }; hurtAt = tick; noticed = false; due = ev.deterS + (ev.beaten ? 20 : HUNTER[t][3]) }
+      }
+    }
+    return out
+  }
+  it('a hurt hunter does not bite by contact while its calm runs, and then only after the normal warning: the player stays beside it, or follows it at full throttle (2 minutes, every level)', () => {
+    for (const t of TIERS) for (const mode of ['stay', 'follow'] as const) {
+      const [kind] = HUNTER[t], bites = pester(t, mode, kind, 120)
+      expect(bites.length, `${t} ${mode}: it still gets to bite sometimes`).toBeGreaterThan(0)
+      for (const b of bites) { expect(b.since, `${t} ${mode}: bite only after deter + calm`).toBeGreaterThanOrEqual(b.due); expect(b.noticed, `${t} ${mode}: a notice came before the bite`).toBe(true) }
+    }
+  })
+  it('a beaten hunter leaves the player alone for its full 20 s even when the player stays beside it or follows it', () => {
+    for (const mode of ['stay', 'follow'] as const) {
+      const g = arena('pond'), c = ready(g, 'turtle')
+      for (let n = 0; n < 3; n++) { // three hits beat a small hunter (each time a fresh chase: engaged, no lock)
+        c.x = g.player.x + 0.8; c.y = g.player.y; c.z = g.player.z; c.deterT = 0; c.engaged = true; c.spinyLock = false; c.calmT = 0; c.state = 'chase'; g.player.invuln = 0; g.player.hp = g.maxHp(); g.step({}, STEP)
+      }
+      expect(c.afterCalm, mode).toBe(20); let bites = 0
+      for (let i = 0; i < 23 / STEP - 3; i++) { // 3 s flee + 20 s alone, minus a few steps of slack
+        g.player.hp = g.maxHp()
+        if (mode === 'stay') { c.x = g.player.x + 0.8; c.y = g.player.y; c.z = g.player.z; g.step({}, STEP) }
+        else { const dx = c.x - g.player.x, dz = c.z - g.player.z, L = Math.hypot(dx, dz) || 1; g.step({ dir: { x: dx / L, y: 0, z: dz / L }, throttle: 1 }, STEP) }
+        bites += g.events.filter((e) => e.type === 'bite').length
+      }
+      expect(bites, `${mode}: no bite for the whole 3 s flee and 20 s calm`).toBe(0)
+    }
+  })
   it('hurt hunters count their hits: a small hunter is beaten after 3 hits and a koi-sized one after 4; the beaten one swims off for 3 s, leaves the player alone for 20 s and starts fresh', () => {
     for (const [kind, hits] of [['turtle', 3], ['koi', 4]] as [string, number][]) {
       const g = arena('pond'), c = ready(g, kind); let last: { beaten: boolean; hits: number; toBeat?: number; deterS: number } | undefined, bites = 0
       for (let n = 0; n < hits; n++) {
-        c.x = g.player.x + 0.8; c.y = g.player.y; c.z = g.player.z; c.deterT = 0; c.engaged = true; c.calmT = 0; c.state = 'chase'; g.player.invuln = 0; g.player.hp = g.maxHp()
+        c.x = g.player.x + 0.8; c.y = g.player.y; c.z = g.player.z; c.deterT = 0; c.engaged = true; c.spinyLock = false; c.calmT = 0; c.state = 'chase'; g.player.invuln = 0; g.player.hp = g.maxHp()
         g.step({}, STEP); const e = g.events.find((x) => x.type === 'spiny'); expect(e, `${kind} hit ${n + 1}`).toBeTruthy(); last = e as typeof last; bites++
       }
       expect(last).toMatchObject({ beaten: true, hits: 0, toBeat: hits, deterS: 3 }); expect(c.deterT).toBeCloseTo(3, 5); expect(c.hits).toBe(0); expect(c.afterCalm).toBe(20)
@@ -292,7 +332,7 @@ describe('spiny shell: the bite-back', () => {
   it('a large hunter is only hurt: a shark bites ten times and is never beaten, each time it backs off for 1.2 s', () => {
     const g = arena('reef'), c = ready(g, 'reef_shark')
     for (let n = 1; n <= 10; n++) {
-      c.x = g.player.x + 0.8; c.y = g.player.y; c.z = g.player.z; c.deterT = 0; c.engaged = true; c.calmT = 0; c.state = 'chase'; g.player.invuln = 0; g.player.hp = g.maxHp(); g.step({}, STEP)
+      c.x = g.player.x + 0.8; c.y = g.player.y; c.z = g.player.z; c.deterT = 0; c.engaged = true; c.spinyLock = false; c.calmT = 0; c.state = 'chase'; g.player.invuln = 0; g.player.hp = g.maxHp(); g.step({}, STEP)
       const e = g.events.find((x) => x.type === 'spiny') as { beaten: boolean; toBeat?: number; deterS: number; hits: number }
       expect(e.beaten).toBe(false); expect(e.toBeat).toBeUndefined(); expect(e.deterS).toBe(1.2); expect(e.hits).toBe(n)
     }

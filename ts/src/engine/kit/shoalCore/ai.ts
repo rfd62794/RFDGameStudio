@@ -39,7 +39,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
   /** number of hunters in a chase this step (survival maxChasers); recounted at the start of every step and raised as chases begin */
   let chasersNow = 0
   const clampN = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
-  /** distance from the player to a creature measured in the player's own heading, with grace per axis: `ka` ahead, `ks` to the left and right, `kv` above and below (behind: 1) */
+  /** distance from the player to a creature measured in the player's own heading, with grace per axis: `ka` ahead, `ks` to the left and right, `kv` above and below; only the forward axis is left plain behind the mouth, so a point behind and to the side is still widened on its sideways part */
   function graced(p: Player, c: Creature, ka: number, ks: number, kv: number): number {
     const ox = c.x - p.x, oy = c.y - p.y, oz = c.z - p.z, cp = Math.cos(p.pitch), sp = Math.sin(p.pitch), cy = Math.cos(p.yaw), sy = Math.sin(p.yaw)
     const f = ox * cy * cp + oy * sp + oz * sy * cp, s = -ox * sy + oz * cy, u = -ox * cy * sp + oy * cp - oz * sy * sp
@@ -86,7 +86,8 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       if (!c.eaten && isPredator(c)) pushSafe(c)
       if (c.engaged || c.noticeT) { c.engaged = false; c.noticeT = 0; c.chaseT = 0 } // a respawn or a new level starts calm
       if (c.overT || c.recT || c.waryT) { c.overT = 0; c.recT = 0; c.waryT = 0 } // and a hunter that was just dodged is itself again
-      if (c.deterT || c.hits || c.hurtT) { c.deterT = 0; c.afterCalm = 0; c.hits = 0; c.hitT = 0; c.hurtT = 0 } // and one the shell hurt is whole again
+      if (c.deterT || c.hits || c.hurtT) { c.deterT = 0; c.afterCalm = 0; c.hits = 0; c.hitT = 0; c.hurtT = 0 }
+      if (c.spinyLock) c.spinyLock = false // and one the shell hurt is whole again
       if (chaseOn && (c.state === 'chase' || c.state === 'notice')) c.state = 'patrol' // and its label says so until the next step
     }
     g.grace = grace
@@ -113,6 +114,8 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
     c.deterT = beaten ? T.beatenFleeS : T.deterS
     c.afterCalm = beaten ? T.beatenCalmS : T.calmRatio * (chaseNow(tune, g.tier).cooldownS || 3)
     c.engaged = false; c.noticeT = 0; c.chaseT = 0; c.overT = 0; c.recT = 0
+    // a hurt hunter may not bite by contact either, until it has been calm and has shown the normal notice and started a new chase (only where there is a notice to show)
+    c.spinyLock = chaseNow(tune, g.tier).noticeS !== undefined
     if (c.calmT === undefined) c.calmT = 0
     g.events.push({ type: 'spiny', id: c.id, kind: c.kind, x: c.x, y: c.y, z: c.z, hits: c.hits, toBeat: need, deterS: c.deterT, beaten })
   }
@@ -141,7 +144,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
     // opt-in grace: a pellet (magnet.grace) or a prey (prey.grace) is bitten inside the bite range stretched to the sides (and above and below) in the player's heading
     const dBite = rel2 === 'food' && magG ? graced(p, c, magG.ahead, magG.side, magG.vert) : rel2 === 'prey' && preyG ? graced(p, c, preyG.ahead, preyG.side, 1) : d2
     if ((rel2 === 'food' || rel2 === 'prey') && Math.min(d2, dBite) < bite) { eat(c); return }
-    if (rel2 === 'threat' && (c.deterT ?? 0) <= 0 && d2 < reach(c, ps) && reachable(c, p) && p.invuln <= 0 && !p.hidden && g.grace <= 0 && !safeNow()) {
+    if (rel2 === 'threat' && (c.deterT ?? 0) <= 0 && !c.spinyLock && d2 < reach(c, ps) && reachable(c, p) && p.invuln <= 0 && !p.hidden && g.grace <= 0 && !safeNow()) {
       const dmg = (has('spiny_shell') ? 0.5 : 1) * (syn('fortress') ? 0.75 : 1)
       p.hp = Math.max(0, p.hp - dmg); p.invuln = 1.4; p.hurtAnim = 0.4; g.stats.bites++
       const kx = (p.x - c.x) / (d2 || 1), ky = (p.y - c.y) / (d2 || 1), kz = (p.z - c.z) / (d2 || 1)
@@ -238,7 +241,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
         c.noticeT = (c.noticeT ?? 0) + dt
         if (c.noticeT >= (N.noticeS as number)) {
           c.noticeT = 0
-          if (slot) { c.engaged = true; chasersNow++ } else c.calmT = 1.5 // no free chase slot: it loses interest for a moment
+          if (slot) { c.engaged = true; c.spinyLock = false; chasersNow++ } else c.calmT = 1.5 // no free chase slot: it loses interest for a moment
         } else { // noticing: it turns toward the player and holds its place
           const cp = Math.cos(c.pitch)
           const h0: [number, number, number] = c.hx === undefined ? [Math.cos(c.yaw) * cp, Math.sin(c.pitch), Math.sin(c.yaw) * cp] : [c.hx, c.hy as number, c.hz as number]
@@ -251,7 +254,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
     const T = stepChaseTimers(c.chaseT ?? 0, c.calmT ?? 0, wantChase, can && dist < reach(c, ps), dt, N)
     c.chaseT = T.chaseT; c.calmT = T.calmT
     if (T.chase) {
-      if (!c.engaged) { c.engaged = true; chasersNow++ }
+      if (!c.engaged) { c.engaged = true; c.spinyLock = false; chasersNow++ }
       // beyond its depth margin a chaser aims at the nearest height it may follow to (it stops at the margin) and reads the player as 'lost'
       let dl = dist
       if (!can) { const r = reachY(c) as [number, number]; d = [d[0], clampN(p.y, r[0], r[1]) - c.y, d[2]]; dl = Math.hypot(d[0], d[1], d[2]) || 1e-6 }
@@ -289,7 +292,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       if (c.respawn <= 0) {
         const q = ctx.placeFor ? ctx.placeFor(c.kind) : place(); c.x = q.x; c.y = q.y; c.z = q.z; c.eaten = false; c.state = 'wander'
         if (ctx.placeFor) c.home = (q as { home?: number }).home
-        if (chaseOn) { c.chaseT = 0; c.calmT = 0; c.hx = undefined; c.shalT = 0; c.engaged = false; c.noticeT = 0; if (dodgeH) c.overT = c.recT = c.waryT = undefined; c.deterT = c.afterCalm = c.hits = c.hitT = c.hurtT = undefined }
+        if (chaseOn) { c.chaseT = 0; c.calmT = 0; c.hx = undefined; c.shalT = 0; c.engaged = false; c.noticeT = 0; if (dodgeH) c.overT = c.recT = c.waryT = undefined; c.deterT = c.afterCalm = c.hits = c.hitT = c.hurtT = c.spinyLock = undefined }
         if (worldOn && ctx.settle) ctx.settle(c)
         if (isPredator(c)) pushSafe(c)
       }
