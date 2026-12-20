@@ -115,3 +115,46 @@ export function simulate(o: SimOpts): SimResult {
 const FOOD_KINDS = new Set(['morsel', 'plankton', 'glow_mote'])
 function isFood(kind: string): boolean { return FOOD_KINDS.has(kind) }
 export { TRAIT_IDS }
+
+// ---- 2026-12-20 playtest numbers: how evenly the food lies, and how long a prey takes to catch ----
+export interface FoodCoverage { pellets: number; maxNearest: number; meanNearest: number; within12: number }
+/** top view (x, z): the farthest any spot of the water is from the nearest pellet, and the average number of pellets within 12 units of a spot. Spots: a 3-unit grid inside the wall (radius - 3). */
+export function foodCoverage(g: Game, step = 3, reach = 12): FoodCoverage {
+  const food = g.creatures.filter((c) => !c.eaten && g.relation(c) === 'food' && FOOD_KINDS.has(c.kind)), R = g.worldDims().r - 3
+  let max = 0, sum = 0, n = 0, near = 0
+  for (let x = -R; x <= R; x += step) for (let z = -R; z <= R; z += step) {
+    if (Math.hypot(x, z) > R) continue
+    let m = Infinity, k = 0
+    for (const c of food) { const d = Math.hypot(c.x - x, c.z - z); if (d < m) m = d; if (d <= reach) k++ }
+    if (m > max) max = m; sum += m; near += k; n++
+  }
+  return { pellets: food.length, maxNearest: max, meanNearest: sum / n, within12: near / n }
+}
+export interface CatchResult { tries: number; caught: number; meanS: number; maxS: number }
+/** a bot at full throttle, no dash, aims straight at one prey that starts `dist` units away (just outside its flee range), in an empty level; seconds until it is eaten (capped) */
+export function catchPrey(o: { seed: number | string; tier: TierId; kind: string; rules: 'classic' | 'survival'; preset?: SimOpts['preset']; dist?: number; angles?: number; capS?: number; maxTurn?: number }): CatchResult {
+  const dist = o.dist ?? 9, angles = o.angles ?? 8, cap = o.capS ?? 40, dt = 1 / 30
+  let caught = 0, total = 0, maxS = 0
+  for (let k = 0; k < angles; k++) {
+    const g = makeGame({ seed: o.seed, tier: o.tier, rules: o.rules, preset: o.preset }); g.grace = 0; g.creatures = []; g.player.hp = 1e6
+    const R = g.worldDims().r, a = (k / angles) * Math.PI * 2 + 0.3, p = g.player
+    p.x = 0; p.z = 0; p.y = (g.worldDims().floor + g.worldDims().top) / 2
+    const c = g.spawnOne(o.kind, { x: Math.cos(a) * dist, y: p.y, z: Math.sin(a) * dist })
+    p.yaw = a + Math.PI / 2   // facing sideways to it: the turn is part of the chase
+    let t = 0, done = false, hy = p.yaw, hp = 0
+    const turn = (cur: number, goal: number, max: number) => { let d = goal - cur; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return cur + Math.max(-max, Math.min(max, d)) }
+    for (; t < cap && !done; t += dt) {
+      let d = { x: c.x - p.x, y: c.y - p.y, z: c.z - p.z }
+      if (o.maxTurn) { // a steering limit (rad/s): the bot's heading turns at most this fast toward the prey, as a thumb's gentle turn does
+        const l = Math.hypot(d.x, d.y, d.z) || 1e-9
+        hy = turn(hy, Math.atan2(d.z, d.x), o.maxTurn * dt); hp = turn(hp, Math.asin(d.y / l), o.maxTurn * dt)
+        d = { x: Math.cos(hy) * Math.cos(hp), y: Math.sin(hp), z: Math.sin(hy) * Math.cos(hp) }
+      }
+      g.step({ dir: d, throttle: 1 }, dt)
+      if (g.events.some((e) => e.type === 'eat')) done = true
+      if (Math.hypot(p.x, p.z) > R - 2) break
+    }
+    total += t; if (t > maxS) maxS = t; if (done) caught++
+  }
+  return { tries: angles, caught, meanS: total / angles, maxS }
+}

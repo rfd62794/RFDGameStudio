@@ -34,3 +34,34 @@ for (const t of TIERS) for (const rules of ['classic', 'survival'] as const) for
 out.push('')
 const text = out.join('\n'); console.log(text)
 const w = val('--write'); if (w) writeFileSync(w, text + '\n')
+
+// ---- the playtest pass (2026-12-20): calmer prey, more and better spread food. "before" = the SURVIVAL preset of the first survival pass (72 / 84 / 92 pellets, 85% in grounds, prey at full speed).
+import { SURVIVAL } from '../src/engine/kit/shoalCore'
+import { catchPrey, foodCoverage, makeGame } from '../tests/_shared/shoalSurvivalSim'
+export const SURVIVAL_BEFORE: Partial<typeof SURVIVAL> = {
+  prey: undefined,
+  world: {
+    ...SURVIVAL.world,
+    pop: {
+      pond: { morsel: 72, minnow: 26, snail: 10, frog: 5, bottom_feeder: 3, turtle: 2, koi: 2 },
+      reef: { plankton: 84, reef_minnow: 28, clownfish: 14, reef_turtle: 3, reef_shark: 3 },
+      ocean: { glow_mote: 92, lantern_prey: 28, glow_jelly: 10, abyss_eel: 3, abyss_stalker: 2 },
+    },
+    layout: Object.fromEntries(Object.entries(SURVIVAL.world.layout ?? {}).map(([t, v]) => [t, { ...v, foodShare: 0.85, spread: undefined }])),
+  },
+} as Partial<typeof SURVIVAL>
+const PREY: Record<TierId, string> = { pond: 'minnow', reef: 'reef_minnow', ocean: 'lantern_prey' }
+const avgN = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / (xs.length || 1)
+const o2: string[] = []
+o2.push('', '## Playtest pass 2026-12-20: calmer prey, more and better spread food (SURVIVAL preset, before -> after)', '',
+  `Seeds ${SEEDS.join(', ')}. Food spread is measured in the first frame of a level over a 3-unit grid of spots in top view (x, z), pellets only: "farthest from a pellet" is the largest distance from any spot to the nearest pellet (worst of the seeds); "pellets within 12" is the mean count within 12 units of a spot. Catch time: one prey of the level's small kind starts 9 units away (just outside its flee range) in an empty level, a bot swims at full throttle, no dash, aimed straight at it; mean seconds to eat it over ${SEEDS.length} seeds x 8 angles, once with perfect steering and once with the turn limited to 1.6 rad/s (a gentle thumb). The bot with the hunters and the full journey is the careful bot above.`, '',
+  '| level | pellets | farthest from a pellet (units) | pellets within 12 | catch one prey (s), perfect steering | catch one prey (s), 1.6 rad/s | caught within 40 s (of 80) | s to ascend (careful bot) | deaths | bites/min |', '|---|---|---|---|---|---|---|---|---|---|')
+for (const t of TIERS) for (const [lab, pre] of [['before', SURVIVAL_BEFORE], ['after', undefined]] as const) {
+  const cov = SEEDS.map((seed) => foodCoverage(makeGame({ seed, tier: t, rules: 'survival', preset: pre })))
+  const c1 = SEEDS.map((seed) => catchPrey({ seed, tier: t, kind: PREY[t], rules: 'survival', preset: pre })), c2 = SEEDS.map((seed) => catchPrey({ seed, tier: t, kind: PREY[t], rules: 'survival', preset: pre, maxTurn: 1.6 }))
+  const sims = SEEDS.map((seed) => simulate({ seed, tier: t, rules: 'survival', bot: 'careful', preset: pre }))
+  const asc = sims.filter((x) => x.tAscend !== undefined).map((x) => x.tAscend as number), bites = sims.reduce((s, x) => s + x.c.bites, 0), mins = sims.reduce((s, x) => s + x.c.t, 0) / 60 || 1
+  o2.push(`| ${t} ${lab} | ${f0(avgN(cov.map((c) => c.pellets)))} | ${f1(Math.max(...cov.map((c) => c.maxNearest)))} | ${f1(avgN(cov.map((c) => c.within12)))} | ${f1(avgN(c1.map((c) => c.meanS)))} | ${f1(avgN(c2.map((c) => c.meanS)))} | ${c1.reduce((s, c) => s + c.caught, 0) + c2.reduce((s, c) => s + c.caught, 0)}/${c1.reduce((s, c) => s + c.tries, 0) + c2.reduce((s, c) => s + c.tries, 0)} | ${asc.length ? f0(avgN(asc)) + (asc.length < sims.length ? ` (${asc.length}/${sims.length})` : '') : 'never'} | ${sims.reduce((s, x) => s + x.c.deaths, 0)} | ${f1(bites / mins)} |`)
+}
+const text2 = o2.join('\n'); console.log(text2)
+if (w) writeFileSync(w, text + '\n' + text2 + '\n')

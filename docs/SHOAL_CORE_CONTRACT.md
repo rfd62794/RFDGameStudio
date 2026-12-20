@@ -1,6 +1,6 @@
 # Shoal Core: options contract
 
-`createGame({ seed?, tier?, chase?, world?, growth?, magnet?, lure?, dodge? })` from `ts/src/engine/kit/shoalCore`. Defaults never change: every golden vector replays with no options.
+`createGame({ seed?, tier?, chase?, world?, growth?, magnet?, lure?, dodge?, prey? })` from `ts/src/engine/kit/shoalCore`. Defaults never change: every golden vector replays with no options.
 
 ## `chase` (opt-in, added 2026-12-19)
 
@@ -54,7 +54,7 @@ Renderer follow-ups when turning it on: ground and water-surface meshes sized fr
 
 ## Survival pass (opt-in, added 2026-12-20)
 
-`createGame({ seed, tier, ...SURVIVAL })` (`SURVIVAL = { chase, world, growth, magnet, lure, dodge }`, in `survival.ts`, the one place to tune; the dodge numbers live in `dodge.ts`). No options = today's game; the golden file is untouched. **All numbers are starting values from the controller, tuned once against the headless simulation (`ts/tests/_shared/shoalSurvivalSim.ts`, report: `docs/SHOAL_SURVIVAL_REPORT.md`), not yet play-tested.**
+`createGame({ seed, tier, ...SURVIVAL })` (`SURVIVAL = { chase, world, growth, magnet, lure, dodge, prey }`, in `survival.ts`, the one place to tune; the dodge numbers live in `dodge.ts`). No options = today's game; the golden file is untouched. **All numbers are starting values from the controller, tuned once against the headless simulation (`ts/tests/_shared/shoalSurvivalSim.ts`, report: `docs/SHOAL_SURVIVAL_REPORT.md`), not yet play-tested.**
 
 **chase** (new fields on `ChaseTuning`; `giveUpS`, `cooldownS`, `speedRatio` may be per tier): `noticeS` (pond 1.2, reef 1.0, ocean 0.8), `sightScale` (0.6, 0.7, 0.8 of the old aggro range `8 + 3 x size`), `turnRate` 1.3, `speedRatio` 0.82 / 0.88 / 0.94, `giveUpS` 2.5 / 3 / 3.5, `cooldownS` 7 / 6 / 5, `leash` 1.5 (a chase ends beyond leash x sight and the hunter cools down), `maxChasers` 1 / 2 / 2. A hunter that sees the player turns toward it in state `notice` (it holds still); leaving range, hiding or a sanctuary cancels it. A hunter that loses the player heads away for a while. Contact bites are unchanged. New creature fields (opt-in only): `engaged`, `noticeT`, `wakeT`, `home`.
 
@@ -67,6 +67,13 @@ Renderer follow-ups when turning it on: ground and water-surface meshes sized fr
 **lure** (replaces the old lure rules): radius 5 (6.5 with Lantern Hunter), only prey under 60% of the player's size, drift 0.8. Only prey that the glow can call (under 60% of the player's size and inside the glow radius) is ever woken: such prey within 2.5 units, or any of it while the player dashes, wakes and flees for 2 s (larger prey and prey outside the glow behave as without the lure). The glow does not light deep water (the old text said so; no rule did); it raises hunters' sight by 15%. Without the `lure` option the classic trait text still says "lights deep water" (the golden vectors fix that text); only the reworked lure's text is corrected. Right after `respawnTier()` or a new level no hunter keeps the label `chase` or `notice` (it reads `patrol` until the next step). `game.traitText(id)` and `game.synergyText(id)` return text that matches the active rules.
 
 Tests: `ts/tests/test_kit_shoalCore_survival.ts`.
+
+## Calmer prey and more, better spread food (opt-in, added 2026-12-20, after the owner's phone playtest)
+Both are part of `SURVIVAL` only; no options = today's game, the golden vectors are untouched.
+**prey** (`GameOptions.prey = { speedScale }`, `SURVIVAL_PREY`): a creature the player can eat that swims (`prey` or `food` relation, not a pellet) moves at `speedScale` times its old speed while it flees (3.0 + 0.8 x size, a snail 1.6) or wanders (2.6, a slow species 1.1). The preset uses 0.72 (28% slower): flee 2.16 + 0.58 x size, wander 1.87. A prey still notices the player at the same range (6 + 2 x player size) and flees. A lured prey, pellets, hunters and neutral creatures are not changed. `speedScale: 1` plays exactly like leaving the option out.
+**pellets** (`world.pop`): 108 / 126 / 138 in the pond / reef / ocean (it was 72 / 84 / 92). The renderer draws up to 200 pellets and 60 of a fish kind; the preset stays inside both.
+**spread** (`LayoutTuning.spread`, optional): food outside the grounds takes the best of `spread` candidate spots, the one farthest (top view) from the food already placed, instead of one random spot; an eaten pellet comes back the same way. `foodShare` is 0.35 in the preset (it was 0.85), `spread` 24. Without `spread` (or 1 or less) the draws are exactly as before.
+Measured with `ts/tools/shoal-survival-report.ts` (see `docs/SHOAL_SURVIVAL_REPORT.md`). Starting values, not play-tested on a phone.
 
 ## Dodge (opt-in, added 2026-12-20)
 

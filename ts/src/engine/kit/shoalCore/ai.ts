@@ -32,7 +32,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
   const W = (): WorldDims => (ctx.world ? ctx.world() : WORLD)
   // the fair-chase code path also carries the opt-in world rules for threats (an empty chase record behaves like the classic chase there)
   const chaseOn = chaseActive(ctx.chase) || worldOn, tune = ctx.chase ?? {}
-  const lureT = ctx.lureTuning, magnet = ctx.magnet
+  const lureT = ctx.lureTuning, magnet = ctx.magnet, preyT = ctx.prey
   const dodgeH = ctx.dodgeTuning?.hunters
   const sancs = (): Sanctuary[] => (ctx.sanctuaries ? ctx.sanctuaries() : [])
   const safeNow = (): boolean => !!(ctx.sanctuaryAt && ctx.sanctuaryAt())
@@ -322,6 +322,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       } else if (c.state !== 'notice' && c.state !== 'drawn') [dirx, diry, dirz] = steerHome(c, [dirx, diry, dirz])
       if (c.shalT) c.shalT = 0
     }
+    if (preyT && !S.food && (rel === 'prey' || rel === 'food') && (c.state === 'flee' || c.state === 'wander')) sp *= preyT.speedScale // opt-in calmer prey: fleeing and wandering fish are slower
     const dl = Math.hypot(dirx, diry, dirz)
     if (dl > 1e-4) {
       dirx /= dl; diry /= dl; dirz /= dl
