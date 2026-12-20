@@ -1,15 +1,18 @@
 // Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
-// new: Shoal Core opt-in dodge: a quick flip to face the other way (left/right: 180 degree turn; up/down: half loop). Starting values
-// (25 stamina, 1.5 s cooldown, 0.35 s) are in dodge.ts, not play-tested. Default behaviour is covered by the golden replay.
+// new: Shoal Core opt-in dodge: a quick turn (left/right: `turnAngle`, 90 degrees in the SURVIVAL preset, 180 by default; up/down: half loop). Starting values
+// (25 stamina, 1.5 s cooldown, 0.25 s) are in dodge.ts, not play-tested. Default behaviour is covered by the golden replay.
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { createGame, snapshot, STEP, SURVIVAL, DODGE, TIERS } from '../src/engine/kit/shoalCore'
+import { createGame, snapshot, STEP, SURVIVAL, DODGE, DODGE_HALF_TURN, TIERS, dodgeTurnRate } from '../src/engine/kit/shoalCore'
 import type { DodgeKind, Game, GameOptions, TierId } from '../src/engine/kit/shoalCore'
 import { runCell } from './_shared/shoalDodgeSim'
 import type { Place, Policy } from './_shared/shoalDodgeSim'
+import { tally, HALF_TURN_BEFORE } from './_shared/shoalDodgeAngleSim'
 
 const KINDS: DodgeKind[] = ['left', 'right', 'up', 'down']
 const mk = (extra: GameOptions = {}, tier: TierId = 'pond'): Game => { const g = createGame({ seed: 7, tier, ...SURVIVAL, ...extra }); g.grace = 1e6; g.creatures = []; g.player.hp = 1e6; return g }
+/** the same game with the exact dodge numbers PR 444 and 445 shipped (a half turn in 0.35 s): the tests below that were written for the half turn run on it, assertion for assertion */
+const mkHalf = (extra: GameOptions = {}, tier: TierId = 'pond'): Game => mk({ dodge: DODGE_HALF_TURN, ...extra }, tier)
 const wrap = (a: number) => { while (a > Math.PI) a -= 2 * Math.PI; while (a <= -Math.PI) a += 2 * Math.PI; return a }
 const FWD = { dir: { x: 1, y: 0, z: 0 }, throttle: 1 }
 /** swim along +x for a moment so there is a heading and a speed to flip */
@@ -32,12 +35,19 @@ describe('dodge: nothing changes without the option', () => {
 })
 
 describe('dodge: the numbers', () => {
-  it('starting values: 25 stamina, 1.5 s cooldown, 0.35 s, and the flip, push and hunter numbers, in one tunable place, part of the survival preset', () => {
+  it('starting values: 25 stamina, 1.5 s cooldown, 0.25 s, a quarter turn, and the flip, push and hunter numbers, in one tunable place, part of the survival preset', () => {
     expect(DODGE).toEqual({
-      cost: 25, cooldownS: 1.5, durationS: 0.35, flipSpeed: 2, push: { s: 0.3, boost: 1.2, angle: 0.5 },
+      cost: 25, cooldownS: 1.5, durationS: 0.25, turnAngle: Math.PI / 2, flipSpeed: 1.5, push: { s: 0.2, boost: 0.9, angle: 0.5 },
       hunters: { range: 4, commitS: 0.9, recoverS: 1.5, turnRate: 0.9, waryS: 4 },
     }); expect(SURVIVAL.dodge).toBe(DODGE)
     const g = mk(); expect(g.dodgeInfo()).toMatchObject({ cost: 25, cooldownS: 1.5, ready: true, kind: null })
+  })
+  it('the old half turn is still there to ask for, with the numbers of PR 444 and 445 (nothing else changed for a game that passes them)', () => {
+    expect(DODGE_HALF_TURN).toEqual({
+      cost: 25, cooldownS: 1.5, durationS: 0.35, turnAngle: Math.PI, flipSpeed: 2, push: { s: 0.3, boost: 1.2, angle: 0.5 },
+      hunters: { range: 4, commitS: 0.9, recoverS: 1.5, turnRate: 0.9, waryS: 4 },
+    })
+    expect(dodgeTurnRate(DODGE_HALF_TURN).avgDegPerS).toBeCloseTo(514.29, 1); expect(dodgeTurnRate(DODGE).avgDegPerS).toBe(360); expect(dodgeTurnRate(DODGE).peakDegPerS).toBe(540)
   })
   it('a dodge costs exactly the stamina, starts the cooldown, and announces itself once', () => {
     const g = mk(); cruise(g); g.player.stamina = 100; g.step({ dodge: 'left' }, STEP)
@@ -75,17 +85,17 @@ describe('dodge: the numbers', () => {
 })
 
 describe('dodge: the flip', () => {
-  it('it takes the duration, about 0.35 s (the push after it is on top of that)', () => {
-    for (const k of KINDS) { const g = mk(); cruise(g); g.player.stamina = 100; const n = flip(g, k).length; expect(n * STEP, k).toBeGreaterThan(0.33); expect(n * STEP, k).toBeLessThan(0.39) }
+  it('it takes the duration, 0.25 s in the preset and 0.35 s for the old half turn (the push after it is on top of that)', () => {
+    for (const t of [DODGE, DODGE_HALF_TURN]) for (const k of KINDS) { const g = mk({ dodge: t }); cruise(g); g.player.stamina = 100; const n = flip(g, k).length; expect(n * STEP, `${k} ${t.durationS}`).toBeGreaterThan(t.durationS - 0.02); expect(n * STEP, `${k} ${t.durationS}`).toBeLessThan(t.durationS + 0.04) }
   })
-  it('left and right: a 180 degree turn to that side, ending level and facing the opposite way, heading reversed', () => {
+  it('left and right: a 180 degree turn to that side (the old numbers), ending level and facing the opposite way, heading reversed', () => {
     for (const [k, sign] of [['right', 1], ['left', -1]] as [DodgeKind, number][]) {
-      const g = mk(); cruise(g); g.player.stamina = 100; const y0 = g.player.yaw, vx0 = g.player.vx
+      const g = mkHalf(); cruise(g); g.player.stamina = 100; const y0 = g.player.yaw, vx0 = g.player.vx
       const f = flip(g, k); expect(f.some((q) => sign * wrap(q.yaw - y0) > 1.2 && sign * wrap(q.yaw - y0) < 3.14 - 0.2), k).toBe(true) // it really goes to that side
       expect(Math.abs(wrap(g.player.yaw - (y0 + Math.PI))), k).toBeLessThan(1e-6); expect(g.player.pitch, k).toBe(0)
       expect(vx0).toBeGreaterThan(3) // it was swimming along +x
     }
-    const g = mk(); cruise(g); g.player.stamina = 100; flip(g, 'right'); expect(g.player.vx).toBeLessThan(-3) // the swim direction really reversed
+    const g = mkHalf(); cruise(g); g.player.stamina = 100; flip(g, 'right'); expect(g.player.vx).toBeLessThan(-3) // the swim direction really reversed
   })
   it('up and down: a half loop that way, over the vertical, ending level, upright and facing the opposite way', () => {
     for (const [k, sign] of [['up', 1], ['down', -1]] as [DodgeKind, number][]) {
@@ -130,7 +140,7 @@ describe('dodge: the edges of the world', () => {
     }
   })
   it('a flip that ends against the edge still ends level', () => {
-    const g = mk(); const r = g.worldDims().r - 0.5; g.player.x = r; g.player.z = 0; g.player.y = 7; g.player.yaw = 0; g.player.stamina = 100
+    const g = mkHalf(); const r = g.worldDims().r - 0.5; g.player.x = r; g.player.z = 0; g.player.y = 7; g.player.yaw = 0; g.player.stamina = 100
     const f = flip(g, 'left', FWD); expect(f.length).toBeGreaterThan(5); expect(g.dodgeInfo()?.kind).toBeNull(); expect(Math.hypot(g.player.x, g.player.z)).toBeLessThanOrEqual(r + 1e-6)
   })
 })
@@ -257,16 +267,16 @@ describe('dodge: a hunter chasing close behind commits, swims past, and has to t
 })
 
 describe('dodge: the path, the push and the exit', () => {
-  const displacement = (dt: number, yaw: number, k: DodgeKind = 'right') => {
-    const g = mk(); g.player.x = 0; g.player.z = 0; g.player.y = 9; g.player.yaw = yaw; g.player.vx = Math.cos(yaw) * 5.5; g.player.vz = Math.sin(yaw) * 5.5; g.player.stamina = 100
-    const n = Math.round(0.65 / dt); for (let i = 0; i < n; i++) g.step(i === 0 ? { dodge: k } : {}, dt)
+  const displacement = (dt: number, yaw: number, k: DodgeKind = 'right', t = DODGE_HALF_TURN) => {
+    const g = mk({ dodge: t }); g.player.x = 0; g.player.z = 0; g.player.y = 9; g.player.yaw = yaw; g.player.vx = Math.cos(yaw) * 5.5; g.player.vz = Math.sin(yaw) * 5.5; g.player.stamina = 100
+    const n = Math.round((t.durationS + t.push!.s) / dt); for (let i = 0; i < n; i++) g.step(i === 0 ? { dodge: k } : {}, dt)
     const dx = g.player.x, dz = g.player.z // in the frame of the start heading
     return { along: dx * Math.cos(yaw) + dz * Math.sin(yaw), side: -dx * Math.sin(yaw) + dz * Math.cos(yaw), y: g.player.y, yaw: g.player.yaw, kind: g.dodgeInfo()?.kind }
   }
-  it('the path does not depend on the length of the host\'s step (60 Hz, 15 Hz, 7.7 Hz, 3 Hz, one step)', () => {
-    for (const k of KINDS) {
-      const ref = displacement(STEP, 0, k)
-      for (const dt of [0.065, 0.13, 0.325, 0.65]) { const d = displacement(dt, 0, k); expect(Math.abs(d.along - ref.along), `${k} dt ${dt}`).toBeLessThan(0.2); expect(Math.abs(d.side - ref.side), `${k} dt ${dt}`).toBeLessThan(0.2); expect(Math.abs(d.y - ref.y), `${k} dt ${dt}`).toBeLessThan(0.2) }
+  it('the path does not depend on the length of the host\'s step (60 Hz, 15 Hz, 7.7 Hz, 3 Hz, one step), for the old half turn and the quarter turn; measured when the push ends', () => {
+    for (const t of [DODGE_HALF_TURN, DODGE]) for (const k of KINDS) {
+      const total = t.durationS + t.push!.s, ref = displacement(STEP, 0, k, t)
+      for (const dt of [total / 10, total / 5, total / 2, total]) { const d = displacement(dt, 0, k, t); const tag = `${k} dt ${dt} ${t.durationS}`; expect(Math.abs(d.along - ref.along), tag).toBeLessThan(0.2); expect(Math.abs(d.side - ref.side), tag).toBeLessThan(0.2); expect(Math.abs(d.y - ref.y), tag).toBeLessThan(0.2) }
     }
   })
   it('the path is the same from every heading (rotated)', () => {
@@ -276,19 +286,19 @@ describe('dodge: the path, the push and the exit', () => {
   it('a right turn carries the player to the right, a left turn to the left, by about 2 units, and the exit is on the same side', () => {
     const r = displacement(STEP, 0, 'right'), l = displacement(STEP, 0, 'left')
     expect(r.side).toBeGreaterThan(1.5); expect(l.side).toBeLessThan(-1.5); expect(r.side).toBeCloseTo(-l.side, 6)
-    const g = mk(); g.player.y = 9; cruise(g, 0.3); g.player.stamina = 100; const x0 = g.player.x, z0 = g.player.z; g.player.vx = 5.5
+    const g = mkHalf(); g.player.y = 9; cruise(g, 0.3); g.player.stamina = 100; const x0 = g.player.x, z0 = g.player.z; g.player.vx = 5.5
     flip(g, 'right'); const vSide = g.player.vz, vBack = g.player.vx // the velocity the flip leaves with (at the end of the flip, before the push settles)
     expect(vBack).toBeLessThan(0); expect(vSide).toBeGreaterThanOrEqual(0); void x0; void z0
   })
   it('the exit is a short push at 1.2 times the top speed along the new heading, 0.5 rad to the side, then steering is free again', () => {
-    const g = mk(); g.player.y = 9; g.player.x = 0; g.player.z = 0; g.player.yaw = 0; g.player.vx = 5.5; g.player.stamina = 100
+    const g = mkHalf(); g.player.y = 9; g.player.x = 0; g.player.z = 0; g.player.yaw = 0; g.player.vx = 5.5; g.player.stamina = 100
     g.step({ dodge: 'right' }, STEP); let sawPush = false
     for (let i = 0; i < 80; i++) {
       g.step({}, STEP); const d = g.dodgeInfo() as NonNullable<ReturnType<Game['dodgeInfo']>>
       if (d.push > 0) { sawPush = true; expect(d.kind).toBeNull(); const v = Math.hypot(g.player.vx, g.player.vz); expect(v).toBeCloseTo((5.2 + 0.48 * 0.6) * 1.2, 2); expect(Math.atan2(g.player.vz, g.player.vx)).toBeCloseTo(Math.PI - 0.5, 3) }
     }
     expect(sawPush).toBe(true); expect(g.dodgeInfo()).toMatchObject({ kind: null, push: 0 })
-    const h = mk(); h.player.y = 9; h.player.stamina = 100; h.step({ dodge: 'up' }, STEP)
+    const h = mkHalf(); h.player.y = 9; h.player.stamina = 100; h.step({ dodge: 'up' }, STEP)
     for (let i = 0; i < 0.35 / STEP + 2; i++) h.step({}, STEP)
     expect(h.player.vy).toBeGreaterThan(0.5) // a loop pushes a little up, not sideways
   })
@@ -304,10 +314,10 @@ describe('dodge: the path, the push and the exit', () => {
     const b = mk(); b.player.y = 9; b.player.stamina = 100; for (const q of flip(b, 'left').slice(0, -1)) expect(q.pitch).toBeCloseTo(0, 9)
   })
   it('the world edge never turns a flip inward and draws no random numbers: the heading follows the flip all the way', () => {
-    const g = mk(); const r = g.worldDims().r - 0.5; g.player.x = r; g.player.z = 0; g.player.y = 7; g.player.yaw = 0; g.player.stamina = 100
+    const g = mkHalf(); const r = g.worldDims().r - 0.5; g.player.x = r; g.player.z = 0; g.player.y = 7; g.player.yaw = 0; g.player.stamina = 100
     const f = flip(g, 'right', FWD); const y0 = 0
     f.slice(0, -1).forEach((q, i) => { const t = Math.min(1, (i + 1) * STEP / 0.35), e = t * t * (3 - 2 * t); expect(q.yaw, `step ${i}`).toBeCloseTo(y0 + Math.PI * e, 6) })
-    const h = mk(), twin = mk(); h.player.x = r; h.player.z = 0; h.player.y = 7; h.player.stamina = 100; twin.player.y = 7
+    const h = mkHalf(), twin = mkHalf(); h.player.x = r; h.player.z = 0; h.player.y = 7; h.player.stamina = 100; twin.player.y = 7
     flip(h, 'left', FWD); expect(h.spawnOne('morsel').y).toBeCloseTo(twin.spawnOne('morsel').y, 9) // the next random draw is the one a game that never touched the edge makes
   })
   it('the cooldown counts from the start of the flip, not from its end', () => {
@@ -318,7 +328,7 @@ describe('dodge: the path, the push and the exit', () => {
     g.step({ dodge: 'right' }, STEP); expect(g.dodgeInfo()?.kind).toBe('right') // 1.55 s after the start: the flip's own 0.65 s are not added on
   })
   it('a dash cannot start during a flip or its push; one that was running goes on; afterwards a dash works', () => {
-    const g = mk(); cruise(g); g.player.stamina = 100; g.step({ dodge: 'left' }, STEP); const s = g.player.stamina
+    const g = mkHalf(); cruise(g); g.player.stamina = 100; g.step({ dodge: 'left' }, STEP); const s = g.player.stamina
     g.step({ dash: true }, STEP); expect(g.player.dash).toBe(0); expect(g.player.stamina).toBeGreaterThan(s - 1); expect(g.events.some((e) => e.type === 'dash')).toBe(false)
     for (let i = 0; i < 0.5 / STEP; i++) { g.step({ dash: true }, STEP); expect(g.player.dash, `step ${i}`).toBe(0) }
     for (let i = 0; i < 0.5 / STEP; i++) g.step({}, STEP); g.player.stamina = 100; g.step({ dash: true }, STEP); expect(g.player.dash).toBeGreaterThan(0)
@@ -327,6 +337,114 @@ describe('dodge: the path, the push and the exit', () => {
     const g = mk({}, 'ocean'); g.player.y = 12; g.player.stamina = 100; g.debug({ growth: 1e5 })
     g.step({ dodge: 'left' }, STEP); expect(g.mode).toBe('victory'); expect(g.dodgeInfo()).toMatchObject({ kind: null, push: 0, cd: 0 })
     g.continueAfterApex(); const yaw = g.player.yaw; g.step({}, STEP); expect(g.player.yaw).toBe(yaw); expect(g.dodgeInfo()).toMatchObject({ kind: null, cd: 0, ready: true })
+  })
+})
+
+describe('dodge: the angle of a left or right dodge (turnAngle)', () => {
+  const HALF = { ...DODGE, turnAngle: Math.PI }, QUARTER = { ...DODGE, turnAngle: Math.PI / 2 }
+  const HEADINGS = Array.from({ length: 24 }, (_, i) => -Math.PI + (i + 0.37) * (2 * Math.PI / 24))
+  const start = (dodge: GameOptions['dodge'], yaw: number, pitch = 0, tier: TierId = 'pond') => {
+    const g = mk({ dodge }, tier); g.player.x = 0; g.player.z = 0; g.player.y = (g.worldDims().floor + g.worldDims().top) / 2; g.player.yaw = yaw; g.player.pitch = pitch
+    g.player.vx = Math.cos(yaw) * 5.5; g.player.vz = Math.sin(yaw) * 5.5; g.player.stamina = 100; return g
+  }
+  it('the SURVIVAL preset turns a quarter turn; the default of the option is a half turn (a tuning without it plays as before)', () => {
+    expect(SURVIVAL.dodge.turnAngle).toBe(Math.PI / 2)
+    const plain = { cost: 25, cooldownS: 1.5, durationS: 0.35 }
+    for (const k of ['left', 'right'] as const) {
+      const g = start(plain, 0.4); flip(g, k); expect(Math.abs(wrap(g.player.yaw - (0.4 + Math.PI))), k).toBeLessThan(1e-9)
+    }
+  })
+  it('left and right end exactly 90 degrees from the heading they began with, level, from many headings and pitches', () => {
+    for (const yaw of HEADINGS) for (const pitch of [0, 0.6, -0.5]) for (const [k, sign] of [['right', 1], ['left', -1]] as [DodgeKind, number][]) {
+      const g = start(QUARTER, yaw, pitch); const f = flip(g, k)
+      expect(Math.abs(wrap(g.player.yaw - (yaw + sign * Math.PI / 2))), `${k} ${yaw} ${pitch}`).toBeLessThan(1e-9); expect(g.player.pitch, `${k} ${yaw}`).toBe(0)
+      for (const q of f) { const d = sign * wrap(q.yaw - yaw); expect(d, `${k} ${yaw}`).toBeGreaterThanOrEqual(-1e-9); expect(d, `${k} ${yaw}`).toBeLessThanOrEqual(Math.PI / 2 + 1e-9) } // it never overshoots, never turns the wrong way
+    }
+  })
+  it('the same from the SURVIVAL preset itself, and a 60 Hz and a 7 Hz host agree on the end heading', () => {
+    for (const yaw of HEADINGS) for (const [k, sign] of [['right', 1], ['left', -1]] as [DodgeKind, number][]) {
+      const g = mk(); g.player.x = 0; g.player.z = 0; g.player.y = 9; g.player.yaw = yaw; g.player.stamina = 100; flip(g, k)
+      expect(Math.abs(wrap(g.player.yaw - (yaw + sign * Math.PI / 2))), `${k} ${yaw}`).toBeLessThan(1e-9)
+      const h = mk(); h.player.x = 0; h.player.z = 0; h.player.y = 9; h.player.yaw = yaw; h.player.stamina = 100; h.step({ dodge: k }, 0.15); for (let i = 0; i < 6; i++) h.step({}, 0.15)
+      expect(Math.abs(wrap(h.player.yaw - (yaw + sign * Math.PI / 2))), `${k} ${yaw} slow host`).toBeLessThan(1e-9)
+    }
+  })
+  it('left and right with a half turn still end exactly 180 degrees round (the old rule, asked for explicitly)', () => {
+    for (const yaw of HEADINGS) for (const k of ['left', 'right'] as const) { const g = start(HALF, yaw); flip(g, k); expect(Math.abs(wrap(g.player.yaw - (yaw + Math.PI))), `${k} ${yaw}`).toBeLessThan(1e-9); expect(g.player.pitch).toBe(0) }
+  })
+  it('a quarter turn carries the player to its own side and the exit pushes back toward the old heading, away from a hunter that was behind', () => {
+    for (const [k, sign] of [['right', 1], ['left', -1]] as [DodgeKind, number][]) {
+      const g = start(QUARTER, 0); flip(g, k); expect(g.player.z * sign, k).toBeGreaterThan(0.3)
+      let sawPush = false
+      for (let i = 0; i < 60; i++) { g.step({}, STEP); const d = g.dodgeInfo()!; if (d.push > 0) { sawPush = true
+        const dir = Math.atan2(g.player.vz, g.player.vx); expect(dir, k).toBeCloseTo(sign * (Math.PI / 2 - DODGE.push!.angle), 3)
+        expect(Math.cos(dir), `${k}: the push has a component away from a hunter that was behind (it points forward of the 90 degree line)`).toBeGreaterThan(0) } }
+      expect(sawPush).toBe(true)
+    }
+  })
+  it('the flip carries a bank of a turn: smaller for a quarter turn, the same as before for a half turn, zero at both ends', () => {
+    const bank = (dodge: GameOptions['dodge']) => { const g = start(dodge, 0); g.step({ dodge: 'right' }, STEP); let m = 0; for (let i = 0; i < 40 && g.dodgeInfo()?.kind; i++) { m = Math.max(m, Math.abs(g.dodgeInfo()!.roll)); g.step({}, STEP) } return m }
+    expect(bank(HALF)).toBeCloseTo(0.6, 1); expect(bank(QUARTER)).toBeGreaterThan(0.15); expect(bank(QUARTER)).toBeLessThan(0.45)
+    const g = start(QUARTER, 0); g.step({ dodge: 'left' }, STEP); expect(Math.abs(g.dodgeInfo()!.roll)).toBeLessThan(0.1)
+  })
+  it('the quarter turn exit is a push at the preset speed along the heading 0.5 rad back against the turn, then steering is free again', () => {
+    const g = start(DODGE, 0); g.step({ dodge: 'right' }, STEP); let sawPush = false
+    for (let i = 0; i < 80; i++) { g.step({}, STEP); const d = g.dodgeInfo()!; if (d.push > 0) { sawPush = true; expect(Math.hypot(g.player.vx, g.player.vz)).toBeCloseTo((5.2 + 0.48 * 0.6) * DODGE.push!.boost, 2) } }
+    expect(sawPush).toBe(true); expect(g.dodgeInfo()).toMatchObject({ kind: null, push: 0 })
+  })
+  it('a dash cannot start during a quarter turn or its push either; one that was running goes on; afterwards a dash works', () => {
+    const g = mk(); cruise(g); g.player.stamina = 100; g.step({ dodge: 'left' }, STEP)
+    for (let i = 0; i < Math.floor((DODGE.durationS + DODGE.push!.s - 0.05) / STEP); i++) { g.step({ dash: true }, STEP); expect(g.player.dash, `step ${i}`).toBe(0) }
+    for (let i = 0; i < 0.5 / STEP; i++) g.step({}, STEP); g.player.stamina = 100; g.step({ dash: true }, STEP); expect(g.player.dash).toBeGreaterThan(0)
+  })
+  it('up and down stay half loops that end facing the other way, whatever the angle option says', () => {
+    for (const dodge of [HALF, QUARTER]) for (const yaw of HEADINGS.filter((_, i) => i % 3 === 0)) for (const [k, sign] of [['up', 1], ['down', -1]] as [DodgeKind, number][]) {
+      const g = start(dodge, yaw); const f = flip(g, k)
+      expect(Math.abs(wrap(g.player.yaw - (yaw + Math.PI))), `${k} ${yaw}`).toBeLessThan(1e-9); expect(g.player.pitch).toBe(0)
+      expect(Math.max(...f.map((q) => sign * q.pitch)), k).toBeGreaterThan(Math.PI - 0.1)
+    }
+    const a = start(HALF, 0.7), b = start(QUARTER, 0.7); const fa = flip(a, 'up'), fb = flip(b, 'up')
+    expect(fb.map((q) => [q.x, q.y, q.z, q.yaw, q.pitch])).toEqual(fa.map((q) => [q.x, q.y, q.z, q.yaw, q.pitch])) // the angle is not read by a loop
+  })
+  it('walls, floor and surface: no quarter turn, push or loop passes them, in every tier, and the heading still follows the flip', () => {
+    for (const tier of TIERS) for (const k of KINDS) {
+      const w = mk({}, tier).worldDims()
+      for (const [x, y, z, yaw] of [[w.r - 0.4, 7, 0, 0], [w.r - 0.4, 7, 0, Math.PI / 2], [0, w.floor + 0.2, 0, 0.3], [0, w.top - 0.2, 0, 2]] as number[][]) {
+        const g = mk({}, tier); g.player.x = x; g.player.y = y; g.player.z = z; g.player.yaw = yaw; g.player.stamina = 100
+        for (let i = 0; i < 80; i++) { g.step(i === 0 ? { dodge: k, ...FWD } : FWD, STEP); expect(Math.hypot(g.player.x, g.player.z), `${tier} ${k}`).toBeLessThanOrEqual(w.r + 1e-6); expect(g.player.y, `${tier} ${k}`).toBeGreaterThanOrEqual(w.floor - 1e-6); expect(g.player.y, `${tier} ${k}`).toBeLessThanOrEqual(w.top + 1e-6) }
+      }
+    }
+    const g = mk(); const r = g.worldDims().r - 0.5; g.player.x = r; g.player.z = 0; g.player.y = 7; g.player.yaw = 0; g.player.stamina = 100
+    const f = flip(g, 'right', FWD); const total = Math.round(DODGE.durationS / STEP)
+    f.slice(0, -1).forEach((q, i) => { const t = Math.min(1, (i + 1) * STEP / DODGE.durationS), e = t * t * (3 - 2 * t); expect(q.yaw, `step ${i}`).toBeCloseTo(Math.PI / 2 * e, 6) }); void total
+    expect(Math.abs(wrap(g.player.yaw - Math.PI / 2))).toBeLessThan(1e-9)
+  })
+  it('a dodge asked during a dash works, the dash goes on, and the end heading is still exactly a quarter turn', () => {
+    for (const [k, sign] of [['right', 1], ['left', -1]] as [DodgeKind, number][]) {
+      const g = start(QUARTER, 0.9); g.step({ ...FWD, dir: { x: Math.cos(0.9), y: 0, z: Math.sin(0.9) }, dash: true }, STEP); expect(g.player.dash).toBeGreaterThan(0)
+      const d0 = g.player.dash; g.step({ dodge: k }, STEP); expect(g.dodgeInfo()!.cd, k).toBeGreaterThan(1.4); expect(g.dodgeInfo()!.kind, k).toBe(k); expect(g.player.dash, k).toBeLessThan(d0 + 1e-9)
+      for (let i = 0; i < 40 && g.dodgeInfo()?.kind; i++) g.step({}, STEP)
+      expect(Math.abs(wrap(g.player.yaw - (0.9 + sign * Math.PI / 2))), k).toBeLessThan(1e-9); expect(g.player.pitch, k).toBe(0)
+    }
+  })
+  it('it draws no random numbers, and a game with the option and one without it keep the same random stream', () => {
+    const a = start(QUARTER, 0.3), b = start(HALF, 0.3); flip(a, 'left'); flip(b, 'left')
+    expect(a.spawnOne('morsel').y).toBeCloseTo(b.spawnOne('morsel').y, 12)
+  })
+  it('a tuning without turnAngle and one with turnAngle: PI play the same, bit for bit, every step', () => {
+    const run = (dodge: GameOptions['dodge']) => { const g = start(dodge, 0.5); const out: unknown[] = []; for (let i = 0; i < 400; i++) { g.step(i % 90 === 0 ? { dodge: KINDS[(i / 90) % 4], ...FWD } : FWD, STEP); out.push([g.player.x, g.player.y, g.player.z, g.player.yaw, g.player.pitch, g.player.turn, g.dodgeInfo()?.roll]) } return JSON.stringify(out) }
+    const plain = { cost: DODGE.cost, cooldownS: DODGE.cooldownS, durationS: DODGE.durationS, flipSpeed: DODGE.flipSpeed, push: DODGE.push, hunters: DODGE.hunters }
+    expect(run(plain)).toBe(run({ ...plain, turnAngle: Math.PI }))
+  })
+  it('the turn rate in degrees per second is published for the half and the quarter turn', () => {
+    const half = dodgeTurnRate({ ...DODGE, turnAngle: Math.PI }); expect(half.avgDegPerS).toBeCloseTo(180 / DODGE.durationS, 9); expect(half.peakDegPerS).toBeCloseTo(1.5 * 180 / DODGE.durationS, 9)
+    expect(dodgeTurnRate(DODGE).avgDegPerS).toBeCloseTo(90 / DODGE.durationS, 9)
+    expect(dodgeTurnRate({ durationS: 0.5 }).avgDegPerS).toBe(360)
+  })
+  it('turnAngle is checked like the other dodge numbers: NaN, zero, negative, infinite, over a half turn or not a number throw a RangeError naming it', () => {
+    for (const v of [NaN, 0, -0.5, Infinity, Math.PI + 0.01, 7, '90', null, {}]) expect(() => createGame({ seed: 1, dodge: { ...DODGE, turnAngle: v as never } }), String(v)).toThrow(/dodge\.turnAngle/)
+    for (const v of [0.01, Math.PI / 2, Math.PI]) expect(() => createGame({ seed: 1, dodge: { ...DODGE, turnAngle: v } }), String(v)).not.toThrow()
+    expect(() => createGame({ seed: 1, dodge: { cost: 25, cooldownS: 1.5, durationS: 0.35 } })).not.toThrow()
   })
 })
 
@@ -369,5 +487,39 @@ describe('dodge: the targets against the chase simulation (few seeds; the full t
       const c = runCell({ tier: 'pond', kind: 'koi', gap: 6, place: 'open', policy: 'standDodge', seconds: 30, relentless }, seeds)
       expect(c.bitten / c.n, `relentless ${relentless}`).toBeGreaterThanOrEqual(0.2)
     }
+  })
+})
+
+describe('dodge: the quarter turn is still an escape (a hunter chasing from behind, 30 degrees either side, and the side; 1.5, 2.5 and 4 units; every level\'s hunters; 8 fixed seeds)', () => {
+  const seeds = [1, 2, 3, 4, 5, 6, 7, 8], tiers: TierId[] = ['pond', 'reef', 'ocean']
+  const pct = (t: { n: number; caught: number }) => t.caught / t.n
+  // "caught" = bitten within 5 s. The player dodges at once (or never) and keeps swimming away from the hunter afterwards. The side of the dodge is the sensible one
+  // (away from a hunter that is to one side; either side for one straight behind): `rel !== 'toward'`.
+  const sensible = (k: { rel: string }) => k.rel !== 'toward'
+  it('the table is real: hunters bite, the half turn is the old numbers, and there are runs in every level', () => {
+    for (const tier of tiers) { const t = tally('none', 'away', [tier], seeds, sensible); expect(t.n, tier).toBeGreaterThan(100) }
+    expect(HALF_TURN_BEFORE).toEqual(DODGE_HALF_TURN)
+  })
+  for (const tier of tiers) it(`${tier}: the quarter turn is caught no more often than the half turn (within 5 points), with the dodge on the sensible side`, () => {
+    const q = pct(tally('quarter', 'away', [tier], seeds, sensible)), h = pct(tally('half', 'away', [tier], seeds, sensible))
+    expect(q, `${tier} quarter ${q} half ${h}`).toBeLessThanOrEqual(h + 0.05)
+  })
+  for (const tier of tiers) it(`${tier}: and with either side (a player that dodges toward a hunter at the side too) it is no more than 5 points worse than the half turn`, () => {
+    const q = pct(tally('quarter', 'away', [tier], seeds)), h = pct(tally('half', 'away', [tier], seeds))
+    expect(q, `${tier} quarter ${q} half ${h}`).toBeLessThanOrEqual(h + 0.05)
+  })
+  it('dodging is not free safety: in the reef and the ocean a dodging player is still caught in at least a fifth of the runs, and not 15 points less than swimming on', () => {
+    for (const tier of ['reef', 'ocean'] as TierId[]) {
+      const q = pct(tally('quarter', 'away', [tier], seeds, sensible)), n = pct(tally('none', 'away', [tier], seeds, sensible))
+      expect(q, `${tier} quarter ${q}`).toBeGreaterThanOrEqual(0.2); expect(q, `${tier} quarter ${q} none ${n}`).toBeGreaterThanOrEqual(n - 0.15)
+    }
+  })
+  it('the exit push helps: with push.angle 0.5 the player is caught no more often than with no turn in the push, all sides (the direction of the push is checked above)', () => {
+    const noAngle = { ...DODGE, push: { ...DODGE.push!, angle: 0 } }
+    for (const tier of tiers) { const a = pct(tally('quarter', 'away', [tier], seeds)), z = pct(tally('quarter', 'away', [tier], seeds, undefined, noAngle)); expect(a, `${tier} angle .5 ${a} angle 0 ${z}`).toBeLessThanOrEqual(z + 0.001) }
+  }, 300000)
+  it('dodging whenever ready for 30 s without moving on, a hunter that gives up as usual still catches the player in most runs, on 40 seeds the table was not tuned on', () => {
+    const other = Array.from({ length: 40 }, (_, i) => 5000 + i)
+    for (const relentless of [false, true]) { const c = runCell({ tier: 'pond', kind: 'koi', gap: 6, place: 'open', policy: 'standDodge', seconds: 30, relentless }, other); expect(c.bitten / c.n, `relentless ${relentless}`).toBeGreaterThanOrEqual(0.5) }
   })
 })

@@ -14,7 +14,7 @@ import { makeRng } from './rng'
 import { bandY, makeLayout, pickSpot, zoneRadii } from './world'
 import type { Layout, Role } from './world'
 import { perTier } from './chase'
-import { checkDodgeTuning, dodgeEase, dodgeRoll, dodgeSign, isDodgeKind, isLoop } from './dodge'
+import { checkDodgeTuning, dodgeEase, dodgeRoll, dodgeSign, dodgeTurnAngle, isDodgeKind, isLoop } from './dodge'
 import type { Creature, WorldDims, DebugOptions, DodgeInfo, DodgeKind, Game, GameOptions, GrowthInfo, Input, LayoutTuning, Player, Sanctuary, Snapshot, SynergyId, TierId, TraitId, Vec3 } from './types'
 
 export const sizeOf = (p: Pick<Player, 'baseSize' | 'growth'>): number => p.baseSize + p.growth * 0.05
@@ -101,11 +101,14 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
   const wrapPi = (a: number): number => { while (a > Math.PI) a -= 2 * Math.PI; while (a <= -Math.PI) a += 2 * Math.PI; return a }
   const flipDur = (): number => Math.max(1e-3, dodge ? dodge.durationS : 1)
   const pushDur = (): number => (dodge?.push ? dodge.push.s : 0)
+  const turnAngle = (): number => dodgeTurnAngle(dodge)
+  /** where a left or right dodge that began facing yaw0 ends: yaw0 + a half turn (written as before) or yaw0 + sign x turnAngle */
+  const turnEnd = (yaw0: number, s: number): number => { const a = turnAngle(); return wrapPi(a === Math.PI ? yaw0 + Math.PI : yaw0 + s * a) }
   function dodgeInfo(): DodgeInfo | undefined {
     if (!dodge) return undefined
     const dur = flipDur(), flying = !!flip && flip.el < dur, t = flying && flip ? flip.el / dur : 0, pd = pushDur()
     return {
-      kind: flying && flip ? flip.kind : null, push: flip && !flying && pd > 0 ? Math.min(1, (flip.el - dur) / pd) : 0, t, roll: flying && flip ? dodgeRoll(flip.kind, t) : 0,
+      kind: flying && flip ? flip.kind : null, push: flip && !flying && pd > 0 ? Math.min(1, (flip.el - dur) / pd) : 0, t, roll: flying && flip ? dodgeRoll(flip.kind, t, turnAngle()) : 0,
       cd: dodgeCd, cooldownS: dodge.cooldownS, cost: dodge.cost, ready: g.mode === 'play' && !flip && dodgeCd <= 0 && g.player.stamina >= dodge.cost,
     }
   }
@@ -125,25 +128,26 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
   }
   /**
    * the flip at `el` seconds in: the body's heading (yaw, pitch) and the direction it swims (dirYaw, dirPitch) with its speed (a share of the top speed).
-   * A turn swings the yaw by 180 degrees and levels the pitch; a loop swings the pitch a half circle (the climb or dive passes the vertical). After the
-   * flip the body faces the opposite way, level, and the push goes a little to the side of that (sideways for a turn, up or down for a loop).
+   * A turn swings the yaw by `turnAngle` (default 180 degrees) and levels the pitch; a loop swings the pitch a half circle (the climb or dive passes the
+   * vertical). After a loop the body faces the opposite way, level; after a turn it is `turnAngle` round, level. The push goes a little back against
+   * the turn (for a loop: up or down).
    */
   function flipHeading(f: { kind: DodgeKind; yaw0: number; pitch0: number }, el: number): { yaw: number; pitch: number; dirYaw: number; dirPitch: number; speed: number; turn: number } {
     const dur = flipDur(), s = dodgeSign(f.kind), loop = isLoop(f.kind), push = dodge?.push
     if (el >= dur) {
-      const yaw = wrapPi(f.yaw0 + Math.PI), a = push ? push.angle : 0
+      const yaw = loop ? wrapPi(f.yaw0 + Math.PI) : turnEnd(f.yaw0, s), a = push ? push.angle : 0
       return { yaw, pitch: 0, dirYaw: loop ? yaw : yaw - s * a, dirPitch: loop ? s * a : 0, speed: push ? push.boost : 1, turn: 0 }
     }
     const e = dodgeEase(el / dur), speed = dodge?.flipSpeed ?? 1
     if (loop) { const pitch = f.pitch0 + (s * Math.PI - f.pitch0) * e; return { yaw: f.yaw0, pitch, dirYaw: f.yaw0, dirPitch: pitch, speed, turn: 0 } }
-    const yaw = f.yaw0 + s * Math.PI * e, pitch = f.pitch0 * (1 - e)
-    return { yaw, pitch, dirYaw: yaw, dirPitch: pitch, speed, turn: s * 2 }
+    const A = turnAngle(), yaw = f.yaw0 + s * A * e, pitch = f.pitch0 * (1 - e)
+    return { yaw, pitch, dirYaw: yaw, dirPitch: pitch, speed, turn: s * 2 * (A / Math.PI) }
   }
   /** the body's heading at the flip's progress (what a renderer shows) */
   function applyFlip(): void {
     if (!flip) return
     const p = g.player, dur = flipDur()
-    if (flip.el >= dur) { p.yaw = wrapPi(flip.yaw0 + Math.PI); p.pitch = 0; p.turn = 0; return }
+    if (flip.el >= dur) { p.yaw = isLoop(flip.kind) ? wrapPi(flip.yaw0 + Math.PI) : turnEnd(flip.yaw0, dodgeSign(flip.kind)); p.pitch = 0; p.turn = 0; return }
     const h = flipHeading(flip, flip.el); p.yaw = h.yaw; p.pitch = h.pitch; p.turn = h.turn
   }
   /**

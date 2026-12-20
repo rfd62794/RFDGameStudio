@@ -64,7 +64,7 @@ export type GameEvent =
   | { type: 'evolve'; id: TraitId }
   | { type: 'ascend'; tier: TierId }
 
-/** the four dodge directions: left and right are a fast 180 degree turn to that side, up and down a half loop that way */
+/** the four dodge directions: left and right are a fast turn to that side (180 degrees by default, 90 with turnAngle PI / 2), up and down a half loop that way */
 export type DodgeKind = 'left' | 'right' | 'up' | 'down'
 export interface Input { dir?: Vec3; throttle?: number; dash?: boolean; dodge?: DodgeKind }
 /** opt-in tuning for how threats chase (all fields optional; an empty record is today's behaviour). Presets: CHASE_FAIR, CHASE_CLASSIC. */
@@ -105,7 +105,7 @@ export interface GrowthTuning {
 export interface PreyTuning { speedScale: number }
 /** opt-in food magnet: food the player can eat drifts in when close */
 export interface MagnetTuning { reach: number; maxSpeed: number }
-/** opt-in dodge: a quick flip to face the other way. A request with too little stamina or during the cooldown does nothing and costs nothing. */
+/** opt-in dodge: a quick turn (a half turn by default, see turnAngle) or a loop. A request with too little stamina or during the cooldown does nothing and costs nothing. */
 export interface DodgeTuning {
   /** stamina spent when a dodge starts */
   cost: number
@@ -113,9 +113,11 @@ export interface DodgeTuning {
   cooldownS: number
   /** seconds the flip takes */
   durationS: number
+  /** left and right only: the angle of the turn in radians, 0 < turnAngle <= PI. Default (absent) is PI, a half turn: a fast 180 degree flip. A quarter turn (PI / 2) ends exactly 90 degrees from where it began. Up and down are always half loops. */
+  turnAngle?: number
   /** how fast the flip carries the player, as a share of its top speed (default 1) */
   flipSpeed?: number
-  /** the exit: after the flip a short push along the new heading, turned a little to the side of the turn so the player and the hunter pass each other */
+  /** the exit: after the flip a short push along the new heading, turned `angle` back against the turn (for a half turn: so the player and the hunter pass each other; for a quarter turn: toward the heading the player had, away from a hunter that was behind) */
   push?: { /** seconds */ s: number; /** share of the top speed */ boost: number; /** radians off the line back to the hunter (left/right: sideways; up/down: up or down) */ angle: number }
   /** hunters that chase close behind when the dodge starts commit to their line and swim past (all fields needed; absent = hunters are unaffected) */
   hunters?: {
@@ -137,7 +139,7 @@ export interface DodgeInfo {
   push: number
   /** 0..1 through the flip (0 when none is running) */
   t: number
-  /** roll in radians the renderer adds while flipping (a bank for a turn; a half roll in the second half of a loop so the loop ends upright) */
+  /** roll in radians the renderer adds while flipping (a bank for a turn, in proportion to its angle; a half roll in the second half of a loop so the loop ends upright) */
   roll: number
   /** seconds of cooldown left, the cooldown and cost (from the tuning) and whether a dodge could start right now */
   cd: number; cooldownS: number; cost: number; ready: boolean
