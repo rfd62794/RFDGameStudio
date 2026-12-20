@@ -2,20 +2,22 @@
 // new: seeded headless simulation of Shoal Core with a simple bot, for the survival pass. Used by test_kit_shoalCore_survival.ts and by
 // tools/shoal-survival-report.ts (the before/after table). No randomness of its own: the bot is deterministic, the core is seeded.
 import { createGame, SURVIVAL, TIER_DEF, TRAIT_IDS } from '../../src/engine/kit/shoalCore'
-import type { Creature, Game, GameOptions, Input, TierId } from '../../src/engine/kit/shoalCore'
+import type { Creature, Game, GameOptions, Input, TierId, TraitId } from '../../src/engine/kit/shoalCore'
 
 export type BotKind = 'careful' | 'careless'
-export interface SimOpts { seed: number | string; tier: TierId; rules: 'classic' | 'survival'; bot: BotKind; lure?: boolean; maxS?: number; dt?: number; hp?: number; preset?: Partial<typeof SURVIVAL> }
+export interface SimOpts { seed: number | string; tier: TierId; rules: 'classic' | 'survival'; bot: BotKind; lure?: boolean; /** traits the player has from the start (the Spiny Shell runs) */ traits?: TraitId[]; maxS?: number; dt?: number; hp?: number; preset?: Partial<typeof SURVIVAL> }
 export interface Counters {
   t: number; chases: number; chaseS: number; chasedS: number; bites: number; eaten: number; pellets: number; deaths: number; notices: number
   gainFood: number; gainPrey: number
+  /** spiny bite-backs (a hunter hurt and deterred) and hunters beaten */
+  deters: number; beaten: number
 }
 export interface SimResult {
   opts: SimOpts; creatures: number; tAscend?: number; tMax?: number; endSize: number; maxSize?: number
   /** counters over the journey to the ascend size (or to the end of the run when it never got there) */
   c: Counters; head: { food: number; prey: number }; tail: { food: number; prey: number }; maxSizeSeen: number; minutes: number
 }
-const blank = (): Counters => ({ t: 0, chases: 0, chaseS: 0, chasedS: 0, bites: 0, eaten: 0, pellets: 0, deaths: 0, notices: 0, gainFood: 0, gainPrey: 0 })
+const blank = (): Counters => ({ t: 0, chases: 0, chaseS: 0, chasedS: 0, bites: 0, eaten: 0, pellets: 0, deaths: 0, notices: 0, gainFood: 0, gainPrey: 0, deters: 0, beaten: 0 })
 
 export function makeGame(o: Pick<SimOpts, 'seed' | 'tier' | 'rules' | 'preset'>): Game {
   const opt: GameOptions = o.rules === 'survival' ? { seed: o.seed, ...SURVIVAL, ...o.preset } : { seed: o.seed }
@@ -64,6 +66,7 @@ export function simulate(o: SimOpts): SimResult {
   const dt = o.dt ?? 1 / 30, maxS = o.maxS ?? 900
   const g = makeGame(o)
   if (o.lure) g.debug({ traits: ['bio_lure'] })
+  if (o.traits) { g.debug({ traits: o.traits }); g.player.hp = g.maxHp() }
   if (o.hp) { g.player.hp = o.hp }
   const D = TIER_DEF[o.tier], goal = (D.ascendSize ?? D.apexSize) as number
   const mx = g.maxSize()
@@ -87,6 +90,7 @@ export function simulate(o: SimOpts): SimResult {
     for (const e of g.events) {
       if (e.type === 'bite') C.bites++
       if (e.type === 'eat') C.eaten++
+      if (e.type === 'spiny') { C.deters++; if (e.beaten) C.beaten++ }
     }
     // growth bookkeeping: attribute this step's size gain to the meals eaten in it (one meal per step in practice)
     const s = g.playerSize()
@@ -130,13 +134,15 @@ export function foodCoverage(g: Game, step = 3, reach = 12): FoodCoverage {
   }
   return { pellets: food.length, maxNearest: max, meanNearest: sum / n, within12: near / n }
 }
-export interface CatchResult { tries: number; caught: number; meanS: number; maxS: number }
+export interface CatchResult { tries: number; caught: number; meanS: number; maxS: number; /** mean seconds of the runs that did catch it */ caughtMeanS: number }
 /** a bot at full throttle, no dash, aims straight at one prey that starts `dist` units away (just outside its flee range), in an empty level; seconds until it is eaten (capped) */
-export function catchPrey(o: { seed: number | string; tier: TierId; kind: string; rules: 'classic' | 'survival'; preset?: SimOpts['preset']; dist?: number; angles?: number; capS?: number; maxTurn?: number }): CatchResult {
-  const dist = o.dist ?? 9, angles = o.angles ?? 8, cap = o.capS ?? 40, dt = 1 / 30
-  let caught = 0, total = 0, maxS = 0
+export function catchPrey(o: { seed: number | string; tier: TierId; kind: string; rules: 'classic' | 'survival'; preset?: SimOpts['preset']; dist?: number; angles?: number; capS?: number; maxTurn?: number; /** seconds the throttle takes to rise from 0 to 1 (a thumb) */ ramp?: number; /** the throttle the thumb holds (default 1, full) */ throttle?: number; /** player size (default: the level's start size) */ size?: number; /** start just outside the prey's flee range (6 + 2 x size) plus this much, instead of `dist` */ edge?: number }): CatchResult {
+  let dist = o.dist ?? 9; const angles = o.angles ?? 8, cap = o.capS ?? 40, dt = 1 / 30
+  let caught = 0, total = 0, maxS = 0, doneT = 0
   for (let k = 0; k < angles; k++) {
     const g = makeGame({ seed: o.seed, tier: o.tier, rules: o.rules, preset: o.preset }); g.grace = 0; g.creatures = []; g.player.hp = 1e6
+    if (o.size !== undefined) g.player.growth = (o.size - g.player.baseSize) / 0.05
+    if (o.edge !== undefined) dist = 6 + 2 * g.playerSize() + o.edge
     const R = g.worldDims().r, a = (k / angles) * Math.PI * 2 + 0.3, p = g.player
     p.x = 0; p.z = 0; p.y = (g.worldDims().floor + g.worldDims().top) / 2
     const c = g.spawnOne(o.kind, { x: Math.cos(a) * dist, y: p.y, z: Math.sin(a) * dist })
@@ -150,11 +156,11 @@ export function catchPrey(o: { seed: number | string; tier: TierId; kind: string
         hy = turn(hy, Math.atan2(d.z, d.x), o.maxTurn * dt); hp = turn(hp, Math.asin(d.y / l), o.maxTurn * dt)
         d = { x: Math.cos(hy) * Math.cos(hp), y: Math.sin(hp), z: Math.sin(hy) * Math.cos(hp) }
       }
-      g.step({ dir: d, throttle: 1 }, dt)
+      g.step({ dir: d, throttle: (o.throttle ?? 1) * (o.ramp ? Math.min(1, t / o.ramp) : 1) }, dt)
       if (g.events.some((e) => e.type === 'eat')) done = true
       if (Math.hypot(p.x, p.z) > R - 2) break
     }
-    total += t; if (t > maxS) maxS = t; if (done) caught++
+    total += t; if (t > maxS) maxS = t; if (done) { caught++; doneT += t }
   }
-  return { tries: angles, caught, meanS: total / angles, maxS }
+  return { tries: angles, caught, meanS: total / angles, maxS, caughtMeanS: caught ? doneT / caught : NaN }
 }

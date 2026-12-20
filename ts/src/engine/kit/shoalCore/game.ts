@@ -19,7 +19,7 @@ import type { Creature, WorldDims, DebugOptions, DodgeInfo, DodgeKind, Game, Gam
 
 export const sizeOf = (p: Pick<Player, 'baseSize' | 'growth'>): number => p.baseSize + p.growth * 0.05
 
-export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magnet, lure, dodge, prey }: GameOptions = {}): Game {
+export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magnet, lure, dodge, prey, spiny }: GameOptions = {}): Game {
   if (dodge) checkDodgeTuning(dodge) // a NaN or negative tuning would make a flip that never ends: fail at once and loudly
   const R = makeRng(seed)
   let nextId = 1
@@ -51,7 +51,7 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
   const maxHp = () => 3 + (has('spiny_shell') ? 2 : 0) + (syn('reef_guardian') ? 1 : 0)
   /** the player's top speed at full throttle without a dash: the one formula the player step and the chase speed cap share */
   const playerTopSpeed = () => (5.2 + psize() * 0.6) * (has('swift_fins') ? 1.25 : 1) * (syn('tide_runner') ? 1.1 : 1)
-  g.worldOn = !!world; g.growthOn = !!growth; g.magnetOn = !!magnet; g.lureOn = !!lure; g.dodgeOn = !!dodge
+  g.worldOn = !!world; g.growthOn = !!growth; g.magnetOn = !!magnet; g.lureOn = !!lure; g.dodgeOn = !!dodge; g.spinyOn = !!spiny
   /** survival layout of the active tier (sanctuaries, feeding grounds, dens); undefined without a world layout */
   let layout: Layout | undefined, layoutT: LayoutTuning | undefined
   const sanctuaryAt = (): Sanctuary | undefined => g.sanctuaries.find((s) => Math.hypot(g.player.x - s.x, g.player.z - s.z) < s.r)
@@ -85,7 +85,7 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
     return { x: sp.x, z: sp.z, y: rand(worldDims().floor + 0.8, worldDims().top - 0.8), home: sp.home }
   }
   g.sanctuaryAt = sanctuaryAt; g.maxSize = maxSize; g.growthInfo = growthInfo
-  g.traitText = (id) => (lure && id === 'bio_lure' ? lure.text : TRAITS[id as TraitId].text)
+  g.traitText = (id) => (lure && id === 'bio_lure' ? lure.text : spiny && id === 'spiny_shell' ? spiny.text : TRAITS[id as TraitId].text)
   g.synergyText = (id) => (lure && id === 'lantern_hunter' ? lure.synergyText : SYNERGIES[id as SynergyId].text)
   g.playerSize = psize
   g.maxHp = maxHp
@@ -232,7 +232,7 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
   // creatures: relations, safe starts, wandering, steps and contact (ai.ts)
   const ai = createAi(g, {
     R, place, rand, bounds, psize, has, syn, eatRatio, eat, chase, dodgeTuning: dodge, playerTopSpeed, world: worldDims, worldTuning: world, settle,
-    lureTuning: lure, magnet, prey, sanctuaryAt, sanctuaries: () => g.sanctuaries, grounds: () => g.grounds, placeFor: world?.layout ? placeFor : undefined,
+    lureTuning: lure, magnet, prey, spiny, sanctuaryAt, sanctuaries: () => g.sanctuaries, grounds: () => g.grounds, placeFor: world?.layout ? placeFor : undefined,
   })
   g.relation = ai.relation; g.lureInfo = () => ai.lure?.info
 
@@ -403,6 +403,7 @@ export function snapshot(g: Game): Snapshot {
     creatures: g.creatures.filter((c) => !c.eaten).map((c) => ({
       id: c.id, kind: c.kind, x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch, size: c.size, state: c.state, relation: g.relation(c),
       ...(g.dodgeOn && c.overT ? { skid: 'past' as const } : g.dodgeOn && c.recT ? { skid: 'turn' as const } : {}), ...(g.lureOn && c.lure ? { lure: c.lure } : {}),
+      ...(g.spinyOn ? { ...(c.deterT ? { deter: c.deterT } : {}), ...(c.hits ? { hits: c.hits } : {}), ...(c.hurtT ? { hurt: c.hurtT } : {}) } : {}),
     })),
     covers: g.covers, stats: g.stats, ...(g.worldOn ? { world: g.worldDims() } : {}),
     ...(g.sanctuaries.length ? { sanctuaries: g.sanctuaries, grounds: g.grounds } : {}), ...(g.growthOn ? { growth: g.growthInfo() } : {}),

@@ -41,6 +41,10 @@ export interface Creature {
   overT?: number; recT?: number; waryT?: number
   /** opt-in lure only (see lure.ts): the fish's lure state, and its timer (idle clock while coming or idling; seconds left while startled or wary) */
   lure?: LureState; lureT?: number
+  /** opt-in spiny only: seconds it still swims away after biting a spiny player, the calm it gets after that, hits taken, seconds until the hits are forgotten, seconds it still shows as just hurt */
+  deterT?: number; spinyLock?: boolean; afterCalm?: number; hits?: number; hitT?: number; hurtT?: number
+  /** opt-in prey tiring only: seconds of fleeing in a row so far, seconds since it last fled */
+  fleeT?: number; restT?: number
 }
 /** a prey's state toward the lure: drawn in, idling just out of bite range, startled (held still, then fleeing) or wary of the glow for a while; unset = not involved */
 export type LureState = 'coming' | 'idling' | 'startled' | 'wary'
@@ -63,6 +67,8 @@ export type GameEvent =
   | { type: 'dodge'; kind: DodgeKind }
   | { type: 'evolve'; id: TraitId }
   | { type: 'ascend'; tier: TierId }
+  /** Spiny Shell with the `spiny` option: a hunter that bit the player was hurt. `hits` is its count now (0 when beaten), `toBeat` the count that beats it (undefined: this size is only ever hurt), `deterS` the seconds it swims away */
+  | { type: 'spiny'; id: number; kind: string; x: number; y: number; z: number; hits: number; toBeat?: number; deterS: number; beaten: boolean }
 
 /** the four dodge directions: left and right are a fast turn to that side (180 degrees by default, 90 with turnAngle PI / 2), up and down a half loop that way */
 export type DodgeKind = 'left' | 'right' | 'up' | 'down'
@@ -102,9 +108,42 @@ export interface GrowthTuning {
   stamina?: [number, number]
 }
 /** opt-in prey speed: the flee and wander speed of prey (and of smaller creatures that swim) is multiplied by speedScale (1 = today's 3.0 + 0.8 x size and 2.6) */
-export interface PreyTuning { speedScale: number }
+export interface PreyTuning {
+  speedScale: number
+  /** a little bite grace for prey: the bite range is this many times wider ahead and to the sides in the player's heading (straight behind and above/below: 1; behind and to the side the sideways part is still widened) */
+  grace?: { ahead: number; side: number }
+  /** prey tire: after fleeing for burstS seconds in a row its flee speed eases down to tireScale times, and it recovers after restS seconds without fleeing */
+  burstS?: number; tireScale?: number; restS?: number
+  /** the flee range is this share of today's (6 + 2 x player size): prey notices a little later */
+  noticeScale?: number
+}
+/**
+ * opt-in Spiny Shell bite-back (only for a player that has the trait): a hunter that bites the player is hurt (one hit), turns away for `deterS`
+ * seconds and cannot bite, then stays calm for calmRatio x the level's chase cooldown (about half the usual) before it may notice the player again.
+ * Hits: each hunter counts the hits it took (forgotten after healS seconds without one). A hunter smaller than `beaten[i].below` is beaten
+ * after `beaten[i].hits` hits (first matching entry); a larger one is only ever hurt and deterred. A beaten hunter swims away for beatenFleeS
+ * seconds, cannot bite, stays calm for beatenCalmS seconds and starts again with no hits. Nothing dies and nothing drops.
+ */
+export interface SpinyTuning {
+  deterS: number; calmRatio: number; healS: number
+  beaten: { below: number; hits: number }[]; beatenFleeS: number; beatenCalmS: number
+  /** the turn away: radians per second, and the share of its chase speed it swims at */
+  turnRate: number; speed: number
+  /** how long a snapshot shows the hunter as just hurt (seconds) */
+  hurtShowS: number
+  /** the trait's text with the bite-back, in plain words */
+  text: string
+}
 /** opt-in food magnet: food the player can eat drifts in when close */
-export interface MagnetTuning { reach: number; maxSpeed: number }
+export interface MagnetTuning {
+  reach: number; maxSpeed: number
+  /** grace in the player's own heading: the pull reach and the bite range of a pellet are this many times wider ahead, to the left and right, and above and below (straight behind: 1, today's; behind and to the side the sideways part is still widened, see the contract). Absent = a ball around the player, as before. */
+  grace?: { ahead: number; side: number; vert: number }
+  /** the pull at the mouth is at least this many times the player's top speed (full throttle, no dash), so a pellet beside the mouth gets in before the player is past; absent = maxSpeed alone */
+  peakRatio?: number
+  /** the pull grows with closeness to this power (default 2) */
+  curve?: number
+}
 /** opt-in dodge: a quick turn (a half turn by default, see turnAngle) or a loop. A request with too little stamina or during the cooldown does nothing and costs nothing. */
 export interface DodgeTuning {
   /** stamina spent when a dodge starts */
@@ -144,26 +183,14 @@ export interface DodgeInfo {
   /** seconds of cooldown left, the cooldown and cost (from the tuning) and whether a dodge could start right now */
   cd: number; cooldownS: number; cost: number; ready: boolean
 }
-/** opt-in lure rework (numbers: SURVIVAL_LURE in survival.ts, each with a comment) */
+/** opt-in lure (numbers and one comment each: SURVIVAL_LURE in survival.ts) */
 export interface LureTuning {
-  /** the glow: seconds still to reach full glow, seconds swimming to lose it, speed shares (of top speed) for still and for moving, seconds dark after a dash */
-  buildS: number; fadeS: number; stillFrac: number; moveFrac: number; dashOutS: number
-  /** the reach (units) at no glow and at full glow */
-  reachMin: number; reachMax: number
-  /** Lantern Hunter: reach x, build time x, extra followers */
+  buildS: number; fadeS: number; stillFrac: number; moveFrac: number; dashOutS: number; reachMin: number; reachMax: number
   synReach: number; synBuild: number; synFollowers: number
-  /** how many fish follow the glow at once, seconds between two joining, the glow needed to join, the share of the reach the shyest fish notices from */
-  followers: number; joinGapS: number; minGlow: number; noticeShy: number
-  /** how fast a fish comes in and circles, a following fish is let go beyond reach x dropMul */
-  comeSpeed: number; orbitSpeed: number; dropMul: number
-  /** units outside bite range a bold and a shy fish idle at; the danger gap outside bite range; the nudge: boldness from which a fish comes nearer now and then, every nudgeEveryS for nudgeS, to nudgeFrac of its gap */
+  followers: number; joinGapS: number; minGlow: number; noticeShy: number; comeSpeed: number; orbitSpeed: number; dropMul: number
   gapBold: number; gapShy: number; dangerGap: number; nudgeBold: number; nudgeEveryS: number; nudgeS: number; nudgeFrac: number
-  /** danger: sensed within senseR; moving faster than fastFrac of top speed; turning more than turnLimit radians within turnWindowS; an eaten fish alarms followers within alarmR */
   senseR: number; fastFrac: number; turnLimit: number; turnWindowS: number; alarmR: number
-  /** a startled fish: seconds held still (shy to bold), seconds fleeing, then seconds wary of the glow */
-  hesitateShy: number; hesitateBold: number; fleeS: number; waryS: number
-  /** hunters see a glowing fish this much farther at full glow (x glow) */
-  sightBoost: number
+  hesitateShy: number; hesitateBold: number; fleeS: number; waryS: number; sightBoost: number
   text: string; synergyText: string
 }
 /** the glow for a renderer: strength 0..1, current reach in units, how many fish are following it */
@@ -201,7 +228,7 @@ export type GroundKind = 'meadow' | 'rich' | 'den'
 export interface Ground { id: number; kind: GroundKind; x: number; z: number; r: number }
 export interface Sanctuary { id: number; x: number; z: number; r: number }
 export interface GameOptions {
-  seed?: number | string; tier?: string; chase?: ChaseTuning; world?: WorldTuning; growth?: GrowthTuning; magnet?: MagnetTuning; lure?: LureTuning; dodge?: DodgeTuning; prey?: PreyTuning
+  seed?: number | string; tier?: string; chase?: ChaseTuning; world?: WorldTuning; growth?: GrowthTuning; magnet?: MagnetTuning; lure?: LureTuning; dodge?: DodgeTuning; prey?: PreyTuning; spiny?: SpinyTuning
 }
 /** what the HUD needs about growth (only with the growth option) */
 export interface GrowthInfo {
@@ -243,7 +270,7 @@ export interface Game {
   traitText(id: string): string
   synergyText(id: string): string
   /** true when each of these options was given */
-  growthOn: boolean; magnetOn: boolean; lureOn: boolean; dodgeOn: boolean
+  growthOn: boolean; magnetOn: boolean; lureOn: boolean; dodgeOn: boolean; spinyOn: boolean
 }
 
 /** the helpers the core hands the creature module (see ai.ts) */
@@ -271,6 +298,7 @@ export interface AiCtx {
   lureTuning?: LureTuning
   magnet?: MagnetTuning
   prey?: PreyTuning
+  spiny?: SpinyTuning
   sanctuaryAt?: () => Sanctuary | undefined
   sanctuaries?: () => Sanctuary[]
   /** opt-in dodge tuning (GameOptions.dodge): what a dodge does to hunters */
@@ -286,6 +314,8 @@ export interface SnapshotCreature {
   skid?: 'past' | 'turn'
   /** only with the lure option and only while the fish is involved: coming, idling, startled or wary */
   lure?: LureState
+  /** only with the spiny option: seconds the hunter still swims away from a spiny bite (state 'deter'), the hits it has taken, and seconds it still shows as just hurt; each only while above 0 */
+  deter?: number; hits?: number; hurt?: number
 }
 /** a plain, renderer-agnostic, JSON-safe view of the game: 3D reads x/y/z, a top-down 2D view reads x/z with y as depth */
 export interface Snapshot {

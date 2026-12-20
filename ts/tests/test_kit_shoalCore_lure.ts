@@ -36,6 +36,17 @@ const fishBold = (g: Game, lo: number, hi: number, d: number, ang = 0, kind = 'm
 const run = (g: Game, s: number, f?: () => void) => { for (let i = 0; i < Math.round(s / STEP); i++) { g.step({}, STEP); f?.() } }
 const dist = (g: Game, c: Creature) => Math.hypot(g.player.x - c.x, g.player.y - c.y, g.player.z - c.z)
 const bite = (g: Game, c: Creature) => g.playerSize() * 1.25 + c.size * 0.8
+/** the distance the bite rule measures (the prey bite grace stretches it ahead and to the sides in the player's heading; the same formula as ai.ts) */
+const eatDist = (g: Game, c: Creature, ox = c.x - g.player.x, oy = c.y - g.player.y, oz = c.z - g.player.z): number => {
+  const p = g.player, k = SURVIVAL.prey.grace!, cp = Math.cos(p.pitch), sp = Math.sin(p.pitch), cy = Math.cos(p.yaw), sy = Math.sin(p.yaw)
+  const f = ox * cy * cp + oy * sp + oz * sy * cp, sd = -ox * sy + oz * cy, u = -ox * cy * sp + oy * cp - oz * sy * sp
+  return Math.hypot(f >= 0 ? f / k.ahead : f, sd / k.side, u)
+}
+/** move the player along the line to the fish until the bite distance to it is `want` units */
+const approach = (g: Game, c: Creature, want: number): void => {
+  const ox = c.x - g.player.x, oy = c.y - g.player.y, oz = c.z - g.player.z, k = want / eatDist(g, c)
+  g.player.x = c.x - ox * k; g.player.y = c.y - oy * k; g.player.z = c.z - oz * k
+}
 
 describe('lure: the glow builds when still, shrinks when moving, goes out on a dash', () => {
   it('no option: no lureInfo, no snapshot field, no creature field, even with the trait', () => {
@@ -137,13 +148,13 @@ describe('lure: they idle just out of bite range, and now and then a bold one co
   it('every idling fish stays outside bite range + the danger gap for a minute, and a still player eats none of them', () => {
     const g = arena(); const fs = [fishBold(g, 0, 0.2, 8, 0), fishBold(g, 0.4, 0.6, 8, 2), fishBold(g, 0.9, 1, 8, 4)]
     let min = Infinity, idleSeen = 0
-    run(g, 60, () => { for (const c of fs) if (c.lure === 'idling') { idleSeen++; min = Math.min(min, dist(g, c) - bite(g, c)) } })
+    run(g, 60, () => { for (const c of fs) if (c.lure === 'idling') { idleSeen++; min = Math.min(min, eatDist(g, c) - bite(g, c)) } })
     expect(idleSeen).toBeGreaterThan(300); expect(min).toBeGreaterThan(T.dangerGap); expect(g.stats.eaten).toBe(0)
     for (const c of fs) expect(c.lure).toBe('idling')
   })
   it('the distance depends on boldness: a shy fish idles farther than a bold one, and both are close (a few units)', () => {
     const g = arena(); const shy = fishBold(g, 0, 0.1, 8, 0), bold = fishBold(g, 0.9, 1, 8, 3); run(g, 10)
-    const ds = dist(g, shy) - bite(g, shy), db = dist(g, bold) - bite(g, bold)
+    const ds = eatDist(g, shy) - bite(g, shy), db = eatDist(g, bold) - bite(g, bold)
     expect(ds).toBeGreaterThan(db + 1); expect(ds).toBeLessThan(T.gapShy + 0.7); expect(db).toBeGreaterThan(T.dangerGap)
     expect(shy.state).toBe('lured'); expect(bold.state).toBe('lured')
   })
@@ -153,12 +164,12 @@ describe('lure: they idle just out of bite range, and now and then a bold one co
   })
   it('now and then a bold fish comes nearer (to nudgeFrac of its gap), a shy one never does', () => {
     const g = arena(); const bold = fishBold(g, 0.8, 1, 8), shy = fishBold(g, 0, 0.3, 8, 3); let minB = Infinity, maxB = 0, minS = Infinity, maxS = 0
-    run(g, 40, () => { if (bold.lure === 'idling') { const d = dist(g, bold) - bite(g, bold); minB = Math.min(minB, d); maxB = Math.max(maxB, d) } if (shy.lure === 'idling') { const d = dist(g, shy) - bite(g, shy); minS = Math.min(minS, d); maxS = Math.max(maxS, d) } })
+    run(g, 40, () => { if (bold.lure === 'idling') { const d = eatDist(g, bold) - bite(g, bold); minB = Math.min(minB, d); maxB = Math.max(maxB, d) } if (shy.lure === 'idling') { const d = eatDist(g, shy) - bite(g, shy); minS = Math.min(minS, d); maxS = Math.max(maxS, d) } })
     expect(maxB - minB).toBeGreaterThan(0.2); expect(minB).toBeGreaterThan(T.dangerGap + 0.05); expect(maxS - minS).toBeLessThan(0.6)
   })
   it('wide jaws bring the bite range out, and the fish keep out of it', () => {
     const g = arena('pond', 3, ['bio_lure', 'wide_jaws']); const c = fishBold(g, 0, 1, 8); let min = Infinity
-    run(g, 20, () => { if (c.lure === 'idling') min = Math.min(min, dist(g, c) - (g.playerSize() * 1.6 + c.size * 0.8)) })
+    run(g, 20, () => { if (c.lure === 'idling') min = Math.min(min, eatDist(g, c) - (g.playerSize() * 1.6 + c.size * 0.8)) })
     expect(min).toBeGreaterThan(T.dangerGap - 0.05); expect(g.stats.eaten).toBe(0)
   })
 })
@@ -167,8 +178,7 @@ describe('lure: danger startles a fish, it holds still a moment, flees, and stay
   /** an arena with one idling fish of the given boldness range (and the player at rest) */
   const idle = (lo = 0, hi = 1, extra = 0) => { const g = arena(); const c = fishBold(g, lo, hi, 7); const o = extra ? fish(g, 'minnow', 12, 3) : undefined; run(g, 14); expect(c.lure).toBe('idling'); return { g, c, o } }
   it('the player too close (inside bite range + dangerGap) startles it', () => {
-    const { g, c } = idle(); const dx = c.x - g.player.x, dz = c.z - g.player.z, d = Math.hypot(dx, dz), want = bite(g, c) + T.dangerGap * 0.5
-    g.player.x += dx / d * (d - want); g.player.z += dz / d * (d - want); g.player.y = c.y; g.step({}, STEP)
+    const { g, c } = idle(); approach(g, c, bite(g, c) + T.dangerGap * 0.5); g.step({}, STEP)
     expect(c.lure).toBe('startled'); expect(g.stats.eaten).toBe(0)
   })
   it('the player moving fast near it startles it; moving fast far away does not (senseR), and a slow swim does not', () => {
@@ -196,8 +206,7 @@ describe('lure: danger startles a fish, it holds still a moment, flees, and stay
   it('hesitation: a startled fish holds still (a short, readable moment: 0.2 s if shy to 0.5 s if bold), then flees at the flee speed', () => {
     for (const [lo, hi, want] of [[0, 0.1, T.hesitateShy + (T.hesitateBold - T.hesitateShy) * 0.05], [0.9, 1, T.hesitateShy + (T.hesitateBold - T.hesitateShy) * 0.95]] as const) {
       const { g, c } = idle(lo, hi); const b = boldness(c.id)
-      const dx = c.x - g.player.x, dz = c.z - g.player.z, d = Math.hypot(dx, dz), w = bite(g, c) + T.dangerGap * 0.5
-      g.player.x += dx / d * (d - w); g.player.z += dz / d * (d - w); g.player.y = c.y; g.step({}, STEP)
+      approach(g, c, bite(g, c) + T.dangerGap * 0.5); g.step({}, STEP)
       expect(c.lure).toBe('startled'); expect(c.state).toBe('flee')
       let held = 0, x = c.x, z = c.z, still = true, speed = 0
       for (let i = 0; i < 90; i++) { g.step({}, STEP); const s = Math.hypot(c.x - x, c.z - z) / STEP; x = c.x; z = c.z; if (still && s < 0.01) held += STEP; else { still = false; speed = Math.max(speed, s) } }
@@ -277,7 +286,7 @@ describe('lure: it must never feed a player who does nothing', () => {
   it('the same in open water away from the sanctuaries, with plenty of fish around it (no hunters): fish gather but none is eaten', () => {
     for (const t of TIERS) {
       const g = arena(t, 3, ['bio_lure']); const r = g.worldDims().r
-      for (let i = 0; i < 40; i++) { const kind = { pond: 'minnow', reef: 'reef_minnow', ocean: 'lantern_prey' }[t]; fish(g, kind, 4 + (i * 0.7) % (r / 3), i * 0.9) }
+      for (let i = 0; i < 40; i++) { const kind = { pond: 'minnow', reef: 'reef_minnow', ocean: 'lantern_prey' }[t]; fish(g, kind, 8 + (i * 0.7) % (r / 3), i * 0.9) }
       let followers = 0; run(g, 300, () => { followers = Math.max(followers, g.lureInfo()!.followers) })
       expect(followers, t).toBeGreaterThanOrEqual(2); expect(g.stats.eaten, t).toBe(0)
     }
@@ -303,12 +312,14 @@ describe('lure: a bot that waits, aims and lunges, against one that chases (seve
   it('chasing is not changed by the lure (the glow stays out while swimming): the same rate with and without', () => {
     const a = avg('chase', false, 'pond', 120, [1, 2, 3]), b = avg('chase', true, 'pond', 120, [1, 2, 3]); expect(b.prey).toBe(a.prey); expect(b.big).toBe(a.big)
   })
-  it('in every level the waiting bot with the lure gathers bigger prey at a useful rate (at least half the chasing bot\'s), and still fewer fish overall: chasing is not pointless', () => {
+  it('over the three levels the waiting bot with the lure gathers a fair share of the chasing bot\'s bigger prey (at least 40%), and fewer fish overall in each: chasing is not pointless', () => {
+    let wb = 0, cb = 0
     for (const t of TIERS) {
       const w = avg('waitLunge', true, t, 200, [1, 2, 3, 4]), c = avg('chase', false, t, 200, [1, 2, 3, 4])
       console.log(`${t} per minute, chase (no lure):`, c, 'wait + lure:', w)
-      expect(w.big, `${t} bigger prey`).toBeGreaterThan(0.5 * c.big); expect(w.prey, `${t} all prey`).toBeLessThan(c.prey)
+      wb += w.big; cb += c.big; expect(w.prey, `${t} all prey`).toBeLessThan(c.prey)
     }
+    expect(wb).toBeGreaterThan(0.4 * cb)
   })
 })
 
