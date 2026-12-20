@@ -37,6 +37,8 @@ export interface Creature {
   shalT?: number
   /** opt-in survival only: seconds the hunter has spent noticing the player, whether it is in a chase now, a lure wake-up timer, its home ground id */
   noticeT?: number; engaged?: boolean; wakeT?: number; home?: number
+  /** opt-in dodge only: seconds the hunter still keeps its line after being dodged, seconds its turn is still limited after that, seconds before it can be fooled again */
+  overT?: number; recT?: number; waryT?: number
 }
 export interface Cover { id: number; kind: string; x: number; y: number; z: number; r: number; rot: number }
 
@@ -54,10 +56,13 @@ export type GameEvent =
   | { type: 'dead' }
   | { type: 'apex' }
   | { type: 'dash' }
+  | { type: 'dodge'; kind: DodgeKind }
   | { type: 'evolve'; id: TraitId }
   | { type: 'ascend'; tier: TierId }
 
-export interface Input { dir?: Vec3; throttle?: number; dash?: boolean }
+/** the four dodge directions: left and right are a fast 180 degree turn to that side, up and down a half loop that way */
+export type DodgeKind = 'left' | 'right' | 'up' | 'down'
+export interface Input { dir?: Vec3; throttle?: number; dash?: boolean; dodge?: DodgeKind }
 /** opt-in tuning for how threats chase (all fields optional; an empty record is today's behaviour). Presets: CHASE_FAIR, CHASE_CLASSIC. */
 export type PerTier<T> = T | Partial<Record<TierId, T>>
 export interface ChaseTuning {
@@ -94,6 +99,43 @@ export interface GrowthTuning {
 }
 /** opt-in food magnet: food the player can eat drifts in when close */
 export interface MagnetTuning { reach: number; maxSpeed: number }
+/** opt-in dodge: a quick flip to face the other way. A request with too little stamina or during the cooldown does nothing and costs nothing. */
+export interface DodgeTuning {
+  /** stamina spent when a dodge starts */
+  cost: number
+  /** seconds from the start of one dodge until the next may start */
+  cooldownS: number
+  /** seconds the flip takes */
+  durationS: number
+  /** how fast the flip carries the player, as a share of its top speed (default 1) */
+  flipSpeed?: number
+  /** the exit: after the flip a short push along the new heading, turned a little to the side of the turn so the player and the hunter pass each other */
+  push?: { /** seconds */ s: number; /** share of the top speed */ boost: number; /** radians off the line back to the hunter (left/right: sideways; up/down: up or down) */ angle: number }
+  /** hunters that chase close behind when the dodge starts commit to their line and swim past (all fields needed; absent = hunters are unaffected) */
+  hunters?: {
+    /** a hunter in a chase this close (units, centre to centre) is fooled, whichever way the player faces */
+    range: number
+    /** seconds it keeps its heading and speed */
+    commitS: number
+    /** then for this many seconds its turn rate is at most `turnRate` (radians per second) */
+    recoverS: number; turnRate: number
+    /** from the start of the commit it cannot be fooled again for this many seconds (so dodging over and over does not shake it off) */
+    waryS: number
+  }
+}
+/** what the HUD and the renderer need about the dodge (only with the dodge option) */
+export interface DodgeInfo {
+  /** the dodge in progress, or null (also null during the push after the flip) */
+  kind: DodgeKind | null
+  /** 0..1 through the push after the flip (0 when none is running) */
+  push: number
+  /** 0..1 through the flip (0 when none is running) */
+  t: number
+  /** roll in radians the renderer adds while flipping (a bank for a turn; a half roll in the second half of a loop so the loop ends upright) */
+  roll: number
+  /** seconds of cooldown left, the cooldown and cost (from the tuning) and whether a dodge could start right now */
+  cd: number; cooldownS: number; cost: number; ready: boolean
+}
 /** opt-in lure rework */
 export interface LureTuning {
   radius: number; synergyRadius: number; maxRatio: number; drift: number; wakeR: number; sightBoost: number; text: string; synergyText: string
@@ -129,7 +171,7 @@ export type GroundKind = 'meadow' | 'rich' | 'den'
 export interface Ground { id: number; kind: GroundKind; x: number; z: number; r: number }
 export interface Sanctuary { id: number; x: number; z: number; r: number }
 export interface GameOptions {
-  seed?: number | string; tier?: string; chase?: ChaseTuning; world?: WorldTuning; growth?: GrowthTuning; magnet?: MagnetTuning; lure?: LureTuning
+  seed?: number | string; tier?: string; chase?: ChaseTuning; world?: WorldTuning; growth?: GrowthTuning; magnet?: MagnetTuning; lure?: LureTuning; dodge?: DodgeTuning
 }
 /** what the HUD needs about growth (only with the growth option) */
 export interface GrowthInfo {
@@ -163,11 +205,13 @@ export interface Game {
   /** the level's maximum size, or undefined without the growth option */
   maxSize(): number | undefined
   growthInfo(): GrowthInfo | undefined
+  /** the dodge's state for the HUD and the renderer, or undefined without the dodge option */
+  dodgeInfo(): DodgeInfo | undefined
   /** text of a trait and of a synergy, reflecting the lure option */
   traitText(id: string): string
   synergyText(id: string): string
   /** true when each of these options was given */
-  growthOn: boolean; magnetOn: boolean; lureOn: boolean
+  growthOn: boolean; magnetOn: boolean; lureOn: boolean; dodgeOn: boolean
 }
 
 /** the helpers the core hands the creature module (see ai.ts) */
@@ -196,6 +240,8 @@ export interface AiCtx {
   magnet?: MagnetTuning
   sanctuaryAt?: () => Sanctuary | undefined
   sanctuaries?: () => Sanctuary[]
+  /** opt-in dodge tuning (GameOptions.dodge): what a dodge does to hunters */
+  dodgeTuning?: DodgeTuning
   grounds?: () => Ground[]
   /** survival: where a respawned creature of this kind goes */
   placeFor?: (kind: string) => Vec3
@@ -203,6 +249,8 @@ export interface AiCtx {
 
 export interface SnapshotCreature {
   id: number; kind: string; x: number; y: number; z: number; yaw: number; pitch: number; size: number; state: string; relation: Relation
+  /** only with the dodge option and only while it applies: 'past' = swimming on along its line after a dodge, 'turn' = coming round at a limited rate */
+  skid?: 'past' | 'turn'
 }
 /** a plain, renderer-agnostic, JSON-safe view of the game: 3D reads x/y/z, a top-down 2D view reads x/z with y as depth */
 export interface Snapshot {
@@ -212,6 +260,8 @@ export interface Snapshot {
     stamina: number; hidden: boolean; invuln: number; traits: TraitId[]; synergies: SynergyId[]; genome: Genome; target: Genome; morphFlash: number
     /** only with a world layout: the sanctuary id the player is in */
     safeId?: number
+    /** only with the dodge option */
+    dodge?: DodgeInfo
   }
   creatures: SnapshotCreature[]; covers: Cover[]; stats: Stats
   /** only present when GameOptions.world is set: the active tier's water volume (radius, floor and surface heights) */
