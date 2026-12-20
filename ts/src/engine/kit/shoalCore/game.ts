@@ -230,7 +230,7 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
     R, place, rand, bounds, psize, has, syn, eatRatio, eat, chase, dodgeTuning: dodge, playerTopSpeed, world: worldDims, worldTuning: world, settle,
     lureTuning: lure, magnet, prey, sanctuaryAt, sanctuaries: () => g.sanctuaries, grounds: () => g.grounds, placeFor: world?.layout ? placeFor : undefined,
   })
-  g.relation = ai.relation
+  g.relation = ai.relation; g.lureInfo = () => ai.lure?.info
 
   function buildTier(tier: TierId): void {
     g.tier = tier; g.creatures = []; g.covers = []
@@ -392,13 +392,13 @@ export function snapshot(g: Game): Snapshot {
     tier: g.tier, mode: g.mode, time: g.time, apex: g.apex, ascendReady: g.ascendReady, canEvolve: g.canEvolve(),
     player: {
       x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, size: g.playerSize(), growth: p.growth, dna: p.dna, hp: p.hp, maxHp: g.maxHp(),
-      ...(g.sanctuaries.length ? { safeId: g.sanctuaryAt()?.id } : {}), ...(g.dodgeOn ? { dodge: g.dodgeInfo() } : {}),
+      ...(g.sanctuaries.length ? { safeId: g.sanctuaryAt()?.id } : {}), ...(g.dodgeOn ? { dodge: g.dodgeInfo() } : {}), ...(g.lureOn ? { lure: g.lureInfo() } : {}),
       stamina: p.stamina, hidden: p.hidden, invuln: p.invuln, traits: p.traits, synergies: g.synergies(), genome: p.genome, target: p.target,
       morphFlash: p.morphFlash,
     },
     creatures: g.creatures.filter((c) => !c.eaten).map((c) => ({
       id: c.id, kind: c.kind, x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch, size: c.size, state: c.state, relation: g.relation(c),
-      ...(g.dodgeOn && c.overT ? { skid: 'past' as const } : g.dodgeOn && c.recT ? { skid: 'turn' as const } : {}),
+      ...(g.dodgeOn && c.overT ? { skid: 'past' as const } : g.dodgeOn && c.recT ? { skid: 'turn' as const } : {}), ...(g.lureOn && c.lure ? { lure: c.lure } : {}),
     })),
     covers: g.covers, stats: g.stats, ...(g.worldOn ? { world: g.worldDims() } : {}),
     ...(g.sanctuaries.length ? { sanctuaries: g.sanctuaries, grounds: g.grounds } : {}), ...(g.growthOn ? { growth: g.growthInfo() } : {}),

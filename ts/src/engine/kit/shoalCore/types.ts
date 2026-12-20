@@ -39,7 +39,11 @@ export interface Creature {
   noticeT?: number; engaged?: boolean; wakeT?: number; home?: number
   /** opt-in dodge only: seconds the hunter still keeps its line after being dodged, seconds its turn is still limited after that, seconds before it can be fooled again */
   overT?: number; recT?: number; waryT?: number
+  /** opt-in lure only (see lure.ts): the fish's lure state, and its timer (idle clock while coming or idling; seconds left while startled or wary) */
+  lure?: LureState; lureT?: number
 }
+/** a prey's state toward the lure: drawn in, idling just out of bite range, startled (held still, then fleeing) or wary of the glow for a while; unset = not involved */
+export type LureState = 'coming' | 'idling' | 'startled' | 'wary'
 export interface Cover { id: number; kind: string; x: number; y: number; z: number; r: number; rot: number }
 
 export interface Player {
@@ -138,10 +142,30 @@ export interface DodgeInfo {
   /** seconds of cooldown left, the cooldown and cost (from the tuning) and whether a dodge could start right now */
   cd: number; cooldownS: number; cost: number; ready: boolean
 }
-/** opt-in lure rework */
+/** opt-in lure rework (numbers: SURVIVAL_LURE in survival.ts, each with a comment) */
 export interface LureTuning {
-  radius: number; synergyRadius: number; maxRatio: number; drift: number; wakeR: number; sightBoost: number; text: string; synergyText: string
+  /** the glow: seconds still to reach full glow, seconds swimming to lose it, speed shares (of top speed) for still and for moving, seconds dark after a dash */
+  buildS: number; fadeS: number; stillFrac: number; moveFrac: number; dashOutS: number
+  /** the reach (units) at no glow and at full glow */
+  reachMin: number; reachMax: number
+  /** Lantern Hunter: reach x, build time x, extra followers */
+  synReach: number; synBuild: number; synFollowers: number
+  /** how many fish follow the glow at once, seconds between two joining, the glow needed to join, the share of the reach the shyest fish notices from */
+  followers: number; joinGapS: number; minGlow: number; noticeShy: number
+  /** how fast a fish comes in and circles, a following fish is let go beyond reach x dropMul */
+  comeSpeed: number; orbitSpeed: number; dropMul: number
+  /** units outside bite range a bold and a shy fish idle at; the danger gap outside bite range; the nudge: boldness from which a fish comes nearer now and then, every nudgeEveryS for nudgeS, to nudgeFrac of its gap */
+  gapBold: number; gapShy: number; dangerGap: number; nudgeBold: number; nudgeEveryS: number; nudgeS: number; nudgeFrac: number
+  /** danger: sensed within senseR; moving faster than fastFrac of top speed; turning more than turnLimit radians within turnWindowS; an eaten fish alarms followers within alarmR */
+  senseR: number; fastFrac: number; turnLimit: number; turnWindowS: number; alarmR: number
+  /** a startled fish: seconds held still (shy to bold), seconds fleeing, then seconds wary of the glow */
+  hesitateShy: number; hesitateBold: number; fleeS: number; waryS: number
+  /** hunters see a glowing fish this much farther at full glow (x glow) */
+  sightBoost: number
+  text: string; synergyText: string
 }
+/** the glow for a renderer: strength 0..1, current reach in units, how many fish are following it */
+export interface LureInfo { glow: number; reach: number; followers: number }
 /** where creatures may live (see world.ts). Fractions of the water column: 0 = floor, 1 = surface. */
 export type Zone = 'shallows' | 'open' | 'heart' | 'cover'
 export interface WorldDims { r: number; floor: number; top: number }
@@ -211,6 +235,8 @@ export interface Game {
   growthInfo(): GrowthInfo | undefined
   /** the dodge's state for the HUD and the renderer, or undefined without the dodge option */
   dodgeInfo(): DodgeInfo | undefined
+  /** the lure option's glow (0..1), reach and follower count, or undefined without the option; the same object every call */
+  lureInfo(): LureInfo | undefined
   /** text of a trait and of a synergy, reflecting the lure option */
   traitText(id: string): string
   synergyText(id: string): string
@@ -256,6 +282,8 @@ export interface SnapshotCreature {
   id: number; kind: string; x: number; y: number; z: number; yaw: number; pitch: number; size: number; state: string; relation: Relation
   /** only with the dodge option and only while it applies: 'past' = swimming on along its line after a dodge, 'turn' = coming round at a limited rate */
   skid?: 'past' | 'turn'
+  /** only with the lure option and only while the fish is involved: coming, idling, startled or wary */
+  lure?: LureState
 }
 /** a plain, renderer-agnostic, JSON-safe view of the game: 3D reads x/y/z, a top-down 2D view reads x/z with y as depth */
 export interface Snapshot {
@@ -267,6 +295,8 @@ export interface Snapshot {
     safeId?: number
     /** only with the dodge option */
     dodge?: DodgeInfo
+    /** only with the lure option: glow 0..1, reach, followers */
+    lure?: LureInfo
   }
   creatures: SnapshotCreature[]; covers: Cover[]; stats: Stats
   /** only present when GameOptions.world is set: the active tier's water volume (radius, floor and surface heights) */
