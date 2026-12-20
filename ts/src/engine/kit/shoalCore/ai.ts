@@ -32,13 +32,20 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
   const W = (): WorldDims => (ctx.world ? ctx.world() : WORLD)
   // the fair-chase code path also carries the opt-in world rules for threats (an empty chase record behaves like the classic chase there)
   const chaseOn = chaseActive(ctx.chase) || worldOn, tune = ctx.chase ?? {}
-  const lureT = ctx.lureTuning, magnet = ctx.magnet, preyT = ctx.prey
+  const lureT = ctx.lureTuning, magnet = ctx.magnet, preyT = ctx.prey, spinyT = ctx.spiny
   const dodgeH = ctx.dodgeTuning?.hunters
   const sancs = (): Sanctuary[] => (ctx.sanctuaries ? ctx.sanctuaries() : [])
   const safeNow = (): boolean => !!(ctx.sanctuaryAt && ctx.sanctuaryAt())
   /** number of hunters in a chase this step (survival maxChasers); recounted at the start of every step and raised as chases begin */
   let chasersNow = 0
   const clampN = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
+  /** distance from the player to a creature measured in the player's own heading, with grace per axis: `ka` ahead, `ks` to the left and right, `kv` above and below (behind: 1) */
+  function graced(p: Player, c: Creature, ka: number, ks: number, kv: number): number {
+    const ox = c.x - p.x, oy = c.y - p.y, oz = c.z - p.z, cp = Math.cos(p.pitch), sp = Math.sin(p.pitch), cy = Math.cos(p.yaw), sy = Math.sin(p.yaw)
+    const f = ox * cy * cp + oy * sp + oz * sy * cp, s = -ox * sy + oz * cy, u = -ox * cy * sp + oy * cp - oz * sy * sp
+    return Math.hypot(f >= 0 ? f / ka : f, s / ks, u / kv)
+  }
+  const magG = magnet?.grace, preyG = preyT?.grace
 
   function relation(c: Creature): Relation {
     const S = SPECIES[c.kind], ps = psize()
@@ -79,6 +86,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       if (!c.eaten && isPredator(c)) pushSafe(c)
       if (c.engaged || c.noticeT) { c.engaged = false; c.noticeT = 0; c.chaseT = 0 } // a respawn or a new level starts calm
       if (c.overT || c.recT || c.waryT) { c.overT = 0; c.recT = 0; c.waryT = 0 } // and a hunter that was just dodged is itself again
+      if (c.deterT || c.hits || c.hurtT) { c.deterT = 0; c.afterCalm = 0; c.hits = 0; c.hitT = 0; c.hurtT = 0 } // and one the shell hurt is whole again
       if (chaseOn && (c.state === 'chase' || c.state === 'notice')) c.state = 'patrol' // and its label says so until the next step
     }
     g.grace = grace
@@ -95,18 +103,51 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
     if (c.kind === 'snail') c.y = lerp(c.y, W().floor + 0.4, 0.05)
   }
 
+  /** hits that beat a hunter of this size, or undefined when a hunter this big is only ever hurt */
+  function hitsToBeat(size: number): number | undefined { return spinyT?.beaten.find((b) => size < b.below)?.hits }
+  /** spiny option: the hunter that just bit a spiny player is hurt (one hit), starts swimming away and cannot bite; beaten after enough hits. It then rests for a shorter time than after a give-up. */
+  function spinyHit(c: Creature): void {
+    const T = spinyT as NonNullable<typeof spinyT>, need = hitsToBeat(c.size)
+    const hits = (c.hits ?? 0) + 1, beaten = need !== undefined && hits >= need
+    c.hits = beaten ? 0 : hits; c.hitT = T.healS; c.hurtT = T.hurtShowS
+    c.deterT = beaten ? T.beatenFleeS : T.deterS
+    c.afterCalm = beaten ? T.beatenCalmS : T.calmRatio * (chaseNow(tune, g.tier).cooldownS || 3)
+    c.engaged = false; c.noticeT = 0; c.chaseT = 0; c.overT = 0; c.recT = 0
+    if (c.calmT === undefined) c.calmT = 0
+    g.events.push({ type: 'spiny', id: c.id, kind: c.kind, x: c.x, y: c.y, z: c.z, hits: c.hits, toBeat: need, deterS: c.deterT, beaten })
+  }
+  /** spiny option: one step of a deterred hunter: it turns away from the player (limited turn) and swims off; when the time is up it is calm for afterCalm seconds */
+  function deterStep(c: Creature, dt: number, d: [number, number, number], dist: number): { dir: [number, number, number]; sp: number } {
+    const T = spinyT as NonNullable<typeof spinyT>
+    const cp = Math.cos(c.pitch)
+    const h0: [number, number, number] = c.hx === undefined ? [Math.cos(c.yaw) * cp, Math.sin(c.pitch), Math.sin(c.yaw) * cp] : [c.hx, c.hy as number, c.hz as number]
+    const away: [number, number, number] = [-d[0] / dist, -d[1] / dist * 0.3, -d[2] / dist]
+    const dir = rotateToward(h0, away, T.turnRate * dt)
+    c.deterT = Math.max(0, (c.deterT as number) - dt); c.state = 'deter'; c.engaged = false; c.chaseT = 0; c.noticeT = 0
+    if (c.deterT <= 0) { // the time is up: it keeps swimming away and may not notice the player for a while
+      c.calmT = c.afterCalm ?? 0; c.afterCalm = 0
+      c.wx = away[0]; c.wy = away[1]; c.wz = away[2]; c.wanderT = Math.max(c.calmT, 2)
+    }
+    let sp = 3.6 + c.size * 0.9; const top = ctx.playerTopSpeed, N = chaseNow(tune, g.tier)
+    if (N.ratio !== undefined && top) sp = Math.min(sp, N.ratio * top())
+    return { dir, sp: sp * T.speed }
+  }
+
   /** contact: the player eats food and prey in bite range, and a threat in reach bites the player */
   function skirmish(c: Creature, p: Player, ps: number): void {
     const d2 = Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z)
     const bite = ps * 1.25 + c.size * 0.8 + (has('wide_jaws') ? ps * 0.35 : 0)
     const rel2 = relation(c)
-    if ((rel2 === 'food' || rel2 === 'prey') && d2 < bite) { eat(c); return }
-    if (rel2 === 'threat' && d2 < reach(c, ps) && reachable(c, p) && p.invuln <= 0 && !p.hidden && g.grace <= 0 && !safeNow()) {
+    // opt-in grace: a pellet (magnet.grace) or a prey (prey.grace) is bitten inside the bite range stretched to the sides (and above and below) in the player's heading
+    const dBite = rel2 === 'food' && magG ? graced(p, c, magG.ahead, magG.side, magG.vert) : rel2 === 'prey' && preyG ? graced(p, c, preyG.ahead, preyG.side, 1) : d2
+    if ((rel2 === 'food' || rel2 === 'prey') && Math.min(d2, dBite) < bite) { eat(c); return }
+    if (rel2 === 'threat' && (c.deterT ?? 0) <= 0 && d2 < reach(c, ps) && reachable(c, p) && p.invuln <= 0 && !p.hidden && g.grace <= 0 && !safeNow()) {
       const dmg = (has('spiny_shell') ? 0.5 : 1) * (syn('fortress') ? 0.75 : 1)
       p.hp = Math.max(0, p.hp - dmg); p.invuln = 1.4; p.hurtAnim = 0.4; g.stats.bites++
       const kx = (p.x - c.x) / (d2 || 1), ky = (p.y - c.y) / (d2 || 1), kz = (p.z - c.z) / (d2 || 1)
       p.vx += kx * 9; p.vy += ky * 5; p.vz += kz * 9
       g.events.push({ type: 'bite', kind: c.kind })
+      if (spinyT && has('spiny_shell')) spinyHit(c)
       if (p.hp <= 0) { g.mode = 'dead'; g.events.push({ type: 'dead' }) }
     }
   }
@@ -248,7 +289,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       if (c.respawn <= 0) {
         const q = ctx.placeFor ? ctx.placeFor(c.kind) : place(); c.x = q.x; c.y = q.y; c.z = q.z; c.eaten = false; c.state = 'wander'
         if (ctx.placeFor) c.home = (q as { home?: number }).home
-        if (chaseOn) { c.chaseT = 0; c.calmT = 0; c.hx = undefined; c.shalT = 0; c.engaged = false; c.noticeT = 0; if (dodgeH) c.overT = c.recT = c.waryT = undefined }
+        if (chaseOn) { c.chaseT = 0; c.calmT = 0; c.hx = undefined; c.shalT = 0; c.engaged = false; c.noticeT = 0; if (dodgeH) c.overT = c.recT = c.waryT = undefined; c.deterT = c.afterCalm = c.hits = c.hitT = c.hurtT = undefined }
         if (worldOn && ctx.settle) ctx.settle(c)
         if (isPredator(c)) pushSafe(c)
       }
@@ -256,19 +297,26 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
     }
     const dx = p.x - c.x, dy = p.y - c.y, dz = p.z - c.z, dist = Math.hypot(dx, dy, dz) || 1e-6
     const rel = relation(c)
+    if (spinyT) { // hits are forgotten after a while, and the just-hurt flash runs out
+      if (c.hurtT) c.hurtT = Math.max(0, c.hurtT - dt)
+      if (c.hitT) { c.hitT = Math.max(0, c.hitT - dt); if (!c.hitT) c.hits = 0 }
+    }
     let sp = S.food ? 0.15 : S.slow ? 1.1 : 2.6, dirx = 0, diry = 0, dirz = 0, chasing = false
     const ox = c.x, oz = c.z
     c.bob += dt
     if (S.food) {
       dirx = Math.sin(c.bob * 0.7) * 0.3; dirz = Math.cos(c.bob * 0.5) * 0.3; diry = Math.sin(c.bob) * 0.2
       if (magnet) {
-        // food magnet: food drifts toward the player from bite range + reach x size, slowly at first and faster as it nears (never a vacuum)
+        // food magnet: food drifts toward the player from bite range + reach x size, slowly at first and faster as it nears (never a vacuum).
+        // With grace the range is measured in the player's heading (wider to the sides); with peakRatio the pull at the mouth beats the player's own speed.
         const bite = ps * 1.25 + c.size * 0.8 + (has('wide_jaws') ? ps * 0.35 : 0), reachD = bite + magnet.reach * ps
-        if (dist < reachD) {
-          const t = clamp((reachD - dist) / (reachD - bite), 0, 1), v = 0.15 + (magnet.maxSpeed - 0.15) * t * t
+        const de = magG ? Math.min(dist, graced(p, c, magG.ahead, magG.side, magG.vert)) : dist
+        if (de < reachD) {
+          const peak = Math.max(magnet.maxSpeed, (magnet.peakRatio ?? 0) * (ctx.playerTopSpeed ? ctx.playerTopSpeed() : 0))
+          const t = clamp((reachD - de) / (reachD - bite), 0, 1), v = 0.15 + (peak - 0.15) * Math.pow(t, magnet.curve ?? 2)
           const wl = Math.hypot(dirx, diry, dirz) || 1, w = 0.15 * (1 - t) / wl
           const vx = dirx * w + dx / dist * v, vy = diry * w + dy / dist * v, vz = dirz * w + dz / dist * v, vl = Math.hypot(vx, vy, vz) || 1
-          dirx = vx / vl; diry = vy / vl; dirz = vz / vl; sp = vl; c.state = 'drawn'
+          dirx = vx / vl; diry = vy / vl; dirz = vz / vl; sp = magG ? Math.min(vl, dist / dt) : vl; c.state = 'drawn' // (never past the player in one step)
         } else if (c.state === 'drawn') c.state = 'wander'
       } else if (lure && !lureT && dist < (syn('lantern_hunter') ? 10 : 7)) { dirx += dx / dist; diry += dy / dist; dirz += dz / dist; sp = 1.4 }
     } else if (rel === 'prey' || rel === 'food') {
@@ -278,7 +326,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
         if (inLure && (dist < lureT.wakeR || p.dash > 0)) c.wakeT = 2
         const awake = (c.wakeT ?? 0) > 0; if (awake) c.wakeT = Math.max(0, (c.wakeT as number) - dt)
         const lured = inLure && !awake
-        if (!lured && dist < 6 + ps * 2 && !p.hidden) {
+        if (!lured && dist < (6 + ps * 2) * (preyT?.noticeScale ?? 1) && !p.hidden) {
           dirx = -dx / dist; diry = -dy / dist * 0.5; dirz = -dz / dist; sp = 3.0 + c.size * 0.8; c.state = 'flee'
           if (c.kind === 'snail') sp = 1.6
         } else {
@@ -298,7 +346,9 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       }
     } else if (rel === 'threat') {
       const aggro = 8 + c.size * 3
-      if (g.grace > 0 && dist < safeRadius(c) + 1) { // opening grace: predators keep their distance
+      if ((c.deterT ?? 0) > 0) { // hurt by a spiny shell: it turns and swims away, and cannot bite
+        const f = deterStep(c, dt, [dx, dy, dz], dist); dirx = f.dir[0]; diry = f.dir[1]; dirz = f.dir[2]; sp = f.sp
+      } else if (g.grace > 0 && dist < safeRadius(c) + 1) { // opening grace: predators keep their distance
         dirx = -dx / dist; diry = 0; dirz = -dz / dist; sp = 2.4; c.state = 'patrol'
       } else if (chaseOn) {
         const f = fairThreat(c, dt, p, ps, [dx, dy, dz], dist, aggro)
@@ -322,7 +372,13 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       } else if (c.state !== 'notice' && c.state !== 'drawn') [dirx, diry, dirz] = steerHome(c, [dirx, diry, dirz])
       if (c.shalT) c.shalT = 0
     }
-    if (preyT && !S.food && (rel === 'prey' || rel === 'food') && (c.state === 'flee' || c.state === 'wander')) sp *= preyT.speedScale // opt-in calmer prey: fleeing and wandering fish are slower
+    if (preyT && !S.food && (rel === 'prey' || rel === 'food') && (c.state === 'flee' || c.state === 'wander')) { // opt-in calmer prey: fleeing and wandering fish are slower
+      sp *= preyT.speedScale
+      if (preyT.burstS !== undefined) { // and they tire: a burst of burstS seconds of fleeing, then the flee speed eases down to tireScale times over 0.6 s; after restS seconds of not fleeing they are fresh
+        if (c.state === 'flee') { c.fleeT = (c.fleeT ?? 0) + dt; c.restT = 0; sp *= 1 - (1 - (preyT.tireScale ?? 1)) * clamp(((c.fleeT as number) - preyT.burstS) / 0.6, 0, 1) }
+        else if (c.fleeT) { c.restT = (c.restT ?? 0) + dt; if (c.restT >= (preyT.restS ?? 0)) { c.fleeT = 0; c.restT = 0 } }
+      }
+    }
     const dl = Math.hypot(dirx, diry, dirz)
     if (dl > 1e-4) {
       dirx /= dl; diry /= dl; dirz /= dl
