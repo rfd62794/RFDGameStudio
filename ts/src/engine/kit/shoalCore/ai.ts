@@ -22,6 +22,8 @@ export interface Ai {
   creatureStep(c: Creature, dt: number, p: Player, ps: number, lure: boolean): void
   skirmish(c: Creature, p: Player, ps: number): void
   stepCreatures(dt: number): void
+  /** the player has just started a dodge: hunters chasing close behind commit to their line (dodge option only); returns how many were fooled */
+  dodgeStarted(): number
 }
 
 export function createAi(g: Game, ctx: AiCtx): Ai {
@@ -31,6 +33,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
   // the fair-chase code path also carries the opt-in world rules for threats (an empty chase record behaves like the classic chase there)
   const chaseOn = chaseActive(ctx.chase) || worldOn, tune = ctx.chase ?? {}
   const lureT = ctx.lureTuning, magnet = ctx.magnet
+  const dodgeH = ctx.dodgeTuning?.hunters
   const sancs = (): Sanctuary[] => (ctx.sanctuaries ? ctx.sanctuaries() : [])
   const safeNow = (): boolean => !!(ctx.sanctuaryAt && ctx.sanctuaryAt())
   /** number of hunters in a chase this step (survival maxChasers); recounted at the start of every step and raised as chases begin */
@@ -75,6 +78,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
     for (const c of g.creatures) {
       if (!c.eaten && isPredator(c)) pushSafe(c)
       if (c.engaged || c.noticeT) { c.engaged = false; c.noticeT = 0; c.chaseT = 0 } // a respawn or a new level starts calm
+      if (c.overT || c.recT || c.waryT) { c.overT = 0; c.recT = 0; c.waryT = 0 } // and a hunter that was just dodged is itself again
       if (chaseOn && (c.state === 'chase' || c.state === 'notice')) c.state = 'patrol' // and its label says so until the next step
     }
     g.grace = grace
@@ -175,6 +179,12 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
   function fairThreat(c: Creature, dt: number, p: Player, ps: number, d: [number, number, number], dist: number, aggro: number) {
     const N = chaseNow(tune, g.tier), surv = N.noticeS !== undefined
     if (c.calmT === undefined) c.calmT = 0 // (marks a fair-chase hunter: it now remembers its real heading, also while noticing)
+    // dodge option: a hunter that was dodged keeps its line for overT seconds, then comes round at a limited rate for recT seconds, and stays wary for waryT
+    const committed = (c.overT ?? 0) > 0
+    if (dodgeH) {
+      if (c.waryT) c.waryT = Math.max(0, c.waryT - dt)
+      if (c.overT) { c.overT = Math.max(0, c.overT - dt); if (!c.overT) c.recT = dodgeH.recoverS } else if (c.recT) c.recT = Math.max(0, c.recT - dt)
+    }
     const sight = aggro * N.sightScale * (lureT && has('bio_lure') ? 1 + lureT.sightBoost : 1)
     const wasOn = !!c.engaged
     const range = wasOn && N.leash !== undefined ? N.leash * sight : sight
@@ -206,10 +216,12 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       if (!can) { const r = reachY(c) as [number, number]; d = [d[0], clampN(p.y, r[0], r[1]) - c.y, d[2]]; dl = Math.hypot(d[0], d[1], d[2]) || 1e-6 }
       const tx = d[0] / dl, ty = d[1] / dl, tz = d[2] / dl
       let h: [number, number, number] = [tx, ty, tz]
-      if (N.turnRate !== undefined && Number.isFinite(N.turnRate)) {
+      const slowTurn = dodgeH && (c.recT ?? 0) > 0 ? dodgeH.turnRate : undefined // after being dodged: at most this many radians per second
+      const limited = N.turnRate !== undefined && Number.isFinite(N.turnRate)
+      if (limited || slowTurn !== undefined || committed) {
         const cp = Math.cos(c.pitch)
         const h0: [number, number, number] = c.hx === undefined ? [Math.cos(c.yaw) * cp, Math.sin(c.pitch), Math.sin(c.yaw) * cp] : [c.hx, c.hy as number, c.hz as number]
-        h = rotateToward(h0, [tx, ty, tz], N.turnRate * dt)
+        h = committed ? h0 : rotateToward(h0, [tx, ty, tz], Math.min(limited ? (N.turnRate as number) : Infinity, slowTurn ?? Infinity) * dt)
       }
       let sp = 3.6 + c.size * 0.9
       const top = ctx.playerTopSpeed
@@ -236,7 +248,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       if (c.respawn <= 0) {
         const q = ctx.placeFor ? ctx.placeFor(c.kind) : place(); c.x = q.x; c.y = q.y; c.z = q.z; c.eaten = false; c.state = 'wander'
         if (ctx.placeFor) c.home = (q as { home?: number }).home
-        if (chaseOn) { c.chaseT = 0; c.calmT = 0; c.hx = undefined; c.shalT = 0; c.engaged = false; c.noticeT = 0 }
+        if (chaseOn) { c.chaseT = 0; c.calmT = 0; c.hx = undefined; c.shalT = 0; c.engaged = false; c.noticeT = 0; if (dodgeH) c.overT = c.recT = c.waryT = undefined }
         if (worldOn && ctx.settle) ctx.settle(c)
         if (isPredator(c)) pushSafe(c)
       }
@@ -327,6 +339,23 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
     skirmish(c, p, ps)
   }
 
+  /**
+   * dodge option: a hunter that is in a chase, can reach the player, is within `range` (whichever way the player faces) and is not wary commits to
+   * its current line. No invulnerability: a
+   * committed hunter that touches the player still bites. Hunters that are far away, noticing, giving up or not chasing are not touched.
+   */
+  function dodgeStarted(): number {
+    if (!dodgeH || !chaseOn) return 0
+    const p = g.player
+    let n = 0
+    for (const c of g.creatures) {
+      if (c.eaten || !c.engaged || c.state !== 'chase' || (c.waryT ?? 0) > 0 || relation(c) !== 'threat') continue
+      if (Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z) > dodgeH.range) continue
+      c.overT = dodgeH.commitS; c.recT = 0; c.waryT = dodgeH.waryS; n++
+    }
+    return n
+  }
+
   /** every creature, one step (the player has already moved) */
   function stepCreatures(dt: number): void {
     const p = g.player, ps = psize(), lure = has('bio_lure')
@@ -335,5 +364,5 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
     for (const c of g.creatures) creatureStep(c, dt, p, ps, lure)
   }
 
-  return { relation, isPredator, safeRadius, pushSafe, safeStart, wander, creatureStep, skirmish, stepCreatures }
+  return { relation, isPredator, safeRadius, pushSafe, safeStart, wander, creatureStep, skirmish, stepCreatures, dodgeStarted }
 }

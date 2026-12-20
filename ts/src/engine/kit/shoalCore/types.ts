@@ -37,6 +37,8 @@ export interface Creature {
   shalT?: number
   /** opt-in survival only: seconds the hunter has spent noticing the player, whether it is in a chase now, a lure wake-up timer, its home ground id */
   noticeT?: number; engaged?: boolean; wakeT?: number; home?: number
+  /** opt-in dodge only: seconds the hunter still keeps its line after being dodged, seconds its turn is still limited after that, seconds before it can be fooled again */
+  overT?: number; recT?: number; waryT?: number
 }
 export interface Cover { id: number; kind: string; x: number; y: number; z: number; r: number; rot: number }
 
@@ -105,11 +107,28 @@ export interface DodgeTuning {
   cooldownS: number
   /** seconds the flip takes */
   durationS: number
+  /** how fast the flip carries the player, as a share of its top speed (default 1) */
+  flipSpeed?: number
+  /** the exit: after the flip a short push along the new heading, turned a little to the side of the turn so the player and the hunter pass each other */
+  push?: { /** seconds */ s: number; /** share of the top speed */ boost: number; /** radians off the line back to the hunter (left/right: sideways; up/down: up or down) */ angle: number }
+  /** hunters that chase close behind when the dodge starts commit to their line and swim past (all fields needed; absent = hunters are unaffected) */
+  hunters?: {
+    /** a hunter in a chase this close (units, centre to centre) is fooled, whichever way the player faces */
+    range: number
+    /** seconds it keeps its heading and speed */
+    commitS: number
+    /** then for this many seconds its turn rate is at most `turnRate` (radians per second) */
+    recoverS: number; turnRate: number
+    /** from the start of the commit it cannot be fooled again for this many seconds (so dodging over and over does not shake it off) */
+    waryS: number
+  }
 }
 /** what the HUD and the renderer need about the dodge (only with the dodge option) */
 export interface DodgeInfo {
-  /** the dodge in progress, or null */
+  /** the dodge in progress, or null (also null during the push after the flip) */
   kind: DodgeKind | null
+  /** 0..1 through the push after the flip (0 when none is running) */
+  push: number
   /** 0..1 through the flip (0 when none is running) */
   t: number
   /** roll in radians the renderer adds while flipping (a bank for a turn; a half roll in the second half of a loop so the loop ends upright) */
@@ -221,6 +240,8 @@ export interface AiCtx {
   magnet?: MagnetTuning
   sanctuaryAt?: () => Sanctuary | undefined
   sanctuaries?: () => Sanctuary[]
+  /** opt-in dodge tuning (GameOptions.dodge): what a dodge does to hunters */
+  dodgeTuning?: DodgeTuning
   grounds?: () => Ground[]
   /** survival: where a respawned creature of this kind goes */
   placeFor?: (kind: string) => Vec3
@@ -228,6 +249,8 @@ export interface AiCtx {
 
 export interface SnapshotCreature {
   id: number; kind: string; x: number; y: number; z: number; yaw: number; pitch: number; size: number; state: string; relation: Relation
+  /** only with the dodge option and only while it applies: 'past' = swimming on along its line after a dodge, 'turn' = coming round at a limited rate */
+  skid?: 'past' | 'turn'
 }
 /** a plain, renderer-agnostic, JSON-safe view of the game: 3D reads x/y/z, a top-down 2D view reads x/z with y as depth */
 export interface Snapshot {

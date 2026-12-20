@@ -14,12 +14,13 @@ import { makeRng } from './rng'
 import { bandY, makeLayout, pickSpot, zoneRadii } from './world'
 import type { Layout, Role } from './world'
 import { perTier } from './chase'
-import { dodgeEase, dodgeRoll, dodgeSign, isDodgeKind, isLoop } from './dodge'
+import { checkDodgeTuning, dodgeEase, dodgeRoll, dodgeSign, isDodgeKind, isLoop } from './dodge'
 import type { Creature, WorldDims, DebugOptions, DodgeInfo, DodgeKind, Game, GameOptions, GrowthInfo, Input, LayoutTuning, Player, Sanctuary, Snapshot, SynergyId, TierId, TraitId, Vec3 } from './types'
 
 export const sizeOf = (p: Pick<Player, 'baseSize' | 'growth'>): number => p.baseSize + p.growth * 0.05
 
 export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magnet, lure, dodge }: GameOptions = {}): Game {
+  if (dodge) checkDodgeTuning(dodge) // a NaN or negative tuning would make a flip that never ends: fail at once and loudly
   const R = makeRng(seed)
   let nextId = 1
   const g = {
@@ -90,38 +91,81 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
   g.synergies = synergies
   g.eatRatio = eatRatio
 
-  /** dodge option: the flip in progress (start heading kept) and the cooldown left. Reset on death, respawn, a new level and a restart. */
-  let flip: { kind: DodgeKind; t: number; yaw0: number; pitch0: number } | undefined, dodgeCd = 0
+  /**
+   * dodge option: the flip in progress (start heading kept; `el` = seconds since it started: the flip itself, then the push) and the cooldown left.
+   * Reset on death, respawn, a new level, a restart and when the mode leaves play.
+   */
+  let flip: { kind: DodgeKind; el: number; yaw0: number; pitch0: number } | undefined, dodgeCd = 0
   const clearDodge = (): void => { flip = undefined; dodgeCd = 0 }
   const wrapPi = (a: number): number => { while (a > Math.PI) a -= 2 * Math.PI; while (a <= -Math.PI) a += 2 * Math.PI; return a }
+  const flipDur = (): number => Math.max(1e-3, dodge ? dodge.durationS : 1)
+  const pushDur = (): number => (dodge?.push ? dodge.push.s : 0)
   function dodgeInfo(): DodgeInfo | undefined {
     if (!dodge) return undefined
-    const t = flip ? flip.t : 0
-    return { kind: flip ? flip.kind : null, t, roll: flip ? dodgeRoll(flip.kind, t) : 0, cd: dodgeCd, cooldownS: dodge.cooldownS, cost: dodge.cost, ready: g.mode === 'play' && !flip && dodgeCd <= 0 && g.player.stamina >= dodge.cost }
+    const dur = flipDur(), flying = !!flip && flip.el < dur, t = flying && flip ? flip.el / dur : 0, pd = pushDur()
+    return {
+      kind: flying && flip ? flip.kind : null, push: flip && !flying && pd > 0 ? Math.min(1, (flip.el - dur) / pd) : 0, t, roll: flying && flip ? dodgeRoll(flip.kind, t) : 0,
+      cd: dodgeCd, cooldownS: dodge.cooldownS, cost: dodge.cost, ready: g.mode === 'play' && !flip && dodgeCd <= 0 && g.player.stamina >= dodge.cost,
+    }
   }
   g.dodgeInfo = dodgeInfo
-  /** a request starts a flip only with the stamina and no cooldown running (otherwise nothing happens and nothing is spent); then the flip moves the heading */
+  /** a request starts a flip only with the stamina and no cooldown running (otherwise nothing happens and nothing is spent). Returns true while a flip or its push runs. */
   function stepDodge(want: unknown, dt: number): boolean {
     if (!dodge) return false
-    const p = g.player
-    dodgeCd = Math.max(0, dodgeCd - dt)
-    if (!flip && isDodgeKind(want) && dt > 0 && dodgeCd <= 0 && p.stamina >= dodge.cost) {
+    const p = g.player, d = Number.isFinite(dt) && dt > 0 ? dt : 0 // a negative or NaN step never winds the flip or the cooldown back
+    dodgeCd = Math.max(0, dodgeCd - d)
+    if (!flip && isDodgeKind(want) && d > 0 && dodgeCd <= 0 && p.stamina >= dodge.cost) {
       p.stamina -= dodge.cost; dodgeCd = dodge.cooldownS
-      flip = { kind: want, t: 0, yaw0: p.yaw, pitch0: p.pitch }
+      flip = { kind: want, el: 0, yaw0: p.yaw, pitch0: p.pitch }
       g.events.push({ type: 'dodge', kind: want })
+      ai.dodgeStarted() // hunters chasing close behind commit to their line (they read the heading the player had before the flip)
     }
-    if (!flip) return false
-    flip.t = Math.min(1, flip.t + dt / Math.max(1e-3, dodge.durationS))
-    applyFlip()
-    return true
+    return !!flip
   }
-  /** the heading at the flip's progress: a turn swings the yaw by 180 degrees and levels the pitch; a loop swings the pitch a half circle (the climb or dive passes the vertical) */
+  /**
+   * the flip at `el` seconds in: the body's heading (yaw, pitch) and the direction it swims (dirYaw, dirPitch) with its speed (a share of the top speed).
+   * A turn swings the yaw by 180 degrees and levels the pitch; a loop swings the pitch a half circle (the climb or dive passes the vertical). After the
+   * flip the body faces the opposite way, level, and the push goes a little to the side of that (sideways for a turn, up or down for a loop).
+   */
+  function flipHeading(f: { kind: DodgeKind; yaw0: number; pitch0: number }, el: number): { yaw: number; pitch: number; dirYaw: number; dirPitch: number; speed: number; turn: number } {
+    const dur = flipDur(), s = dodgeSign(f.kind), loop = isLoop(f.kind), push = dodge?.push
+    if (el >= dur) {
+      const yaw = wrapPi(f.yaw0 + Math.PI), a = push ? push.angle : 0
+      return { yaw, pitch: 0, dirYaw: loop ? yaw : yaw - s * a, dirPitch: loop ? s * a : 0, speed: push ? push.boost : 1, turn: 0 }
+    }
+    const e = dodgeEase(el / dur), speed = dodge?.flipSpeed ?? 1
+    if (loop) { const pitch = f.pitch0 + (s * Math.PI - f.pitch0) * e; return { yaw: f.yaw0, pitch, dirYaw: f.yaw0, dirPitch: pitch, speed, turn: 0 } }
+    const yaw = f.yaw0 + s * Math.PI * e, pitch = f.pitch0 * (1 - e)
+    return { yaw, pitch, dirYaw: yaw, dirPitch: pitch, speed, turn: s * 2 }
+  }
+  /** the body's heading at the flip's progress (what a renderer shows) */
   function applyFlip(): void {
     if (!flip) return
-    const p = g.player, e = dodgeEase(flip.t), s = dodgeSign(flip.kind)
-    if (flip.t >= 1) { p.yaw = wrapPi(flip.yaw0 + Math.PI); p.pitch = 0; return }
-    if (isLoop(flip.kind)) { p.yaw = flip.yaw0; p.pitch = flip.pitch0 + (s * Math.PI - flip.pitch0) * e } else { p.yaw = flip.yaw0 + s * Math.PI * e; p.pitch = flip.pitch0 * (1 - e) }
-    p.turn = isLoop(flip.kind) ? 0 : s * 2
+    const p = g.player, dur = flipDur()
+    if (flip.el >= dur) { p.yaw = wrapPi(flip.yaw0 + Math.PI); p.pitch = 0; p.turn = 0; return }
+    const h = flipHeading(flip, flip.el); p.yaw = h.yaw; p.pitch = h.pitch; p.turn = h.turn
+  }
+  /**
+   * Moves the player along the flip and then the push for `dt` seconds, in steps of at most STEP, so the path does not depend on the host's step length
+   * (the heading is read in the middle of each sub-step). Returns the seconds left over when the push ended inside this step.
+   */
+  function swimFlip(dt: number): number {
+    const p = g.player, f = flip
+    if (!f) return dt
+    const dur = flipDur(), total = dur + pushDur(), top = playerTopSpeed() * (p.dash > 0 ? 2.3 : 1), m = psize() * 0.6
+    let left = dt
+    while (left > 1e-12 && flip) {
+      const end = f.el < dur ? dur : total, h = Math.min(left, STEP, end - f.el)
+      const hd = flipHeading(f, f.el + h / 2), sp = top * hd.speed
+      p.vx = Math.cos(hd.dirYaw) * Math.cos(hd.dirPitch) * sp; p.vy = Math.sin(hd.dirPitch) * sp; p.vz = Math.sin(hd.dirYaw) * Math.cos(hd.dirPitch) * sp
+      const q = { x: p.x + p.vx * h, y: p.y + p.vy * h, z: p.z + p.vz * h }
+      bounds(q, m) // (a bare point: the edge neither turns the player nor draws a random number during a flip)
+      p.x = q.x; p.y = q.y; p.z = q.z
+      f.el = f.el + h >= end - 1e-9 ? end : f.el + h; left -= h
+      applyFlip()
+      if (f.el >= total - 1e-9) { flip = undefined; p.turn = 0 }
+    }
+    return Math.max(0, left)
   }
 
   function rand(a: number, b: number): number { return a + (b - a) * R() }
@@ -182,7 +226,7 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
 
   // creatures: relations, safe starts, wandering, steps and contact (ai.ts)
   const ai = createAi(g, {
-    R, place, rand, bounds, psize, has, syn, eatRatio, eat, chase, playerTopSpeed, world: worldDims, worldTuning: world, settle,
+    R, place, rand, bounds, psize, has, syn, eatRatio, eat, chase, dodgeTuning: dodge, playerTopSpeed, world: worldDims, worldTuning: world, settle,
     lureTuning: lure, magnet, sanctuaryAt, sanctuaries: () => g.sanctuaries, grounds: () => g.grounds, placeFor: world?.layout ? placeFor : undefined,
   })
   g.relation = ai.relation
@@ -242,39 +286,50 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
     capSize()
 
     // steering: input.dir is a world-space desired direction (already camera-relative from the page), input.throttle 0..1
-    let throttle = 0
-    const flipping = stepDodge(input.dodge, dt) // dodge option only: a flip in progress takes the steering for its duration
-    if (flipping) throttle = 1
-    else if (input.dir && (input.dir.x || input.dir.y || input.dir.z)) {
-      const L = Math.hypot(input.dir.x, input.dir.y, input.dir.z) || 1
-      const dx = input.dir.x / L, dy = input.dir.y / L, dz = input.dir.z / L
-      const wantYaw = Math.atan2(dz, dx), wantPitch = Math.asin(clamp(dy, -1, 1))
-      let d = wantYaw - p.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI
-      const turnRate = 1 - Math.exp(-dt * 12)
-      p.yaw += d * turnRate; p.turn = lerp(p.turn, d, 0.2)
-      p.pitch = lerp(p.pitch, wantPitch, turnRate)
-      throttle = clamp(input.throttle ?? Math.min(1, L), 0.25, 1)
-    } else { throttle = 0; p.turn = lerp(p.turn, 0, 0.1) } // no input: hover in place (a drifting idle player would swim into distant predators)
-    if (input.dash && p.dashCd <= 0 && p.stamina >= 30) { p.dash = 0.42; p.dashCd = 0.5; p.stamina -= 30; g.events.push({ type: 'dash' }) }
+    /** the player's own steering for `d` seconds: turns toward input.dir, returns the throttle */
+    const steer = (d0: number): number => {
+      if (input.dir && (input.dir.x || input.dir.y || input.dir.z)) {
+        const L = Math.hypot(input.dir.x, input.dir.y, input.dir.z) || 1
+        const dx = input.dir.x / L, dy = input.dir.y / L, dz = input.dir.z / L
+        const wantYaw = Math.atan2(dz, dx), wantPitch = Math.asin(clamp(dy, -1, 1))
+        let d = wantYaw - p.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI
+        const turnRate = 1 - Math.exp(-d0 * 12)
+        p.yaw += d * turnRate; p.turn = lerp(p.turn, d, 0.2)
+        p.pitch = lerp(p.pitch, wantPitch, turnRate)
+        return clamp(input.throttle ?? Math.min(1, L), 0.25, 1)
+      }
+      p.turn = lerp(p.turn, 0, 0.1); return 0 // no input: hover in place (a drifting idle player would swim into distant predators)
+    }
+    /** swim for `d` seconds at this throttle along the current heading */
+    const swim = (throttle: number, d: number): void => {
+      const speed = playerTopSpeed() * throttle * (p.dash > 0 ? 2.3 : 1)
+      const fx = Math.cos(p.yaw) * Math.cos(p.pitch), fy = Math.sin(p.pitch), fz = Math.sin(p.yaw) * Math.cos(p.pitch)
+      const acc = 1 - Math.exp(-d * 6)
+      p.vx = lerp(p.vx, fx * speed, acc); p.vy = lerp(p.vy, fy * speed, acc); p.vz = lerp(p.vz, fz * speed, acc)
+      p.x += p.vx * d; p.y += p.vy * d; p.z += p.vz * d
+      bounds(p, psize() * 0.6)
+    }
     const regen = has('swift_fins') ? 30 : 20
-    if (p.dash <= 0) p.stamina = Math.min(100, p.stamina + regen * dt)
-    const speed = playerTopSpeed() * throttle * (p.dash > 0 ? 2.3 : 1)
-    const fx = Math.cos(p.yaw) * Math.cos(p.pitch), fy = Math.sin(p.pitch), fz = Math.sin(p.yaw) * Math.cos(p.pitch)
-    const acc = 1 - Math.exp(-dt * 6)
-    if (flipping) { p.vx = fx * speed; p.vy = fy * speed; p.vz = fz * speed } // the flip carries the player along its own heading
-    else { p.vx = lerp(p.vx, fx * speed, acc); p.vy = lerp(p.vy, fy * speed, acc); p.vz = lerp(p.vz, fz * speed, acc) }
-    p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt
-    bounds(p, psize() * 0.6)
-    if (flipping) { applyFlip(); if (flip && flip.t >= 1) { flip = undefined; p.turn = 0 } } // the world edge may turn the heading inward; a flip keeps its own heading (the position is still clamped)
+    const flipping = stepDodge(input.dodge, dt) // dodge option only: a flip (and its push) in progress takes the steering for its duration
+    if (!flipping) {
+      const throttle = steer(dt)
+      if (input.dash && p.dashCd <= 0 && p.stamina >= 30) { p.dash = 0.42; p.dashCd = 0.5; p.stamina -= 30; g.events.push({ type: 'dash' }) }
+      if (p.dash <= 0) p.stamina = Math.min(100, p.stamina + regen * dt)
+      swim(throttle, dt)
+    } else { // no new dash during a flip (a dash that was already running goes on); stamina refills as usual
+      if (p.dash <= 0) p.stamina = Math.min(100, p.stamina + regen * dt)
+      const rest = swimFlip(dt)
+      if (rest > 1e-9) swim(steer(rest), rest) // the flip ended inside a long step: the rest of the step is ordinary swimming
+    }
     p.hidden = inCover()
 
     const ps = psize()
     ai.stepCreatures(dt)
-    if (dodge && g.mode !== 'play') clearDodge() // bitten to death this step
     // ascend readiness
     const D = TIER_DEF[g.tier]
     if (g.tier !== 'ocean') g.ascendReady = ps >= (D.ascendSize as number)
     else if (!g.apex && ps >= (D.apexSize as number)) { g.apex = true; g.mode = 'victory'; g.events.push({ type: 'apex' }) }
+    if (dodge && g.mode !== 'play') clearDodge() // bitten to death or the apex reached this step: nothing carries on into a later mode
     return g
   }
 
@@ -342,6 +397,7 @@ export function snapshot(g: Game): Snapshot {
     },
     creatures: g.creatures.filter((c) => !c.eaten).map((c) => ({
       id: c.id, kind: c.kind, x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch, size: c.size, state: c.state, relation: g.relation(c),
+      ...(g.dodgeOn && c.overT ? { skid: 'past' as const } : g.dodgeOn && c.recT ? { skid: 'turn' as const } : {}),
     })),
     covers: g.covers, stats: g.stats, ...(g.worldOn ? { world: g.worldDims() } : {}),
     ...(g.sanctuaries.length ? { sanctuaries: g.sanctuaries, grounds: g.grounds } : {}), ...(g.growthOn ? { growth: g.growthInfo() } : {}),

@@ -60,7 +60,7 @@ export const SURVIVAL_MAGNET: MagnetTuning = { reach: 1.5, maxSpeed: 1.6 }
 
 export const SURVIVAL_LURE: LureTuning = {
   radius: 5, synergyRadius: 6.5, maxRatio: 0.6, drift: 0.8, wakeR: 2.5, sightBoost: 0.15,
-  text: 'A soft glow calls small prey (under 60% of your size) a short way in. Prey you swim close to, or dash past, wakes and flees. Careful: hunters see a glowing fish from farther away.',
+  text: 'A soft glow calls small prey (under 60% of your size) a short way in. Small prey in the glow that you swim close to, or dash past, wakes and flees. Careful: hunters see a glowing fish from farther away.',
   synergyText: 'Lure + Swift Fins: the glow reaches a little farther.',
 }
 

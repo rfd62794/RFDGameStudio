@@ -21,7 +21,7 @@ RFD Game Studio, and ElderIchor, for the Frameworks and Engines and future/past 
 | `shoalCore/chase.ts` | new | 2026-12-19 | 2026-12-19 | MIT | same | `f235e3c` | same | opt-in chase tuning and timers; pure maths; default path untouched |
 | `shoalCore/world.ts` | new | 2026-12-19 | 2026-12-19 | MIT | same | `cef6eb8` | same | opt-in depth bands, zones, sanctuaries and layout; default path untouched |
 | `shoalCore/survival.ts` | new | 2026-12-20 | 2026-12-20 | MIT | same | `540ebb0` | same | the SURVIVAL preset (chase, world, growth, magnet, lure); from 2026-12-20 also `dodge` |
-| `shoalCore/dodge.ts` | new | 2026-12-20 | 2026-12-20 | MIT | same | this PR | same | the opt-in dodge numbers (`DODGE`) and its pure helpers; draws no random numbers |
+| `shoalCore/dodge.ts` | new | 2026-12-20 | 2026-12-20 | MIT | same | `3b89826` | same | the opt-in dodge numbers (`DODGE`: flip, push and hunter numbers) and its pure helpers (tuning check, ease, roll); draws no random numbers |
 | `shoalCore/rng.ts` | the private `hash` and `makeRng` of the same core | 2026-12-17 | 2026-12-18 | MIT | same | this PR | same | `makeRng` now wraps shared `mulberry32`; the golden replay proves the same sequences. `hash` (FNV-1a) stays here: it is not `hashStringToSeed` |
 | `shoalCore/index.ts` | new | 2026-12-18 | 2026-12-18 | MIT | same | this PR | same | barrel and bundle entry; adds `SHOAL_CORE_API = 1` |
 | `vite.shoal-core.config.ts` | modelled on `vite.shoal-sim.config.ts` | 2026-12-18 | 2026-12-18 | MIT | same | this PR | same | library-mode ES bundle `dist-shoal-core/shoal-core.js` |
