@@ -10,8 +10,8 @@ import { catchPrey, foodCoverage, makeGame, simulate } from './_shared/shoalSurv
 
 const mk = (tier: TierId = 'pond', seed: number | string = 3, extra: object = {}): Game => createGame({ seed, tier, ...SURVIVAL, ...extra })
 /** an empty arena: no creatures, no grace, a player far from every sanctuary (and every hunter, since there are none) */
-function arena(tier: TierId = 'pond', seed: number | string = 3, y = 7) {
-  const g = mk(tier, seed); g.grace = 0; g.creatures = []; g.player.hp = 1e6
+function arena(tier: TierId = 'pond', seed: number | string = 3, y = 7, extra: object = {}) {
+  const g = mk(tier, seed, extra); g.grace = 0; g.creatures = []; g.player.hp = 1e6
   let best = { x: 0, z: 0, d: -1 }
   for (let x = -g.worldDims().r + 10; x <= g.worldDims().r - 10; x += 4) for (let z = -g.worldDims().r + 10; z <= g.worldDims().r - 10; z += 4) {
     const d = Math.min(...g.sanctuaries.map((s) => Math.hypot(x - s.x, z - s.z) - s.r))
@@ -37,7 +37,7 @@ describe('survival: nothing changes without the options', () => {
       expect(g.creatures.length).toBe(Object.values(TIER_DEF[t].pop).reduce((a, b) => a + b, 0))
     }
   })
-  it('the preset is one object with the seven parts (the dodge and the calmer prey were added 2026-12-20)', () => { expect(Object.keys(SURVIVAL).sort()).toEqual(['chase', 'dodge', 'growth', 'lure', 'magnet', 'prey', 'world']) })
+  it('the preset is one object with the eight parts (the dodge and the calmer prey were added 2026-12-20, the Spiny Shell bite-back after the second phone playtest)', () => { expect(Object.keys(SURVIVAL).sort()).toEqual(['chase', 'dodge', 'growth', 'lure', 'magnet', 'prey', 'spiny', 'world']) })
 })
 
 describe('survival: notice, then chase', () => {
@@ -236,8 +236,8 @@ describe('survival: growth by volume and the level maximum', () => {
 })
 
 describe('survival: the food magnet', () => {
-  it('food in reach drifts in slowly, speeds up as it nears, never above 1.6 u/s, never overshoots, and is eaten', () => {
-    const g = arena('pond'); const c = g.spawnOne('morsel', { x: g.player.x + 1.45, y: g.player.y, z: g.player.z }); c.size = 0.22; c.y = g.player.y // (spawnOne puts morsels near the surface)
+  it('a magnet with only reach and maxSpeed (the first tuning): food in reach drifts in slowly, speeds up as it nears, never above 1.6 u/s, never overshoots, and is eaten', () => {
+    const g = arena('pond', 3, 7, { magnet: { reach: 1.5, maxSpeed: 1.6 } }); const c = g.spawnOne('morsel', { x: g.player.x + 1.45, y: g.player.y, z: g.player.z }); c.size = 0.22; c.y = g.player.y // (spawnOne puts morsels near the surface)
     let prev = dist(g, c), worst = 0, firstV = -1, lastV = 0, steps = 0
     for (; steps < 20 / STEP && !g.stats.eaten; steps++) {
       const x0 = c.x, y0 = c.y, z0 = c.z; g.step({}, STEP)
@@ -360,8 +360,8 @@ describe('survival: calmer prey and more, better spread food (owner playtest 202
   })
   /** one step of a single prey with a still player: how far it moved (it moves exactly sp x dt: the heading is normalised) */
   const stepLen = (g: Game, c: Creature) => { const x = c.x, y = c.y, z = c.z; g.step({}, STEP); return Math.hypot(c.x - x, c.y - y, c.z - z) / STEP }
-  it('values: prey speed x0.72; pellets 108 / 126 / 138 (1.5x the first pass); a third of the food in grounds, the rest spread over 24 candidate spots', () => {
-    expect(SURVIVAL.prey).toEqual({ speedScale: 0.72 })
+  it('values: prey speed x0.72 (unchanged by the third pass, see the prey tests below); pellets 108 / 126 / 138 (1.5x the first pass); a third of the food in grounds, the rest spread over 24 candidate spots', () => {
+    expect(SURVIVAL.prey.speedScale).toBe(0.72)
     for (const t of TIERS) {
       expect(SURVIVAL.world.pop?.[t]?.[PELLET[t]]).toBe(Math.round(OLD_POP[t] * 1.5))
       expect(SURVIVAL.world.layout?.[t]?.foodShare).toBe(0.35); expect(SURVIVAL.world.layout?.[t]?.spread).toBe(24)
@@ -374,7 +374,7 @@ describe('survival: calmer prey and more, better spread food (owner playtest 202
         const gg = createGame({ seed: 3, tier: t, ...SURVIVAL, prey: pre }); gg.grace = 0; gg.creatures = []; gg.player.hp = 1e6
         const a = arena(t, 3, Y[t]); gg.player.x = a.player.x; gg.player.z = a.player.z; gg.player.y = a.player.y
         const kind = SMALL[t], S = SPECIES[kind], row = (k: string, v: number) => (got[k] = [...(got[k] ?? []), v])
-        const near = gg.spawnOne(kind, { x: gg.player.x + 3, y: gg.player.y, z: gg.player.z }); near.wanderT = 1e6
+        const near = gg.spawnOne(kind, { x: gg.player.x + 4.6, y: gg.player.y, z: gg.player.z }); near.wanderT = 1e6 // (outside the prey's bite grace, inside its flee range)
         gg.step({}, STEP); expect(near.state).toBe('flee')
         { const x = near.x, y = near.y, z = near.z; gg.step({}, STEP); row('flee', Math.hypot(near.x - x, near.y - y, near.z - z) / STEP) }
         gg.creatures = []; gg.player.hp = 1e6
