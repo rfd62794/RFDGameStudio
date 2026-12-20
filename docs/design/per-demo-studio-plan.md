@@ -15,7 +15,7 @@ Base read: `main` @ `89e7a68`. Every number below was measured on that checkout 
 | Build | `ts/vite.<id>.config.ts` (24) and `build:<id>` scripts in `ts/package.json` | Yes for the 24 that have one |
 | Docs | `docs/demos/<id>/` (43 folders, e.g. `shoal`: DIRECTION, ROADMAP, SCOPE, SIM_EXPORT) | Yes |
 | Publish | `publishing/games.yaml` (11 rows: slug, channel, `build_dir`, `source_dir`, `version_file`); `scripts/publish.py <game_id>` is a dry run unless `--execute` | Yes |
-| Test selection on a feature branch | `scripts/affected_tests.py` + `tests/affected_map.json` (`game_dirs`: `games/*`, `ts/src/games/*`); import graphs for Python and TypeScript (`py_graph`, `ts_graph`) | Yes. Measured: `ts/src/games/shoal/App.tsx` selects 14 pytest + 85 vitest files, not the suite (129 `test_*.py` files and 356 `test_*.ts` files in the repo) |
+| Test selection on a feature branch | `scripts/affected_tests.py` + `tests/affected_map.json` (`game_dirs`: `games/*`, `ts/src/games/*`); import graphs for Python and TypeScript (`py_graph`, `ts_graph`) | Yes. Measured: `ts/src/games/shoal/App.tsx` selects 14 pytest + 85 vitest files, not the suite (128 `test_*.py` files matched by the map's `python_test_globs`, one more outside them, and 356 `test_*.ts` files) |
 | Python markers | `pyproject.toml` per-game markers; `uv run pytest -m shoal` (AGENTS.md line 115) | Yes |
 | Shared-code use | computed, not declared: `affected_tests.py` follows imports | Yes (principle 2 already holds) |
 
@@ -79,7 +79,7 @@ directive PR (docs only), so that code does not exist yet.
 ## 6. Names
 
 New things say ElderIchor; prose next; folders later; live names (domains, server, database, queue key) last, behind aliases. In this repo, nothing needs a
-rename for this plan. **Open conflict, not settled here:** ADR-025 (crossing rule 7) says code crosses from ElderIchor into `ts/src/engine/kit/` and `packages/kit3d/` and ElderIchor
+rename for this plan. **Open conflict, not settled here:** ADR-025 (crossing checklist item 7) says code crosses from ElderIchor into `ts/src/engine/kit/` and `packages/kit3d/` and ElderIchor
 then imports the studio's copy; ADR-034 says ElderIchor stays private and the studio public. The owner's decision names ElderIchor as the engine. Where the 3D kit physically lives
 (`packages/kit3d/` does not exist on `main`) is the owner's call; every step above works either way because the selector only needs the engine's path globs.
 
