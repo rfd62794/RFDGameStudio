@@ -20,10 +20,11 @@ export const SURVIVAL_CHASE: ChaseTuning = {
 
 export const SURVIVAL_WORLD: WorldTuning = {
   size: { pond: { r: 70, floor: 0.6, top: 18 }, reef: { r: 90, floor: 0.6, top: 24 }, ocean: { r: 110, floor: 0.6, top: 30 } },
-  bands: WORLD_BANDS.bands,
+  // the studio's depth bands, with the deep hunters allowed higher so a level's food and its hunters share the water
+  bands: { ...WORLD_BANDS.bands, abyss_eel: [0, 0.5], abyss_stalker: [0, 0.65], reef_turtle: [0.2, 0.85], koi: [0.3, 0.9] },
   // hunter counts are at or below today's (pond 15, reef 7, ocean 5 big creatures); food and prey rise with the area. Under 160 per level.
   pop: {
-    pond: { morsel: 72, minnow: 26, snail: 10, frog: 4, bottom_feeder: 2, turtle: 2, koi: 2 },
+    pond: { morsel: 72, minnow: 26, snail: 10, frog: 5, bottom_feeder: 3, turtle: 2, koi: 2 },
     reef: { plankton: 84, reef_minnow: 28, clownfish: 14, reef_turtle: 3, reef_shark: 3 },
     ocean: { glow_mote: 92, lantern_prey: 28, glow_jelly: 10, abyss_eel: 3, abyss_stalker: 2 },
   },
@@ -45,7 +46,7 @@ export const SURVIVAL_WORLD: WorldTuning = {
 }
 
 export const SURVIVAL_GROWTH: GrowthTuning = {
-  k: { pond: 1, reef: 1, ocean: 1 },
+  k: { pond: 0.4, reef: 0.45, ocean: 0.35 },
   capFrac: 0.08,
   // a little above ascendSize (pond 1.12, reef 1.85) and above apexSize for the ocean (2.75)
   maxSize: { pond: 1.25, reef: 2.05, ocean: 3.05 },

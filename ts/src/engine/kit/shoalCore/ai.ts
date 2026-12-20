@@ -155,7 +155,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       const inside = (x: number, z: number) => g.covers.some((cv) => Math.hypot(x - cv.x, z - cv.z) <= cv.r)
       if (inside(c.x, c.z) && !inside(ox, oz)) { c.x = ox; c.z = oz }
     }
-    if (!zs.includes('shallows')) {
+    if (!zs.includes('shallows') && !sancs().length) { // (with a survival layout the sanctuaries are the safe places, not the rim)
       const w = W()
       if (Math.hypot(c.x, c.z) >= zoneRadii('shallows', w.r)[0]) {
         c.shalT = (c.shalT ?? 0) + dt
@@ -173,6 +173,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
    */
   function fairThreat(c: Creature, dt: number, p: Player, ps: number, d: [number, number, number], dist: number, aggro: number) {
     const N = chaseNow(tune, g.tier), surv = N.noticeS !== undefined
+    if (c.calmT === undefined) c.calmT = 0 // (marks a fair-chase hunter: it now remembers its real heading, also while noticing)
     const sight = aggro * N.sightScale * (lureT && has('bio_lure') ? 1 + lureT.sightBoost : 1)
     const wasOn = !!c.engaged
     const range = wasOn && N.leash !== undefined ? N.leash * sight : sight
@@ -305,7 +306,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       if (c.state === 'flee' || c.state === 'lured') {
         const b = bandY(worldTune, c.kind, W())
         if (b && ((c.y >= b[1] && diry > 0) || (c.y <= b[0] && diry < 0))) diry = 0
-      } else if (c.state !== 'notice') [dirx, diry, dirz] = steerHome(c, [dirx, diry, dirz])
+      } else if (c.state !== 'notice' && c.state !== 'drawn') [dirx, diry, dirz] = steerHome(c, [dirx, diry, dirz])
       if (c.shalT) c.shalT = 0
     }
     const dl = Math.hypot(dirx, diry, dirz)

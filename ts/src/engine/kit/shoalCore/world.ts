@@ -81,11 +81,11 @@ export function makeLayout(t: LayoutTuning, w: WorldDims, R: () => number): Layo
       if (farFromSanc(x, z, r, 16) && farFromGround(x, z, r, 10)) break
     }
     grounds.push({ id: grounds.length, kind: 'den', x, z, r })
-    // rich food beside the den: its centre sits on the den's edge, so the food is inside hunter sight
+    // rich food beside the den: it sits inside the den's patrol area, so the best food is in hunter sight
     const rr = t.richR[0] + (t.richR[1] - t.richR[0]) * R()
     let fx = x, fz = z, a2 = R() * Math.PI * 2
     for (let tries = 0; tries < 40; tries++) {
-      const d = r + rr * 0.35;
+      const d = r * 0.5 + rr * 0.2;
       [fx, fz] = keepIn(x + Math.cos(a2) * d, z + Math.sin(a2) * d, lim(rr))
       if (farFromSanc(fx, fz, rr, 10)) break
       a2 += 0.7
@@ -110,7 +110,7 @@ export type Role = 'food' | 'den' | 'prey'
 export interface Spot { x: number; z: number; home?: number }
 
 /**
- * Where a creature of this role goes. Food: foodShare in a ground (rich food weighs 1.6x per area, so the best food is beside the hunters),
+ * Where a creature of this role goes. Food: foodShare in a ground (rich food weighs 3x per area (a meadow 0.35x), rich prey 2x, so the best food is beside the hunters),
  * else scattered. Dens: 90% inside a den. Prey: preyShare in a meadow or rich ground. Scattered spots avoid the sanctuaries.
  * Draws: one share draw, then ground pick, then angle and radius.
  */
@@ -118,7 +118,7 @@ export function pickSpot(role: Role, t: LayoutTuning, lay: Layout, w: WorldDims,
   const share = role === 'food' ? t.foodShare : role === 'den' ? 0.9 : t.preyShare
   const pool = lay.grounds.filter((g) => (role === 'den' ? g.kind === 'den' : g.kind !== 'den'))
   if (pool.length && R() < share) {
-    const wt = (g: Ground) => g.r * g.r * (role === 'food' && g.kind === 'rich' ? 1.6 : 1)
+    const wt = (g: Ground) => g.r * g.r * (g.kind === 'rich' ? (role === 'food' ? 3 : 2) : role === 'food' ? 0.35 : 1)
     let u = R() * pool.reduce((s, g) => s + wt(g), 0), g = pool[pool.length - 1]
     for (const q of pool) { u -= wt(q); if (u <= 0) { g = q; break } }
     const [x, z] = inDisc(R, g.x, g.z, g.r * 0.95)

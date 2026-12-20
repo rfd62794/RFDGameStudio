@@ -66,11 +66,11 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
     const p = g.player; if (p.baseSize + p.growth * 0.05 > mx) p.growth = (mx - p.baseSize) / 0.05 - 1e-9
   }
   /** growth by volume: newSize = cbrt(size^3 + k x foodSize^3), one meal capped, easing off over the last easeFrac of the maximum */
-  function growBy(kind: string): void {
+  function growBy(foodSize: number): void {
     if (!growth) return
     const p = g.player, s = psize(), mx = growth.maxSize[g.tier]
     const k = perTier(growth.k, g.tier) ?? 1
-    const gain = Math.min(Math.cbrt(s * s * s + k * SPECIES[kind].size ** 3) - s, growth.capFrac * s)
+    const gain = Math.min(Math.cbrt(s * s * s + k * foodSize ** 3) - s, growth.capFrac * s)
     const ease = clamp((mx - s) / (growth.easeFrac * mx), growth.easeFloor ?? 0.1, 1)
     p.growth = (Math.min(mx, s + gain * ease) - p.baseSize) / 0.05
     capSize()
@@ -110,7 +110,7 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
 
   function eat(c: Creature): void {
     const S = SPECIES[c.kind], p = g.player
-    if (growth) { growBy(c.kind); p.stamina = Math.min(100, p.stamina + (growth.stamina ? growth.stamina[S.food ? 0 : 1] : 0)) } else p.growth += S.growth
+    if (growth) { growBy(c.size); p.stamina = Math.min(100, p.stamina + (growth.stamina ? growth.stamina[S.food ? 0 : 1] : 0)) } else p.growth += S.growth
     p.dna += S.dna; p.hp = Math.min(maxHp(), p.hp + 0.34); p.biteAnim = 0.25
     g.stats.eaten++; g.stats.meals[c.kind] = (g.stats.meals[c.kind] || 0) + 1
     blend(p, c.kind)
