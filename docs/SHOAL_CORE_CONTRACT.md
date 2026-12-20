@@ -1,6 +1,6 @@
 # Shoal Core: options contract
 
-`createGame({ seed?, tier?, chase? })` from `ts/src/engine/kit/shoalCore`. Defaults never change: every golden vector replays with no options.
+`createGame({ seed?, tier?, chase?, world?, growth?, magnet?, lure? })` from `ts/src/engine/kit/shoalCore`. Defaults never change: every golden vector replays with no options.
 
 ## `chase` (opt-in, added 2026-12-19)
 
@@ -51,3 +51,19 @@ Rules: spawn and respawn inside band and zone; wandering is steered softly back 
 Draw order on the opt-in path (all after the creature's own spawn draws, none on the default path): zone pick (only if 2+ zones); for a cover zone cover pick, angle, radius, otherwise one radius draw (angle is kept); then one height draw in the band. Species with neither a band nor zones draw nothing. Tests: `ts/tests/test_kit_shoalCore_bands.ts`.
 
 Renderer follow-ups when turning it on: ground and water-surface meshes sized from `snapshot().world` (r, top) instead of the old 34 / 13.5; fog and camera far plane scaled by r / 34; cover placement already follows the tier radius.
+
+## Survival pass (opt-in, added 2026-12-20)
+
+`createGame({ seed, tier, ...SURVIVAL })` (`SURVIVAL = { chase, world, growth, magnet, lure }`, in `survival.ts`, the one place to tune). No options = today's game; the golden file is untouched. **All numbers are starting values from the controller, tuned once against the headless simulation (`ts/tests/_shared/shoalSurvivalSim.ts`, report: `docs/SHOAL_SURVIVAL_REPORT.md`), not yet play-tested.**
+
+**chase** (new fields on `ChaseTuning`; `giveUpS`, `cooldownS`, `speedRatio` may be per tier): `noticeS` (pond 1.2, reef 1.0, ocean 0.8), `sightScale` (0.6, 0.7, 0.8 of the old aggro range `8 + 3 x size`), `turnRate` 1.3, `speedRatio` 0.82 / 0.88 / 0.94, `giveUpS` 2.5 / 3 / 3.5, `cooldownS` 7 / 6 / 5, `leash` 1.5 (a chase ends beyond leash x sight and the hunter cools down), `maxChasers` 1 / 2 / 2. A hunter that sees the player turns toward it in state `notice` (it holds still); leaving range, hiding or a sanctuary cancels it. A hunter that loses the player heads away for a while. Contact bites are unchanged. New creature fields (opt-in only): `engaged`, `noticeT`, `wakeT`, `home`.
+
+**world** (new on `WorldTuning`): `pop` (per-tier population), `covers`, `layout` (per tier: sanctuaries `{count, r, ring}`, hunter dens, rich food grounds beside them, meadows beside sanctuaries, `foodShare`, `preyShare`, `sanctuaryFood`). Radius 70 / 90 / 110, height 18 / 24 / 30. 3 / 4 / 5 sanctuaries of radius 7 to 9, the first on the start (0, 0) and the rest on a ring so each is a fair swim from another; hunters (`isPredator`) never enter them, a chase is dropped and bites stop while the player is inside at any depth, and hunters turn away at the edge. Food and prey spawn in clusters (rich grounds weigh 3x per area for food, so the best food is beside the hunters; meadows are the calm food); hunters live in dens and are tethered to them. `game.sanctuaries`, `game.grounds` (`kind`: `meadow`, `rich`, `den`), `game.worldDims()`, `game.sanctuaryAt()` and the snapshot's `world`, `sanctuaries`, `grounds`, `player.safeId` are for renderers. The old rim rule (no chase in the outer 30%) is off when a layout exists.
+
+**growth**: `newSize = cbrt(size^3 + k x foodSize^3)` per meal (the creature's own size), `k` per tier, one meal adds at most `capFrac` (8%) of the size, gain eases off over the last `easeFrac` (10%) of `maxSize` and the size is clamped to it (pond 1.25, reef 2.05, ocean 3.05; goals 1.12, 1.85, apex 2.75). Past the cap meals still give DNA, hearts and stamina. `game.maxSize()`, `game.growthInfo()` (`toGoal`, `toMax`, `goalReached`, `atMax`) and the snapshot's `growth`. A game with the option starts a level at that level's start size.
+
+**magnet**: food (not prey) within `bite + 1.5 x size` drifts toward the player, 0.15 u/s at the edge rising with the square of closeness to 1.6 u/s at bite range (state `drawn`).
+
+**lure** (replaces the old lure rules): radius 5 (6.5 with Lantern Hunter), only prey under 60% of the player's size, drift 0.8, prey within 2.5 units, or any prey when the player dashes, wakes and flees for 2 s; the glow raises hunters' sight by 15%. `game.traitText(id)` and `game.synergyText(id)` return text that matches the active rules.
+
+Tests: `ts/tests/test_kit_shoalCore_survival.ts`.
