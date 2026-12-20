@@ -19,7 +19,7 @@ import type { Creature, WorldDims, DebugOptions, DodgeInfo, DodgeKind, Game, Gam
 
 export const sizeOf = (p: Pick<Player, 'baseSize' | 'growth'>): number => p.baseSize + p.growth * 0.05
 
-export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magnet, lure, dodge }: GameOptions = {}): Game {
+export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magnet, lure, dodge, prey }: GameOptions = {}): Game {
   if (dodge) checkDodgeTuning(dodge) // a NaN or negative tuning would make a flip that never ends: fail at once and loudly
   const R = makeRng(seed)
   let nextId = 1
@@ -78,9 +78,10 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
     capSize()
   }
   const roleOf = (kind: string): Role => (SPECIES[kind].food ? 'food' : layoutT?.dens.includes(kind) ? 'den' : 'prey')
-  function placeFor(kind: string): Vec3 & { home?: number } {
+  function placeFor(kind: string, except?: Creature): Vec3 & { home?: number } {
     if (!layout || !layoutT) return place()
-    const sp = pickSpot(roleOf(kind), layoutT, layout, worldDims(), R)
+    const role = roleOf(kind)
+    const sp = pickSpot(role, layoutT, layout, worldDims(), R, role === 'food' && layoutT.spread ? g.creatures.filter((c) => SPECIES[c.kind].food && c !== except) : undefined)
     return { x: sp.x, z: sp.z, y: rand(worldDims().floor + 0.8, worldDims().top - 0.8), home: sp.home }
   }
   g.sanctuaryAt = sanctuaryAt; g.maxSize = maxSize; g.growthInfo = growthInfo
@@ -194,7 +195,7 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
     g.stats.eaten++; g.stats.meals[c.kind] = (g.stats.meals[c.kind] || 0) + 1
     blend(p, c.kind)
     g.events.push({ type: 'eat', kind: c.kind, x: c.x, y: c.y, z: c.z })
-    if (S.food) { const q = layout ? placeFor(c.kind) : place(); if (layout) c.home = (q as { home?: number }).home; c.x = q.x; c.z = q.z; c.y = c.kind === 'morsel' ? rand(worldDims().top - 3.5, worldDims().top - 0.4) : q.y; if (world) settle(c) }
+    if (S.food) { const q = layout ? placeFor(c.kind, c) : place(); if (layout) c.home = (q as { home?: number }).home; c.x = q.x; c.z = q.z; c.y = c.kind === 'morsel' ? rand(worldDims().top - 3.5, worldDims().top - 0.4) : q.y; if (world) settle(c) }
     else { c.eaten = true; c.respawn = 5; c.state = 'gone' }
   }
 
@@ -227,7 +228,7 @@ export function createGame({ seed = 1, tier = 'pond', chase, world, growth, magn
   // creatures: relations, safe starts, wandering, steps and contact (ai.ts)
   const ai = createAi(g, {
     R, place, rand, bounds, psize, has, syn, eatRatio, eat, chase, dodgeTuning: dodge, playerTopSpeed, world: worldDims, worldTuning: world, settle,
-    lureTuning: lure, magnet, sanctuaryAt, sanctuaries: () => g.sanctuaries, grounds: () => g.grounds, placeFor: world?.layout ? placeFor : undefined,
+    lureTuning: lure, magnet, prey, sanctuaryAt, sanctuaries: () => g.sanctuaries, grounds: () => g.grounds, placeFor: world?.layout ? placeFor : undefined,
   })
   g.relation = ai.relation
 

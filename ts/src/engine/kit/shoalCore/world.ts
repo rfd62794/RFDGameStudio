@@ -114,7 +114,7 @@ export interface Spot { x: number; z: number; home?: number }
  * else scattered. Dens: 90% inside a den. Prey: preyShare in a meadow or rich ground. Scattered spots avoid the sanctuaries.
  * Draws: one share draw, then ground pick, then angle and radius.
  */
-export function pickSpot(role: Role, t: LayoutTuning, lay: Layout, w: WorldDims, R: () => number): Spot {
+export function pickSpot(role: Role, t: LayoutTuning, lay: Layout, w: WorldDims, R: () => number, taken?: { x: number; z: number }[]): Spot {
   const share = role === 'food' ? t.foodShare : role === 'den' ? 0.9 : t.preyShare
   const pool = lay.grounds.filter((g) => (role === 'den' ? g.kind === 'den' : g.kind !== 'den'))
   if (pool.length && R() < share) {
@@ -124,12 +124,24 @@ export function pickSpot(role: Role, t: LayoutTuning, lay: Layout, w: WorldDims,
     const [x, z] = inDisc(R, g.x, g.z, g.r * 0.95)
     return { x, z, home: g.id }
   }
-  for (let i = 0; i < 12; i++) {
+  const scatter = (): Spot => {
+    for (let i = 0; i < 12; i++) {
+      const [x, z] = inDisc(R, 0, 0, w.r - 3)
+      if (lay.sanctuaries.every((s) => Math.hypot(x - s.x, z - s.z) > s.r + 1.5)) return { x, z }
+    }
     const [x, z] = inDisc(R, 0, 0, w.r - 3)
-    if (lay.sanctuaries.every((s) => Math.hypot(x - s.x, z - s.z) > s.r + 1.5)) return { x, z }
+    return { x, z }
   }
-  const [x, z] = inDisc(R, 0, 0, w.r - 3)
-  return { x, z }
+  if (taken && t.spread && t.spread > 1) { // spread: the best of `spread` candidates, the one farthest (top view) from the food already placed
+    let best = scatter(), bd = -1
+    for (let k = 0; k < t.spread; k++) {
+      const c = k === 0 ? best : scatter(); let d = Infinity
+      for (const o of taken) { const q = (c.x - o.x) ** 2 + (c.z - o.z) ** 2; if (q < d) d = q }
+      if (d > bd) { bd = d; best = c }
+    }
+    return best
+  }
+  return scatter()
 }
 
 /** push a point out of every sanctuary (radially, to its edge plus margin); returns the outward direction when it moved */

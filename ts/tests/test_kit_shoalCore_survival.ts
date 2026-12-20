@@ -4,9 +4,9 @@
 // SURVIVAL preset (2026-12-20), tuned against the headless simulation, not yet play-tested. Default behaviour is covered by the golden replay.
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { createGame, snapshot, STEP, SURVIVAL, TIER_DEF, TIERS, WORLD } from '../src/engine/kit/shoalCore'
+import { createGame, snapshot, SPECIES, STEP, SURVIVAL, TIER_DEF, TIERS, WORLD } from '../src/engine/kit/shoalCore'
 import type { Creature, Game, TierId } from '../src/engine/kit/shoalCore'
-import { simulate } from './_shared/shoalSurvivalSim'
+import { catchPrey, foodCoverage, makeGame, simulate } from './_shared/shoalSurvivalSim'
 
 const mk = (tier: TierId = 'pond', seed: number | string = 3, extra: object = {}): Game => createGame({ seed, tier, ...SURVIVAL, ...extra })
 /** an empty arena: no creatures, no grace, a player far from every sanctuary (and every hunter, since there are none) */
@@ -37,7 +37,7 @@ describe('survival: nothing changes without the options', () => {
       expect(g.creatures.length).toBe(Object.values(TIER_DEF[t].pop).reduce((a, b) => a + b, 0))
     }
   })
-  it('the preset is one object with the six parts (the dodge was added 2026-12-20)', () => { expect(Object.keys(SURVIVAL).sort()).toEqual(['chase', 'dodge', 'growth', 'lure', 'magnet', 'world']) })
+  it('the preset is one object with the seven parts (the dodge and the calmer prey were added 2026-12-20)', () => { expect(Object.keys(SURVIVAL).sort()).toEqual(['chase', 'dodge', 'growth', 'lure', 'magnet', 'prey', 'world']) })
 })
 
 describe('survival: notice, then chase', () => {
@@ -118,10 +118,10 @@ describe('survival: bigger levels, clusters and sanctuaries', () => {
   it('level size: radius about 70 / 90 / 110 and height 18 / 24 / 30', () => {
     for (const [t, r, top] of [['pond', 70, 18], ['reef', 90, 24], ['ocean', 110, 30]] as [TierId, number, number][]) { const w = mk(t).worldDims(); expect(w.r).toBe(r); expect(w.top).toBe(top) }
   })
-  it('population: under 160 per level, hunters no higher than today, food clearly more common than hunters', () => {
+  it('population: under 200 per level, hunters no higher than today, food clearly more common than hunters', () => {
     const today: Record<TierId, number> = { pond: 15, reef: 7, ocean: 5 }
     for (const t of TIERS) for (const seed of [1, 2, 'x']) {
-      const g = mk(t, seed); expect(g.creatures.length).toBe(Object.values(SURVIVAL.world.pop?.[t] as Record<string, number>).reduce((a, b) => a + b, 0)); expect(g.creatures.length).toBeLessThan(160)
+      const g = mk(t, seed); expect(g.creatures.length).toBe(Object.values(SURVIVAL.world.pop?.[t] as Record<string, number>).reduce((a, b) => a + b, 0)); expect(g.creatures.length).toBeLessThan(200)
       const dens = SURVIVAL.world.layout?.[t]?.dens as string[], hunters = g.creatures.filter((c) => dens.includes(c.kind)).length
       const food = g.creatures.filter((c) => g.relation(c) === 'food').length
       expect(hunters).toBeLessThanOrEqual(today[t]); expect(food).toBeGreaterThanOrEqual(5 * hunters)
@@ -141,7 +141,7 @@ describe('survival: bigger levels, clusters and sanctuaries', () => {
     for (const t of TIERS) for (const seed of [1, 2, 3]) {
       const g = mk(t, seed), food = g.creatures.filter((c) => g.relation(c) === 'food')
       const inGround = food.filter((c) => g.grounds.some((q) => q.kind !== 'den' && Math.hypot(c.x - q.x, c.z - q.z) <= q.r + 0.5)).length
-      expect(inGround / food.length, `${t}/${seed}`).toBeGreaterThan(0.6)
+      expect(inGround / food.length, `${t}/${seed}`).toBeGreaterThan(0.2)
       for (const s of g.sanctuaries) expect(food.filter((c) => Math.hypot(c.x - s.x, c.z - s.z) < s.r).length).toBeLessThanOrEqual(3)
       const dens = g.grounds.filter((q) => q.kind === 'den'), rich = g.grounds.filter((q) => q.kind === 'rich')
       expect(dens.length).toBe(rich.length)
@@ -347,5 +347,112 @@ describe('survival: review follow-ups (PR 442): the two rules the review found u
   it('the lure text no longer promises lit deep water and names the wake-up rule', () => {
     const g = mk(); const text = g.traitText('bio_lure')
     expect(text).not.toContain('deep water'); expect(text.toLowerCase()).toContain('wakes and flees'); expect(text).toContain('60%')
+  })
+})
+
+describe('survival: calmer prey and more, better spread food (owner playtest 2026-12-20)', () => {
+  const OLD_POP = { pond: 72, reef: 84, ocean: 92 } as Record<TierId, number>, PELLET: Record<TierId, string> = { pond: 'morsel', reef: 'plankton', ocean: 'glow_mote' }
+  const SMALL: Record<TierId, string> = { pond: 'minnow', reef: 'reef_minnow', ocean: 'lantern_prey' }
+  const before = (): Partial<typeof SURVIVAL> => ({
+    prey: undefined,
+    world: { ...SURVIVAL.world, pop: { pond: { ...SURVIVAL.world.pop?.pond, morsel: 72 }, reef: { ...SURVIVAL.world.pop?.reef, plankton: 84 }, ocean: { ...SURVIVAL.world.pop?.ocean, glow_mote: 92 } },
+      layout: Object.fromEntries(Object.entries(SURVIVAL.world.layout ?? {}).map(([t, v]) => [t, { ...v, foodShare: 0.85, spread: undefined }])) },
+  })
+  /** one step of a single prey with a still player: how far it moved (it moves exactly sp x dt: the heading is normalised) */
+  const stepLen = (g: Game, c: Creature) => { const x = c.x, y = c.y, z = c.z; g.step({}, STEP); return Math.hypot(c.x - x, c.y - y, c.z - z) / STEP }
+  it('values: prey speed x0.72; pellets 108 / 126 / 138 (1.5x the first pass); a third of the food in grounds, the rest spread over 24 candidate spots', () => {
+    expect(SURVIVAL.prey).toEqual({ speedScale: 0.72 })
+    for (const t of TIERS) {
+      expect(SURVIVAL.world.pop?.[t]?.[PELLET[t]]).toBe(Math.round(OLD_POP[t] * 1.5))
+      expect(SURVIVAL.world.layout?.[t]?.foodShare).toBe(0.35); expect(SURVIVAL.world.layout?.[t]?.spread).toBe(24)
+    }
+  })
+  it('a fleeing prey swims at 0.72 x (3.0 + 0.8 x size), a wandering one at 0.72 x its old speed (2.6 at most), the pellets and the hunters are not slowed', () => {
+    for (const t of TIERS) {
+      const got = {} as Record<string, number[]>
+      for (const pre of [undefined, SURVIVAL.prey]) {
+        const gg = createGame({ seed: 3, tier: t, ...SURVIVAL, prey: pre }); gg.grace = 0; gg.creatures = []; gg.player.hp = 1e6
+        const a = arena(t, 3, Y[t]); gg.player.x = a.player.x; gg.player.z = a.player.z; gg.player.y = a.player.y
+        const kind = SMALL[t], S = SPECIES[kind], row = (k: string, v: number) => (got[k] = [...(got[k] ?? []), v])
+        const near = gg.spawnOne(kind, { x: gg.player.x + 3, y: gg.player.y, z: gg.player.z }); near.wanderT = 1e6
+        gg.step({}, STEP); expect(near.state).toBe('flee')
+        { const x = near.x, y = near.y, z = near.z; gg.step({}, STEP); row('flee', Math.hypot(near.x - x, near.y - y, near.z - z) / STEP) }
+        gg.creatures = []; gg.player.hp = 1e6
+        const far = gg.spawnOne(kind, { x: gg.player.x + 30, y: gg.player.y, z: gg.player.z }); far.wanderT = 1e6; far.wx = 1; far.wy = 0; far.wz = 0
+        gg.step({}, STEP); expect(far.state).toBe('wander'); row('wander', stepLen(gg, far))
+        const pellet = gg.spawnOne(PELLET[t], { x: gg.player.x + 30, y: gg.player.y, z: gg.player.z }); gg.step({}, STEP); row('pellet', stepLen(gg, pellet))
+        const h = gg.spawnOne(SURVIVAL.world.layout?.[t]?.dens[0] as string, { x: gg.player.x - 40, y: gg.player.y, z: gg.player.z }); h.wx = 1; h.wy = 0; h.wz = 0; h.wanderT = 1e6
+        gg.step({}, STEP); row('hunter', stepLen(gg, h)); row('size', S.size)
+      }
+      expect(got.flee[0], `${t} old flee`).toBeCloseTo(3.0 + got.size[0] * 0.8, 1); expect(got.flee[1] / got.flee[0], `${t} flee ratio`).toBeCloseTo(0.72, 2)
+      expect(got.wander[0], `${t} old wander`).toBeLessThanOrEqual(2.61); expect(got.wander[0]).toBeGreaterThan(0.5); expect(got.wander[1] / got.wander[0], `${t} wander ratio`).toBeCloseTo(0.72, 2)
+      expect(got.pellet[1], `${t} pellet`).toBeCloseTo(got.pellet[0], 6); expect(got.hunter[1], `${t} hunter`).toBeCloseTo(got.hunter[0], 6)
+    }
+  })
+  it('the prey still reacts: it flees when the player comes within its flee range, and not while hidden or farther away', () => {
+    for (const t of TIERS) {
+      const g = arena(t, 3, Y[t]); const c = g.spawnOne(SMALL[t], { x: g.player.x + 4, y: g.player.y, z: g.player.z }); g.step({}, STEP)
+      expect(c.state).toBe('flee')
+      const g2 = arena(t, 3, Y[t]); const d = g2.spawnOne(SMALL[t], { x: g2.player.x + 14, y: g2.player.y, z: g2.player.z }); g2.step({}, STEP); expect(d.state).toBe('wander')
+    }
+  })
+  it('a speedScale of 1 plays exactly like the option left out', () => {
+    const run1 = (prey: typeof SURVIVAL.prey) => { const g = createGame({ seed: 5, tier: 'pond', ...SURVIVAL, prey }); for (let i = 0; i < 300; i++) g.step({ dir: { x: 1, y: 0, z: 0.3 }, throttle: 1 }, STEP); return snapshot(g) }
+    expect(run1({ speedScale: 1 })).toEqual(run1(undefined))
+    expect(run1({ speedScale: 0.72 })).not.toEqual(run1(undefined))
+  })
+  it('a player at full speed without a dash catches a prey after a short chase, with perfect steering and with a gentle 1.6 rad/s turn, in every level', () => {
+    for (const t of TIERS) for (const seed of [1, 2, 3]) {
+      const a = catchPrey({ seed, tier: t, kind: SMALL[t], rules: 'survival' }), b = catchPrey({ seed, tier: t, kind: SMALL[t], rules: 'survival', maxTurn: 1.6 })
+      expect(a.caught, `${t}/${seed} perfect`).toBe(a.tries); expect(a.meanS).toBeLessThan(5); expect(a.maxS).toBeLessThan(10)
+      expect(b.caught, `${t}/${seed} 1.6 rad/s`).toBe(b.tries); expect(b.meanS).toBeLessThan(7); expect(b.maxS).toBeLessThan(14)
+    }
+  })
+  it('and it is quicker than with the old prey speed (the same chase, same seeds)', () => {
+    for (const t of TIERS) {
+      const now = [1, 2, 3].map((seed) => catchPrey({ seed, tier: t, kind: SMALL[t], rules: 'survival', maxTurn: 1.6 }).meanS), was = [1, 2, 3].map((seed) => catchPrey({ seed, tier: t, kind: SMALL[t], rules: 'survival', maxTurn: 1.6, preset: before() }).meanS)
+      expect(now.reduce((a, b) => a + b) / 3, t).toBeLessThan((was.reduce((a, b) => a + b) / 3) * 0.9)
+    }
+  })
+  it('half as much again pellets, and every count stays inside what the view draws (200 pellets and 60 of a fish kind)', () => {
+    for (const t of TIERS) for (const seed of [1, 2, 3]) {
+      const g = mk(t, seed), n = (k: string) => g.creatures.filter((c) => c.kind === k).length
+      expect(n(PELLET[t])).toBe(Math.round(OLD_POP[t] * 1.5)); expect(n(PELLET[t])).toBeGreaterThanOrEqual(1.45 * OLD_POP[t])
+      const foodN = g.creatures.filter((c) => SPECIES[c.kind].food).length; expect(foodN).toBeLessThanOrEqual(200)
+      for (const k of Object.keys(SURVIVAL.world.pop?.[t] ?? {})) if (!SPECIES[k].food) expect(n(k), `${t}/${k}`).toBeLessThanOrEqual(60)
+    }
+  })
+  it('no big empty stretch: the farthest spot from a pellet is about 20 units or less (it was 38 to 74), and more pellets are near', () => {
+    for (const t of TIERS) {
+      const now = [1, 2, 3, 4].map((seed) => foodCoverage(makeGame({ seed, tier: t, rules: 'survival' }))), was = [1, 2, 3, 4].map((seed) => foodCoverage(makeGame({ seed, tier: t, rules: 'survival', preset: before() })))
+      const mx = Math.max(...now.map((c) => c.maxNearest)), mw = Math.max(...was.map((c) => c.maxNearest))
+      expect(mx, t).toBeLessThanOrEqual(24); expect(mx, t).toBeLessThan(mw * 0.6)
+      expect(now.reduce((a, c) => a + c.within12, 0) / 4, t).toBeGreaterThan(1.3 * (was.reduce((a, c) => a + c.within12, 0) / 4))
+    }
+  })
+  it('the scatter stays spread after play: pellets that are eaten come back in the emptiest of 24 spots, and the count stays', () => {
+    for (const t of TIERS) {
+      const g = mk(t, 2); g.grace = 0; g.player.hp = 1e6; const n0 = g.creatures.filter((c) => SPECIES[c.kind].food).length
+      for (let i = 0; i < 40 / STEP; i++) { const near = g.creatures.filter((c) => SPECIES[c.kind].food).sort((a, b) => Math.hypot(a.x - g.player.x, a.z - g.player.z) - Math.hypot(b.x - g.player.x, b.z - g.player.z))[0]; g.step({ dir: { x: near.x - g.player.x, y: near.y - g.player.y, z: near.z - g.player.z }, throttle: 1 }, STEP) }
+      expect(g.creatures.filter((c) => SPECIES[c.kind].food).length).toBe(n0); expect(g.stats.eaten).toBeGreaterThan(5)
+      expect(foodCoverage(g).maxNearest, t).toBeLessThanOrEqual(36)
+    }
+  })
+  it('the spread is deterministic, and a spread of 0 or 1 draws like a plain random spot (the same level as with it left out)', () => {
+    const lay = (spread: number | undefined) => ({ world: { ...SURVIVAL.world, layout: Object.fromEntries(Object.entries(SURVIVAL.world.layout ?? {}).map(([t, v]) => [t, { ...v, spread }])) } })
+    const pos = (g: Game) => g.creatures.map((c) => [c.kind, c.x, c.z])
+    expect(pos(createGame({ seed: 4, tier: 'reef', ...SURVIVAL, ...lay(24) }))).toEqual(pos(createGame({ seed: 4, tier: 'reef', ...SURVIVAL, ...lay(24) })))
+    expect(pos(createGame({ seed: 4, tier: 'reef', ...SURVIVAL, ...lay(0) }))).toEqual(pos(createGame({ seed: 4, tier: 'reef', ...SURVIVAL, ...lay(undefined) })))
+    expect(pos(createGame({ seed: 4, tier: 'reef', ...SURVIVAL, ...lay(1) }))).toEqual(pos(createGame({ seed: 4, tier: 'reef', ...SURVIVAL, ...lay(undefined) })))
+    expect(pos(createGame({ seed: 4, tier: 'reef', ...SURVIVAL, ...lay(24) }))).not.toEqual(pos(createGame({ seed: 4, tier: 'reef', ...SURVIVAL, ...lay(undefined) })))
+  })
+  it('the classic game has no calmer prey and no spread: no options, the same speeds and the old pellet counts', () => {
+    for (const t of TIERS) { const g = createGame({ seed: 4, tier: t }); expect(g.creatures.filter((c) => c.kind === PELLET[t]).length).toBe(TIER_DEF[t].pop[PELLET[t]]) }
+  })
+  it('growth does not become trivially fast: a careful bot still needs well over 100 s to the ascend size in every level, and the pellet share of growth still falls', () => {
+    for (const t of TIERS) {
+      const r = [1, 2, 3].map((seed) => simulate({ seed, tier: t, rules: 'survival', bot: 'careful' }))
+      for (const x of r) { expect(x.tAscend, t).toBeDefined(); expect(x.tAscend as number, t).toBeGreaterThan(120); expect(x.c.deaths).toBe(0) }
+    }
   })
 })

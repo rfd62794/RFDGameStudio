@@ -97,6 +97,8 @@ export interface GrowthTuning {
   /** stamina a meal restores (food, prey) */
   stamina?: [number, number]
 }
+/** opt-in prey speed: the flee and wander speed of prey (and of smaller creatures that swim) is multiplied by speedScale (1 = today's 3.0 + 0.8 x size and 2.6) */
+export interface PreyTuning { speedScale: number }
 /** opt-in food magnet: food the player can eat drifts in when close */
 export interface MagnetTuning { reach: number; maxSpeed: number }
 /** opt-in dodge: a quick flip to face the other way. A request with too little stamina or during the cooldown does nothing and costs nothing. */
@@ -166,12 +168,14 @@ export interface LayoutTuning {
   foodShare: number; preyShare: number
   /** pellets placed inside each sanctuary */
   sanctuaryFood: number
+  /** optional: scattered food (the share outside the grounds) takes the best of this many candidate spots, the one farthest from the food already there, so the water has no big empty stretch. Absent = a plain random spot (today's draws). */
+  spread?: number
 }
 export type GroundKind = 'meadow' | 'rich' | 'den'
 export interface Ground { id: number; kind: GroundKind; x: number; z: number; r: number }
 export interface Sanctuary { id: number; x: number; z: number; r: number }
 export interface GameOptions {
-  seed?: number | string; tier?: string; chase?: ChaseTuning; world?: WorldTuning; growth?: GrowthTuning; magnet?: MagnetTuning; lure?: LureTuning; dodge?: DodgeTuning
+  seed?: number | string; tier?: string; chase?: ChaseTuning; world?: WorldTuning; growth?: GrowthTuning; magnet?: MagnetTuning; lure?: LureTuning; dodge?: DodgeTuning; prey?: PreyTuning
 }
 /** what the HUD needs about growth (only with the growth option) */
 export interface GrowthInfo {
@@ -238,6 +242,7 @@ export interface AiCtx {
   /** survival: the lure rework, the safe areas and the chase slot count (see ai.ts) */
   lureTuning?: LureTuning
   magnet?: MagnetTuning
+  prey?: PreyTuning
   sanctuaryAt?: () => Sanctuary | undefined
   sanctuaries?: () => Sanctuary[]
   /** opt-in dodge tuning (GameOptions.dodge): what a dodge does to hunters */
