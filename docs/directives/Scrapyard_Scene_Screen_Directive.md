@@ -106,7 +106,7 @@ Head sha, the two early checks, test tails, changed golden frames, and anything 
 
 | Field | Value |
 |---|---|
-| Status | Blocked |
+| Status | Superseded |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-scene-screen-directive |
 | Base branch | main |
@@ -117,4 +117,5 @@ Head sha, the two early checks, test tails, changed golden frames, and anything 
 - 2026-11-30 19:08 · robert-claude-laptop · Queued → Approved — lint override: Owner 2026-11-30 said "start building it". Missing paths are expected: hosts/, the miyoo screen tests, docs/design and scrapyard_mvp art are committed on the declared base branch (selector, pushed), not on main; scenes.yaml under games/ and art/checksums.json are inputs or outputs on that branch.
 - 2026-11-30 19:08 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-scene-screen-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8QEXKEX08Q2SY1W8HZPN5HE
 - 2026-11-30 19:16 · robert-claude-laptop · In progress → Blocked — PARKED, do not requeue: owner chose the picture-story build tonight (2026-11-30 19:15), which Claude builds on the same screen script; no builder process had started.
+- 2026-12-21 20:40 · devin-overseer (delegated) · Blocked → Superseded — superseded_by: commit:7c04a355 (verified: 7c04a355 on origin/main); under delegate.envelope - note: via devin-laptop-overseer triage: PARKED reason spent - picture-story build landed via PR #327 (story_path.lua + scenes.yaml + Quit Game); literal spec unbuilt but goal delivered
 <!-- queue:end -->
