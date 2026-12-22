@@ -109,7 +109,7 @@ Head sha, the two early checks, test tails, changed golden frames, and anything 
 | Status | Blocked |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-scene-screen-directive |
-| Base branch | directive/rfdgamestudio-scrapyard-dialogue-selector-and-s-ec8622 |
+| Base branch | main |
 | Base commit | 1f5a58229426fd8711674ea9324854cf94ac78dd |
 
 **Status log**

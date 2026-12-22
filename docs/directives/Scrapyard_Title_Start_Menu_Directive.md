@@ -123,7 +123,7 @@ Head sha, test result lines, files changed, failing golden steps, and anything n
 | Status | Blocked |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-title-start-menu-directive |
-| Base branch | docs/scrapyard-title |
+| Base branch | main |
 | Base commit | d3822709bbeaab0e1ce2d0573787c5d6c8412617 |
 | Head commit | bf375c575d2ea223d0ac529236c062c2d142bb7f |
 | Head remote | rfd62794/rfdgamestudio |
