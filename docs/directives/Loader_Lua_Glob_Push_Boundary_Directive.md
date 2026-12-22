@@ -52,12 +52,14 @@ uv run pytest -q tests/ -k "loader or lua or bundle"   # if loader tests exist; 
 
 - Exec(npm test)
 - Exec(npm run build)
+- Exec(uv run)
 - Exec(cd ts)
 - Exec(git status)
 - Exec(git diff)
 - Exec(git log)
 - Exec(git add)
 - Exec(git commit)
+- Exec(git push)
 
 ## Completion criteria
 
