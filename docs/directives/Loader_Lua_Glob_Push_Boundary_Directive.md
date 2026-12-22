@@ -65,3 +65,17 @@ uv run pytest -q tests/ -k "loader or lua or bundle"   # if loader tests exist; 
 - [ ] A `ts/`-touching push passes the hook on the directive branch.
 - [ ] Games' Lua still bundles (proof named in the report).
 - [ ] `npm test` and `npm run build` green in `ts/`.
+
+<!-- queue:start -->
+## Queue
+
+| Field | Value |
+|---|---|
+| Status | Queued |
+| Assigned to | devin |
+| Branch | - |
+| Base branch | - |
+
+**Status log**
+- 2026-12-21 21:34 · agentflow-tick · none → Queued — suggested by heartbeat: Suggest devin; add git push and uv run to Sandbox needs, or accept a direct hook run as proof.
+<!-- queue:end -->
