@@ -44,14 +44,14 @@ native `view.lua` slots were already reaching for, so the studio adopts the stan
 | Piece | Where | Role in the migration |
 |---|---|---|
 | `ui.yaml`, older shape | `games/<id>/ui.yaml` (13 games) | `layout_tree` with row/column/flex, `regions` with `bindings`, `screens`, game-specific blocks. About 50 type words (§5). **Replaced by A2UI** |
-| `ui.yaml`, framework shape | `studio/game_templates/{menu,info,collection,run,battle}/ui.yaml`, checked by `studio/contract.py` | `layouts` with `tree` and `portrait_tree`; every screen checked at 640x480 and phone portrait 360x800. **This is the native side's scoped views**; replaced by A2UI screens plus device variants |
+| `ui.yaml`, framework shape | `studio/game_templates/{menu,collection,run,battle}/ui.yaml`, checked by `studio/contract.py` | `layouts` with `tree` and `portrait_tree`; every screen checked at 640x480 and phone portrait 360x800. **This is the native side's scoped views**; replaced by A2UI screens plus device variants |
 | Native screen descriptions | `engine/framework/view.lua` | Rules return `{layout, slots}` with nine slot types: text, button, list, grid, tabs, modal, bar, image, panel. **Becomes data model updates** to an A2UI screen |
 | Native focus model | `engine/framework/focus.lua` | One cursor model for d-pad and touch (list, grid, tabs, modal). **Kept**; it is the reference for the adapters' focus rules |
 | Native hosts | `hosts/core` (Rust: `layout.rs`, `render.rs`, 640x480, 8x8 bitmap font), `hosts/miyoo`, `hosts/pc` with device profiles | Miyoo is **supported** for `chimera_wilds` (ADR-028). Reads `ui.yaml` and screen scripts today |
 | Layout resolvers | `engine/ui/resolver.lua` (and its Python twin used by `studio/contract.py` and `renderers/pygame`) | Flex by fractions. Basis for the canvas adapter's layout pass |
-| Readers of `ui.yaml` | `studio/loader.py`, `studio/contract.py`, `studio/new_game.py`, `studio_mcp/scaffold.py` and `tools.py`, `renderers/pygame/` (engine, `ui_reconciler.py`, `ui_hit_targets.py`), `ts/tests/test_loader.ts`, `horse_racing/App.tsx` | Each moves to A2UI in §7 |
+| Readers of `ui.yaml` | `studio/loader.py`, `studio/contract.py`, `studio/new_game.py`, `studio_mcp/scaffold.py` and `tools.py`, `renderers/pygame/` (engine, `shared/ui_reconciler.py`, `shared/ui_hit_targets.py`), `ts/tests/test_loader.ts`, `horse_racing/App.tsx` | Each moves to A2UI in §7 |
 | Shared React UI | `ts/src/ui/components/` (ADR-008) | Button, Badge, Card, Panel, StatBar, Modal, TabBar, TitleScreen, EndStateScreen, ProgressIndicator, FactionTheme. **Become the DOM renderer's studio components** |
-| Studio UI framework (#365, #377, #386; open) | `ts/src/mobile/` | Device classes (`mk-phone` when the short side is under 600), safe areas, input layer with declared actions, HUD Manager with nine zones, per-game `studio-ui.ts` manifests found by glob |
+| Studio UI framework (#365 merged; #377, #386 open) | `ts/src/mobile/` | Device classes (`mk-phone` when the short side is under 600), safe areas, input layer with declared actions, HUD Manager with nine zones, per-game `studio-ui.ts` manifests found by glob |
 | Rules | ADR-025 (devices, intents, layer 6 never shared), ADR-029 (hard/soft words), ADR-026/037/031 (reuse, records, pins) | Govern the catalog and the new dependency |
 
 Nothing named A2UI existed in the repo, open PRs or branches before PR #405.
@@ -139,7 +139,7 @@ React components. Studio components live in the `rfd-studio` catalog (§6).
 | `StatBar` | `stat_bar` (16), slot `bar`, `ui/components/StatBar` | Row of Text "label value/max" |
 | `StatDisplay` | `stat_display` (14), `stat_row` (2) | Row of Text |
 | `Badge` | `badge` (6), `ui/components/Badge` | Text |
-| `Currency` | `currency` (2) | Text with `formatString` |
+| `Currency` | `currency` (2) | Text with `formatString` (built in P5) |
 | `Panel` | `panel` (9), slot `panel`, `hud` (4), `ui/components/Panel` | Card with Column |
 | `AppHeader`, `AppFooter` | `app_header`, `app_footer` (6 each) | Row of Text and Buttons |
 | `CardGrid` | `card_grid` (3), `horse_card_grid` (1), slot `grid` | List of Rows |
@@ -149,7 +149,7 @@ React components. Studio components live in the `rfd-studio` catalog (§6).
 | `HistoryList` | `history_list` (2), `race_history_list` (1), `boon_list` (1) | List of Text |
 | `ProgressTrack` | `progress_track` (1) | Row of Text |
 | `NodeMap` | `graph` (1, Dissonance route map) | List of Buttons, one per node |
-| `TitleCard`, `EndCard` | `ui/components/TitleScreen`, `EndStateScreen`, share card (#384) | Column of Text and Buttons |
+| `TitleCard`, `EndCard` | `ui/components/TitleScreen`, `EndStateScreen`, share card (`ts/src/ui/hud/share.ts`) | Column of Text and Buttons |
 | `GameView` | `canvas` (4), `custom` (12, the world parts), regions named `game_area` | Text "view not available here" |
 
 Screen-level pieces (`race_info_card`, `intent_panel`, `betting_panel`, `breed_selector` (4)) are **not**
@@ -163,8 +163,8 @@ components: they become A2UI screens or sub-trees built from the rows above, wri
 | `race_track` (`SVGRacer`) | Horse Racing | Animated race |
 | `breed_preview` | Horse Racing | Drawn creature with inherited colours (static portrait art can still be an Image) |
 | Battle view and its skin block | Chimera Scrapyard `battle_view`, `hosts/core/src/battle_view.rs`, `battle_art.rs` | Sprite figures, poses and lines; the skin moves from `ui.yaml` to a data file for the native host |
-| Sprites, paper dolls, box models | ADR-019, `hosts/miyoo/sprites`, `packages/kit3d` | Sprite compositing and animation |
-| Particles, shake, hit numbers | `ts/src/engine/fx`, #380 | Per-frame effects |
+| Sprites, paper dolls, box models | ADR-019, `hosts/miyoo/sprites`, the planned 3D kit | Sprite compositing and animation |
+| Particles, shake, hit numbers | `ts/src/ui/hud/shake.ts` (#380) | Per-frame effects |
 | three.js scenes and XR | 3D kit | Its own scene graph |
 
 When a non-compatible part sits in a screen, the screen still gets A2UI for everything around it.
@@ -186,7 +186,7 @@ When a non-compatible part sits in a screen, the screen still gets A2UI for ever
 
 ### 7.1 Where A2UI lives in a game
 
-- **The four-file contract becomes `data.yaml`, `ui/`, `logic.lua`, `systems.yaml`** for Lua games, and
+- **The four-file contract becomes `data.yaml`, `ui/`, `logic.lua`, `systems.yaml`** (this amends ADR-006 and the four-file list in AGENTS.md; both are updated before P5 scaffolds write `ui/` only) for Lua games, and
   `ts/src/games/<id>/ui/` for TS games. `ui/` holds one file per screen: `ui/<screen>.yaml`, authored in YAML (same
   family as ADR-029 data), compiled at build to A2UI 1.0 JSON (`createSurface` with inline `components` and a
   starting `dataModel`) and validated against the catalog.
@@ -222,6 +222,8 @@ export const STUDIO_UI: StudioUiManifest = {
 | `event:` on buttons | `action.event.name` |
 | Game-specific config blocks (`battle_view` skin, stances) | Move to `data.yaml` or a host data file; not UI |
 | Native `view.lua` `{layout, slots}` | `layout` picks the screen; each slot's fields become `updateDataModel` values at `/slots/<id>/…`; the screen binds to them. `view.lua` keeps its validation, now against the catalog |
+
+In the JSON, the studio hints written here as `@metadata.rfd.*` live under `"@metadata": {"extensions": {"rfd": {…}}}`, because `@a2ui/web_core` 1.0 rejects other `@metadata` keys (ADR-038). `@metadata.rfd.size` is shorthand for that path.
 
 ### 7.3 Keeping the native hosts working (the bridge)
 
@@ -394,10 +396,10 @@ time from a real run.
 |---|---|---|
 | **P0 Decide and vet** | ADR-038 records decision 1 (Robert's words) and the verdicts on 2 and 3. `@a2ui/web_core` and `@a2ui/lit` vetted (ADR-026/037), pinned (ADR-031), Zod and signals versions checked against `ts/` (Zod 4.6 in use) | `test_a2ui_dependency_record` |
 | **P1 Catalog, format, build** | `rfd-studio` catalog with §5.1 and the first studio components (StatBar, StatDisplay, Badge, Panel, GameView); YAML to JSON build; validator with hard-word errors and targets; `A2uiCore` wrapper; native layout generator | `test_a2ui_catalog_schema`, `test_a2ui_yaml_to_json`, `test_a2ui_unknown_component_error`, `test_a2ui_target_check`, `test_a2ui_core_wrapper` (mocked core), pytest `test_a2ui_generated_layouts` (generated layouts pass `studio/contract.py`) |
-| **P2 DOM path and pilot** | Lit renderer in HUD zones; Settings panel in Shoal; device-class data and phone bottom sheet | `test_a2ui_mount_zones`, `test_a2ui_device_class_data`; e2e (pytest `-m e2e`): Settings opens, toggles, closes at 390x844 touch, 820x1180 touch, 1280x800 mouse; no overflow per `verify/hud.mjs` |
+| **P2 DOM path and pilot** | DOM renderer in HUD zones (the pilot built its own small one in place of Lit; ADR-038); Settings panel in Shoal; device-class data and phone bottom sheet | `test_a2ui_mount_zones`, `test_a2ui_device_class_data`; e2e (pytest `-m e2e`): Settings opens, toggles, closes at 390x844 touch, 820x1180 touch, 1280x800 mouse; no overflow per `verify/hud.mjs` (from #377) |
 | **P3 Canvas layout and paint** | Measure, layout, paint for read-only components | `test_a2ui_canvas_layout_justify_align`, `test_a2ui_canvas_layout_weight`, `test_a2ui_size_hint`, `test_a2ui_text_wrap` (mocked `measureText`), e2e `test_a2ui_canvas_parity_layout` |
 | **P4 Canvas input, focus, a11y** | Hit map, intents, focus ring, inputs, TextField overlay, DOM mirror; Settings drawn on canvas in Shoal | `test_a2ui_hit_test`, `test_a2ui_focus_order` (matches `focus.lua` cases), `test_a2ui_intent_map`, `test_a2ui_gameview_passthrough`, e2e `test_a2ui_canvas_parity_actions` |
-| **P5 Migration waves 1 to 3** | Loader and contract read `ui/`; scaffolds write `ui/` only; remaining studio components (CardGrid, CardRow, SlotRow, DataTable, HistoryList, ProgressTrack, AppHeader/Footer, TitleCard/EndCard, NodeMap); one PR per game, its `ui.yaml` deleted after migration parity passes | Per game: `test_a2ui_migration_parity_<game>`, that game's existing tests unchanged; `test_scaffold_writes_ui_dir` |
+| **P5 Migration waves 1 to 3** | Loader and contract read `ui/`; scaffolds write `ui/` only; remaining studio components (CardGrid, CardRow, SlotRow, DataTable, HistoryList, ProgressTrack, Currency, AppHeader/Footer, TitleCard/EndCard, NodeMap); one PR per game, its `ui.yaml` deleted after migration parity passes | Per game: `test_a2ui_migration_parity_<game>`, that game's existing tests unchanged; `test_scaffold_writes_ui_dir` |
 | **P6 Native wave 4** | Chimera Wilds, Chimera Scrapyard and templates on A2UI through generated layouts | `studio/contract.py` passes on generated layouts; Miyoo run re-recorded for `chimera_wilds` (ADR-028 evidence) |
 | **P7 Native renderer (decision 3)** | A2UI renderer in `hosts/core` for `native`-target components; bridge deleted | Rust tests on the shared fixtures, rects compared with the TS layout pass; Miyoo photo before any "supported" claim |
 
@@ -414,7 +416,7 @@ restyling screens that already work.
    canvas work passes, then build the `hosts/core` renderer (P7), under ADR-025's lapse guard. Alternative: start
    the native renderer alongside P3 so Scrapyard's front menu uses A2UI on the handheld sooner.
 
-Smaller choices made inside this plan, logged for reversal: fractions as `@metadata.rfd.size`; YAML authoring
+Smaller choices made inside this plan, logged for reversal: fractions as `@metadata.rfd.size` (stored under `@metadata.extensions.rfd`); YAML authoring
 compiled to JSON; screen-level pieces written as screens rather than components; TextField web-only.
 
 ## 13. Risks
@@ -429,7 +431,7 @@ compiled to JSON; screen-level pieces written as screens rather than components;
 | Size hints ignored by stock renderers | Screens look different in a stock A2UI viewer | Acceptable: studio renderers are the product; fallbacks keep screens usable |
 | Canvas text entry and accessibility | Weaker than DOM | DOM overlay, hidden mirror, DOM renderer for screens that must be accessible |
 | Bundle size in standalone itch builds | Slower loads | Measure in P2; canvas-only games skip Lit |
-| Stacked base: #365, #377, #386 still open | P2 cannot merge first | P1 needs none of them; P2 waits for #377 |
+| Stacked base: #377 and #386 still open | P2 cannot merge first | P1 needs none of them; P2 waits for #377 |
 | Devices without proof | Over-claiming | ADR-025 statuses: "expected" or "emulated" until proven |
 
 ## 14. Sources
@@ -441,7 +443,7 @@ compiled to JSON; screen-level pieces written as screens rather than components;
 - https://a2ui.org/concepts/sdks/
 - https://a2ui.org/ecosystem/renderers/
 - https://a2ui.org/guides/client-integration/
-- https://cdn.jsdelivr.net/npm/@a2ui/web_core@0.10.3/README.md
+- https://cdn.jsdelivr.net/npm/@a2ui/web_core@0.17.0/README.md (the pilot pins 0.17.0)
 - Repo: `games/*/ui.yaml`, `studio/game_templates/*/ui.yaml`, `studio/contract.py`, `studio/loader.py`,
   `engine/framework/view.lua` and `focus.lua`, `engine/ui/resolver.lua`, `hosts/core/src/layout.rs`,
   `hosts/miyoo/README.md`, `hosts/pc/README.md`, `renderers/pygame/`, `studio_mcp/`, `ts/src/ui/components/`,
