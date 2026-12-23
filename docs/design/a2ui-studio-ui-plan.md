@@ -186,8 +186,9 @@ When a non-compatible part sits in a screen, the screen still gets A2UI for ever
 
 ### 7.1 Where A2UI lives in a game
 
-- **The four-file contract becomes `data.yaml`, `ui/`, `logic.lua`, `systems.yaml`** (this amends ADR-006 and the four-file list in AGENTS.md; both are updated before P5 scaffolds write `ui/` only) for Lua games, and
-  `ts/src/games/<id>/ui/` for TS games. `ui/` holds one file per screen: `ui/<screen>.yaml`, authored in YAML (same
+- **The four-file contract becomes `data.yaml`, `ui/`, `logic.lua`, `systems.yaml`** for Lua games, and
+  `ts/src/games/<id>/ui/` for TS games (this amends ADR-006 and the four-file list in AGENTS.md; both are updated
+  before P5 scaffolds write `ui/` only). `ui/` holds one file per screen: `ui/<screen>.yaml`, authored in YAML (same
   family as ADR-029 data), compiled at build to A2UI 1.0 JSON (`createSurface` with inline `components` and a
   starting `dataModel`) and validated against the catalog.
 - **Device variants** are `ui/<screen>.phone.yaml` beside the base file, only where layout really differs
@@ -337,7 +338,7 @@ TextField is web-only in the catalog; native screens use ChoicePicker.
 
 | Host (ADR-025) | Path | Notes |
 |---|---|---|
-| Web, React games (GameShell) | DOM renderer (Lit on `web_core`) into HUD zones via `hud.mount`/`hud.modal` | Lit elements work in React 18 and vanilla pages; avoids depending on `@a2ui/react`'s React version |
+| Web, React games (GameShell) | The studio's own small DOM renderer on `web_core` (ADR-038, in place of Lit) into HUD zones via `hud.mount`/`hud.modal` | Plain DOM works in React 18 and vanilla pages; avoids depending on `@a2ui/react`'s React version |
 | Web, canvas games | Canvas adapter on an overlay canvas in the HUD stack, or after the world on the game canvas | Overlay preferred: the game loop is untouched |
 | Web, three.js kit | DOM for flat panels; canvas adapter to an offscreen canvas as a texture for in-world panels | In-world panels wait for the Quest (lapse guard) |
 | Meta Quest 3S | Flat panel as web; immersive via texture, ray to pointer, trigger to `select` | After the device is in hand |
@@ -394,9 +395,9 @@ time from a real run.
 
 | Phase | Delivers | Test anchors (vitest unless noted) |
 |---|---|---|
-| **P0 Decide and vet** | ADR-038 records decision 1 (Robert's words) and the verdicts on 2 and 3. `@a2ui/web_core` and `@a2ui/lit` vetted (ADR-026/037), pinned (ADR-031), Zod and signals versions checked against `ts/` (Zod 4.6 in use) | `test_a2ui_dependency_record` |
+| **P0 Decide and vet** | ADR-038 records decision 1 (Robert's words) and the verdicts on 2 and 3. `@a2ui/web_core` vetted (ADR-026/037), pinned (ADR-031), Zod and signals versions checked against `ts/` (Zod 4.6 in use) | `test_a2ui_dependency_record` |
 | **P1 Catalog, format, build** | `rfd-studio` catalog with §5.1 and the first studio components (StatBar, StatDisplay, Badge, Panel, GameView); YAML to JSON build; validator with hard-word errors and targets; `A2uiCore` wrapper; native layout generator | `test_a2ui_catalog_schema`, `test_a2ui_yaml_to_json`, `test_a2ui_unknown_component_error`, `test_a2ui_target_check`, `test_a2ui_core_wrapper` (mocked core), pytest `test_a2ui_generated_layouts` (generated layouts pass `studio/contract.py`) |
-| **P2 DOM path and pilot** | DOM renderer in HUD zones (the pilot built its own small one in place of Lit; ADR-038); Settings panel in Shoal; device-class data and phone bottom sheet | `test_a2ui_mount_zones`, `test_a2ui_device_class_data`; e2e (pytest `-m e2e`): Settings opens, toggles, closes at 390x844 touch, 820x1180 touch, 1280x800 mouse; no overflow per `verify/hud.mjs` (from #377) |
+| **P2 DOM path and pilot** | DOM renderer in HUD zones (the pilot built its own small one in place of Lit; ADR-038); Settings panel in Shoal; device-class data and phone bottom sheet | `test_a2ui_mount_zones`, `test_a2ui_device_class_data`; e2e (pytest `-m e2e`): Settings opens, toggles, closes at 390x844 touch, 820x1180 touch, 1280x800 mouse; no overflow in any HUD zone |
 | **P3 Canvas layout and paint** | Measure, layout, paint for read-only components | `test_a2ui_canvas_layout_justify_align`, `test_a2ui_canvas_layout_weight`, `test_a2ui_size_hint`, `test_a2ui_text_wrap` (mocked `measureText`), e2e `test_a2ui_canvas_parity_layout` |
 | **P4 Canvas input, focus, a11y** | Hit map, intents, focus ring, inputs, TextField overlay, DOM mirror; Settings drawn on canvas in Shoal | `test_a2ui_hit_test`, `test_a2ui_focus_order` (matches `focus.lua` cases), `test_a2ui_intent_map`, `test_a2ui_gameview_passthrough`, e2e `test_a2ui_canvas_parity_actions` |
 | **P5 Migration waves 1 to 3** | Loader and contract read `ui/`; scaffolds write `ui/` only; remaining studio components (CardGrid, CardRow, SlotRow, DataTable, HistoryList, ProgressTrack, Currency, AppHeader/Footer, TitleCard/EndCard, NodeMap); one PR per game, its `ui.yaml` deleted after migration parity passes | Per game: `test_a2ui_migration_parity_<game>`, that game's existing tests unchanged; `test_scaffold_writes_ui_dir` |
@@ -430,7 +431,7 @@ compiled to JSON; screen-level pieces written as screens rather than components;
 | Native proof lapses during migration | Miyoo "supported" status at risk | Bridge keeps `studio/contract.py` and the Miyoo build on the same layouts; re-run proof after wave 4 |
 | Size hints ignored by stock renderers | Screens look different in a stock A2UI viewer | Acceptable: studio renderers are the product; fallbacks keep screens usable |
 | Canvas text entry and accessibility | Weaker than DOM | DOM overlay, hidden mirror, DOM renderer for screens that must be accessible |
-| Bundle size in standalone itch builds | Slower loads | Measure in P2; canvas-only games skip Lit |
+| Bundle size in standalone itch builds | Slower loads | Measure in P2; canvas-only games skip the DOM renderer |
 | Stacked base: #377 and #386 still open | P2 cannot merge first | P1 needs none of them; P2 waits for #377 |
 | Devices without proof | Over-claiming | ADR-025 statuses: "expected" or "emulated" until proven |
 
