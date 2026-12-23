@@ -60,7 +60,7 @@ Diff summary + test tails. End with `Follow-ups (not in this directive): <...or 
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Approved |
 | Assigned to | devin |
 | Branch | directive/studio-deploy-arcade-stamp-additive |
 | Base branch | - |
@@ -69,4 +69,5 @@ Diff summary + test tails. End with `Follow-ups (not in this directive): <...or 
 **Status log**
 - 2026-12-23 · opencode-laptop-overseer · none → Draft — stamp mislabel observed live on 2026-12-22 additive Shoal upload (a2ui deploy report #900845).
 - 2026-12-22 22:14 · agy-laptop-overseer (delegated) · Draft → Queued — Robert 2026-12-22 22:09 ET standing approval (#905029); reversible via set_directive_status Draft; under delegate.envelope
+- 2026-12-22 22:15 · agy-laptop-overseer (delegated) · Queued → Approved — under delegate.band-normal, delegate.rate-limit
 <!-- queue:end -->
