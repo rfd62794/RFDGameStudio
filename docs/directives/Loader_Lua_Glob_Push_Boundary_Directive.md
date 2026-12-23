@@ -59,7 +59,6 @@ uv run pytest -q tests/ -k "loader or lua or bundle"   # if loader tests exist; 
 - Exec(git log)
 - Exec(git add)
 - Exec(git commit)
-- Exec(git push)
 
 ## Completion criteria
 
