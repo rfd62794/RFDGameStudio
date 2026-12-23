@@ -1,7 +1,8 @@
 # A2UI as the Studio UI framework, with a canvas adapter
 
-Status: **plan for review, revision 2** (Dec 10, 2026). Decision 1 is Robert's own; decisions 2 and 3 use the
-recommended answers until he gives a verdict (§12). An ADR records them before code starts.
+Status: **accepted plan, revision 2** (Dec 10, 2026). The decisions are recorded in ADR-038 (accepted Dec 10):
+decision 1 is Robert's own; decisions 2 and 3 use the recommended answers until he rules otherwise (§12). The pilot
+(wave 0, Shoal Settings on DOM and canvas) merged in #407; ADR-038 lists what it built and where it differs.
 Author: Claude (Duet overseer lane). Builds on the Studio UI framework (#365, #377, #386), the native framework
 contract (`studio/contract.py`, `engine/framework/`, `hosts/core`) and ADR-025.
 
