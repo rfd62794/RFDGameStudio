@@ -157,6 +157,7 @@ fn fighter<'a>(
         at,
         art: art.art(size, figure, &figure.pose),
         mark: mark.map(|mark| (mark, MARKS[side])),
+        dim: combatant.dim,
     });
 }
 
@@ -400,6 +401,7 @@ fn impact_shot<'a>(plan: &mut Plan<'a>, battle: &Battle, sprites: &'a Sprites, a
             at: corner,
             art: Art { layers: vec![Layer::plain(sprite)], tags: Vec::new(), mirror: false },
             mark: None,
+            dim: 0,
         });
     }
     if !impact.amount.is_empty() {

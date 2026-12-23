@@ -1,4 +1,24 @@
-"""studio.dev: reload cycle, broken edits, timing."""
+"""studio.dev: reload cycle, broken edits, timing.
+
+Timing: the work budget is held against CPU time (this process plus fengari's
+node helpers), not wall time. A cycle's CPU time follows the work it does far
+more closely than its wall time, which grows with every other
+program sharing the CPU (a gate run beside other worktrees measured 2.3 s
+idle-ish and 14-16 s under load for the same ~1.5 s of CPU), which made the
+old wall-clock asserts fail on unrelated PRs. A regression that adds real work
+still shows up in CPU time; one that adds waiting is caught by the watch test's
+detection-latency check below. Both tests also keep a generous wall-clock
+ceiling (WALL_CEILING_SECONDS, 10x the target) so a cycle that sleeps or blocks
+on I/O still fails, while a busy machine (14-16 s measured) stays well inside it.
+
+CPU time is not the 3 s target, so it has its own limit, CPU_BUDGET_SECONDS.
+Most of it is V8 compiling fengari on background threads, and one hyperthread
+does less per second when its sibling is busy. The same unchanged cycle
+measured (2026-12-20) 2.9-3.1 s of CPU on an idle 8-vCPU cloud machine (1.3 s
+wall), 3.3-4.9 s there under load, and up to 5.5 s on a laptop in a full suite
+run. 8 s leaves room for that and still fails if the work doubles on a busy
+cloud machine (4.2 s).
+"""
 
 import json
 import subprocess
@@ -12,6 +32,9 @@ from studio.new_game import create_game
 
 pytestmark = pytest.mark.shared
 
+WALL_CEILING_SECONDS = 10 * TARGET_SECONDS
+CPU_BUDGET_SECONDS = 8.0
+
 
 @pytest.fixture
 def game(tmp_path):
@@ -23,7 +46,10 @@ def test_good_cycle_writes_screens_and_meets_time_target(game):
     games, out = game
     res = run_cycle("demo", games, out)
     assert res.ok, res.errors
-    assert res.seconds < TARGET_SECONDS
+    assert 0 < res.cpu_seconds < CPU_BUDGET_SECONDS, res
+    assert res.seconds < WALL_CEILING_SECONDS, res
+    report = json.loads((out / "demo" / "report.json").read_text())
+    assert report["cpu_seconds"] == round(res.cpu_seconds, 3)
     shots = json.loads((out / "demo" / "screens.json").read_text())
     assert shots["game"] == "demo" and len(shots["screens"]) > 10
     assert shots["screens"][0]["view"]["layout"] == "menu"
@@ -83,17 +109,34 @@ def test_watch_loop_reloads_on_save_within_target(game):
         [sys.executable, "-u", "-m", "studio.dev", "demo", "--games-dir", str(games), "--out", str(out), "--interval", "0.05"],
         stdout=subprocess.PIPE, text=True,
     )
+
+    def next_line() -> str:
+        # The watcher adds a "note: cycle took longer than the target" line when a
+        # cycle's wall time runs over, which a busy machine causes; that note is for
+        # the person watching, not a step of the reload, so skip it here.
+        line = proc.stdout.readline()
+        while line.startswith("note:"):
+            line = proc.stdout.readline()
+        return line
+
     try:
-        assert proc.stdout.readline().startswith("watching")
-        assert proc.stdout.readline().startswith("ok")
+        assert next_line().startswith("watching")
+        assert next_line().startswith("ok")
         data = games / "demo" / "data.yaml"
         t0 = time.perf_counter()
         data.write_text(data.read_text().replace("hp: 30", "hp: 33"))
-        assert proc.stdout.readline().startswith("changed")
-        line = proc.stdout.readline()
+        assert next_line().startswith("changed")
+        line = next_line()
         elapsed = time.perf_counter() - t0
         assert line.startswith("ok"), line
-        assert elapsed < TARGET_SECONDS
+        report = json.loads((out / "demo" / "report.json").read_text())
+        # The rebuild's own work fits its CPU budget...
+        assert 0 < report["cpu_seconds"] < CPU_BUDGET_SECONDS, report
+        assert report["seconds"] < WALL_CEILING_SECONDS, report
+        # ...and the watcher noticed the save promptly: what is left of the wall
+        # time once the cycle itself is taken out is polling (0.05 s here) plus a
+        # directory scan, so a watcher that sleeps or stalls still fails this.
+        assert elapsed - report["seconds"] < TARGET_SECONDS, (elapsed, report)
     finally:
         proc.kill()
         proc.wait()

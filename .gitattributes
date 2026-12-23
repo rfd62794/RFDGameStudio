@@ -1,1 +1,6 @@
 ts/src/games/house_of_kings_collab/server/bundle.js linguist-generated=true -diff
+ts/src/games/*/ui/*.yaml text eol=lf
+ts/src/games/*/ui/*.json text eol=lf
+ts/src/standalone/*/ui/*.yaml text eol=lf
+ts/src/standalone/*/ui/*.json text eol=lf
+tests/fixtures/*.json text eol=lf

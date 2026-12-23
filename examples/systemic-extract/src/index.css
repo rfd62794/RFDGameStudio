@@ -32,3 +32,9 @@ html, body, #root {
   scrollbar-width: thin;
   scrollbar-color: #334155 #090d13;
 }
+
+/* Mobile kit (ts/src/mobile): keep the raid HUD clear of the arcade return pill, and lift the touch move pad and
+   buttons over the bottom hotbar. */
+html.mk-has-return #raid-hud-top { top: calc(0.75rem + var(--mk-top-reserve, 0px)); }
+html.mk-touch { --mk-lift: 112px; }
+html.mk-touch.mk-phone { --mk-lift: 176px; }
