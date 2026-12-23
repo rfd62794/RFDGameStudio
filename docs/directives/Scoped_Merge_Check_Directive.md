@@ -3,7 +3,7 @@
 **Assignee:** devin. **Size:** M. **Status:** Draft. **Needs the owner's yes in this row before it is queued.** Not queued, not dispatched.
 
 Plan: `docs/design/per-demo-studio-plan.md` (section 2 gap 3, step S4). Depends on: owner confirmation that the 2026-12-19 rule (scoped merges approved for all repos, full suite after the merge; quoted in ElderIchor PR #432 and not read by this author from the owner) applies to this repo;
-S1 merged is helpful, not required. The merge command that would accept the result is AgentFlow's (follow-up in the ElderIchor plan page, section 7); until that exists nothing consumes this output.
+S1 merged is helpful, not required. The merge command that would accept the result is AgentFlow's (follow-up in the ElderIchor plan page, section 6); until that exists nothing consumes this output.
 
 ## Why this exists
 
