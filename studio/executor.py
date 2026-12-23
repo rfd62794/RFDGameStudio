@@ -36,18 +36,42 @@ def _is_lua_table(obj: Any) -> bool:
     )
 
 
+# Leaf types that neither converter ever changes: neither function touches a
+# plain str/int/float/bool/None, so the hot loops below pass them straight
+# through without a call (most of a game state's values are leaves). Exact
+# types only: a subclass still takes the full, original path.
+_LEAF_TYPES = frozenset({str, int, float, bool, type(None)})
+
+
 def _to_python(obj: Any) -> Any:
     """Recursively convert lupa table proxies to plain Python dicts/lists."""
+    if type(obj) in _LEAF_TYPES:
+        return obj
     if isinstance(obj, tuple):
         return tuple(_to_python(v) for v in obj)
     if not _is_lua_table(obj):
         return obj
+    leaf = _LEAF_TYPES
     items = list(obj.items())
     if items and all(isinstance(k, int) for k, _ in items):
         keys = sorted(k for k, _ in items)
         if keys == list(range(1, len(keys) + 1)):
-            return [_to_python(v) for _, v in sorted(items)]
-    return {k: _to_python(v) for k, v in items}
+            return [v if type(v) in leaf else _to_python(v) for _, v in sorted(items)]
+    return {k: (v if type(v) in leaf else _to_python(v)) for k, v in items}
+
+
+def _to_lua_with(table_from: Any, obj: Any) -> Any:
+    """Recursively convert Python dicts/lists to Lua tables with `table_from`."""
+    leaf = _LEAF_TYPES
+    if isinstance(obj, dict):
+        return table_from(
+            {k: (v if type(v) in leaf else _to_lua_with(table_from, v)) for k, v in obj.items()}
+        )
+    if isinstance(obj, list):
+        return table_from(
+            [v if type(v) in leaf else _to_lua_with(table_from, v) for v in obj]
+        )
+    return obj
 
 
 class Executor:
@@ -68,15 +92,7 @@ class Executor:
 
     def _to_lua(self, obj: Any) -> Any:
         """Recursively convert Python dicts/lists to Lua tables."""
-        if isinstance(obj, dict):
-            return self._lua.table_from(
-                {k: self._to_lua(v) for k, v in obj.items()}
-            )
-        if isinstance(obj, list):
-            return self._lua.table_from(
-                [self._to_lua(v) for v in obj]
-            )
-        return obj
+        return _to_lua_with(self._lua.table_from, obj)
 
     def call(self, fn_name: str, *args: Any) -> Any:
         """Call a Lua function by name with positional args.
@@ -92,7 +108,8 @@ class Executor:
                 f"Lua function '{fn_name}' not found in logic.lua"
             )
 
-        converted_args = [self._to_lua(a) for a in args]
+        table_from = self._lua.table_from
+        converted_args = [_to_lua_with(table_from, a) for a in args]
 
         try:
             result = fn(*converted_args)

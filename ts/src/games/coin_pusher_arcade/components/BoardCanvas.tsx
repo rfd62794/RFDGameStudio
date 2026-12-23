@@ -33,6 +33,8 @@ interface BoardCanvasProps {
   onGutterCoin: () => void;
   onComboTriggered: (comboCount: number) => void;
   onBoardStateChange: (activeCount: number, isSettled: boolean) => void;
+  /** A tap or click on the board: drop a coin at that screen X (optional). */
+  onBoardTap?: (clientX: number) => void;
   pocketCoinToDrop: string | null;
   onPocketCoinDropped: () => void;
   triggerCoinBird: boolean;
@@ -56,6 +58,7 @@ export default function BoardCanvas({
   onGutterCoin,
   onComboTriggered,
   onBoardStateChange,
+  onBoardTap,
   pocketCoinToDrop,
   onPocketCoinDropped,
   triggerCoinBird,
@@ -416,8 +419,9 @@ export default function BoardCanvas({
         width={level.boardWidth}
         height={500}
         onMouseMove={handleMouseMove}
+        onClick={(e) => onBoardTap?.(e.clientX)}
         onMouseLeave={handleMouseLeave}
-        className="rounded border border-slate-800 shadow-2xl cursor-crosshair bg-slate-950 transition-all duration-300 max-w-full"
+        className="rounded border border-slate-800 shadow-2xl cursor-crosshair bg-slate-950 transition-all duration-300 max-w-full h-auto touch-pan-y"
         id="coin-pusher-canvas"
       />
     </div>

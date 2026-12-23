@@ -120,10 +120,10 @@ Head sha, test result lines, files changed, failing golden steps, and anything n
 
 | Field | Value |
 |---|---|
-| Status | Blocked |
+| Status | Superseded |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-scrapyard-title-start-menu-directive |
-| Base branch | docs/scrapyard-title |
+| Base branch | main |
 | Base commit | d3822709bbeaab0e1ce2d0573787c5d6c8412617 |
 | Head commit | bf375c575d2ea223d0ac529236c062c2d142bb7f |
 | Head remote | rfd62794/rfdgamestudio |
@@ -135,4 +135,5 @@ Head sha, test result lines, files changed, failing golden steps, and anything n
 - 2026-11-29 22:38 · dispatcher · launched pid=25668; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-scrapyard-title-start-menu-directive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (4 declared need(s), repo-scoped only))
 - 2026-11-30 00:46 · devin · In progress → Review — Head bf375c57 (2 commits: b0b69128 feature, bf375c57 goldens). Tests: uv run pytest tests/test_miyoo_scrapyard_screen.py 88 passed; cargo test core 64 passed; pc 26 passed + cargo build ok; miyoo 35 passed incl golden+approval. Pre-push hook green: python 1427 passed/0 failed, TS 2987 passed. Golden steps changed: step-00,01 (title PRESS START page + menu page), step-05,06 (menu after scripted home), step-51,52,53 (pause menu with Main menu row) — regenerated via UPDATE_GOLDEN=1 and committed because the clean-tree pre-push gate requires it; still for controller's visual approval. Not done: approved.json entry for title/backdrop.png (controller adds it; sha256 da1bc8978677c1cf043e01585452d35d0aaf8ffc2191b55917f243b1eb5c32f6). Notes: contract::load now sets Lua global SEED beside math.randomseed (mirrored in the python screen test) so the crowd's private LCG is seeded from the game seed without moving the run's numbers — golden run frames proved identical; Intent::Home added so the pause menu's way home is a real intent; pause box grows to fit its 3 rows. [origin] spent: devin 127 min est. n/a
 - 2026-11-30 06:11 · agentflow-tick · Review → Blocked — pre-check: test integrity: removed tests in tests/test_miyoo_scrapyard_screen.py: test_a_turns_a_page_and_b_returns_to_the_title_on_parts, test_parts_is_the_last_title_entry_and_opens_the_gallery, test_the_game_starts_on_a_title_with_play_highlighted
+- 2026-12-21 20:40 · devin-overseer (delegated) · Blocked → Superseded — superseded_by: commit:b0b69128 (verified: b0b69128 on origin/main); under delegate.envelope - note: via devin-laptop-overseer triage: pre-check premise stale - feature commit b0b69128 legitimately renamed the 3 cited tests; deliverable on main via PR merges; backdrop.png approved
 <!-- queue:end -->

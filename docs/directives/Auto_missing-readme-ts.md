@@ -80,12 +80,12 @@ the finding that was inaccurate. And any refused command, verbatim.
 
 | Field | Value |
 |---|---|
-| Status | Approved |
+| Status | Review |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-auto-missing-readme-ts |
 | Base branch | - |
 | Base commit | 8d0a1943f6e2c1bd1c8854555f548e5009d6e8b6 |
-| Head commit | 23d17ad27ed91c3fcac82259d0fad02c7373bbcd |
+| Head commit | 509a4d51db743247b5aa3dc4bace662017d1fa05 |
 | Head remote | rfd62794/rfdgamestudio |
 | Policy | missing-readme |
 
@@ -105,4 +105,7 @@ the finding that was inaccurate. And any refused command, verbatim.
 - 2026-12-08 18:53 · agentflow-tick · In progress → Blocked — host shutdown/reboot; last activity 2026-12-07T07:47:14, found gone at 2026-12-08T18:36:15 (boot 2026-12-08T18:34:54, trigger lock-takeover); wip committed af4ab7b, NOT pushed:
 - 2026-12-09 21:28 · devin-laptop-overseer (delegated) · Blocked → Queued — requeue per standing drain rule: dead launch/stale branch/false-stale; recommendation=requeue; under delegate.requeue
 - 2026-12-09 21:36 · devin-laptop-overseer (delegated) · Queued → Approved — lint override: create-file directive: ts/README.md absence at main IS the finding; cited path is the deliverable; under delegate.band-low, delegate.rate-limit
+- 2026-12-12 21:05 · dispatcher · Approved → In progress — dispatched devin on hometower in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-auto-missing-readme-ts; lane=default; model=swe-2-1-high; perm=accept-edits; persona=steady-builder; agent_id=01M9PJANM850SNC3E73VEW2JHY
+- 2026-12-12 21:06 · dispatcher · launched pid=9764; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-auto-missing-readme-ts; copied ts/src/games/game-metadata.json; resynced: merged main into directive/rfdgamestudio-auto-missing-readme-ts (595 commit(s), clean); provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
+- 2026-12-12 21:18 · devin (delegated) · In progress → Review — Corrected ts/README.md Lua loading facts and hybrid-game guidance; verification: git diff --stat -> 'ts/README.md | 42 +++++++++++++++++++++++++++--------------- 1 file changed, 27 insertions(+), 15 deletions(-)'; committed 509a4d51 and pushed.; under delegate.envelope [origin] spent: devin 0 min est. n/a
 <!-- queue:end -->
