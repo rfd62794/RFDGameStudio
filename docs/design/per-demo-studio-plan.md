@@ -37,7 +37,7 @@ Base read: `main` @ `89e7a68`. Every number below was measured on that checkout 
 5. **Publish rows and the registry disagree.** Two of the 11 rows (`brewfield`, `chimera_wilds`) name games the registry no longer collects (measured with `registry_files.registry_games`); `docs/demos/` has a folder for all 11. A join check would have shown both.
 6. **No rollback story.** `docs/PUBLISHING.md` and `docs/PUBLISHING_CONTRACT.md` contain no mention of rollback; `scripts/publish.py` (45 lines) pushes whatever is built.
 7. **Targets are not declared.** ADR-032 says each game declares its targets; `grep targets: ts/src/games/*/config.ts` finds none. (Left alone here: it is ADR-032's job, not this plan's.)
-8. **No work scope in the harness** (see the ElderIchor page, section 7): claims and verify requests are per repo.
+8. **No work scope in the harness** (see the ElderIchor page, section 6): claims and verify requests are per repo.
 
 Principle check: principles 1 to 5 hold as written. No principle is wrong for this repo. Principle 1 is **already met**
 by `config.ts` plus `publishing/games.yaml`; the plan adds no manifest file, only a join check (step S2).
@@ -61,10 +61,10 @@ by `config.ts` plus `publishing/games.yaml`; the plan adds no manifest file, onl
 | S1 | `Engine_Kit_Selected_By_Imports_Directive.md` | `ts/src/engine/kit/**` leaves the FULL triggers; a map row keeps the folder guard. **Shortens the wait** for every kit change | none |
 | S2 | `Demo_Manifest_Join_Check_Directive.md` | One read-only check joining config, publish row, version, changelog, docs; known gaps frozen in a baseline so only new gaps fail | none (S3 uses it) |
 | S3 | `Per_Demo_Version_Publish_Gate_Directive.md` | Version file, changelog entry and new-version rule enforced in `scripts/publish.py`; rollback written down; pilot demo `shoal` | S2 |
-| S4 | `Scoped_Merge_Check_Directive.md` | `check.ps1 -ScopedMerge`: selector-sized merge check, never labelled as full; full suite after merge on `main` | owner confirmation of the 2026-12-19 rule for this repo; AgentFlow follow-up (ElderIchor page, section 7) to be accepted by the merge command |
+| S4 | `Scoped_Merge_Check_Directive.md` | `check.ps1 -ScopedMerge`: selector-sized merge check, never labelled as full; full suite after merge on `main` | owner confirmation of the 2026-12-19 rule for this repo; AgentFlow follow-up (ElderIchor page, section 6) to be accepted by the merge command |
 
-Not dependent on ElderIchor PRs #426, #431, #432 or AgentFlow #1651: the studio already has its own selector and publish script.
-Related, not blocking: S4 is the studio counterpart of #431/#432 (scoped lane) and its merge acceptance needs the AgentFlow work from #1651's family. #1651 is a
+Not dependent on ElderIchor's lane PRs or AgentFlow #1651: the studio already has its own selector and publish script.
+Related, not blocking: S4 is the studio counterpart of ElderIchor's landed demo fast lane (`docs/process/demo-fast-lane.md`, which also moved the full suite after the merge) and its merge acceptance needs the AgentFlow work from #1651's family. #1651 is a
 directive PR (docs only), so that code does not exist yet.
 
 ## 5. What stays shared, and why
