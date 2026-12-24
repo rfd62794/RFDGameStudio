@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=640, height=480, initial-scale=1.0" />
+    <title>Shoal Devolve · Miyoo Mini Plus</title>
+    <!-- Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services) -->
+    <link rel="stylesheet" href="../shoal-devolve.css" />
+    <style>
+      html, body { margin: 0; width: 640px; height: 480px; overflow: hidden; background: #000; }
+      #miyoo { width: 640px; height: 480px; }
+    </style>
+  </head>
+  <body>
+    <div id="miyoo"></div>
+    <script src="../../../shared/shoal-evolve/shoal-evolve-core.js"></script>
+    <script src="../core/sideview.js"></script>
+    <script src="../core/render.js"></script>
+    <script src="../core/game.js"></script>
+    <script>
+      window.shoalDevolve = window.ShoalDevolveGame.mount(document.getElementById('miyoo'), { mode: 'miyoo' });
+    </script>
+  </body>
+</html>

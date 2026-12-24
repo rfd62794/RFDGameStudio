@@ -1,0 +1,94 @@
+/* Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services) */
+/* Shoal Devolve: layout for the web arcade (desktop + phone, inside GameShell) and the Miyoo Mini Plus 640x480 page. */
+.sd-root { position: relative; flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; display: flex; background: #0d2a33; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: #fff8ea; }
+.sd-stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.sd-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sd-hud { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.sd-hud-top { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.sd-tier, .sd-hearts, .sd-dna, .sd-goal, .sd-chip, .sd-banner, .sd-hint { background: rgba(20, 28, 40, 0.62); border: 1px solid rgba(255, 240, 210, 0.25); border-radius: 10px; padding: 3px 10px; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,0.6); backdrop-filter: blur(2px); }
+.sd-tier { font-size: 16px; }
+.sd-hearts { color: #ff7a7a; font-size: 18px; letter-spacing: 2px; }
+.sd-dna { font-size: 16px; color: #ffe39a; }
+.sd-dna.sd-ready { background: rgba(120, 90, 20, 0.75); box-shadow: 0 0 10px rgba(255, 220, 120, 0.6); }
+.sd-goal { align-self: flex-start; min-width: 220px; font-size: 13px; }
+.sd-goal-label { margin-bottom: 3px; }
+.sd-bar { height: 8px; background: rgba(255,255,255,0.18); border-radius: 6px; overflow: hidden; }
+.sd-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, #7fe0c0, #ffe08a); transition: width 0.2s; }
+.sd-goal.sd-ready .sd-bar-fill { background: linear-gradient(90deg, #ffd36a, #ff9f6e); }
+.sd-traits { display: flex; flex-wrap: wrap; gap: 5px; }
+.sd-chip { font-size: 12px; padding: 2px 8px; }
+.sd-chip-syn { color: #ffd1f0; border-color: #ff9fdd; }
+.sd-chip-grace { color: #bfffd8; }
+.sd-chip-hide { color: #cfe8ff; }
+.sd-banner { position: absolute; left: 50%; top: 118px; transform: translateX(-50%); font-size: 17px; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; }
+.sd-hint { position: absolute; left: 50%; bottom: auto; top: auto; transform: translateX(-50%); font-size: 15px; color: #fff1bf; }
+.sd-hud .sd-hint { position: static; transform: none; align-self: center; margin-top: 2px; }
+.sd-hidden { display: none !important; }
+
+.sd-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8, 18, 30, 0.45); padding: 10px; }
+.sd-card { background: linear-gradient(180deg, rgba(36, 50, 66, 0.95), rgba(20, 30, 44, 0.95)); border: 2px solid rgba(255, 226, 170, 0.55); border-radius: 16px; padding: 16px 20px; max-width: 560px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.45); display: flex; flex-direction: column; gap: 8px; max-height: 100%; overflow: auto; }
+.sd-title { margin: 0; font-size: 30px; color: #ffe6a8; letter-spacing: 1px; text-align: center; }
+.sd-sub { margin: 0; text-align: center; color: #bfe8dc; font-size: 15px; }
+.sd-copy { margin: 0; font-size: 15px; line-height: 1.4; }
+.sd-keys { margin: 0; font-size: 13px; color: #d8d0c0; text-align: center; }
+.sd-obtn, .sd-choice { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid rgba(255, 230, 180, 0.5); background: rgba(255, 240, 210, 0.12); color: #fff8ea; padding: 8px 12px; min-height: 44px; }
+.sd-obtn.sd-primary { background: linear-gradient(180deg, #f2b45a, #d98a3a); color: #2a1a08; font-weight: 800; }
+.sd-choices { display: flex; flex-direction: column; gap: 6px; }
+.sd-choice { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; }
+.sd-choice-name { font-weight: 800; }
+.sd-choice-cost { color: #ffe39a; }
+.sd-choice-text { grid-column: 1 / -1; font-size: 13px; color: #e6e0d2; }
+.sd-choice.sd-focus { outline: 3px solid #ffe08a; }
+.sd-choice.sd-dim { opacity: 0.55; }
+.sd-syn { font-size: 12px; color: #f0d8ea; display: flex; flex-direction: column; gap: 2px; }
+.sd-syn-title { font-weight: 800; color: #ffd1f0; }
+.sd-syn-row.sd-owned { color: #bfffd8; font-weight: 700; }
+
+.sd-touch { position: absolute; inset: 0; pointer-events: none; display: none; }
+.mk-touch .sd-touch, .sd-force-touch .sd-touch { display: block; }
+.sd-pad { pointer-events: auto; position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); width: 124px; height: 124px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.35); touch-action: none; }
+.sd-knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(255, 236, 190, 0.75); }
+.sd-btns { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column-reverse; gap: 10px; align-items: flex-end; }
+.sd-btn { pointer-events: auto; font: inherit; font-weight: 800; min-width: 84px; min-height: 52px; border-radius: 26px; border: 2px solid rgba(255,255,255,0.45); background: rgba(240, 170, 90, 0.8); color: #2a1a08; touch-action: none; }
+.sd-btn-evolve { background: rgba(150, 220, 200, 0.85); }
+.sd-btn-ascend { background: rgba(200, 170, 255, 0.85); }
+
+/* phones: tighter HUD */
+@media (max-width: 520px) {
+  .sd-tier, .sd-dna { font-size: 13px; padding: 2px 7px; }
+  .sd-hearts { font-size: 15px; }
+  .sd-goal { min-width: 170px; font-size: 12px; }
+  .sd-banner { top: 104px; font-size: 14px; }
+  .sd-title { font-size: 24px; }
+  .sd-copy { font-size: 13px; }
+  .sd-card { padding: 12px 14px; }
+  .sd-pad { width: 110px; height: 110px; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .sd-pad { width: 96px; height: 96px; }
+  .sd-btn { min-height: 44px; }
+}
+
+/* Miyoo Mini Plus: exactly 640x480, large readable HUD, no touch UI */
+.sd-miyoo { width: 640px; height: 480px; flex: none; }
+.sd-miyoo .sd-stage { width: 640px; height: 480px; }
+.sd-miyoo .sd-hud { padding: 6px 8px; gap: 4px; }
+.sd-miyoo .sd-tier, .sd-miyoo .sd-dna { font-size: 17px; }
+.sd-miyoo .sd-hearts { font-size: 19px; }
+.sd-miyoo .sd-goal { font-size: 14px; min-width: 230px; }
+.sd-miyoo .sd-chip { font-size: 13px; }
+.sd-miyoo .sd-banner { top: 112px; font-size: 18px; }
+.sd-miyoo .sd-hint { font-size: 16px; }
+.sd-miyoo .sd-card { max-width: 520px; padding: 12px 16px; }
+.sd-miyoo .sd-title { font-size: 28px; }
+.sd-miyoo .sd-copy { font-size: 15px; }
+.sd-miyoo .sd-touch { display: none !important; }
+
+/* evolve card fits the Miyoo 640x480 screen and short screens */
+.sd-miyoo .sd-card { gap: 5px; padding: 8px 14px; }
+.sd-miyoo .sd-title { font-size: 24px; }
+.sd-miyoo .sd-choice { min-height: 36px; padding: 4px 10px; }
+.sd-miyoo .sd-choice-text { font-size: 12px; }
+.sd-miyoo .sd-syn { font-size: 11px; }
+.sd-miyoo .sd-obtn { min-height: 36px; padding: 4px 10px; }
+@media (max-height: 700px) { .sd-card { gap: 5px; } .sd-choice { min-height: 38px; padding: 5px 10px; } }
