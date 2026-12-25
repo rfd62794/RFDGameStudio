@@ -536,7 +536,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-amber-500/30 selection:text-amber-200">
       {/* Top Navigation / App Banner */}
-      <header className="bg-slate-900/80 border-b border-slate-800 px-6 py-4 flex items-center justify-between sticky top-0 z-50 backdrop-blur-md">
+      <header id="fe-header" className="bg-slate-900/80 border-b border-slate-800 px-3 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-2 sm:gap-3 relative sm:sticky top-0 z-50 backdrop-blur-md">
         <div className="flex items-center gap-2">
           <Layers className="text-sky-400" size={20} />
           <div>
@@ -548,7 +548,7 @@ export default function App() {
         </div>
 
         {gameState.gameState === 'playing' && (
-          <div className="flex items-center gap-4 text-xs font-mono">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs font-mono max-w-full">
             {(() => {
               const themeKey = getThemeForRoom(gameState.roomNumber, MAX_ROOMS);
               const theme = THEME_INFO[themeKey] || { name: themeKey, style: 'text-slate-400 border-slate-700 bg-slate-800/50' };
@@ -560,7 +560,7 @@ export default function App() {
             })()}
 
             <div className="bg-slate-850 px-3 py-1.5 rounded-lg border border-slate-800 flex items-center gap-2">
-              <span className="text-slate-500">LEVEL PROGRESSION:</span>
+              <span className="text-slate-500 hidden sm:inline">LEVEL PROGRESSION:</span>
               <div className="flex items-center gap-1">
                 {Array.from({ length: MAX_ROOMS }).map((_, idx) => (
                   <div 
@@ -579,7 +579,7 @@ export default function App() {
             </div>
 
             <div className="bg-slate-850 px-3 py-1.5 rounded-lg border border-slate-800 flex items-center gap-1.5 text-slate-300">
-              <span className="text-slate-500">TURNS TAKEN:</span>
+              <span className="text-slate-500"><span className="hidden sm:inline">TURNS TAKEN:</span><span className="sm:hidden">TURNS:</span></span>
               <span className="font-bold text-slate-200">{gameState.turnCount}</span>
             </div>
           </div>
@@ -587,7 +587,7 @@ export default function App() {
       </header>
 
       {/* Main Container */}
-      <main className="flex-1 flex flex-col p-4 max-w-7xl mx-auto w-full gap-4 justify-center items-center">
+      <main className="flex-1 flex flex-col p-2 sm:p-4 max-w-7xl mx-auto w-full gap-4 justify-center items-center">
         {/* State A: Start / Infiltration Screen */}
         {gameState.gameState === 'start' && (
           <div className="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 flex flex-col gap-6 shadow-2xl relative overflow-hidden my-auto">
@@ -716,7 +716,8 @@ export default function App() {
               </div>
 
               {/* Center Column: The Game Grid Board */}
-              <div className="lg:col-span-6 flex flex-col items-center bg-slate-900/40 border border-slate-800 rounded-2xl shadow-lg pb-4">
+              {/* Phones and tablets: the board comes first so it is on screen without scrolling past the status panels */}
+              <div id="fe-board" className="lg:col-span-6 order-first lg:order-none flex flex-col items-center bg-slate-900/40 border border-slate-800 rounded-2xl shadow-lg pb-4 min-w-0">
                 <GameBoard
                   grid={gameState.grid}
                   player={gameState.player}

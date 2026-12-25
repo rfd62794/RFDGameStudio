@@ -1,1 +1,5 @@
 @import "tailwindcss";
+
+/* Mobile kit (ts/src/mobile): the sticky header starts below the site's arcade return pill and inside the safe area. */
+html.mk-has-return #fe-header { padding-top: calc(0.75rem + var(--mk-top-reserve, 0px)); }
+#fe-header { padding-left: max(0.75rem, env(safe-area-inset-left)); padding-right: max(0.75rem, env(safe-area-inset-right)); }
