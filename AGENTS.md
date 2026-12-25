@@ -7,13 +7,7 @@ when in doubt — this file is a map, not the territory.
 ## Primary docs (read these for the real story)
 
 - `docs/sdd/RFDGameStudio_SDD_v0_4.md` — **current** System Design Document.
-  v0.1–v0.3 are archived. v0.4 supersedes v0.3 *same-day* — v0.3 itself had
-  a real gap (missed ADR-009 and ADR-011, which had already partially
-  resolved a tension it flagged as open) and a second gap found and fixed
-  within v0.4 itself (an `artGen` consumption claim that was wrong — see
-  below). Check the file's own date before trusting any SDD reference you
-  find elsewhere in the repo, including other agent-written docs — this
-  file included.
+  v0.1–v0.3 are older versions kept for history.
 - `docs/adr/ADR-014-shared-engine-modules-default.md` — **read this before
   citing ADR-005 for anything.** ADR-005 ("no shared binary") was already
   superseded by ADR-009 for generic utilities (July 2026), and is now
@@ -59,15 +53,8 @@ This repo has two distinct code surfaces. Know which one you're in.
   first-class, not a narrow exception — check here first, contribute
   back when a genuinely general capability with a real known second use
   is recognized.
-- `ts/src/engine/artGen/` — shared art generation. **Built AND consumed —
-  verify this yourself before trusting any other doc's claim otherwise.**
-  Confirmed via direct file read (Aug 15, 2026): `ts/src/games/shoal/App.tsx`
-  imports and actively uses `canvasTeardropFinPath`/`canvasRadialBurstPath`/
-  `canvasIrregularFragmentPath` with its own `art/shoal.config.ts`;
-  `ts/src/games/slimeworld/components/SlimeVisual.tsx` imports
-  `mulberry32`/`hashStringToSeed`/`renderPolygonPoints`, verified
-  byte-identical by its own tests. This is ADR-014's realized proof case,
-  not an open task.
+- `ts/src/engine/artGen/` — shared art generation, used by `shoal` and
+  `slimeworld`.
 - `ts/src/ui/components/` — shared UI library (ADR-008). Check here before
   writing bespoke chrome for any new game.
 - Standalone packaging: `vite.standalone.factory.ts` +
@@ -101,9 +88,7 @@ npm test                          # vitest run (TS-native logic tests)
 npm run test:watch                # vitest watch
 ```
 
-Per-game build scripts exist for: `dissonance`, `shoal`, `slimeworld`,
-`chimera_wilds`, `mutant_battle_ball`, `scrapcrawl`, `slime_coin`,
-`planetofgreed`.
+Per-game build scripts (`build:<game>`) are listed in `ts/package.json`.
 
 ### Python (repo root)
 
@@ -152,12 +137,9 @@ uv run studio-mcp                 # run RFDStudioMCP server
 The Status Board flags items as **Status Unconfirmed** where current state
 can't be verified from history. Before treating any of these as
 ground truth, check the project's own `docs/state/` file or ask. Don't
-inherit stale assumptions either direction — and don't assume a "Status
-Unconfirmed" or "built but not consumed" claim in *any* doc, including
-this one, is still accurate without checking the real files. This file
-had two real errors (SDD version, `artGen` consumption) on the day it was
-written, both from the same failure mode: citing a prior document instead
-of the live repo state.
+inherit stale assumptions either direction: check a "Status Unconfirmed" or
+"built but not consumed" claim in any doc, this one included, against the
+real files.
 
 ## What this repo is not
 
