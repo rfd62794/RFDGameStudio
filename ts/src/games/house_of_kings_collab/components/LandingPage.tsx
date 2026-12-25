@@ -21,9 +21,11 @@ import { HowItWorks } from './HowItWorks';
 
 interface LandingPageProps {
   onSignedIn?: () => void;
+  /** opens the signed-out guest kingdom */
+  onGuest?: () => void;
 }
 
-export const LandingPage: React.FC<LandingPageProps> = () => {
+export const LandingPage: React.FC<LandingPageProps> = ({ onGuest }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,9 +45,9 @@ export const LandingPage: React.FC<LandingPageProps> = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-12 py-6 px-4">
+    <div className="max-w-6xl mx-auto space-y-8 sm:space-y-12 py-4 sm:py-6 px-1 sm:px-4">
       {/* Hero Header Section */}
-      <div className="relative bg-gradient-to-b from-slate-900 via-slate-900/90 to-slate-950 border border-amber-500/30 rounded-3xl p-8 sm:p-12 overflow-hidden shadow-2xl">
+      <div className="relative bg-gradient-to-b from-slate-900 via-slate-900/90 to-slate-950 border border-amber-500/30 rounded-3xl p-5 sm:p-12 overflow-hidden shadow-2xl">
         {/* Ambient background glow */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/10 rounded-full filter blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-indigo-500/10 rounded-full filter blur-3xl pointer-events-none" />
@@ -81,23 +83,34 @@ export const LandingPage: React.FC<LandingPageProps> = () => {
             </div>
           )}
 
-          {/* Action CTA — Google sign-in only */}
+          {/* Action CTA: Google sign-in, or a one-tap guest kingdom */}
           <div className="space-y-3 pt-2">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
               <button
                 onClick={handleGoogleSignIn}
                 disabled={loading}
-                className="px-6 py-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-2xl transition-all flex items-center justify-center gap-2.5 shadow-xl shadow-amber-500/20 cursor-pointer disabled:opacity-50 text-sm sm:text-base"
+                className="min-h-[48px] px-6 py-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-2xl transition-all flex items-center justify-center gap-2.5 shadow-xl shadow-amber-500/20 cursor-pointer disabled:opacity-50 text-sm sm:text-base"
               >
                 <LogIn className="w-5 h-5" />
                 <span>Sign In with Google</span>
                 <ArrowRight className="w-4 h-4 ml-1" />
               </button>
+              {onGuest && (
+                <button
+                  id="hok-try-guest"
+                  type="button"
+                  onClick={onGuest}
+                  className="min-h-[48px] px-6 py-4 bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-200 font-bold rounded-2xl transition-all flex items-center justify-center gap-2.5 cursor-pointer text-sm sm:text-base"
+                >
+                  <Crown className="w-5 h-5" />
+                  <span>Try as guest (no sign-in)</span>
+                </button>
+              )}
             </div>
 
             <p className="text-xs text-slate-400 flex items-center gap-1.5 pt-1">
               <Lock className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              A Google account is required. Progress persists to Firebase Firestore.
+              Sign in to keep progress in Firebase Firestore. The guest kingdom runs in this tab only.
             </p>
           </div>
         </div>

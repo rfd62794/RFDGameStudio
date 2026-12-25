@@ -6,6 +6,8 @@ import { auth, db } from './lib/firebase';
 import { TaskDoc, resolveActionsState } from './types';
 import { GameShell } from '../../components';
 import { AuthModal } from './components/AuthModal';
+import { GuestKingdom } from './components/GuestKingdom';
+import { guestRequested } from './lib/guestKingdom';
 import { TaskView } from './components/TaskView';
 import { VerificationPanel } from './components/VerificationPanel';
 import { AdminPanel } from './components/AdminPanel';
@@ -19,6 +21,8 @@ export default function App({ session }: GameRendererProps) {
   const arcadeBaseUrl = env.VITE_ARCADE_BASE_URL;
   const [user, setUser] = useState<User | null>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
+  // Signed-out guest kingdom (local only); ?guest=1 opens it directly for share links and demos.
+  const [guest, setGuest] = useState<boolean>(() => typeof window !== 'undefined' && guestRequested(window.location.search));
   const [activeTab, setActiveTab] = useState<'task' | 'verification' | 'admin'>('task');
 
   // Kingdom and House state per §2.5 schema
@@ -186,7 +190,7 @@ export default function App({ session }: GameRendererProps) {
       activeTab === tab ? activeCls : idleCls
     }`;
 
-  if (loadingAuth) {
+  if (loadingAuth && !guest) {
     return (
       <GameShell
         gameLabel="House of Kings: Collab"
@@ -219,7 +223,7 @@ export default function App({ session }: GameRendererProps) {
       mainClassName="game-shell-main--scrollable"
       headerExtra={
         <div className="flex items-center gap-3 min-w-0">
-          <div className="bg-amber-500/10 p-2 rounded-lg border border-amber-500/30 text-amber-400 shrink-0">
+          <div className="max-sm:hidden bg-amber-500/10 p-2 rounded-lg border border-amber-500/30 text-amber-400 shrink-0">
             <Shield className="w-5 h-5" />
           </div>
           {user && (
@@ -269,10 +273,15 @@ export default function App({ session }: GameRendererProps) {
                 <LogOut className="w-4 h-4" />
               </button>
             </div>
+          ) : guest ? (
+            <div id="hok-guest-badge" className="text-xs text-sky-300 flex items-center gap-1 bg-sky-500/10 px-2.5 py-1 rounded-md border border-sky-500/30 shrink-0">
+              <UserIcon className="w-3.5 h-3.5" />
+              <span className="max-sm:sr-only">Guest</span>
+            </div>
           ) : (
             <div className="text-xs text-amber-400 flex items-center gap-1 bg-amber-500/10 px-2.5 py-1 rounded-md border border-amber-500/20 shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              Sign In Required
+              <span className="max-sm:sr-only">Sign In Required</span>
             </div>
           )}
         </div>
@@ -283,9 +292,11 @@ export default function App({ session }: GameRendererProps) {
         </span>
       }
     >
-      <main className="flex-1 p-4 sm:p-6 md:p-8">
-        {!user ? (
-          <AuthModal />
+      <main className="flex-1 p-3 sm:p-6 md:p-8">
+        {!user && guest ? (
+          <GuestKingdom onSignIn={() => setGuest(false)} />
+        ) : !user ? (
+          <AuthModal onGuest={() => setGuest(true)} />
         ) : (
           <div>
             {activeTab === 'task' ? (
