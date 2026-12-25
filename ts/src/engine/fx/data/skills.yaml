@@ -1,0 +1,20 @@
+effects:
+  - effect: skill/patch
+    duration: 1.1
+    impact: 0.3
+    layers:
+      - {type: ring, at: source_part, start: start, life: 0.45, radius: [24, 6], width: [1, 4], colour: heal}
+      - {type: emitter, at: source_part, start: start, count: {q0: 3, q1: 8, q2: 18, q3: 40}, shape: plus, speed: [15, 45], angle: [250, 290], gravity: -25, spread: 0.4, scatter: 14, life: [0.4, 0.7], size: [2, 3], colour: [heal, flash]}
+      - {type: emitter, at: source_part, start: impact, tier_min: q1, count: {q0: 0, q1: 4, q2: 10, q3: 22}, shape: spark, speed: [30, 90], angle: [0, 360], drag: 3, life: [0.2, 0.4], colour: [flash, spark]}
+      - {type: ring, at: source_part, start: impact, life: 0.3, radius: [4, 22], width: [4, 1], colour: flash}
+
+  - effect: skill/overclock
+    duration: 1.4
+    impact: 0.35
+    layers:
+      - {type: tint, start: start, life: 0.9, alpha: 0.2, colour: ember}
+      - {type: ring, at: source_core, start: start, life: 0.4, radius: [8, 52], width: [6, 1], colour: ember}
+      - {type: ring, at: source_core, start: impact, tier_min: q1, life: 0.4, radius: [8, 64], width: [5, 1], colour: spark}
+      - {type: emitter, at: source_core, start: start, count: {q0: 3, q1: 8, q2: 24, q3: 56}, shape: spark, speed: [40, 140], angle: [220, 320], gravity: 120, drag: 1.5, spread: 0.5, scatter: 18, life: [0.3, 0.6], colour: [flash, spark, ember]}
+      - {type: emitter, at: source_core, start: start, tier_min: q2, count: {q0: 0, q1: 0, q2: 6, q3: 14}, shape: smoke, speed: [10, 40], angle: [250, 290], gravity: -20, spread: 0.5, life: [0.5, 0.9], size: [3, 5], colour: [smoke]}
+      - {type: shake, start: impact, life: 0.2, pixels: 2}
