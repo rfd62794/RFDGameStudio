@@ -60,7 +60,7 @@ Diff summary + test tails. End with `Follow-ups (not in this directive): <...or 
 
 | Field | Value |
 |---|---|
-| Status | In progress |
+| Status | Blocked |
 | Assigned to | devin |
 | Branch | directive/studio-deploy-arcade-stamp-additive |
 | Base branch | - |
@@ -73,4 +73,5 @@ Diff summary + test tails. End with `Follow-ups (not in this directive): <...or 
 - 2026-12-22 22:15 · agy-laptop-overseer (delegated) · Queued → Approved — under delegate.band-normal, delegate.rate-limit
 - 2026-12-25 01:00 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--studio-deploy-arcade-stamp-additive; base origin/main (local main differs); lane=default; model=swe-2-1-high; perm=accept-edits; persona=steady-builder; agent_id=01MANWHXXVJEMKJS5NF5P587AT
 - 2026-12-25 01:02 · dispatcher · launched pid=11224; worktree C:\GitHub\.worktrees\RFDGameStudio--studio-deploy-arcade-stamp-additive; copied ts/src/games/game-metadata.json; provisioned: uv sync --frozen; permission-mode=accept-edits (no `## Sandbox needs` — default deny)
+- 2026-12-25 01:12 · devin · In progress → Blocked — Refused command: powershell -NoProfile -File scripts/check.ps1 -Affected -AffectedBranch directive/studio-deploy-arcade-stamp-additive
 <!-- queue:end -->
