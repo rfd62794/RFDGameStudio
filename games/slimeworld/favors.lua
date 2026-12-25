@@ -42,7 +42,7 @@ function generate_favors(nodes, existing_favors)
           end
           if not exists then
             table.insert(favors, {
-              id = "favor_" .. os.time() .. "_" .. math.random(1000),
+              id = "favor_" .. os.time() .. "_" .. Framework.rng.default_random(1000),
               owner_color = node.owner_color,
               node_id = node.id,
               node_name = node.name or node.id,

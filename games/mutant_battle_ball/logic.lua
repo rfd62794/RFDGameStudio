@@ -155,14 +155,14 @@ end
 local function resolve_tackle(tackler, carrier, config)
   local m = config.match or {}
   -- Attack roll: tackler power vs carrier endurance * accuracy weight
-  local atk = math.random() * tackler.power
-  local def = math.random() * (carrier.endurance * 0.6 + carrier.accuracy * 0.4)
+  local atk = Framework.rng.default_random() * tackler.power
+  local def = Framework.rng.default_random() * (carrier.endurance * 0.6 + carrier.accuracy * 0.4)
 
   if atk > def then
     -- Tackle succeeded
     -- Wound chance: power advantage over endurance
     local wound_roll = (tackler.power - carrier.endurance) / 100
-    if math.random() < math.max(0, wound_roll) then
+    if Framework.rng.default_random() < math.max(0, wound_roll) then
       return "wound"
     end
     return "possession_change"
@@ -173,8 +173,8 @@ end
 
 -- Attempt block: escort tries to intercept a tackler.
 local function resolve_block(escort, tackler)
-  local atk = math.random() * escort.power
-  local def = math.random() * tackler.power
+  local atk = Framework.rng.default_random() * escort.power
+  local def = Framework.rng.default_random() * tackler.power
   return atk > def and "block_success" or "block_fail"
 end
 
@@ -183,15 +183,15 @@ end
 function apply_wound(agent, wound_type)
   if wound_type == "limb_loss" then
     -- Randomly lose one arm or leg stat contribution
-    agent.power = math.max(5, agent.power - math.random(8, 18))
-    agent.speed = math.max(5, agent.speed - math.random(5, 12))
+    agent.power = math.max(5, agent.power - Framework.rng.default_random(8, 18))
+    agent.speed = math.max(5, agent.speed - Framework.rng.default_random(5, 12))
     table.insert(GAME_STATE.events, {
       type     = "limb_loss",
       agent_id = agent.id,
       team     = agent.team,
     })
   else
-    agent.health = agent.health - math.random(15, 30)
+    agent.health = agent.health - Framework.rng.default_random(15, 30)
   end
   if agent.health <= 0 then
     agent.status = "down"
@@ -199,7 +199,7 @@ function apply_wound(agent, wound_type)
       type     = "agent_down",
       agent_id = agent.id,
       team     = agent.team,
-      fatal    = math.random() < 0.35,
+      fatal    = Framework.rng.default_random() < 0.35,
     })
   end
 end
@@ -316,7 +316,7 @@ function tick_match(dt)
           reset_carrier = ag
         end
         ag.x = (ag.team == "player") and 30 or 70
-        ag.y = court_h * (math.random() * 0.4 + 0.3)
+        ag.y = court_h * (Framework.rng.default_random() * 0.4 + 0.3)
       end
       st.ball_x = 50
       st.ball_y = court_h / 2
@@ -506,7 +506,7 @@ function assemble_mutant(name, color, part_ids, parts_catalogue)
     parts[slot] = part
   end
   return {
-    id     = "mutant_" .. tostring(math.random(100000, 999999)),
+    id     = "mutant_" .. tostring(Framework.rng.default_random(100000, 999999)),
     name   = name,
     color  = color or "#6c8ef7",
     parts  = parts,

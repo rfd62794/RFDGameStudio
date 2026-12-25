@@ -164,7 +164,7 @@ local function filter_pool(pool, predicate)
   return out
 end
 
-local function generate_store_slots(run_state, data)
+local function generate_store_slots(run_state, data, rng)
   local floor = run_state.currentFloor or 1
   local tiers = eligible_store_tiers(floor)
   local tier_set = {}
@@ -184,7 +184,7 @@ local function generate_store_slots(run_state, data)
   local shuffled = {}
   for _, b in ipairs(eligible) do table.insert(shuffled, b) end
   for i = #shuffled, 2, -1 do
-    local j = math.random(i)
+    local j = Framework.rng.random(rng, i)
     shuffled[i], shuffled[j] = shuffled[j], shuffled[i]
   end
 
@@ -209,7 +209,7 @@ local function random_card_not_owned(run_state, data)
     if not owned[c.id] then table.insert(candidates, c) end
   end
   if #candidates == 0 then return nil end
-  return candidates[math.random(#candidates)]
+  return candidates[Framework.rng.default_random(#candidates)]
 end
 
 local function random_boon_not_owned(run_state, data)
@@ -220,7 +220,7 @@ local function random_boon_not_owned(run_state, data)
     if not held[b.id] then table.insert(candidates, b) end
   end
   if #candidates == 0 then return nil end
-  return candidates[math.random(#candidates)]
+  return candidates[Framework.rng.default_random(#candidates)]
 end
 
 -- === Card pool ===
@@ -252,7 +252,7 @@ function shuffle_deck(list)
   local copy = {}
   for i, v in ipairs(ensure_collect(list)) do copy[i] = v end
   for i = #copy, 2, -1 do
-    local j = math.random(i)
+    local j = Framework.rng.default_random(i)
     copy[i], copy[j] = copy[j], copy[i]
   end
   return copy
@@ -308,16 +308,17 @@ local function lane_moves(lane)
   return moves
 end
 
-local function get_enemy_for_tier(data, tier)
+local function get_enemy_for_tier(data, tier, rng)
   local candidates = enemy_pool_for_tier(data, tier)
   if #candidates == 0 then
     return { name = "Corrupted Ashling", hp = 14 }
   end
-  return candidates[math.random(#candidates)]
+  return candidates[Framework.rng.random(rng, #candidates)]
 end
 
 function generate_branching_map(seed, num_layers, current_floor, data)
-  math.randomseed(seed)
+  -- One seeded stream per map: the same seed always builds the same map.
+  local rng = Framework.rng.new(seed)
   build_enemy_pool(data)
   num_layers = math.max(3, num_layers or 5)
   current_floor = current_floor or 1
@@ -325,7 +326,7 @@ function generate_branching_map(seed, num_layers, current_floor, data)
   local layers = {}
   for l = 1, num_layers do layers[l] = {} end
 
-  local start_enemy = get_enemy_for_tier(data, "basic")
+  local start_enemy = get_enemy_for_tier(data, "basic", rng)
   local start_node = {
     id = "node_0_0", rung = "early", type = "fight",
     enemyTier = "basic", enemyName = start_enemy.name, enemyHp = start_enemy.hp,
@@ -343,7 +344,7 @@ function generate_branching_map(seed, num_layers, current_floor, data)
       if l == num_layers - 1 then
         room_type = "restCraft"
       else
-        room_type = elig.roomTypes[math.random(#elig.roomTypes)]
+        room_type = elig.roomTypes[Framework.rng.random(rng, #elig.roomTypes)]
       end
 
       local node = {
@@ -354,9 +355,9 @@ function generate_branching_map(seed, num_layers, current_floor, data)
       }
 
       if room_type == "fight" then
-        local enemy_tier = elig.enemyTiers[math.random(#elig.enemyTiers)]
+        local enemy_tier = elig.enemyTiers[Framework.rng.random(rng, #elig.enemyTiers)]
         node.enemyTier = enemy_tier
-        local enemy = get_enemy_for_tier(data, enemy_tier)
+        local enemy = get_enemy_for_tier(data, enemy_tier, rng)
         node.enemyName = enemy.name
         node.enemyHp = enemy.hp
       end
@@ -371,7 +372,7 @@ function generate_branching_map(seed, num_layers, current_floor, data)
   if is_floor1 then
     boss_enemy = find_enemy_def("molten_ashling") or { name = "Molten Ashling", hp = 20 }
   else
-    boss_enemy = get_enemy_for_tier(data, "master")
+    boss_enemy = get_enemy_for_tier(data, "master", rng)
   end
 
   local boss_node = {
@@ -614,7 +615,7 @@ function enter_active_node(run_state, deck_card_ids, data)
       local info = by_id[card_id]
       if info then
         table.insert(cards, {
-          id = string.format("card_%d_%d", i, math.random(1000000)),
+          id = string.format("card_%d_%d", i, Framework.rng.default_random(1000000)),
           cardId = info.id,
           name = info.name,
           el1 = info.el1,
@@ -679,22 +680,22 @@ function enter_active_node(run_state, deck_card_ids, data)
 
     -- Generate deterministic room offers once per visit.
     if current_node.type == "treasure" then
-      math.randomseed(run_state.seed + #run_state.currentNodeId)
+      local rng = Framework.rng.new(run_state.seed + #run_state.currentNodeId)
       local all_relics = ensure_collect(data.relics)
       local held_relics = {}
       for _, id in ipairs(ensure_collect(run_state.relics)) do held_relics[id] = true end
       local eligible = {}
       for _, r in ipairs(all_relics) do if not held_relics[r.id] then table.insert(eligible, r) end end
       local essence_amount = (data and data.treasure_essence_amount) or 30
-      local relic_id = (#eligible > 0) and eligible[math.random(#eligible)].id or nil
+      local relic_id = (#eligible > 0) and eligible[Framework.rng.random(rng, #eligible)].id or nil
       next_state.currentTreasure = { essence = essence_amount, relicId = relic_id }
     elseif current_node.type == "store" then
-      math.randomseed(run_state.seed + #run_state.currentNodeId * 31)
-      next_state.currentStoreSlots = generate_store_slots(run_state, data)
+      local rng = Framework.rng.new(run_state.seed + #run_state.currentNodeId * 31)
+      next_state.currentStoreSlots = generate_store_slots(run_state, data, rng)
     elseif current_node.type == "anomaly" then
-      math.randomseed(run_state.seed + #run_state.currentNodeId * 17)
+      local rng = Framework.rng.new(run_state.seed + #run_state.currentNodeId * 17)
       local events = { "echo_memory", "fragment_surge", "corrupted_merge", "unstable_cache", "silence" }
-      local idx = math.random(#events)
+      local idx = Framework.rng.random(rng, #events)
       next_state.currentAnomaly = events[idx]
     end
 
@@ -1455,7 +1456,7 @@ function resolve_anomaly(run_state, data)
     next_state.essence = (run_state.essence or 0) + bonus
     table.insert(logs, string.format("Corrupted Merge: a forced encounter deals %d HP, but you extract %d Essence.", hp_cost, bonus))
   elseif event_id == "unstable_cache" then
-    if math.random() < 0.5 then
+    if Framework.rng.default_random() < 0.5 then
       local card = random_card_not_owned(run_state, data)
       if card then
         local deck_ids = {}
@@ -1482,7 +1483,7 @@ function resolve_anomaly(run_state, data)
     end
   elseif event_id == "silence" then
     local tiers = { "single", "same", "adjacent", "opposed" }
-    next_state.nextRewardBias = tiers[math.random(#tiers)]
+    next_state.nextRewardBias = tiers[Framework.rng.default_random(#tiers)]
     table.insert(logs, string.format("Silence: your next Reward roll is biased toward %s-relation cards.", next_state.nextRewardBias))
   end
 
