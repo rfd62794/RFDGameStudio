@@ -112,6 +112,7 @@ export default function App({ session }: GameRendererProps) {
       gameId="wire_rust"
       gameLabel="Wire & Rust"
       className="wire-rust-container font-mono bg-slate-950 text-slate-100 min-h-screen"
+      mainClassName="game-shell-main--scrollable"
     >
       {isWon ? (
         <Card className="max-w-md mx-auto mt-12 p-6 border-emerald-500 bg-emerald-950/20 text-center">
@@ -142,8 +143,8 @@ export default function App({ session }: GameRendererProps) {
         </Card>
       ) : (
         <div className="wire-rust-grid">
-          {/* Left panel: Info & Navigation */}
-          <div className="flex flex-col gap-4">
+          {/* Left panel: Info & Navigation (below the hand on phones) */}
+          <div className="wire-rust-side flex flex-col gap-4">
             <Card className="border-cyan-800 bg-slate-900/60 p-4">
               <h3 className="text-lg font-bold text-cyan-400 mb-3 flex items-center gap-2">
                 <Compass className="h-5 w-5" /> Location
@@ -240,10 +241,10 @@ export default function App({ session }: GameRendererProps) {
             </Card>
           </div>
 
-          {/* Right panel: Active Room, Hand, & Log */}
-          <div className="flex flex-col gap-4">
+          {/* Right panel: Active Room, Hand, & Log (first on phones) */}
+          <div className="wire-rust-main flex flex-col gap-4">
             <Card className="border-cyan-800 bg-slate-900/40 p-4 flex-1">
-              <div className="flex justify-between items-start mb-4">
+              <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
                 <div>
                   <h3 className="text-xl font-bold text-white mb-1">Active Hand</h3>
                   <p className="text-xs text-slate-400">Select a part to play against the room challenge.</p>
@@ -252,7 +253,7 @@ export default function App({ session }: GameRendererProps) {
                   <div className="text-sm font-bold text-emerald-400">
                     Synergy Bonus: +{handBonus}
                   </div>
-                  <div className="flex gap-1 justify-end mt-1">
+                  <div className="flex flex-wrap gap-1 justify-end mt-1">
                     {handSynergies.length === 0 ? (
                       <span className="text-xs text-slate-500 italic">No synergies</span>
                     ) : (
@@ -264,7 +265,7 @@ export default function App({ session }: GameRendererProps) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 gap-3 mb-6">
+              <div className="wire-rust-hand mb-6">
                 {state.player.hand.map((cardId, index) => {
                   const info = CARD_DATA[cardId as CardId];
                   if (!info) return null;
@@ -272,7 +273,7 @@ export default function App({ session }: GameRendererProps) {
                     <Card
                       key={`${cardId}-${index}`}
                       onClick={() => handlePlayCard(cardId as CardId)}
-                      className="border border-slate-700 bg-slate-900 hover:border-cyan-500 cursor-pointer p-3 flex flex-col justify-between h-40 transition-all"
+                      className="wire-rust-hand-card border border-slate-700 bg-slate-900 hover:border-cyan-500 cursor-pointer p-3 flex flex-col justify-between transition-all"
                     >
                       <div>
                         <div className="text-sm font-bold text-white mb-1">{info.name}</div>

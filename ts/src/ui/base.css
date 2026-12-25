@@ -954,7 +954,6 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
   .tab-bar { display: none; }
   .mobile-tab-bar { display: flex; }
   .game-shell-title { font-size: var(--font-size-md); letter-spacing: 0.12em; }
-  .game-shell-status { display: none; }
 }
 
 /* ── Four doors cross-site nav ────────────────────────────────── */
@@ -1092,4 +1091,62 @@ input[type="number"]:focus { outline: 1px solid var(--accent); }
     order: 3;
     flex: 0 0 100%;
   }
+}
+
+/* ── GameShell responsive chrome (arcade revamp Phase F1) ─────────────────
+   The status slot (score, gold, pause, mute, help, restart) used to be hidden
+   below 640px. It now stays visible as a compact row that wraps under the
+   back button and title. */
+
+.game-shell-header {
+  padding-top: max(var(--space-2), env(safe-area-inset-top));
+  padding-left: max(var(--space-6), env(safe-area-inset-left));
+  padding-right: max(var(--space-6), env(safe-area-inset-right));
+}
+
+.game-shell-footer-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.game-shell-footer--compact.is-open .game-shell-footer-body {
+  max-height: 40dvh;
+  overflow-y: auto;
+}
+
+@media (max-width: 767px), (orientation: landscape) and (max-height: 450px) {
+  .game-shell-id { display: none; }
+}
+
+@media (max-width: 640px), (orientation: landscape) and (max-height: 450px) {
+  .game-shell-header { padding-left: max(var(--space-3), env(safe-area-inset-left)); padding-right: max(var(--space-3), env(safe-area-inset-right)); }
+  .game-shell-header-inner { flex-wrap: wrap; gap: var(--space-2); row-gap: var(--space-1); }
+  .game-shell-status {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-1) var(--space-2);
+    font-size: var(--font-size-xs);
+  }
+  .game-shell-status button { min-height: 36px; }
+}
+
+@media (orientation: landscape) and (max-height: 450px) {
+  .game-shell-header { padding-top: max(var(--space-1), env(safe-area-inset-top)); padding-bottom: var(--space-1); }
+  .game-shell-status { flex: 0 1 auto; }
+  .game-shell-header-inner { flex-wrap: nowrap; }
 }

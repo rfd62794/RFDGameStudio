@@ -29,6 +29,7 @@ from studio.framework_runtime import (
     available_backends,
     framework_sources,
     game_sources,
+    helper_cpu_seconds,
 )
 
 REPO = Path(__file__).resolve().parent.parent
@@ -36,14 +37,24 @@ DEFAULT_OUT = REPO / "build" / "dev"
 TARGET_SECONDS = 3.0
 
 
+def cpu_seconds() -> float:
+    """CPU time spent on cycle work so far: this process plus the helper
+    processes it ran (fengari's node). Unlike wall time it does not grow when
+    other programs share the CPU, so it is what the tests hold to their own
+    CPU budget (CPU_BUDGET_SECONDS in tests/test_framework_dev.py), not to the
+    3 s target."""
+    return time.process_time() + helper_cpu_seconds()
+
+
 @dataclass
 class CycleResult:
     ok: bool
-    seconds: float
+    seconds: float  # wall time, what a person waits; grows with machine load
     errors: list[str] = field(default_factory=list)
     screens: int = 0
     backends: list[str] = field(default_factory=list)
     kept_last_good: bool = False
+    cpu_seconds: float = 0.0  # CPU time of the work itself; follows the work done far more closely than wall time, but still varies with load
 
     def summary(self) -> str:
         if self.ok:
@@ -75,6 +86,7 @@ def lua_syntax_errors(game_dir: Path) -> list[str]:
 
 def run_cycle(game_id: str, games_dir: Path, out_dir: Path, backends: list[str] | None = None) -> CycleResult:
     start = time.perf_counter()
+    cpu_start = cpu_seconds()
     backends = backends or available_backends()
     result_dir = out_dir / game_id
     had_output = (result_dir / "screens.json").exists()
@@ -87,10 +99,11 @@ def run_cycle(game_id: str, games_dir: Path, out_dir: Path, backends: list[str] 
             screens=screens,
             backends=backends,
             kept_last_good=bool(errors) and had_output,
+            cpu_seconds=cpu_seconds() - cpu_start,
         )
         result_dir.mkdir(parents=True, exist_ok=True)
         (result_dir / "report.json").write_text(
-            json.dumps({"ok": res.ok, "seconds": round(res.seconds, 3), "errors": errors, "screens": screens}, indent=2),
+            json.dumps({"ok": res.ok, "seconds": round(res.seconds, 3), "cpu_seconds": round(res.cpu_seconds, 3), "errors": errors, "screens": screens}, indent=2),
             encoding="utf-8",
         )
         return res
