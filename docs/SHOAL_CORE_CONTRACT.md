@@ -64,7 +64,7 @@ Renderer follow-ups when turning it on: ground and water-surface meshes sized fr
 
 **magnet**: food (not prey) within `bite + 1.5 x size` drifts toward the player, 0.15 u/s at the edge rising with the square of closeness to 1.6 u/s at bite range (state `drawn`). Drawn food is not steered back into its depth band while it drifts (`steerHome` skips state `drawn`), so it can leave its band by up to the reach: measured at most 0.78 u in the pond, 1.40 u in the reef and 2.20 u in the ocean (4 to 7% of the column). It is always eaten or, if not eaten, pulled back into its band once it is no longer drawn. (The first tuning; the 2026-12-20 second pass adds grace and a stronger pull near the mouth, see the last section.)
 
-**lure** (replaces the old lure rules): radius 5 (6.5 with Lantern Hunter), only prey under 60% of the player's size, drift 0.8. Only prey that the glow can call (under 60% of the player's size and inside the glow radius) is ever woken: such prey within 2.5 units, or any of it while the player dashes, wakes and flees for 2 s (larger prey and prey outside the glow behave as without the lure). The glow does not light deep water (the old text said so; no rule did); it raises hunters' sight by 15%. Without the `lure` option the classic trait text still says "lights deep water" (the golden vectors fix that text); only the reworked lure's text is corrected. Right after `respawnTier()` or a new level no hunter keeps the label `chase` or `notice` (it reads `patrol` until the next step). `game.traitText(id)` and `game.synergyText(id)` return text that matches the active rules.
+**lure**: reworked again on 2026-12-20 (see "Lure: still, wide, shy" below); the first rework (radius 5, prey under 60%, wake at 2.5 units) is gone.
 
 Tests: `ts/tests/test_kit_shoalCore_survival.ts`.
 
@@ -74,6 +74,27 @@ Both are part of `SURVIVAL` only; no options = today's game, the golden vectors 
 **pellets** (`world.pop`): 108 / 126 / 138 in the pond / reef / ocean (it was 72 / 84 / 92). The renderer draws up to 200 pellets and 60 of a fish kind; the preset stays inside both.
 **spread** (`LayoutTuning.spread`, optional): food outside the grounds takes the best of `spread` candidate spots, the one farthest (top view) from the food already placed, instead of one random spot; an eaten pellet comes back the same way. `foodShare` is 0.35 in the preset (it was 0.85), `spread` 24. Without `spread` (or 1 or less) the draws are exactly as before.
 Measured with `ts/tools/shoal-survival-report.ts` (see `docs/SHOAL_SURVIVAL_REPORT.md`). Starting values, not play-tested on a phone.
+
+
+## Lure: still, wide, shy (opt-in, added 2026-12-20, owner's note: "it should work better when you're still ... draw fish in from a wide area ... idling, or sensing danger and turning away")
+Part of `SURVIVAL` (`SURVIVAL_LURE`, the one place to tune; the logic is one file, `ts/src/engine/kit/shoalCore/lure.ts`). No `lure` option = the classic lure and the golden vectors, unchanged. **Every number is a starting value, not play-tested.** The lure must never feed a player who does nothing: a fish idles outside bite range, and only a lunge reaches it.
+
+**The glow** (`0..1`, needs the Bioluminescent Lure trait). Standing still (under `stillFrac` 0.10 of top speed) it builds in `buildS` 2.5 s; swimming (over `moveFrac` 0.25) it fades in `fadeS` 0.5 s; in between (a slow aim) it holds. A dash puts it out at once and keeps it out for `dashOutS` 1.5 s. **The reach** is `reachMin` 5 units at no glow up to `reachMax` 20 at full glow, linear in the glow. Lantern Hunter (Lure + Swift Fins): reach x1.3, builds 30% faster, one more follower.
+
+**The fish** (prey and food that swims and the player can eat, the bigger ones included; not pellets, not hunters). Each has a boldness 0..1 from its id (`boldness(id)`, an integer hash, no random draw). A fish joins the glow when the glow is at least `minGlow` 0.2, it is inside its notice range (`noticeShy` 0.45 of the reach for the shyest, the whole reach for the boldest), fewer than `followers` 3 (+1 Lantern Hunter) already follow, and `joinGapS` 0.8 s has passed since the last one joined. Then:
+- `coming`: swims in at `comeSpeed` 1.8 units/s (a fleeing minnow swims about 2.3, the player 5.5);
+- `idling`: stops at bite range + a gap (`gapBold` 0.6 for the boldest, `gapShy` 3 for the shyest), circling at `orbitSpeed` 0.45 or hanging in the light; a fish at least `nudgeBold` 0.55 bold comes nearer (to 40% of its gap, never inside the danger gap + 0.15) for 1.4 s every 8 s;
+- `startled`: danger within `senseR` 8 units: the player inside bite range + `dangerGap` 0.25, or swimming faster than `fastFrac` 0.35 of top speed, or dashing, or turning more than `turnLimit` 1.3 rad within about 0.5 s; or a fish was eaten (followers within `alarmR` 8 of it). It is held still (turning away) for 0.2 s if shy to 0.5 s if bold, then flees at the ordinary flee speed for `fleeS` 2.5 s;
+- `wary`: for `waryS` 14 s it ignores the glow (it swims by the ordinary flee and wander rules); then it can join again.
+A fish that is dropped by a shrinking glow (beyond reach x `dropMul` 1.25, and beyond its idle distance + 2) goes back to no state, not to `wary`. A hidden player calls nobody and followers lose interest; safe areas work as before (hunters do not see the player inside one).
+
+**The cost.** Hunters' sight is multiplied by `1 + sightBoost x glow` (`sightBoost` 0.5): a still, fully glowing player is seen from 1.5x as far, a swimming one (glow 0) as before; a weak glow adds less.
+
+**For the renderer** (all live, none allocate per step): `game.lureOn`; `game.lureInfo()` = `{ glow 0..1, reach (units), followers }` (the same object every call, undefined without the option; glow 0 and reach `reachMin` when the player has no trait); each creature has `lure?: 'coming' | 'idling' | 'startled' | 'wary'` (unset when not involved) with its timer `lureT`; `snapshot().player.lure` is `{ glow, reach, followers }` and `snapshot().creatures[i].lure` the state (both only with the option, and the creature's only while it is involved). A coming or idling fish has `state` `lured`, a startled one `flee`; a wary one swims as `flee` or `wander`. Draw suggestions: a soft light on the player with radius and brightness following `glow` (and a faint ring at `reach` while it grows), followers leaning toward the light, a startled fish with a flash or a held tail during its hesitation, a wary fish a little dimmer.
+
+**Measured** (headless, `ts/tests/_shared/shoalLureSim.ts`, no hunters, 4 seeds x 200 s, after #448): a player who never moves eats no fish in any level, with or without the lure. A bot that waits, aims and lunges eats 0 fish per minute without the lure and 3.4 to 6.3 with it; a bot that chases (and keeps out of the dens) gets 5.3 to 12.0, with or without it. Bigger prey per minute, wait + lure against chase: pond 0.60 vs 2.48, reef 2.55 vs 4.65, ocean 1.58 vs 1.65. The goal "clearly faster than chasing" was **not** met. The prey bite grace (#448) widens the bite range ahead and to the sides, so the lure measures its distances the way the bite does and idles fish outside that.
+
+Tests: `ts/tests/test_kit_shoalCore_lure.ts`. The tests of the first rework in `test_kit_shoalCore_survival.ts` were replaced by it.
 
 ## Dodge (opt-in, added 2026-12-20)
 

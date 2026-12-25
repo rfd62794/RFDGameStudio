@@ -256,37 +256,9 @@ describe('survival: the food magnet', () => {
   })
 })
 
-describe('survival: the lure rework', () => {
-  const lured = (g: Game, kind: string, d: number, size?: number) => { const c = g.spawnOne(kind, { x: g.player.x + d, y: g.player.y, z: g.player.z }); if (size) c.size = size; return c }
-  const big = (traits: ('bio_lure' | 'swift_fins')[]) => { const g = arena('pond'); g.debug({ growth: (1.0 - 0.48) / 0.05, traits }); return g }
-  it('only prey under 60 percent of your size, only inside 5 units, drifting at 0.8', () => {
-    const g = big(['bio_lure']), ok = lured(g, 'minnow', 4), x0 = ok.x
-    const heavy = lured(g, 'frog', 4, 0.62), far = lured(g, 'minnow', 6.2)
-    g.step({}, STEP)
-    expect(ok.state).toBe('lured'); expect(far.state).not.toBe('lured'); expect(heavy.state).not.toBe('lured')
-    run(g, 0.5); expect(Math.abs(ok.x - x0) / 0.5).toBeLessThan(0.9); expect(x0 - ok.x).toBeGreaterThan(0.2)
-  })
-  it('the synergy reaches 6.5 units', () => {
-    const g = big(['bio_lure', 'swift_fins']); const c = lured(g, 'minnow', 6); g.step({}, STEP); expect(c.state).toBe('lured')
-    const g2 = big(['bio_lure']); const c2 = lured(g2, 'minnow', 6); g2.step({}, STEP); expect(c2.state).not.toBe('lured')
-  })
-  it('prey wakes and flees when you come within 2.5 units, or when you dash', () => {
-    const g = big(['bio_lure']); const c = lured(g, 'minnow', 2); g.step({}, STEP); expect(c.state).toBe('flee')
-    const g2 = big(['bio_lure']); const c2 = lured(g2, 'minnow', 4); g2.step({}, STEP); expect(c2.state).toBe('lured')
-    g2.step({ dir: { x: 1, y: 0, z: 0 }, dash: true }, STEP); g2.step({}, STEP); expect(c2.state).toBe('flee')
-  })
-  it('the glow raises hunter sight by 15 percent: a hunter that ignores a plain player notices a glowing one', () => {
-    const d = (8 + 1.2 * 3) * 0.6 * 1.08 // between the plain sight range and the glowing one (+15%)
-    for (const glow of [false, true]) {
-      const g = arena('pond'); if (glow) g.debug({ traits: ['bio_lure'] }); const c = hunter(g, 'koi', d); let seen = false
-      run(g, 0.5, () => { if (c.state === 'notice') seen = true }); expect(seen).toBe(glow)
-    }
-  })
-  it('the text names the new rules', () => {
-    const g = mk(); expect(g.traitText('bio_lure')).toContain('60%'); expect(g.traitText('bio_lure')).toContain('hunters see')
-    expect(createGame().traitText('bio_lure')).toContain('Draws smaller prey closer'); expect(g.synergyText('lantern_hunter')).toContain('a little farther')
-  })
-})
+// The lure rework tests that were here (radius 5 / 6.5, only prey under 60% of your size, drift 0.8, wake at 2.5 units or on a dash, the flat +15% hunter
+// sight, and the two text checks) described the lure rules of 2026-12-20 morning. The owner's later note ("works better when you're still, draws fish in
+// from a wide area, idle, startle, escape") replaced those rules; their replacements are in test_kit_shoalCore_lure.ts.
 
 describe('survival: headless simulation (a simple bot, several seeds, every tier)', () => {
   const SEEDS = [1, 2, 3]
@@ -344,10 +316,7 @@ describe('survival: review follow-ups (PR 442): the two rules the review found u
       for (const q of g.creatures) expect(['chase', 'notice'], `${t} ${q.kind}`).not.toContain(q.state)
     }
   })
-  it('the lure text no longer promises lit deep water and names the wake-up rule', () => {
-    const g = mk(); const text = g.traitText('bio_lure')
-    expect(text).not.toContain('deep water'); expect(text.toLowerCase()).toContain('wakes and flees'); expect(text).toContain('60%')
-  })
+  // (the lure text test that was here named the old wake-up rule; the new text is checked in test_kit_shoalCore_lure.ts)
 })
 
 describe('survival: calmer prey and more, better spread food (owner playtest 2026-12-20)', () => {

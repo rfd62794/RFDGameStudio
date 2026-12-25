@@ -39,11 +39,15 @@ export interface Creature {
   noticeT?: number; engaged?: boolean; wakeT?: number; home?: number
   /** opt-in dodge only: seconds the hunter still keeps its line after being dodged, seconds its turn is still limited after that, seconds before it can be fooled again */
   overT?: number; recT?: number; waryT?: number
+  /** opt-in lure only (see lure.ts): the fish's lure state, and its timer (idle clock while coming or idling; seconds left while startled or wary) */
+  lure?: LureState; lureT?: number
   /** opt-in spiny only: seconds it still swims away after biting a spiny player, the calm it gets after that, hits taken, seconds until the hits are forgotten, seconds it still shows as just hurt */
   deterT?: number; spinyLock?: boolean; afterCalm?: number; hits?: number; hitT?: number; hurtT?: number
   /** opt-in prey tiring only: seconds of fleeing in a row so far, seconds since it last fled */
   fleeT?: number; restT?: number
 }
+/** a prey's state toward the lure: drawn in, idling just out of bite range, startled (held still, then fleeing) or wary of the glow for a while; unset = not involved */
+export type LureState = 'coming' | 'idling' | 'startled' | 'wary'
 export interface Cover { id: number; kind: string; x: number; y: number; z: number; r: number; rot: number }
 
 export interface Player {
@@ -179,10 +183,18 @@ export interface DodgeInfo {
   /** seconds of cooldown left, the cooldown and cost (from the tuning) and whether a dodge could start right now */
   cd: number; cooldownS: number; cost: number; ready: boolean
 }
-/** opt-in lure rework */
+/** opt-in lure (numbers and one comment each: SURVIVAL_LURE in survival.ts) */
 export interface LureTuning {
-  radius: number; synergyRadius: number; maxRatio: number; drift: number; wakeR: number; sightBoost: number; text: string; synergyText: string
+  buildS: number; fadeS: number; stillFrac: number; moveFrac: number; dashOutS: number; reachMin: number; reachMax: number
+  synReach: number; synBuild: number; synFollowers: number
+  followers: number; joinGapS: number; minGlow: number; noticeShy: number; comeSpeed: number; orbitSpeed: number; dropMul: number
+  gapBold: number; gapShy: number; dangerGap: number; nudgeBold: number; nudgeEveryS: number; nudgeS: number; nudgeFrac: number
+  senseR: number; fastFrac: number; turnLimit: number; turnWindowS: number; alarmR: number
+  hesitateShy: number; hesitateBold: number; fleeS: number; waryS: number; sightBoost: number
+  text: string; synergyText: string
 }
+/** the glow for a renderer: strength 0..1, current reach in units, how many fish are following it */
+export interface LureInfo { glow: number; reach: number; followers: number }
 /** where creatures may live (see world.ts). Fractions of the water column: 0 = floor, 1 = surface. */
 export type Zone = 'shallows' | 'open' | 'heart' | 'cover'
 export interface WorldDims { r: number; floor: number; top: number }
@@ -252,6 +264,8 @@ export interface Game {
   growthInfo(): GrowthInfo | undefined
   /** the dodge's state for the HUD and the renderer, or undefined without the dodge option */
   dodgeInfo(): DodgeInfo | undefined
+  /** the lure option's glow (0..1), reach and follower count, or undefined without the option; the same object every call */
+  lureInfo(): LureInfo | undefined
   /** text of a trait and of a synergy, reflecting the lure option */
   traitText(id: string): string
   synergyText(id: string): string
@@ -298,6 +312,8 @@ export interface SnapshotCreature {
   id: number; kind: string; x: number; y: number; z: number; yaw: number; pitch: number; size: number; state: string; relation: Relation
   /** only with the dodge option and only while it applies: 'past' = swimming on along its line after a dodge, 'turn' = coming round at a limited rate */
   skid?: 'past' | 'turn'
+  /** only with the lure option and only while the fish is involved: coming, idling, startled or wary */
+  lure?: LureState
   /** only with the spiny option: seconds the hunter still swims away from a spiny bite (state 'deter'), the hits it has taken, and seconds it still shows as just hurt; each only while above 0 */
   deter?: number; hits?: number; hurt?: number
 }
@@ -311,6 +327,8 @@ export interface Snapshot {
     safeId?: number
     /** only with the dodge option */
     dodge?: DodgeInfo
+    /** only with the lure option: glow 0..1, reach, followers */
+    lure?: LureInfo
   }
   creatures: SnapshotCreature[]; covers: Cover[]; stats: Stats
   /** only present when GameOptions.world is set: the active tier's water volume (radius, floor and surface heights) */

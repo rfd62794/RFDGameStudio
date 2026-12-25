@@ -4,6 +4,8 @@
 // skirmish (the player eats, or is bitten). createAi(g, ctx) binds them to one game `g` (read live: g.player, g.creatures and g.grace change)
 // and to the core's helpers in ctx. The order of every random draw is the core's. No DOM, no three.js, no randomness of its own.
 import { SPECIES, WORLD } from './data'
+import { createLure } from './lure'
+import type { LureFx, LureOut } from './lure'
 import { clamp, lerp } from './genome'
 import { bandY, pushOutOfSanctuaries, zoneRadii } from './world'
 import { chaseActive, chaseNow, rotateToward, stepChaseTimers } from './chase'
@@ -24,6 +26,8 @@ export interface Ai {
   stepCreatures(dt: number): void
   /** the player has just started a dodge: hunters chasing close behind commit to their line (dodge option only); returns how many were fooled */
   dodgeStarted(): number
+  /** the lure option's glow and fish rules (lure.ts); undefined without the option */
+  lure: LureFx | undefined
 }
 
 export function createAi(g: Game, ctx: AiCtx): Ai {
@@ -34,6 +38,8 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
   const chaseOn = chaseActive(ctx.chase) || worldOn, tune = ctx.chase ?? {}
   const lureT = ctx.lureTuning, magnet = ctx.magnet, preyT = ctx.prey, spinyT = ctx.spiny
   const dodgeH = ctx.dodgeTuning?.hunters
+  const lureM = lureT && ctx.playerTopSpeed ? createLure(g, lureT, { has, topSpeed: ctx.playerTopSpeed }) : undefined
+  const lureOut: LureOut = { x: 0, y: 0, z: 0, sp: 0 }
   const sancs = (): Sanctuary[] => (ctx.sanctuaries ? ctx.sanctuaries() : [])
   const safeNow = (): boolean => !!(ctx.sanctuaryAt && ctx.sanctuaryAt())
   /** number of hunters in a chase this step (survival maxChasers); recounted at the start of every step and raised as chases begin */
@@ -91,6 +97,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       if (chaseOn && (c.state === 'chase' || c.state === 'notice')) c.state = 'patrol' // and its label says so until the next step
     }
     g.grace = grace
+    lureM?.reset()
   }
 
   function wander(c: Creature, dt: number): void {
@@ -143,7 +150,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
     const rel2 = relation(c)
     // opt-in grace: a pellet (magnet.grace) or a prey (prey.grace) is bitten inside the bite range stretched to the sides (and above and below) in the player's heading
     const dBite = rel2 === 'food' && magG ? graced(p, c, magG.ahead, magG.side, magG.vert) : rel2 === 'prey' && preyG ? graced(p, c, preyG.ahead, preyG.side, 1) : d2
-    if ((rel2 === 'food' || rel2 === 'prey') && Math.min(d2, dBite) < bite) { eat(c); return }
+    if ((rel2 === 'food' || rel2 === 'prey') && Math.min(d2, dBite) < bite) { eat(c); if (lureM && !SPECIES[c.kind].food) lureM.eaten(c); return }
     if (rel2 === 'threat' && (c.deterT ?? 0) <= 0 && !c.spinyLock && d2 < reach(c, ps) && reachable(c, p) && p.invuln <= 0 && !p.hidden && g.grace <= 0 && !safeNow()) {
       const dmg = (has('spiny_shell') ? 0.5 : 1) * (syn('fortress') ? 0.75 : 1)
       p.hp = Math.max(0, p.hp - dmg); p.invuln = 1.4; p.hurtAnim = 0.4; g.stats.bites++
@@ -229,7 +236,7 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
       if (c.waryT) c.waryT = Math.max(0, c.waryT - dt)
       if (c.overT) { c.overT = Math.max(0, c.overT - dt); if (!c.overT) c.recT = dodgeH.recoverS } else if (c.recT) c.recT = Math.max(0, c.recT - dt)
     }
-    const sight = aggro * N.sightScale * (lureT && has('bio_lure') ? 1 + lureT.sightBoost : 1)
+    const sight = aggro * N.sightScale * (lureM && lureT ? 1 + lureT.sightBoost * lureM.info.glow : 1)
     const wasOn = !!c.engaged
     const range = wasOn && N.leash !== undefined ? N.leash * sight : sight
     const safe = safeNow(), see = !p.hidden && g.grace <= 0 && !safe
@@ -323,19 +330,12 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
         } else if (c.state === 'drawn') c.state = 'wander'
       } else if (lure && !lureT && dist < (syn('lantern_hunter') ? 10 : 7)) { dirx += dx / dist; diry += dy / dist; dirz += dz / dist; sp = 1.4 }
     } else if (rel === 'prey' || rel === 'food') {
-      if (lureT) { // the reworked lure: a short reach, only small prey, a slow drift, and it wakes them up when you come close or dash
-        const lureR = syn('lantern_hunter') ? lureT.synergyRadius : lureT.radius
-        const inLure = lure && !p.hidden && c.size < lureT.maxRatio * ps && dist < lureR
-        if (inLure && (dist < lureT.wakeR || p.dash > 0)) c.wakeT = 2
-        const awake = (c.wakeT ?? 0) > 0; if (awake) c.wakeT = Math.max(0, (c.wakeT as number) - dt)
-        const lured = inLure && !awake
-        if (!lured && dist < (6 + ps * 2) * (preyT?.noticeScale ?? 1) && !p.hidden) {
+      if (lureT) { // the reworked lure (lure.ts): prey the glow has called comes in and idles; startled and wary prey, and any other, swims by the ordinary rules
+        if (lureM && lureM.fish(c, dt, ps, dx, dy, dz, dist, preyG ? Math.min(dist, graced(p, c, preyG.ahead, preyG.side, 1)) : dist, lureOut)) { dirx = lureOut.x; diry = lureOut.y; dirz = lureOut.z; sp = lureOut.sp }
+        else if (dist < (6 + ps * 2) * (preyT?.noticeScale ?? 1) && !p.hidden) {
           dirx = -dx / dist; diry = -dy / dist * 0.5; dirz = -dz / dist; sp = 3.0 + c.size * 0.8; c.state = 'flee'
           if (c.kind === 'snail') sp = 1.6
-        } else {
-          wander(c, dt); dirx = c.wx as number; diry = c.wy as number; dirz = c.wz as number; c.state = 'wander'
-          if (lured) { dirx = dx / dist; diry = dy / dist; dirz = dz / dist; sp = lureT.drift; c.state = 'lured' }
-        }
+        } else { wander(c, dt); dirx = c.wx as number; diry = c.wy as number; dirz = c.wz as number; c.state = 'wander' }
       } else {
       const lureR = syn('lantern_hunter') ? 16 : 12
       const fleeR = lure && dist < lureR ? 0 : 6 + ps * 2 // the lure mesmerises smaller prey: they drift in instead of fleeing
@@ -421,8 +421,9 @@ export function createAi(g: Game, ctx: AiCtx): Ai {
     const p = g.player, ps = psize(), lure = has('bio_lure')
     chasersNow = 0
     for (const c of g.creatures) if (c.engaged && !c.eaten) chasersNow++
+    lureM?.step(dt)
     for (const c of g.creatures) creatureStep(c, dt, p, ps, lure)
   }
 
-  return { relation, isPredator, safeRadius, pushSafe, safeStart, wander, creatureStep, skirmish, stepCreatures, dodgeStarted }
+  return { relation, isPredator, safeRadius, pushSafe, safeStart, wander, creatureStep, skirmish, stepCreatures, dodgeStarted, lure: lureM }
 }

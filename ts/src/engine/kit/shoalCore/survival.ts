@@ -67,10 +67,44 @@ export const SURVIVAL_GROWTH: GrowthTuning = {
  */
 export const SURVIVAL_MAGNET: MagnetTuning = { reach: 1.5, maxSpeed: 1.6, grace: { ahead: 1, side: 1.5, vert: 1.2 }, peakRatio: 1.0, curve: 2 }
 
+/** The lure, reworked 2026-12-20 (owner: works better when still, draws fish in wide, idle, startle). STARTING VALUES, not play-tested; tuned once against tests/_shared/shoalLureSim.ts. It must never feed a player who does nothing: fish idle outside bite range. */
 export const SURVIVAL_LURE: LureTuning = {
-  radius: 5, synergyRadius: 6.5, maxRatio: 0.6, drift: 0.8, wakeR: 2.5, sightBoost: 0.15,
-  text: 'A soft glow calls small prey (under 60% of your size) a short way in. Small prey in the glow that you swim close to, or dash past, wakes and flees. Careful: hunters see a glowing fish from farther away.',
-  synergyText: 'Lure + Swift Fins: the glow reaches a little farther.',
+  buildS: 2.5, // seconds still for the glow to reach full
+  fadeS: 0.5, // seconds of swimming to lose a full glow
+  stillFrac: 0.1, // under this share of top speed = still (builds)
+  moveFrac: 0.25, // over this = swimming (shrinks); between: holds, so a slow aim keeps it
+  dashOutS: 1.5, // seconds out after a dash
+  reachMin: 5, // reach (units) with no glow
+  reachMax: 20, // reach at full glow (wide, not the whole level)
+  synReach: 1.3, // Lantern Hunter: reach x
+  synBuild: 0.7, // Lantern Hunter: build time x
+  synFollowers: 1, // Lantern Hunter: extra followers
+  followers: 3, // fish following at once
+  joinGapS: 0.8, // seconds between two joining
+  minGlow: 0.2, // glow needed to join
+  noticeShy: 0.45, // the shyest notices inside this share of the reach, the boldest the whole reach
+  comeSpeed: 1.8, // units/s coming in: an easy pace (a fleeing minnow ~2.3, the player 5.5)
+  orbitSpeed: 0.45, // units/s circling
+  dropMul: 1.25, // let go beyond reach x this
+  gapBold: 0.6, // idle gap outside bite range, boldest
+  gapShy: 3, // idle gap, shyest
+  dangerGap: 0.25, // startled when the player is this close to bite range
+  nudgeBold: 0.55, // bold enough to come nearer now and then
+  nudgeEveryS: 8, // seconds between nudges
+  nudgeS: 1.4, // seconds each lasts
+  nudgeFrac: 0.4, // gap shrinks to this share (floor: danger gap + 0.15)
+  senseR: 8, // units within which speed and turning are danger
+  fastFrac: 0.35, // faster than this share of top speed (or a dash) is danger
+  turnLimit: 1.3, // radians turned within turnWindowS that is danger (~75 degrees)
+  turnWindowS: 0.5, // seconds the turning is summed over
+  alarmR: 8, // an eaten fish startles followers within this
+  hesitateShy: 0.2, // held still before fleeing, shy (quick)
+  hesitateBold: 0.5, // held still, bold (a lunge can catch it)
+  fleeS: 2.5, // seconds fleeing at the ordinary flee speed
+  waryS: 14, // seconds it then ignores the glow
+  sightBoost: 0.5, // hunters see a glow this much farther at full glow (x glow)
+  text: 'Hold still and your light grows, and fish swim over to look. Stay calm: if you swim fast, turn hard or get too close, they dart away. Swimming dims the light and a dash puts it out. Careful: hunters can see a bright light from far away.',
+  synergyText: 'Lure + Swift Fins: the light grows faster, shines farther and calls one more fish.',
 }
 
 /**
