@@ -15,6 +15,7 @@ export interface TitleScreenProps {
   session: GameRendererProps['session'];
   onStart: (config: StartConfig) => void;
   onHowToPlay: () => void;
+  onKeeper?: (config: StartConfig) => void;
 }
 
 interface Scenario {
@@ -33,7 +34,7 @@ const SCENARIOS: Scenario[] = [
   { value: 'lush', title: 'Lush Garden', subtitle: '70 fish / 4 sharks / 10 hubs', fish: 70, sharks: 4, hubs: 10 },
 ];
 
-export default function TitleScreen({ session, onStart, onHowToPlay }: TitleScreenProps) {
+export default function TitleScreen({ session, onStart, onHowToPlay, onKeeper }: TitleScreenProps) {
   const [selectedScenario, setSelectedScenario] = useState('balanced');
 
   const current = SCENARIOS.find((s) => s.value === selectedScenario)!;
@@ -60,6 +61,17 @@ export default function TitleScreen({ session, onStart, onHowToPlay }: TitleScre
             label: 'Start Reef',
             variant: 'primary',
             onClick: () => startWithScenario(current, null),
+          },
+          {
+            id: 'shoal-keeper-challenge',
+            label: 'Keeper Challenge',
+            variant: 'secondary',
+            onClick: () => (onKeeper ?? onStart)({
+              initial_fish: 24,
+              initial_sharks: 4,
+              initial_algae_hubs: 3,
+              seed: 1803,
+            }),
           },
           {
             id: 'shoal-how-to-play',

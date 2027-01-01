@@ -1,0 +1,20 @@
+{
+  "schema": "rfd-elderichor-kit-pin/1",
+  "sourceRepo": "rfd62794/elderichor",
+  "sourceRef": "integrate/next",
+  "sourceCommit": "4a82c8d33074bd5a90f262caf9f8df01ac16203f",
+  "licence": "MIT",
+  "holder": "Robert Floyd Dugger (RFD IT Services)",
+  "pieces": [
+    {
+      "name": "speed-lever",
+      "source": ["components/speed-lever/src/index.mjs"],
+      "kit": ["ts/src/engine/kit/speed-lever/speedLever.ts"]
+    },
+    {
+      "name": "savefile",
+      "source": ["components/savefile/src/store.mjs", "components/savefile/src/envelope.mjs"],
+      "kit": ["ts/src/engine/kit/savefile/index.mjs", "ts/src/engine/kit/savefile/store.mjs"]
+    }
+  ]
+}
