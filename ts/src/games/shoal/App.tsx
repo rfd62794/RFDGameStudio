@@ -19,6 +19,9 @@ import { buildReefReport } from './utils/reefReport';
 import type { ReefEndSnapshot } from './utils/reefReport';
 import { clientToCanvas, clientToWorld } from './utils/pointerWorld';
 import { createShoalSimulation } from './simulation/shoalSimulation';
+import { evaluateKeeper, KEEPER_SECONDS, TWIN_HREF } from './keeperChallenge';
+import { loadKeeperSave, saveKeeperResult } from './keeperSave';
+import { DEFAULTS, make, step, frac } from '../../engine/kit/speed-lever';
 import {
   ageStageFromCreature,
   applyAgeSaturation,
@@ -163,6 +166,12 @@ export default function App({ session }: GameRendererProps) {
   const [endSnapshot, setEndSnapshot] = useState<ReefEndSnapshot | null>(null);
   const [soundMuted, setSoundMuted] = useState(!sound.isSoundEnabled());
   const [settingsRenderer] = useState(() => settingsRendererFrom(typeof window === 'undefined' ? '' : window.location.search));
+  const [keeperMode, setKeeperMode] = useState(false);
+  const [keeperElapsed, setKeeperElapsed] = useState(0);
+  const [keeperAlgaeStart, setKeeperAlgaeStart] = useState(0);
+  const [keeperEnd, setKeeperEnd] = useState<{ score: number; won: boolean; best: number } | null>(null);
+  const paceRef = useRef(make(1));
+  const [pace, setPace] = useState(1);
 
   // First-run reef primer: fires only on a genuinely first start, via the
   // shared OnboardingGate (boolean mode) + persisted tutorial-seen flag.
@@ -206,6 +215,8 @@ export default function App({ session }: GameRendererProps) {
     sound.playUiConfirm();
     pendingStartConfig = config;
     resetReefTracking();
+    setKeeperMode(false);
+    setKeeperEnd(null);
     setReefKey((k) => k + 1);
     setScreen('game');
     if (!loadSave<boolean>(TUTORIAL_SEEN_KEY)) triggerPrimer();
@@ -215,6 +226,28 @@ export default function App({ session }: GameRendererProps) {
     }
     notifyGameplayStart();
   };
+
+  useEffect(() => {
+    if (!keeperMode || screen !== 'game' || keeperEnd) return;
+    const id = window.setInterval(() => {
+      setKeeperElapsed((t) => t + 1);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [keeperMode, screen, keeperEnd]);
+
+  useEffect(() => {
+    if (!keeperMode || keeperEnd) return;
+    const result = evaluateKeeper({
+      fish: stats.fish_count,
+      algae: stats.algae_count,
+      algaeStart: keeperAlgaeStart,
+      elapsed: keeperElapsed,
+    });
+    if (!result.ended) return;
+    const saved = saveKeeperResult(result.score);
+    setKeeperEnd({ score: result.score, won: result.won, best: saved.bestScore });
+    notifyGameplayStop();
+  }, [keeperMode, keeperEnd, stats.fish_count, stats.algae_count, keeperAlgaeStart, keeperElapsed]);
 
   const handlePrimerDone = () => {
     writeSave(TUTORIAL_SEEN_KEY, true);
@@ -281,6 +314,14 @@ export default function App({ session }: GameRendererProps) {
         <TitleScreen
           session={session}
           onStart={handleStart}
+          onKeeper={(config) => {
+            handleStart(config);
+            setKeeperMode(true);
+            setKeeperElapsed(0);
+            setKeeperAlgaeStart(config.initial_algae_hubs);
+            paceRef.current = make(1);
+            setPace(1);
+          }}
           onHowToPlay={() => {
             sound.unlock();
             sound.playUiConfirm();
@@ -288,6 +329,42 @@ export default function App({ session }: GameRendererProps) {
           }}
         />
         {primer}
+      </GameShell>
+    );
+  }
+
+  if (keeperEnd) {
+    return (
+      <GameShell
+        gameLabel="SHOAL"
+        gameId="shoal"
+        phase="2.0"
+        mode={mode}
+        arcadeBaseUrl={arcadeBaseUrl}
+        headerExtra={
+          <button className="game-shell-back" onClick={() => { setKeeperEnd(null); setKeeperMode(false); setScreen('title'); }}>
+            ← Title
+          </button>
+        }
+        statusArea={statusArea}
+        footer={footer}
+      >
+        <EndStateScreen
+          won={keeperEnd.won}
+          headline={keeperEnd.won ? 'Reef Kept Alive' : 'The Keeper Watch Ended'}
+          flavorLine={`Survival score ${keeperEnd.score}. Best ${keeperEnd.best}.`}
+          stats={[
+            { label: 'Score', value: String(keeperEnd.score) },
+            { label: 'Best', value: String(keeperEnd.best) },
+            { label: 'Fish', value: String(stats.fish_count) },
+            { label: 'Algae', value: String(stats.algae_count) },
+          ]}
+          onRestart={() => { setKeeperEnd(null); setScreen('title'); }}
+          restartLabel="Back to Title"
+        />
+        <p className="shoal-title-hint">
+          <a data-testid="shoal-3d-twin" href={TWIN_HREF}>Open the Shoal 3D twin</a>
+        </p>
       </GameShell>
     );
   }
@@ -359,6 +436,31 @@ export default function App({ session }: GameRendererProps) {
           />
           <NewReefControl onNewReef={handleReplay} />
         </div>
+        {keeperMode && (
+          <div className="shoal-status" data-testid="shoal-keeper-hud">
+            <span>Keeper {Math.max(0, KEEPER_SECONDS - keeperElapsed)}s</span>
+            <span>Score {evaluateKeeper({ fish: stats.fish_count, algae: stats.algae_count, algaeStart: keeperAlgaeStart, elapsed: keeperElapsed }).score}</span>
+            <label>
+              Pace
+              <input
+                type="range"
+                min={0.5}
+                max={2}
+                step={0.1}
+                value={pace}
+                onChange={(e) => {
+                  const cfg = { ...DEFAULTS, min: 0.5, max: 2 };
+                  const lever = paceRef.current;
+                  lever.pace = Number(e.target.value);
+                  step(lever, { thumb: null }, 0, cfg);
+                  setPace(lever.pace);
+                }}
+              />
+              {frac(paceRef.current, { ...DEFAULTS, min: 0.5, max: 2 }).toFixed(2)}
+            </label>
+            <span>Best {loadKeeperSave().bestScore}</span>
+          </div>
+        )}
         <div className="shoal-reef-stage">
           <ShoalCanvas key={reefKey} session={session} tool={tool} onStats={handleStats} />
           <Suspense fallback={null}>
