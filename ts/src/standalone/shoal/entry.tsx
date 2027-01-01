@@ -58,5 +58,19 @@ const session = buildStandaloneSession({
 
 const rootEl = document.getElementById('root');
 if (rootEl) {
-  ReactDOM.createRoot(rootEl).render(<App session={session} />);
+  void (async () => {
+    let Root: typeof App = App;
+    try {
+      const { resolveArcadeApp } = await import('../../../../packages/arcade-shell/src/lazyGame');
+      Root = await resolveArcadeApp(App, {
+        gameId: 'shoal',
+        title: 'Shoal',
+        lcdScanlines: true,
+        enableOffline: true,
+      });
+    } catch {
+      Root = App;
+    }
+    ReactDOM.createRoot(rootEl).render(<Root session={session} />);
+  })();
 }
