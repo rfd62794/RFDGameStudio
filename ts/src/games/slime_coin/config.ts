@@ -17,7 +17,17 @@ export const slimeCoinConfig: GameConfig = {
   // Real-time arcade coin-pusher physics has no honest match among
   // the existing values. Reported as a real taxonomy gap.
   tags: ['coin-pusher', 'real-time'],
-  component: React.lazy(() => import('./App')),
+  component: React.lazy(async () => {
+    const { lazyArcadeComponent } = await import('../../../../packages/arcade-shell/src/lazyGame');
+    return {
+      default: lazyArcadeComponent(() => import('./App'), {
+        gameId: 'slime_coin',
+        title: 'SlimeCoin',
+        lcdScanlines: true,
+        enableOffline: true,
+      }),
+    } as { default: React.ComponentType<any> };
+  }),
 };
 
 export default slimeCoinConfig;
