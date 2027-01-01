@@ -1,3 +1,4 @@
+import { random } from './random';
 import { Ant, Chamber, Colony, Egg, FoodItem, FoodNode, Nest, Queen, SimConfig, Tunnel, WayPoint } from './types';
 import { PheromoneGrid } from './pheromones';
 import { TunnelNetwork } from './tunnel_network';
@@ -258,8 +259,8 @@ export class Simulation {
         this.foodNodes.splice(i, 1);
 
         const margin = 80;
-        const newX = margin + Math.random() * (this.config.width - margin * 2);
-        const newY = 240 + Math.random() * 320; // 240 to 560 inside shared 200-600 lane
+        const newX = margin + random() * (this.config.width - margin * 2);
+        const newY = 240 + random() * 320; // 240 to 560 inside shared 200-600 lane
         this.foodNodes.push({
           id: this.nextAntId++,
           x: newX,
@@ -512,8 +513,8 @@ export class Simulation {
             egg.state = 'nursery';
             egg.carrierAntId = undefined;
             const nursery = colony.chambers.find(c => c.chamberType === 'nursery');
-            egg.x = (nursery ? nursery.x : ant.x) + (Math.random() - 0.5) * 16;
-            egg.y = (nursery ? nursery.y : ant.y) + (Math.random() - 0.5) * 16;
+            egg.x = (nursery ? nursery.x : ant.x) + (random() - 0.5) * 16;
+            egg.y = (nursery ? nursery.y : ant.y) + (random() - 0.5) * 16;
           }
 
           this.setAntWaypointPath(ant, 2, 0, colony);
@@ -571,11 +572,11 @@ export class Simulation {
 
                 const layChance = this.config.eggLayChance !== undefined ? this.config.eggLayChance : 0.6;
                 let eggToCarry = ownColony.eggs.find(e => e.state === 'queen_chamber');
-                if (Math.random() < layChance) {
+                if (random() < layChance) {
                   eggToCarry = {
                     id: this.nextEggId++,
-                    x: ownColony.queen.x + (Math.random() - 0.5) * 8,
-                    y: ownColony.queen.y + (Math.random() - 0.5) * 8,
+                    x: ownColony.queen.x + (random() - 0.5) * 8,
+                    y: ownColony.queen.y + (random() - 0.5) * 8,
                     incubationSeconds: 0,
                     state: 'queen_chamber',
                     careLevel: 1.0,
@@ -679,7 +680,7 @@ export class Simulation {
       }
 
       if (!ant.carryingFood && !ant.carryingEgg && !ant.waypointPath && colony.eggs.some(e => e.state === 'queen_chamber')) {
-        if (Math.random() < 0.15) {
+        if (random() < 0.15) {
           ant.targetChamberId = 3;
           this.setAntWaypointPath(ant, 0, 3, colony);
           return;
@@ -737,10 +738,10 @@ export class Simulation {
 
         if (trail && trail.strength >= this.config.pheromone.followThreshold) {
           ant.wanderTicksRemaining = 0;
-          if (Math.random() < this.config.explorationChance) {
+          if (random() < this.config.explorationChance) {
             ant.currentAction = 'idle';
 
-            const angleNoise = (Math.random() - 0.5) * 0.4;
+            const angleNoise = (random() - 0.5) * 0.4;
             const currentAngle = Math.atan2(ant.vy, ant.vx);
             const newAngle = currentAngle + angleNoise;
 
@@ -767,7 +768,7 @@ export class Simulation {
           const isAtHomeEntrance = Math.hypot(ant.x - colony.nest.x, ant.y - colony.surfaceY) <= 30;
           if (isAtHomeEntrance && !ant.carryingFood && !ant.carryingEgg && !ant.waypointPath && enemyColony && enemyColony.nest.tunnelDug && enemyColony.nest.foodStore > 0) {
             const theftChance = this.config.theftChance !== undefined ? this.config.theftChance : 0.02;
-            if (Math.random() < theftChance) {
+            if (random() < theftChance) {
               ant.currentAction = 'infiltrate';
               ant.targetX = enemyColony.nest.x;
               ant.targetY = enemyColony.surfaceY;
@@ -786,7 +787,7 @@ export class Simulation {
               this.taskCommittedWanderViolations++;
             }
             ant.wanderTicksRemaining = 45;
-            const angleNoise = (Math.random() - 0.5) * 0.4;
+            const angleNoise = (random() - 0.5) * 0.4;
             const currentAngle = Math.atan2(ant.vy, ant.vx);
             const newAngle = currentAngle + angleNoise;
 
@@ -795,7 +796,7 @@ export class Simulation {
           } else {
             ant.wanderTicksRemaining -= 1;
             const currentAngle = Math.atan2(ant.vy, ant.vx);
-            const angleNoise = (Math.random() - 0.5) * 0.05;
+            const angleNoise = (random() - 0.5) * 0.05;
             const newAngle = currentAngle + angleNoise;
 
             ant.vx = Math.cos(newAngle) * this.config.antSpeed;
