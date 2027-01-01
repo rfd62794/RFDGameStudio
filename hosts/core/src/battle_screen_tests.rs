@@ -844,14 +844,22 @@ fn what_is_said_marks_a_next_page_and_down_reads_it() {
 }
 
 #[test]
-fn the_gallery_reports_its_book_and_draws_each_way() {
+fn the_gallery_lists_models_then_reports_a_models_book_and_draws_each_way() {
     let (session, sprites) = (session(), shared::sprites());
-    // The title's menu's third row is the gallery of parts.
+    // The title's menu's third row is the gallery: first a list of models over the title.
     press(&session, &["confirm", "focus_down", "confirm"]);
+    let view = session.view().expect("view");
+    assert!(view.battle.is_none() && view.backdrop.as_deref() == Some("title"));
+    let menu = view.menu.as_ref().expect("the models' rows");
+    assert!(menu.items.len() >= 4 && menu.items[0].starts_with("Scrap"), "{:?}", menu.items);
+    // A opens the first model: its whole figure, then each part, no backdrop.
+    press(&session, &["confirm"]);
     let view = session.view().expect("view");
     assert!(view.battle.is_none() && view.backdrop.is_none());
     let more = view.more;
-    assert_eq!((more.page, more.pages), (Some(1), Some(30)));
+    let pages = more.pages.expect("a count of pages");
+    assert!(pages > 1, "{pages}");
+    assert_eq!(more.page, Some(1));
     assert!(more.left && more.right && more.up && more.down);
     let plan = layout::plan(&view, &sprites, None);
     for way in [
@@ -863,13 +871,15 @@ fn the_gallery_reports_its_book_and_draws_each_way() {
         assert!(plan.arrows.iter().any(|a| a.way == way), "{way:?}");
     }
     assert_eq!(plan.counts.len(), 1, "{:?}", plan.counts);
-    assert_eq!(plan.counts[0].text, "1/30");
+    assert_eq!(plan.counts[0].text, format!("1/{pages}"));
     drop(plan);
-    // Right turns the page; the count follows.
-    press(&session, &["focus_right"]);
+    // Down turns to the first part; the count follows. Right only turns the pose.
+    press(&session, &["focus_down"]);
     let view = session.view().expect("view");
     assert_eq!(view.more.page, Some(2));
-    assert_eq!(layout::plan(&view, &sprites, None).counts[0].text, "2/30");
+    assert_eq!(layout::plan(&view, &sprites, None).counts[0].text, format!("2/{pages}"));
+    press(&session, &["focus_right"]);
+    assert_eq!(session.view().expect("view").more.page, Some(2));
 }
 
 /// Writes one frame of each state of the battle screen for the visual check, to

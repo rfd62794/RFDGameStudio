@@ -1523,7 +1523,7 @@ function handlers.title(s, intent)
     elseif s.cursor == 2 and has_run_save(s) then
       resume(s)
     elseif s.cursor == 3 then
-      s.mode, s.page = "gallery", 1
+      s.mode, s.glevel, s.gcursor = "gallery", "list", 1
     elseif s.cursor == 4 then
       s.mode = "credits"
     elseif s.cursor == 5 then
@@ -1579,20 +1579,70 @@ local function family_at(s, at)
   return #s.families
 end
 
--- Left and right turn one page and wrap at the ends; up and down jump a whole
--- family and wrap too. A turns a page like right; B is back to the title.
+-- The three poses a model can be looked at in, by the sprite layout's names.
+local GALLERY_POSES = { "idle", "beaten", "triumph" }
+local GALLERY_POSE_WORD = { idle = "Standing", beaten = "Beaten", triumph = "Cheering" }
+
+-- The model (family) the gallery is on: its parts in slot order, and the whole
+-- figure: the first part listed for each slot.
+local function model_of(s)
+  local family = s.families[s.gmodel]
+  local parts, whole, seen = {}, {}, {}
+  for at = family.first, family.last do
+    local part = s.gallery[at]
+    parts[#parts + 1] = part
+    if not seen[part.slot] then
+      seen[part.slot] = true
+      whole[#whole + 1] = part
+    end
+  end
+  return family, parts, whole
+end
+
+-- Rows of the gallery's list: each model with how many of its whole figure's
+-- parts have been found, then the story.
+local function gallery_rows(s)
+  local rows = {}
+  for i, family in ipairs(s.families) do
+    local first, whole, found, seen = family.first, 0, 0, {}
+    for at = first, family.last do
+      local part = s.gallery[at]
+      if not seen[part.slot] then
+        seen[part.slot] = true
+        whole = whole + 1
+        if s.record.discovered[part.id] == true then found = found + 1 end
+      end
+    end
+    rows[i] = string.format("%s %d/%d", family.word, found, whole)
+  end
+  return rows
+end
+
+-- The gallery has two levels. The list picks a model; the model page steps
+-- through the whole figure and then each part by name (up and down, or A) and
+-- through the poses (left and right). B goes back a level, then to the title.
 function handlers.gallery(s, intent)
-  if intent == "focus_left" or intent == "focus_right" then
-    s.page = turned(s.page, intent, #s.gallery)
-  elseif intent == "focus_up" or intent == "focus_down" then
-    local at = turned(family_at(s, s.page), intent, #s.families)
-    s.page = s.families[at].first
-  elseif intent == "confirm" then
-    s.page = s.page % #s.gallery + 1
+  if s.glevel == "list" then
+    local rows = #s.families
+    if intent == "focus_up" or intent == "focus_down" then
+      s.gcursor = turned(s.gcursor, intent, rows)
+    elseif intent == "confirm" or intent == "start" then
+      s.glevel, s.gmodel, s.gitem, s.gpose = "model", s.gcursor, 0, 1
+    elseif intent == "cancel" then
+      -- B returns to the menu page, on the Gallery row.
+      to_title(s, 2)
+      s.cursor = 3
+    end
+    return
+  end
+  local _, parts = model_of(s)
+  if intent == "focus_up" or intent == "focus_down" or intent == "confirm" then
+    local step = intent == "focus_up" and "focus_up" or "focus_down"
+    s.gitem = turned(s.gitem + 1, step, #parts + 1) - 1
+  elseif intent == "focus_left" or intent == "focus_right" then
+    s.gpose = turned(s.gpose, intent, #GALLERY_POSES)
   elseif intent == "cancel" then
-    -- B returns to the menu page, on the Gallery row.
-    to_title(s, 2)
-    s.cursor = 3
+    s.glevel, s.gcursor = "list", s.gmodel
   end
 end
 
@@ -2652,43 +2702,77 @@ local function sure_view(s)
   }
 end
 
--- One page of the parts book: a part that has been found, with its name, its
--- family and kind above and its numbers below; one that has not stands in as
--- the slot's shadow, named ??? and numbered only by how far along the book is.
+-- The gallery's list: the models to look at, in the title's menu style.
+local function gallery_list_view(s)
+  return {
+    title = s.title,
+    status = "",
+    footer = "",
+    actions = {},
+    focus = 0,
+    backdrop = "title",
+    crowd = s.crowd,
+    start = true,
+    menu = { items = gallery_rows(s), focus = s.gcursor, dim = {} },
+    prompt = "Look at a model",
+  }
+end
+
+-- One page of a model: the whole figure (item 0) or one part by name. A part
+-- not found yet stands in as the slot's shadow, named ???; the whole figure
+-- shows only what has been found.
 local function gallery_view(s)
-  local part = s.gallery[s.page]
-  local family = s.families[family_at(s, s.page)]
-  local found = s.record.discovered[part.id] == true
+  if s.glevel == "list" then return gallery_list_view(s) end
+  local family, parts, whole = model_of(s)
+  local found = function(part) return s.record.discovered[part.id] == true end
   local seen = 0
   for id in pairs(s.record.discovered) do
     if s.by_id[id] then seen = seen + 1 end
   end
-  local actions, parts, names
-  if found then
+  local pose = GALLERY_POSES[s.gpose]
+  local actions, shown, names, title
+  if s.gitem == 0 then
+    shown, names = {}, {}
+    local count = 0
+    for _, part in ipairs(whole) do
+      if found(part) then
+        count = count + 1
+        shown[#shown + 1] = picture(part.id)
+        names[#names + 1] = part.name
+      end
+    end
+    title = family.word .. " whole"
     actions = {
-      string.format("Health %d Power %d", part.health, part.power),
-      string.format("Fast %d Aim %d", part.speed, part.accuracy),
+      string.format("Found %d/%d", count, #whole),
+      "Pose: " .. GALLERY_POSE_WORD[pose],
     }
-    parts, names = { picture(part.id) }, { part.name }
   else
-    actions, parts, names = { "Not found yet." }, {}, { "???" }
+    local part = parts[s.gitem]
+    title = family.word .. " " .. SHORT[part.slot]
+    if found(part) then
+      actions = {
+        string.format("Health %d Power %d", part.health, part.power),
+        string.format("Fast %d Aim %d", part.speed, part.accuracy),
+      }
+      shown, names = { picture(part.id) }, { part.name }
+    else
+      actions, shown, names = { "Not found yet." }, {}, { "???" }
+    end
   end
   local view = {
-    title = family.word .. " " .. SHORT[part.slot],
+    title = title,
     status = string.format("Found %d/%d", seen, #s.gallery),
-    footer = "L/R: part  U/D: family  B: back",
+    footer = "U/D: part  L/R: pose  B: back",
     actions = actions,
     focus = 0,
     figure = {
-      parts = parts,
+      parts = shown,
       names = names,
-      pose = "idle", view = "front", mirror = false, broken = {},
+      pose = pose, view = "front", mirror = false, broken = {},
     },
   }
-  -- The book is a paged view one part to a page, its families its other axis.
-  view.can_left, view.can_right = #s.gallery > 1, #s.gallery > 1
-  view.can_up, view.can_down = #s.families > 1, #s.families > 1
-  if #s.gallery > 1 then view.page, view.pages = s.page, #s.gallery end
+  view.can_left, view.can_right, view.can_up, view.can_down = true, true, true, true
+  view.page, view.pages = s.gitem + 1, #parts + 1
   return view
 end
 
