@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
+# Runs @rfd/core-contract and @rfd/shoal-core tests on pull requests.
+# GitHub Actions is currently disabled on this repository; enable Actions
+# in the repository settings before this workflow can run.
+name: packages
+
+on:
+  pull_request:
+
+jobs:
+  core-contract:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/core-contract
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: packages/core-contract/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  shoal-core:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/shoal-core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: packages/shoal-core/package-lock.json
+      - run: npm ci
+      - run: npm test
