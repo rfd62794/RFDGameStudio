@@ -187,7 +187,7 @@ Findings first: whether both tests were added, whether any assertion or guard ch
 
 | Field | Value |
 |---|---|
-| Status | Review |
+| Status | Superseded |
 | Assigned to | devin |
 | Branch | directive/rfdgamestudio-engine-kit-plots-directive |
 | Base branch | kit/step1-source |
@@ -209,4 +209,5 @@ Findings first: whether both tests were added, whether any assertion or guard ch
 - 2026-11-28 14:00 · dispatcher · Approved → In progress — dispatched devin on personal-laptop in C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-engine-kit-plots-directive; lane=default; model=swe-2-high; perm=smart; persona=steady-builder; agent_id=01M8HRFY73V12ETNCS0VBSZVFJ
 - 2026-11-28 14:07 · dispatcher · launched pid=1036; worktree C:\GitHub\.worktrees\RFDGameStudio--rfdgamestudio-engine-kit-plots-directive; resynced: merged kit/step1-source into directive/rfdgamestudio-engine-kit-plots-directive (3 commit(s), clean); provisioned: uv sync --frozen; permission-mode=smart (`## Sandbox needs` declared (6 declared need(s); 4 external))
 - 2026-11-28 14:26 · devin · In progress → Review — Added ts/tests/test_kit_plots.ts (8 tests, 43 expect() sites) and ts/tests/test_kit_private_terms.ts (4 tests); zero failures; tsc clean; vitest 313 files/2999 passed (baseline +2 files/+12 tests); shoal y8 16/16; plots.ts untouched; _kit_source/plots.node.txt remains (deletion not allowed in sandbox). Python stage of check.ps1 not run by this directive. [origin] spent: devin 18 min est. n/a
+- 2026-12-31 22:21 · devin-overseer (delegated) · Review → Superseded — superseded_by: commit:bd3700a86bc062242cd7dfbbff64830bd5921dd1 (verified: bd3700a86bc062242cd7dfbbff64830bd5921dd1 on origin/main); under delegate.envelope - note: PR #439 closed 2027-01-01: head bd3700a8 is ancestor of main; all deliverables on main via later merge
 <!-- queue:end -->
