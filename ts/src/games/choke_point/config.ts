@@ -12,7 +12,17 @@ export const chokePointConfig: GameConfig = {
   arcadeSection: 'development',
   genre: 'tower-defense',
   tags: ['turn-based', 'tactical'],
-  component: React.lazy(() => import('./App')),
+  component: React.lazy(async () => {
+    const { lazyArcadeComponent } = await import('../../../../packages/arcade-shell/src/lazyGame');
+    return {
+      default: lazyArcadeComponent(() => import('./App'), {
+        gameId: 'choke_point',
+        title: 'Choke Point',
+        lcdScanlines: true,
+        enableOffline: true,
+      }),
+    } as { default: React.ComponentType<any> };
+  }),
 };
 
 export default chokePointConfig;
