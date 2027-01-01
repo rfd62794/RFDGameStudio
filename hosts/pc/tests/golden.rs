@@ -29,6 +29,34 @@ fn picture(path: &Path) -> (u32, u32, Vec<u8>) {
     (info.width, info.height, data)
 }
 
+fn scenario_seed(goldens: &Path) -> String {
+    let text = fs::read_to_string(goldens.join("scenario.txt")).expect("scenario file");
+    text.lines()
+        .find_map(|line| line.trim().strip_prefix("seed "))
+        .expect("the scenario names a seed")
+        .trim()
+        .to_string()
+}
+
+fn saves(game: &str, goldens: &Path, frames: &Path) -> Option<PathBuf> {
+    if game != "chimera_scrapyard" {
+        return None;
+    }
+    let dir = frames.with_extension("saves");
+    if dir.exists() {
+        fs::remove_dir_all(&dir).expect("old saves removed");
+    }
+    fs::create_dir_all(dir.join(game)).expect("saves folder");
+    let from = repo()
+        .join("hosts/miyoo/tests")
+        .join(format!("saved_runs/seed-{}", scenario_seed(goldens)))
+        .join(game);
+    for name in ["run.save", "record.save"] {
+        fs::copy(from.join(name), dir.join(game).join(name)).expect(name);
+    }
+    Some(dir)
+}
+
 /// Runs `scenario` of the Miyoo host's tests on `game` and compares every frame.
 fn check(game: &str, scenario: &str) {
     let goldens = repo().join("hosts/miyoo/tests").join(scenario);
@@ -36,7 +64,11 @@ fn check(game: &str, scenario: &str) {
     if actual.exists() {
         fs::remove_dir_all(&actual).expect("old frames removed");
     }
-    let out = Command::new(env!("CARGO_BIN_EXE_pc-host"))
+    let mut command = Command::new(env!("CARGO_BIN_EXE_pc-host"));
+    if let Some(saves) = saves(game, &goldens, &actual) {
+        command.arg("--saves").arg(saves);
+    }
+    let out = command
         .arg("--root")
         .arg(repo())
         .args(["--game", game, "--headless", "--harness"])
