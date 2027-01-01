@@ -1,3 +1,4 @@
+import { random } from './random';
 import { Ant, Colony, Egg, SimConfig } from './types';
 import { TunnelNetwork } from './tunnel_network';
 import { HUNGER_DECAY_PER_TICK, ZERO_ENERGY_DAMAGE_PER_TICK, ZERO_ENERGY_DAMAGE_TICKS } from './simulation';
@@ -10,12 +11,12 @@ export class ColonyLifecycle {
     const startX = nursery ? nursery.x : colony.nest.x;
     const startY = nursery ? nursery.y : colony.nest.y;
 
-    const angle = Math.random() * Math.PI * 2;
+    const angle = random() * Math.PI * 2;
     const speed = this.config.antSpeed;
     const ant: Ant = {
       id: getNextAntId(),
-      x: startX + (Math.random() - 0.5) * 8,
-      y: startY + (Math.random() - 0.5) * 8,
+      x: startX + (random() - 0.5) * 8,
+      y: startY + (random() - 0.5) * 8,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
       energy: 1.0,

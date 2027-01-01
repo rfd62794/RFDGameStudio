@@ -2,6 +2,33 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Simulation } from './simulation';
 import { CanvasRenderer } from './render';
 import { Play, Pause, FastForward, RotateCcw, Sparkles, ShieldCheck, Activity, Bug } from 'lucide-react';
+import { mulberry32, setRandom } from './random';
+import { CONTEST_GOAL, CONTEST_SEED, evaluateContest, type ContestResult } from './contest';
+
+const SAVE_KEY = 'rfd:antsim_redux:main:save';
+
+function saveContest(result: ContestResult): void {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      schema: 'rfd-save',
+      game: 'antsim_redux',
+      data: result,
+    }));
+  } catch {
+    /* storage may be blocked; the contest still ends */
+  }
+}
+
+function loadContest(): ContestResult | null {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { data?: ContestResult };
+    return parsed.data ?? null;
+  } catch {
+    return null;
+  }
+}
 
 export default function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -11,6 +38,9 @@ export default function App() {
   const [isRunning, setIsRunning] = useState<boolean>(true);
   const [speedMultiplier, setSpeedMultiplier] = useState<number>(1);
   const [showPheromones, setShowPheromones] = useState<boolean>(true);
+  const [contest, setContest] = useState<ContestResult | null>(null);
+  const [savedContest, setSavedContest] = useState<ContestResult | null>(null);
+  const drawingRef = useRef(false);
 
   // Live HUD metrics state
   const [metrics, setMetrics] = useState({
@@ -26,8 +56,10 @@ export default function App() {
 
   // Initialize Simulation & Canvas
   useEffect(() => {
+    setRandom(mulberry32(CONTEST_SEED));
     const sim = new Simulation({ width: 900, height: 800 });
     simRef.current = sim;
+    setSavedContest(loadContest());
 
     if (canvasRef.current) {
       const ctx = canvasRef.current.getContext('2d');
@@ -45,10 +77,21 @@ export default function App() {
       const sim = simRef.current;
       const renderer = rendererRef.current;
 
-      if (sim && isRunning) {
+      if (sim && isRunning && !contest?.ended) {
         // Run tick(s) based on speed multiplier
         for (let i = 0; i < speedMultiplier; i++) {
           sim.tick();
+        }
+        const next = evaluateContest({
+          playerAnts: sim.colonies[0].ants.length,
+          rivalAnts: sim.colonies[1].ants.length,
+          ticks: sim.tickCount,
+        });
+        if (next.ended) {
+          saveContest(next);
+          setContest(next);
+          setSavedContest(next);
+          setIsRunning(false);
         }
 
         // Update HUD metrics periodically
@@ -89,7 +132,17 @@ export default function App() {
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, [isRunning, speedMultiplier, showPheromones]);
+  }, [isRunning, speedMultiplier, showPheromones, contest]);
+
+  const paintTrail = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    const sim = simRef.current;
+    if (!canvas || !sim) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * sim.config.width;
+    const y = ((e.clientY - rect.top) / rect.height) * sim.config.height;
+    sim.colonies[0].pheromones.deposit(x, y, 0.35);
+  };
 
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -102,17 +155,21 @@ export default function App() {
 
     // Add a new food node at clicked position
     sim.foodNodes.push({
-      id: Date.now(),
+      id: sim.tickCount + 1,
       x,
       y,
       quantity: 100,
       maxQuantity: 100,
       respawnRate: 0.02,
     });
+    paintTrail(e);
   };
 
   const handleReset = () => {
+    setRandom(mulberry32(CONTEST_SEED));
     simRef.current = new Simulation({ width: 900, height: 800 });
+    setContest(null);
+    setIsRunning(true);
   };
 
   return (
@@ -128,6 +185,15 @@ export default function App() {
               AntSim Redux
             </h1>
             <p className="text-xs text-slate-400">Drop food and watch the colony find it</p>
+            <p className="text-xs text-emerald-300" data-testid="antsim-contest-hud">
+              Contest seed {CONTEST_SEED}: you {metrics.population} / rival {simRef.current?.colonies[1]?.ants.length ?? 0} to {CONTEST_GOAL}
+              {savedContest?.winner ? ` · last result ${savedContest.winner}` : ''}
+            </p>
+            {contest?.ended && (
+              <p className="text-sm text-amber-300" data-testid="antsim-contest-end">
+                {contest.winner === 'player' ? 'Your colony reached 100 first.' : contest.winner === 'rival' ? 'The rival colony reached 100 first.' : 'The contest ended in a draw.'}
+              </p>
+            )}
           </div>
         </div>
       </header>
@@ -142,13 +208,17 @@ export default function App() {
                 <canvas
                   ref={canvasRef}
                   onClick={handleCanvasClick}
+                  onMouseDown={() => { drawingRef.current = true; }}
+                  onMouseUp={() => { drawingRef.current = false; }}
+                  onMouseLeave={() => { drawingRef.current = false; }}
+                  onMouseMove={(e) => { if (drawingRef.current) paintTrail(e); }}
                   className="w-full h-[320px] sm:h-[540px] cursor-crosshair block"
                 />
 
                 {/* Overlay Hint */}
                 <div className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur border border-slate-800 px-3 py-1.5 rounded-lg text-xs text-slate-300 flex items-center gap-2">
                   <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Click canvas to place new Food Cluster</span>
+                  <span>Click canvas to place new Food Cluster. Drag to draw a trail. First colony to {CONTEST_GOAL} ants wins.</span>
                 </div>
               </div>
 

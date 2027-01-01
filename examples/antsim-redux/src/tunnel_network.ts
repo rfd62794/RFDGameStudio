@@ -1,3 +1,4 @@
+import { random } from './random';
 import { Ant, Chamber, Colony, Egg, Nest, SimConfig, Tunnel, WayPoint } from './types';
 
 export class TunnelNetwork {
@@ -106,7 +107,7 @@ export class TunnelNetwork {
         }
       }
       const total = nurseryPull + storagePull;
-      if (Math.random() * total < nurseryPull) {
+      if (random() * total < nurseryPull) {
         return 2;
       }
       return 1;
@@ -131,7 +132,7 @@ export class TunnelNetwork {
     }
 
     const total = queenPull + nurseryPull + storagePull;
-    const rand = Math.random() * total;
+    const rand = random() * total;
     if (rand < queenPull) {
       return 3;
     } else if (rand < queenPull + nurseryPull) {
