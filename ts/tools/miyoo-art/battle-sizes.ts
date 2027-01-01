@@ -1,8 +1,9 @@
-/** The three battle sprite sizes and the stances the game packages from each. */
+/** The battle sprite sizes and the stances the game packages from each, read from battle-sizes.json (the one place to change them). */
+import data from './battle-sizes.json';
 import type { BattleStanceName } from './battle-stances';
 
 export interface BattleSize {
-  id: 's65' | 's75' | 's100';
+  id: string;
   scale: number;
   canvas: { width: number; height: number };
   origin: [number, number];
@@ -12,32 +13,34 @@ export interface BattleSize {
 }
 
 export const DESIGN = {
-  x: -112,
-  y: -40,
-  width: 480,
-  height: 360,
-  floor: [128, 302] as [number, number],
+  x: data.design.x,
+  y: data.design.y,
+  width: data.design.width,
+  height: data.design.height,
+  floor: data.design.floor as [number, number],
 };
 
-export const BATTLE_SIZES: Record<BattleSize['id'], BattleSize> = {
-  // The wide fight shot. Was s55 (0.55); the owner's Miyoo playtest
-  // (2026-12-03) asked for fighters 15-25% bigger, so 0.65 (+18%).
-  s65: {
-    id: 's65', scale: 0.65, canvas: { width: 312, height: 234 }, origin: [156, 222],
-    outline: 1.8, ink: 1.3, plain: true,
-  },
-  s75: {
-    id: 's75', scale: 0.75, canvas: { width: 360, height: 270 }, origin: [180, 257],
-    outline: 2, ink: 1.2, plain: false,
-  },
-  s100: {
-    id: 's100', scale: 1, canvas: { width: 480, height: 360 }, origin: [240, 342],
-    outline: 2.5, ink: 1, plain: false,
-  },
-};
+type Entry = { scale: number; outline: number; ink: number; plain: boolean; stances: string[] };
 
-export const USED_STANCES: Record<BattleSize['id'], BattleStanceName[]> = {
-  s65: ['guard', 'jab', 'cross', 'kick', 'ram', 'duck', 'hit', 'down', 'triumph'],
-  s75: ['guard', 'jab', 'cross', 'kick', 'ram', 'struck'],
-  s100: [],
-};
+function derive(id: string, e: Entry): BattleSize {
+  const [fx, fy] = DESIGN.floor;
+  return {
+    id,
+    scale: e.scale,
+    canvas: { width: Math.round(DESIGN.width * e.scale), height: Math.round(DESIGN.height * e.scale) },
+    origin: [Math.round((fx - DESIGN.x) * e.scale), Math.round((fy - DESIGN.y) * e.scale)],
+    outline: e.outline,
+    ink: e.ink,
+    plain: e.plain,
+  };
+}
+
+const entries = data.sizes as Record<string, Entry>;
+
+export const BATTLE_SIZES: Record<string, BattleSize> = Object.fromEntries(
+  Object.entries(entries).map(([id, e]) => [id, derive(id, e)]),
+);
+
+export const USED_STANCES: Record<string, BattleStanceName[]> = Object.fromEntries(
+  Object.entries(entries).map(([id, e]) => [id, e.stances as BattleStanceName[]]),
+);
