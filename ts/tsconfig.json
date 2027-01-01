@@ -17,6 +17,6 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "tests", "tools", "vite.standalone.factory.ts", "../packages/shoal-core/src"],
+  "include": ["src", "tests", "tools", "vite.standalone.factory.ts", "../packages/shoal-core/src", "../packages/core-contract/src"],
   "exclude": ["src/games/*/server", "src/games/*/functions"]
 }
