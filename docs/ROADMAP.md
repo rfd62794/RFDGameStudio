@@ -24,6 +24,29 @@ M9 is new: it makes every demo an addressable child project with its own
 machine-readable direction and roadmap, so AgentFlow can propel per-demo
 work instead of treating the whole studio as one blob.
 
+## Shared Controls and Shared Deploy (M12, M13), added 2026-12-19
+
+Two milestones the owner asked for on 2026-12-19. The main entries, with the phase directives, live in the ElderIchor repository: `docs/phases/shared-controls.md` and `docs/phases/shared-deploy-framework.md` (roadmap items `shared-controls` and `shared-deploy-framework`). These two cover the Studio side only and name where the work crosses over. Nothing here starts a phase early: the live web fix and the game ship script come first, in ElderIchor.
+
+**M12, Shared Controls (Studio side).** Robert, typed 2026-12-19:
+
+> "I want a Shared Module, reusability with a variety of control types and device types."
+> "This needs to also factor in the Miyoo Controls, from Chimera Mech Scrap Crawl, and Gamepad/Controller, this was all discussed previously."
+> "The Elder Ichor Frame already has strong controls, why are we not adapting from that into a shared framework?"
+> "town base first"
+> "This needs to be a Milestone on the Roadmaps for the Repos involved, with Phase Directives, to allow work to be done in pieces, meaning we can get the controls live on the website fixed sooner while building toward the bigger plans?"
+> "live web fix first"
+
+The web module (`agents/lib/deskctl.js`, ElderIchor PR #425, design `docs/shared-controls-design.md` there) writes one set of named intents for keyboard, mouse, touch and gamepad. This repository owns the handheld side: the 12 intents in `hosts/core/src/intent.rs`, the buttons in `hosts/miyoo/src/keys.rs`, the web harness (ADR-035) and ADR-025 decision 8 ("Hosts translate device input into shared intents"). No code is shared across the two languages; the names are mirrored and pinned by a test on each side. The Chimera game Robert calls "Chimera Mech Scrap Crawl" is Chimera Scrapyard (`games/chimera_scrapyard`; ADR-036 retires the older Chimera and ScrapCrawl demos into it).
+
+**M13, Shared Deploy Framework (Studio side).** Robert, typed 2026-12-19:
+
+> "I want the updated controls deployed asap."
+> "build the game ship script"
+> "this should be built into a milestone on the roadmaps to work toward a Shared Deploy Framework, including 2D to one side, 3D to the other, and sharing IN the Itch Deploy Tools I've built. But start with the part most needed."
+
+The itch deploy tools are here: `packages/itch_publisher` (butler push, `--dry-run`, stale-build refusal, version stamp, 18 tests), `scripts/publish.py`, `publishing/games.yaml`, `studio_mcp/publishing.py` and `studio/publish_validator.py`. The shared deploy core is recommended to live in ElderIchor `tools/ship/` (where the credential-holding ship scripts and the 3D builder are); its itch.io adapter calls `itch-publisher` and does not copy it. This repository's part is to keep that tool self-contained and tested, to stamp 2D builds so the core can check them, and to list which builder and which targets each game uses.
+
 ```yaml roadmap
 status: approved
 approved: 2026-09-22 robert-claude
@@ -590,4 +613,108 @@ milestones:
     accept:
     - test: cd ts && npx vitest run tests/test_shoal_evolve_foundation.ts
     - test: cd ts && npx vitest run tests/test_shoal_headless.ts
+- id: M12
+  title: Shared Controls on the handheld side, with names the web module mirrors
+  status: pending
+  exit:
+  - file: docs/controls-vocabulary.md
+  - grep:
+      path: docs/MOBILE_KIT.md
+      pattern: controls-vocabulary
+  - test: cargo test --offline --locked --manifest-path hosts/core/Cargo.toml
+  steps:
+  - id: M12.1
+    title: Write the controls vocabulary file
+    kind: docs
+    size: S
+    value: 4
+    status: pending
+    directive: ''
+    detail: New file docs/controls-vocabulary.md with the role names (confirm, cancel, menu, pause, action1, action2, interact, quests, prev, next, home, resetview), a table mapping the 12 intents in hosts/core/src/intent.rs onto those roles (focus_up/down/left/right to nav, select to action2, tab_prev/tab_next to prev/next, open_menu to menu, start to pause, home to home), and a JSON block with the names. The Rust enum is not renamed. Mirrors section 3 of ElderIchor docs/shared-controls-design.md.
+    accept:
+    - file: docs/controls-vocabulary.md
+  - id: M12.2
+    title: Pin the vocabulary with a test beside names_round_trip
+    kind: tests
+    size: S
+    value: 4
+    needs:
+    - M12.1
+    status: pending
+    directive: ''
+    detail: A test in hosts/core that reads the JSON block of docs/controls-vocabulary.md and fails when an intent has no role, a role is not in the list, or an intent name changes. The same JSON block is pinned on the ElderIchor side (agents/test/ctl-vocab.test.ts, ElderIchor roadmap item shared-controls-p5). Cross-repository drift stays a human check; this makes a silent rename fail loudly on one side.
+    accept:
+    - test: cargo test --offline --locked --manifest-path hosts/core/Cargo.toml
+  - id: M12.3
+    title: Point the mobile kit and the web harness docs at the vocabulary
+    kind: docs
+    size: S
+    value: 3
+    needs:
+    - M12.1
+    status: pending
+    directive: ''
+    detail: Add a short section to docs/MOBILE_KIT.md saying the pad's keys and onVector map onto the same roles, and that a web game on the ElderIchor shared module reads roles, not keys; link docs/controls-vocabulary.md. No change to ts/src/mobile code. Y, L2 and R2 stay unmapped until a game needs them; whether stock firmware reports them is not verified.
+    accept:
+    - grep:
+        path: docs/MOBILE_KIT.md
+        pattern: controls-vocabulary
+- id: M13
+  title: 'The Studio side of the Shared Deploy Framework: the itch tools, 2D builds and the handheld target'
+  status: pending
+  exit:
+  - grep:
+      path: docs/PUBLISHING.md
+      pattern: Shared deploy core
+  - test: uv run pytest -q tests/test_itch_publisher_boundary.py tests/test_itch_publishing_hook.py tests/test_publish_validator.py
+  steps:
+  - id: M13.1
+    title: Document how the shared deploy core calls the itch tools
+    kind: docs
+    size: S
+    value: 5
+    status: pending
+    directive: ''
+    detail: Add a "Shared deploy core" section to docs/PUBLISHING.md. The core, in ElderIchor tools/ship/, calls itch-publisher --config <file> deploy <id> [--dry-run] with a temporary registry row (itchio_slug, channel, build_dir, version_file). Butler holds the login (butler login once); nothing here reads or stores a key. itch_publisher stays self-contained and never imports studio code (tests/test_itch_publisher_boundary.py). No code change.
+    accept:
+    - grep:
+        path: docs/PUBLISHING.md
+        pattern: Shared deploy core
+    - test: uv run pytest -q tests/test_itch_publisher_boundary.py tests/test_itch_publishing_hook.py tests/test_publish_validator.py
+  - id: M13.2
+    title: List which builder and which targets each game uses
+    kind: docs
+    size: S
+    value: 4
+    needs:
+    - M13.1
+    status: pending
+    directive: ''
+    detail: A table in docs/PUBLISHING.md with one row per game in publishing/games.yaml (and the Lua games that run in the web harness or on the Miyoo) naming its builder (npm run build:<game> in ts/, the sibling VoidDrift repo, the Lua web harness export, hosts/miyoo/scripts/build.ps1) and its targets (arcade by RFD_IT_Services_Site scripts/site/deploy_games.py, itch.io, Miyoo). A test fails when a games.yaml row has no table row.
+    accept:
+    - test: uv run pytest -q tests/test_publish_validator.py
+  - id: M13.3
+    title: Stamp every 2D web build with a manifest the shared core can check
+    kind: feature
+    size: M
+    value: 4
+    needs:
+    - M13.2
+    status: pending
+    directive: ''
+    detail: After each ts build:<game> output, write manifest.json in the build folder with sourceCommit and a sha256 and size for every file (the same shape as ElderIchor tools/publish/build-game.mjs writes). The core's check and dry-run diff then work on a 2D build the same way as on a 3D one. The existing stale-build refusal in itch_publisher stays as it is. Needs the ElderIchor core (shared-deploy-framework-p2) before it is used.
+    accept:
+    - test: cd ts && npx vitest run
+  - id: M13.4
+    title: Handheld target dry run and recovery proof
+    kind: feature
+    size: M
+    value: 3
+    needs:
+    - M13.3
+    status: pending
+    directive: ''
+    detail: hosts/miyoo/scripts/build.ps1 -Package gets a dry run that lists the files that would be packaged and still refuses an unapproved sprite set. The device copy stays outside this repository (the stock-firmware tooling is in RFD_Device_Deck); the recovery proof is recorded under docs/state/miyoo-host/ in the ADR-028 pattern. Tracks ElderIchor shared-deploy-framework-p6.
+    accept:
+    - test: cargo test --offline --locked --manifest-path hosts/core/Cargo.toml
 ```
