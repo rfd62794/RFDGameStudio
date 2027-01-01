@@ -10,6 +10,7 @@ import { COLOR_SPECS, PATTERN_DESCRIPTIONS, stageFromLevel, calculateMarketPrice
 import { call, getStaticList } from '../../../engine/runtime';
 import type { GameSession } from '../../../engine/types';
 import { SlimeVisual } from './SlimeVisual';
+import { BreedHatchReveal } from './BreedHatchReveal';
 import { SpecimenListItem } from './SpecimenListItem';
 import { SlimeDexTab } from './SlimeDexTab';
 import { Button, StatBar } from '../../../ui/components';
@@ -34,6 +35,8 @@ interface RosterTabProps {
   setParentBId: (id: string | null) => void;
   isBreedingHatching: boolean;
   handleInitiateBreeding: () => void;
+  hatchReveal?: { parentA: Slime; parentB: Slime; child: Slime } | null;
+  onHatchRevealDone?: () => void;
   activeRegentPattern: SlimePattern | null;
   setActiveRegentPattern: (pattern: SlimePattern | null) => void;
   onBuyRegent: (pattern: SlimePattern) => void;
@@ -64,6 +67,8 @@ export function RosterTab({
   setParentBId,
   isBreedingHatching,
   handleInitiateBreeding,
+  hatchReveal,
+  onHatchRevealDone,
   activeRegentPattern,
   setActiveRegentPattern,
   onBuyRegent,
@@ -722,7 +727,14 @@ export function RosterTab({
                 </div>
 
                 <div className="mt-6">
-                  {isBreedingHatching ? (
+                  {hatchReveal && onHatchRevealDone ? (
+                    <BreedHatchReveal
+                      parentA={hatchReveal.parentA}
+                      parentB={hatchReveal.parentB}
+                      child={hatchReveal.child}
+                      onDone={onHatchRevealDone}
+                    />
+                  ) : isBreedingHatching ? (
                     <div className="w-full bg-slate-900 border border-slate-800 py-3 rounded-lg text-center space-y-2">
                       <Plus className="w-5 h-5 text-cyan-400 animate-spin mx-auto" />
                       <div className="text-[10px] font-mono text-cyan-400 tracking-wider uppercase animate-pulse">Bio-splicing cells...</div>

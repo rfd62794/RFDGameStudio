@@ -200,6 +200,8 @@ export default function App({ session }: GameRendererProps) {
   const [parentAId, setParentAId] = useState<string | null>(null);
   const [parentBId, setParentBId] = useState<string | null>(null);
   const [isBreedingHatching, setIsBreedingHatching] = useState(false);
+  const [hatchReveal, setHatchReveal] = useState<{ parentA: Slime; parentB: Slime; child: Slime } | null>(null);
+  const pendingHatchRef = useRef<(() => void) | null>(null);
   const [activeRegentPattern, setActiveRegentPattern] = useState<SlimePattern | null>(null);
   const [activeRegentColor, setActiveRegentColor] = useState<SlimeColor | null>(null);
   const [activeTargetRegent, setActiveTargetRegent] = useState<string | null>(() => {
@@ -283,7 +285,9 @@ export default function App({ session }: GameRendererProps) {
     const addedStrays = ((raw['added_strays'] ?? []) as Record<string, unknown>[]).map(luaSlimeToTs);
     const regentAwards = (raw['regent_awards'] ?? []) as Array<{ inventory: string; key: string; amount: number; name: string; reason: string }>;
     setLastConsumedSlimeId(child.consumedSlimeId ?? null);
-    setState(previous => {
+    const parentA = state.slimes.find(s => s.id === parentAId);
+    const parentB = state.slimes.find(s => s.id === parentBId);
+    const commitHatch = () => setState(previous => {
       const filteredSlimes = child.consumedSlimeId
         ? previous.slimes.filter(s => s.id !== child.consumedSlimeId)
         : previous.slimes;
@@ -338,9 +342,23 @@ export default function App({ session }: GameRendererProps) {
         hasReceivedFirstBreedReward: previous.hasReceivedFirstBreedReward || addedStrays.length > 0,
       };
     });
+    if (parentA && parentB) {
+      pendingHatchRef.current = commitHatch;
+      setHatchReveal({ parentA, parentB, child });
+      sfx.play('win');
+      return;
+    }
+    commitHatch();
     setParentAId(null); setParentBId(null); setIsBreedingHatching(false);
     sfx.play('win');
   }, [activeTargetRegent, parentAId, parentBId, session, state]);
+
+  const handleHatchRevealDone = useCallback(() => {
+    pendingHatchRef.current?.();
+    pendingHatchRef.current = null;
+    setHatchReveal(null);
+    setParentAId(null); setParentBId(null); setIsBreedingHatching(false);
+  }, []);
 
   const handleRecycleSlime = useCallback((id: string) => {
     const [credits, error] = call(session, 'recycle_slime', stateToLua(state), id) as [number | null, string | null];
@@ -588,7 +606,7 @@ export default function App({ session }: GameRendererProps) {
       : [{ id: 'roster', label: 'ROSTER' }, { id: 'lab', label: 'LAB' }];
 
   const primaryContent = primaryTab === 'roster' ? (
-    <RosterTab {...({ state, session, selectedSlimeId, setSelectedSlimeId, setRenameSlimeId, setNewNameInput, handleRenameSlime, renameSlimeId, newNameInput, handleRecycleSlime, parentAId, parentBId, setParentAId, setParentBId, isBreedingHatching, handleInitiateBreeding, activeRegentPattern, setActiveRegentPattern, onBuyRegent: handleBuyRegent, activeRegentColor, setActiveRegentColor, onBuyColorRegent: handleBuyColorRegent, activeTargetRegent, setActiveTargetRegent, onBuyTargetRegent: handleBuyTargetRegent, handleToggleWorkerRole, lastConsumedSlimeId } as any)} />
+    <RosterTab {...({ state, session, selectedSlimeId, setSelectedSlimeId, setRenameSlimeId, setNewNameInput, handleRenameSlime, renameSlimeId, newNameInput, handleRecycleSlime, parentAId, parentBId, setParentAId, setParentBId, isBreedingHatching, handleInitiateBreeding, hatchReveal, onHatchRevealDone: handleHatchRevealDone, activeRegentPattern, setActiveRegentPattern, onBuyRegent: handleBuyRegent, activeRegentColor, setActiveRegentColor, onBuyColorRegent: handleBuyColorRegent, activeTargetRegent, setActiveTargetRegent, onBuyTargetRegent: handleBuyTargetRegent, handleToggleWorkerRole, lastConsumedSlimeId } as any)} />
   ) : primaryTab === 'missions' ? (
     <MissionsTab {...({ state, handleLaunchMediation, mediationDraftIds, setMediationDraftIds, selectedMediationNodeId, setSelectedMediationNodeId, activeMediationReport, setActiveMediationReport, handleLaunchExploration, explorationDraftIds, setExplorationDraftIds, selectedExplorationNodeId, setSelectedExplorationNodeId, activeExplorationReport, setActiveExplorationReport, handleAdvanceCycle, setSelectedZoneId, selectedZoneId, dispatchDraftIds, setDispatchDraftIds, realtimeRemainingMs: 0, activeDispatchReport, setActiveDispatchReport, handleLaunchDispatch, handleRetrieveCompletedPod, handleAssignGarrison, handleRecallGarrison, handleForceClaim, handleBribeClaim, handleConvertClaim, pendingDisposalFavorId, setPendingDisposalFavorId, disposalConfirmSlimeId, setDisposalConfirmSlimeId, handleDisposeSlime, regionLockNodeIds: ((session.files.data as Record<string, unknown>)['region_locks'] as Array<Record<string, unknown>>)?.map(l => l['node_id']) ?? [] } as any)} />
   ) : primaryTab === 'economy' ? (
