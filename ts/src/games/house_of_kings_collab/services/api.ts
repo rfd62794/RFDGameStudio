@@ -6,21 +6,8 @@ import { TaskTier, LegacyItem } from '../types';
 // In standalone production builds, set VITE_HOK_API_BASE to the Cloud Run URL.
 const API_BASE = (import.meta.env.VITE_HOK_API_BASE as string) || '';
 
-export const TASK_TIERS = {
-  quick: { seconds: 90, kingdomContribution: 5, baseGold: 10 },
-  standard: { seconds: 240, kingdomContribution: 15, baseGold: 30 },
-  extended: { seconds: 480, kingdomContribution: 35, baseGold: 75 },
-} as const;
-
-export type TaskTierKey = keyof typeof TASK_TIERS;
-
-export function multiplierForLevel(level: number): number {
-  return 1 + level * 0.1; // +10% per level
-}
-
-export function costForLevel(level: number): number {
-  return Math.floor(50 * Math.pow(1.15, level));
-}
+export { TASK_TIERS, multiplierForLevel, costForLevel } from '../lib/kingdomRules';
+export type { TaskTierKey } from '../lib/kingdomRules';
 
 async function getAuthHeaders() {
   if (typeof auth.authStateReady === 'function') {
