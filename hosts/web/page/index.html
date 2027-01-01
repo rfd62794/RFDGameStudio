@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Web harness - Miyoo screen</title>
+<link rel="stylesheet" href="/page/harness.css">
+</head>
+<body>
+<main id="shell">
+  <div id="screen-wrap">
+    <canvas id="screen" width="640" height="480" aria-label="Game screen"></canvas>
+    <div id="error" role="alert" hidden></div>
+    <section id="start" aria-label="Start">
+      <h1>Web harness</h1>
+      <p>The handheld's game files, run by the shared host in your browser.</p>
+      <label for="game">Game</label>
+      <select id="game"></select>
+      <button id="play" type="button">Play</button>
+      <p class="hint" id="keys-hint"></p>
+    </section>
+  </div>
+  <div id="pad" aria-label="Handheld buttons">
+    <div class="shoulders">
+      <button data-intent="tab_prev" id="btn-l1">L1</button>
+      <button data-intent="tab_next" id="btn-r1">R1</button>
+    </div>
+    <div class="dpad">
+      <button data-intent="focus_up" class="up" aria-label="Up">&#9650;</button>
+      <button data-intent="focus_left" class="left" aria-label="Left">&#9664;</button>
+      <button data-intent="focus_right" class="right" aria-label="Right">&#9654;</button>
+      <button data-intent="focus_down" class="down" aria-label="Down">&#9660;</button>
+    </div>
+    <div class="face">
+      <button data-intent="select" class="x" id="btn-x">X</button>
+      <button data-intent="cancel" class="b" id="btn-b">B</button>
+      <button data-intent="confirm" class="a" id="btn-a">A</button>
+    </div>
+    <div class="system">
+      <button data-intent="select" id="btn-select">SELECT</button>
+      <button data-intent="open_menu" id="btn-menu">MENU</button>
+      <button data-intent="start" id="btn-start">START</button>
+    </div>
+  </div>
+  <div id="tools" hidden></div>
+</main>
+<script type="module" src="/page/harness.js"></script>
+</body>
+</html>
