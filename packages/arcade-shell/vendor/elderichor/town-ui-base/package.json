@@ -1,0 +1,15 @@
+{
+  "name": "town-ui-base",
+  "_copyright": "Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Town UI base: the shared shell for the town UIs from the Micro Town HUD, with a plug-in register for the old live town's optional features.",
+  "exports": "./src/index.mjs",
+  "scripts": {
+    "test": "node --test",
+    "features": "node tools/build-features.mjs",
+    "example": "node examples/server.mjs"
+  },
+  "dependencies": {}
+}

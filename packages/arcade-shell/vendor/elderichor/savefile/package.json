@@ -1,0 +1,12 @@
+{
+  "name": "savefile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Versioned, namespaced, never-lose-a-good-save storage for games: envelope, migrations, safe load, backends, autosave.",
+  "scripts": {
+    "test": "node --test",
+    "example": "node examples/server.mjs"
+  },
+  "dependencies": {}
+}
