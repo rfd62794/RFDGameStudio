@@ -21,6 +21,14 @@ import {
   formatCurrency
 } from './utils';
 import { FileText, Award, AlertTriangle, ShieldCheck, HelpCircle, Landmark } from 'lucide-react';
+import {
+  clearLedgerRun,
+  loadBestResult,
+  loadLedgerRun,
+  recordBestResult,
+  saveLedgerRun,
+  type LedgerRunSave,
+} from './arcadeSave';
 
 export default function App() {
   // --- Game Engine State ---
@@ -50,6 +58,8 @@ export default function App() {
   // Dialog / Overlay Visibility
   const [showTutorial, setShowTutorial] = useState<boolean>(true);
   const [showDayEndSummary, setShowDayEndSummary] = useState<boolean>(false);
+  const [bestResult, setBestResult] = useState<number | null>(() => loadBestResult());
+  const restoredRun = useRef(false);
   
   // Active Daily News Flash
   const [activeNews, setActiveNews] = useState<{
@@ -66,6 +76,36 @@ export default function App() {
 
   // --- Initial Setup (Start of game) ---
   useEffect(() => {
+    const saved = loadLedgerRun();
+    if (saved) {
+      restoredRun.current = true;
+      setDay(saved.day);
+      setTimeOfDay(saved.timeOfDay);
+      setIsDayActive(false);
+      setCapital(saved.capital);
+      setDebt(saved.debt);
+      setGraceDaysRemaining(saved.graceDaysRemaining);
+      setShopTier(saved.shopTier);
+      setInventory(saved.inventory);
+      setLots(saved.lots);
+      setMarket(saved.market);
+      setHistory(saved.history);
+      setRunStatus(saved.runStatus);
+      setDefeatReason(saved.defeatReason);
+      setRepaidToday(saved.repaidToday);
+      setIsLockedOut(saved.isLockedOut);
+      setSalesToday(saved.salesToday);
+      setPurchasesToday(saved.purchasesToday);
+      setUpgradesSpentToday(saved.upgradesSpentToday);
+      setShowDayEndSummary(saved.showDayEndSummary);
+      setSpawnedMidday1(saved.spawnedMidday1);
+      setSpawnedMidday2(saved.spawnedMidday2);
+      setActiveNews(saved.activeNews);
+      setDailyReport(saved.dailyReport);
+      setShowTutorial(false);
+      return;
+    }
+
     // Generate initial atmospheric log
     const initialLog: GameLog = {
       id: generateId(),
@@ -293,6 +333,8 @@ export default function App() {
         setIsDayActive(false);
         setDefeatReason('bankrupt');
         setRunStatus('lost');
+        setBestResult(recordBestResult(capital, debt));
+        clearLedgerRun();
       }
     }
   }, [capital, inventory, debt, runStatus]);
@@ -341,6 +383,64 @@ export default function App() {
 
     // Show End Day dialog summary sheet
     setShowDayEndSummary(true);
+
+    const nextDebt = interestAccrued > 0 ? debt + interestAccrued : debt;
+    const nextGrace = graceDaysRemaining > 0 ? graceDaysRemaining - 1 : graceDaysRemaining;
+    const nextLockout = graceDaysRemaining === 0 && debt > 0 && repaidToday < 100;
+    const savedHistory = [...history];
+    if (nextLockout) {
+      savedHistory.unshift({
+        id: generateId(),
+        day,
+        type: 'news',
+        message: "The Lender has locked out your acquisition board due to default/insufficient daily principal payments.",
+        amount: null,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      });
+    }
+    if (interestAccrued > 0) {
+      savedHistory.unshift({
+        id: generateId(),
+        day,
+        type: 'interest',
+        message: `Lender compounding interest of +${formatCurrency(interestAccrued)} accrued on Day ${day} outstanding balance.`,
+        amount: -interestAccrued,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      });
+    }
+    const snapshot: LedgerRunSave = {
+      day,
+      timeOfDay,
+      isDayActive: false,
+      capital,
+      debt: nextDebt,
+      graceDaysRemaining: nextGrace,
+      shopTier,
+      inventory,
+      lots,
+      market,
+      history: savedHistory,
+      runStatus: 'playing',
+      defeatReason,
+      repaidToday,
+      isLockedOut: nextLockout || isLockedOut,
+      salesToday,
+      purchasesToday,
+      upgradesSpentToday,
+      showDayEndSummary: true,
+      spawnedMidday1,
+      spawnedMidday2,
+      activeNews,
+      dailyReport: {
+        day,
+        sales: salesToday,
+        purchases: purchasesToday,
+        interestAccrued,
+        interestPaid: 0,
+        upgradesSpent: upgradesSpentToday,
+      },
+    };
+    saveLedgerRun(snapshot);
   };
 
   // --- Proceeding to Next Day ---
@@ -355,6 +455,8 @@ export default function App() {
         setDefeatReason('unpaid');
         setRunStatus('lost');
       }
+      setBestResult(recordBestResult(capital, debt));
+      clearLedgerRun();
       return;
     }
 
@@ -642,6 +744,7 @@ export default function App() {
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
     };
     setHistory([freshLog]);
+    clearLedgerRun();
   };
 
   return (
@@ -753,6 +856,7 @@ export default function App() {
         capital={capital}
         shopTier={shopTier}
         logs={history}
+        bestResult={bestResult}
         onRestart={handleRestartRun}
       />
 
@@ -761,6 +865,7 @@ export default function App() {
         reason={defeatReason}
         capital={capital}
         debt={debt}
+        bestResult={bestResult}
         onRestart={handleRestartRun}
       />
 

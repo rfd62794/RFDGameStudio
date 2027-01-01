@@ -59,6 +59,10 @@ function buildOne(plan: DemoBuildPlan): number {
   const temp = mkdtempSync(join(tmpdir(), `build-demo-${plan.gameId}-`));
   try {
     cpSync(abs(plan.sourceDir), temp, { recursive: true, filter: src => !SKIP_DIRS.has(src.split(/[\\/]/).pop() ?? '') });
+    const shellDir = abs('packages/arcade-shell');
+    if (plan.gameId === 'ledger' && files.exists('packages/arcade-shell/package.json')) {
+      cpSync(shellDir, join(temp, 'arcade-shell'), { recursive: true, filter: src => !SKIP_DIRS.has(src.split(/[\\/]/).pop() ?? '') });
+    }
     if (run('npm', ['install', '--no-audit', '--no-fund'], temp) !== 0) return 1;
     return run('npx', ['vite', 'build', '--outDir', abs(plan.outDir), '--emptyOutDir'], temp);
   } finally {
