@@ -42,6 +42,7 @@ No AI-generated assets: shapes, maths and colours are code and numbers only. Nam
 | Golden vectors recorded from the classic core | 2026-12-18 | ElderIchor branch `feat/shoal-core-ts-crossing` |
 | Ported to the kit, golden replay and the 20 ported tests green | 2026-12-18 | this branch |
 | ElderIchor switched to the pinned bundle, its four copies deleted (step E1) | 2026-12-18 | ElderIchor branch `feat/shoal-core-ts-crossing` (not merged) |
+| Packaged as `@rfd/shoal-core` 0.1.0 | 2027-01-01 | sources moved to `packages/shoal-core/`; old kit path re-exports the package |
 | **Move away completed** | pending | both PRs merged |
 
 ## Crossing checklist (ADR-025), raw evidence in the PR description
