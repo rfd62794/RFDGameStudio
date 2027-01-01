@@ -16,6 +16,8 @@ powershell -File hosts/miyoo/scripts/build.ps1 -Test -Package
 
 The app folder is written to `hosts/miyoo/out/App/RFDStudio/`. It holds one game: Chimera Scrapyard unless `-Game <id>` names another (`-Game chimera_wilds` for the supported one). `-Test` runs the headless tests, then the tests of the frame copy as built for the device's CPU (under an emulator), then clippy for the PC and the device targets with warnings as errors.
 
+`scripts/ship.ps1` wraps this: it builds, tests, stamps the commit into the package, and stages it. See `docs/guides/miyoo-ship.md`.
+
 ## Repeatable runs
 
 An optional harness file holds a seed and an input script:
@@ -113,7 +115,9 @@ The Scrapyard screen is the first that sends shots. Its fight modes (the card, m
 
 ## Install
 
-Copy that folder to `/mnt/SDCARD/App/RFDStudio/` on the device, with a card reader or a device tool of your choice. Device tooling is not part of this repository. If `RFD Studio` is not listed under Apps afterwards, restart the device.
+Copy that folder to `/mnt/SDCARD/App/RFDStudio/` on the device, with a card reader or a device tool of your choice. Device tooling is not part of this repository.
+
+`scripts/ship.ps1` does build, test, stamp and stage in one command, and installs through the private device tools only when asked (`-Install`, then `-Install -Apply`). See `docs/guides/miyoo-ship.md`. If `RFD Studio` is not listed under Apps afterwards, restart the device.
 
 Security: the stock firmware's network access is not protected. If you transfer files over the network, keep the device's Wi-Fi off the rest of the time, never use a shared or public network, and never write the device address into a file in this repository.
 
@@ -121,4 +125,4 @@ Security: the stock firmware's network access is not protected. If you transfer 
 
 D-pad moves focus (left and right between the two actions), A confirms, B cancels, MENU opens the pause menu (with `Main menu` where a view offers the way home), and START answers a screen that asks for it — like PRESS START — or opens the pause menu where none does.
 
-`launch.sh` always returns 0 to the stock menu. The app's real exit code is the last line of `run.log`.
+`launch.sh` always returns 0 to the stock menu. The app's real exit code is the last line of `run.log`; a package made by `ship.ps1` writes its build line just before it.
