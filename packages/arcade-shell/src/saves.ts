@@ -11,6 +11,7 @@ import type { ArcadePrefs, ArcadeProgress } from "./types";
 
 const registry = createRegistry();
 const games = new Map<string, ReturnType<typeof registry.register>>();
+const runs = new Map<string, ReturnType<typeof registry.register>>();
 
 function backend() {
   try {
@@ -79,4 +80,52 @@ export function noteScore(gameId: string, score: number) {
   if (score <= current.bestScore) return { ok: true, saved: true };
   const unlocks = current.unlocks.includes("first_score") ? current.unlocks : [...current.unlocks, "first_score"];
   return saveArcadeRecord(gameId, { bestScore: Math.floor(score), unlocks });
+}
+
+/** Raise one named progress value, such as a best combo, and keep the rest of the record. */
+export function noteProgress(gameId: string, key: string, value: number) {
+  const current = loadArcadeRecord(gameId);
+  const next = Math.floor(value);
+  const previous = current.progress[key] ?? 0;
+  if (!Number.isFinite(next) || next <= previous) return { ok: true, saved: true, best: previous };
+  saveArcadeRecord(gameId, { progress: { ...current.progress, [key]: next } });
+  return { ok: true, saved: true, best: next };
+}
+
+function runHandle(gameId: string) {
+  const id = `${gameId.replace(/-/g, "_")}_run`;
+  const existing = runs.get(id);
+  if (existing) return existing;
+  const handle = registry.register({
+    id,
+    version: 1,
+    defaults: () => ({ present: false, snapshot: {} as Record<string, unknown> }),
+    validate: (d: Record<string, unknown>) => ({
+      present: d.present === true,
+      snapshot: d.snapshot && typeof d.snapshot === "object" && !Array.isArray(d.snapshot)
+        ? (d.snapshot as Record<string, unknown>)
+        : {},
+    }),
+  });
+  runs.set(id, handle);
+  return handle;
+}
+
+function runStore(gameId: string) {
+  return createStore({ backend: backend(), game: runHandle(gameId) });
+}
+
+export function loadArcadeRun(gameId: string): Record<string, unknown> | null {
+  const { data } = runStore(gameId).load();
+  const record = data as { present?: boolean; snapshot?: Record<string, unknown> };
+  if (!record.present || !record.snapshot) return null;
+  return record.snapshot;
+}
+
+export function saveArcadeRun(gameId: string, snapshot: Record<string, unknown>) {
+  return runStore(gameId).save({ present: true, snapshot });
+}
+
+export function clearArcadeRun(gameId: string) {
+  return runStore(gameId).save({ present: false, snapshot: {} });
 }

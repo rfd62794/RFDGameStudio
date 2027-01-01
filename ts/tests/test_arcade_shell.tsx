@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { act } from 'react-dom/test-utils';
 import { ArcadeShell } from '../../packages/arcade-shell/src/ArcadeShell';
 import { wrapWithArcadeShell } from '../../packages/arcade-shell/src/wrap';
-import { loadArcadeRecord, notePlay, noteScore } from '../../packages/arcade-shell/src/saves';
+import { loadArcadeRecord, notePlay, noteScore, noteProgress, loadArcadeRun, saveArcadeRun, clearArcadeRun } from '../../packages/arcade-shell/src/saves';
 import { bindGesture, loadScheme } from '../../packages/arcade-shell/src/controls';
 
 async function mount(node: React.ReactElement) {
@@ -52,6 +52,16 @@ describe('arcade shell', () => {
     const bound = bindGesture('demo_shell', 'swipe', 'pause');
     expect(bound.problems).toEqual([]);
     expect(loadScheme('demo_shell').current.bindings.swipe).toBe('pause');
+  });
+
+  it('keeps a best combo and a day-end run on the shell savefile', () => {
+    expect(noteProgress('demo_shell', 'bestCombo', 7).best).toBe(7);
+    expect(noteProgress('demo_shell', 'bestCombo', 4).best).toBe(7);
+    expect(loadArcadeRecord('demo_shell').progress.bestCombo).toBe(7);
+    saveArcadeRun('demo_shell', { day: 3, capital: 1400 });
+    expect(loadArcadeRun('demo_shell')).toEqual({ day: 3, capital: 1400 });
+    clearArcadeRun('demo_shell');
+    expect(loadArcadeRun('demo_shell')).toBeNull();
   });
 
   it('wrap keeps the game mounted after Play', async () => {
