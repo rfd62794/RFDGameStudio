@@ -69,5 +69,13 @@ Findings first: counts of shared units, confirmed duplicates, and the extraction
 
 | Field | Value |
 |---|---|
-| Status | Queued |
+| Status | Review |
 | Assigned to | devin |
+| Branch | feat/reuse-inventory |
+| Base branch | origin/main |
+| Base commit | cbfb81dab6eb1a58062ad7a9a59f4105793e020e |
+| Head commit | 779743e6 |
+
+**Status log**
+- 2026-12-05 19:22 · devin · Queued → Review — docs/reuse/INVENTORY-ENGINE-GAMES-HOSTS-2026-12-05.md landed (5 sections, all cells filled); six FINDINGS leads re-verified (5 confirmed, 1 landed); scoped pytest tail: 8 passed tests/test_shared_lua_primitives.py in 0.38s (tests/test_engine_kit_provenance.py absent on main; `-k kit` collects 0; full collection needs ts/node_modules — npm install forbidden); 40+ cited paths spot-checked OK; git status clean except the new doc
+<!-- queue:end -->
