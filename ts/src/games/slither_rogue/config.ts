@@ -11,7 +11,17 @@ export const slitherRogueConfig: GameConfig = {
   arcadeSection: 'development',
   genre:       'roguelike',
   tags:        ['io-style', 'evolution-cards'],
-  component:   React.lazy(() => import('./App')),
+  component:   React.lazy(async () => {
+    const { lazyArcadeComponent } = await import('../../../../packages/arcade-shell/src/lazyGame');
+    return {
+      default: lazyArcadeComponent(() => import('./App'), {
+        gameId: 'slither_rogue',
+        title: 'Snake Roguelike',
+        lcdScanlines: true,
+        enableOffline: true,
+      }),
+    } as { default: React.ComponentType<any> };
+  }),
 };
 
 export default slitherRogueConfig;
