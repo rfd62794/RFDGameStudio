@@ -1,0 +1,147 @@
+# Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)
+# Lua framework tests, Lua game tests, and native host Rust tests on pull requests.
+# GitHub Actions is currently disabled on this repository; enable Actions
+# in the repository settings before this workflow can run.
+name: lua-hosts
+
+on:
+  pull_request:
+
+jobs:
+  lua-framework:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ts/package-lock.json
+      - run: uv sync --frozen
+      - run: npm ci
+        working-directory: ts
+      - name: Lua framework tests
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: >
+          uv run pytest -q -p pytest_rerunfailures --reruns 2
+          tests/test_framework_core.py
+          tests/test_framework_contract.py
+          tests/test_framework_dev.py
+          tests/test_framework_new_game.py
+          tests/test_rng_parity.py
+          tests/test_tutorial_system.py
+          tests/test_executor.py
+          tests/test_shared_lua_primitives.py
+          tests/test_loader.py
+          tests/test_runtime.py
+          tests/test_integration.py
+
+  lua-games:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Lua game tests
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: >
+          uv run pytest -q -m "not e2e and not slow"
+          -p pytest_rerunfailures --reruns 2
+          tests/test_brewfield.py
+          tests/test_chimera_wilds.py
+          tests/test_chimera_scrapyard.py
+          tests/test_chimera_scrapyard_basics.py
+          tests/test_chimera_scrapyard_collect_swap.py
+          tests/test_chimera_scrapyard_dialogue.py
+          tests/test_chimera_scrapyard_lr_limbs.py
+          tests/test_chimera_scrapyard_matchup.py
+          tests/test_chimera_scrapyard_parts.py
+          tests/test_chimera_scrapyard_record.py
+          tests/test_chimera_scrapyard_secret_ladders.py
+          tests/test_chimera_scrapyard_signature_tuning.py
+          tests/test_chimera_scrapyard_stage_fight.py
+          tests/test_chimera_scrapyard_zones.py
+          tests/test_choke_point.py
+          tests/test_dissonance_anchors.py
+          tests/test_dissonance_chemistry.py
+          tests/test_dissonance_run_state.py
+          tests/test_scrapcrawl.py
+          tests/test_shoal.py
+          tests/test_shoal_ecosystem_stress.py
+          tests/test_slither_rogue.py
+          tests/test_slither_rogue_runs.py
+          tests/test_wire_rust.py
+          tests/test_miyoo_scrapyard_screen.py
+          tests/test_miyoo_scrapyard_story.py
+          tests/test_slimeworld.py
+          tests/test_slimeworld_breeding_cost.py
+          tests/test_slimeworld_color_codex.py
+          tests/test_slimeworld_dispatch_resolution.py
+          tests/test_slimeworld_exploration_resolution.py
+          tests/test_slimeworld_file_split.py
+          tests/test_slimeworld_market_pricing.py
+          tests/test_slimeworld_mediation_resolution.py
+          tests/test_slimeworld_petition_decline.py
+          tests/test_slimeworld_petition_spawning.py
+          tests/test_slimeworld_regent_awards.py
+          tests/test_slimeworld_shape_codex.py
+          tests/test_slimeworld_shape_naming.py
+          tests/test_slimeworld_stats.py
+          tests/test_slimeworld_stray_default_role.py
+          tests/test_slimeworld_tier_economics.py
+          tests/test_slimeworld_tier_worker_income.py
+          tests/test_slimeworld_wanderer_petitions.py
+          tests/test_slimeworld_worker_income_cycle.py
+
+  rust-linux-hosts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            hosts/core/target
+            hosts/miyoo/target
+          key: cargo-linux-${{ hashFiles('hosts/core/Cargo.lock', 'hosts/miyoo/Cargo.lock') }}
+          restore-keys: |
+            cargo-linux-
+      - name: hosts/core tests
+        run: cargo test --locked --manifest-path hosts/core/Cargo.toml
+      - name: hosts/miyoo tests
+        run: cargo test --locked --manifest-path hosts/miyoo/Cargo.toml
+
+  rust-pc-host:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            hosts/core/target
+            hosts/pc/target
+          key: cargo-windows-pc-${{ hashFiles('hosts/core/Cargo.lock', 'hosts/pc/Cargo.lock') }}
+          restore-keys: |
+            cargo-windows-pc-
+      - name: hosts/pc tests
+        run: cargo test --locked --manifest-path hosts/pc/Cargo.toml
