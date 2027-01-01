@@ -9,12 +9,12 @@ end
 
 -- Random integer in range [min, max]
 function rand_int(min_val, max_val)
-  return math.floor(min_val + math.random() * (max_val - min_val))
+  return math.floor(min_val + Framework.rng.default_random() * (max_val - min_val))
 end
 
 -- Random item from a table (array)
 function rand_item(arr)
-  return arr[math.random(#arr)]
+  return arr[Framework.rng.default_random(#arr)]
 end
 
 -- Collect a Python list proxy (or any Lua table) into a Lua-native sequence.

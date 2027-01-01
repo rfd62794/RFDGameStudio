@@ -55,7 +55,7 @@ function draw_hand(player)
   -- Shuffle helper
   local n = #deck_cards
   for i = n, 2, -1 do
-    local j = math.random(i)
+    local j = Framework.rng.default_random(i)
     deck_cards[i], deck_cards[j] = deck_cards[j], deck_cards[i]
   end
   
@@ -142,13 +142,13 @@ function resolve_encounter(data, player, card_id, roll)
   
   if won then
     -- Gain scrap
-    local scrap_gained = math.random(3) + 2
+    local scrap_gained = Framework.rng.default_random(3) + 2
     next_player.scrap = next_player.scrap + scrap_gained
     -- Use inventory primitive to add item
     next_player.inventory = add_item(next_player.inventory, card_id)
   else
     -- Lose HP
-    local hp_lost = math.random(5) + 5
+    local hp_lost = Framework.rng.default_random(5) + 5
     next_player.hp = math.max(0, next_player.hp - hp_lost)
   end
   

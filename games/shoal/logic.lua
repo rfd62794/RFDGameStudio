@@ -299,7 +299,7 @@ function update_discrete_events(st, dt)
                     if f.fed >= data.creatures.fish.breed_fed_threshold and f.age >= data.creatures.fish.breed_age then
                         local capacity = data.creatures.fish.carrying_capacity
                         local breed_probability = math.max(0, 1 - (current_fish_alive / capacity))
-                        local prng = st.prng or math.random
+                        local prng = st.prng or Framework.rng.default_random
                         if prng() < breed_probability then
                             spawn_fish(st, f.x, f.depth)
                             f.fed = 0
@@ -369,7 +369,7 @@ function update_discrete_events(st, dt)
             if speed_ratio > 0.8 then
                 escape_chance = escape_chance + data.creatures.fish.escape_speed_bonus
             end
-            local prng = st.prng or math.random
+            local prng = st.prng or Framework.rng.default_random
             if prng() < escape_chance then
                 -- escaped: knock the fish away so it isn't re-caught next tick
                 local dx, dy = nearest_fish.x - s.x, nearest_fish.depth - s.depth
@@ -416,7 +416,7 @@ function update_discrete_events(st, dt)
         if s.age >= data.creatures.shark.breed_age and (s.fed or 0) >= data.creatures.shark.breed_fed_threshold then
             local capacity = data.creatures.shark.carrying_capacity
             local breed_probability = math.max(0, 1 - (current_shark_alive / capacity))
-            local prng = st.prng or math.random
+            local prng = st.prng or Framework.rng.default_random
             if prng() < breed_probability then
                 spawn_shark(st, s.x, s.depth)
                 s.fed = 0

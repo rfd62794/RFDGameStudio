@@ -147,7 +147,7 @@ function _update_npcs(st, dt)
 
     npc.ai_timer = (npc.ai_timer or 0) - dt
     if npc.ai_timer <= 0 then
-      npc.ai_timer = 0.4 + math.random()*0.4
+      npc.ai_timer = 0.4 + Framework.rng.default_random()*0.4
       local nh = npc.segments[1]
       local wb = a.wall_buffer or 120
 
@@ -187,7 +187,7 @@ function _update_npcs(st, dt)
           if nearest then
             npc.target_angle = atan2(nearest.y-nh.y, nearest.x-nh.x)
           else
-            npc.target_angle = npc.angle + (math.random()*1.2 - 0.6)
+            npc.target_angle = npc.angle + (Framework.rng.default_random()*1.2 - 0.6)
           end
         end
       end

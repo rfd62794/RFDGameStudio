@@ -62,8 +62,8 @@ function generate_enemy(tier, seed, data)
     return { name = "Corrupted Ashling", tier = "basic", hp = 14 }
   end
   -- Deterministic selection from seed.
-  math.randomseed(seed)
-  return candidates[math.random(#candidates)]
+  local rng = Framework.rng.new(seed)
+  return candidates[Framework.rng.random(rng, #candidates)]
 end
 
 function generate_enemy_band(tier, seed, data, count)

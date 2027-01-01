@@ -57,7 +57,7 @@ function advance_cycle(state, color_specs, petition_config, constants)
 
   -- Spawn new contracts (65% chance, cap 4, minimum 2)
   local contracts = state.contracts or {}
-  if #contracts < 4 and (math.random() < 0.65 or #contracts < 2) then
+  if #contracts < 4 and (Framework.rng.default_random() < 0.65 or #contracts < 2) then
     table.insert(contracts, generate_contract(state.cycle))
   end
   state.contracts = contracts
@@ -86,7 +86,7 @@ function advance_cycle(state, color_specs, petition_config, constants)
     text = "CYCLE ADVANCED: Lab cycle " .. state.cycle .. " initiated. All energy cells replenished.",
     type = "system",
   })
-  if math.random() < 0.45 then
+  if Framework.rng.default_random() < 0.45 then
     table.insert(state.logs, get_random_melancholic_log(state.cycle))
   end
 
@@ -107,7 +107,7 @@ function advance_cycle(state, color_specs, petition_config, constants)
 
   -- Fealty transitions BEFORE pressure sim: 100% relationship locks nodes to player_aligned
   for _, t in ipairs(check_fealty_transition(state)) do
-    table.insert(state.logs, { id = "log_fealty_" .. os.time() .. "_" .. math.random(1000), cycle = state.cycle,
+    table.insert(state.logs, { id = "log_fealty_" .. os.time() .. "_" .. Framework.rng.default_random(1000), cycle = state.cycle,
       text = "FEALTY: [" .. (t.node_name or t.node_id) .. "] has sworn permanent loyalty. " .. t.color .. " territory joined your domain — the pressure simulation releases its hold.", type = "system" })
   end
 
@@ -117,7 +117,7 @@ function advance_cycle(state, color_specs, petition_config, constants)
     local sim_nodes, sim_logs = update_planet_supply_and_pressure(region.nodes)
     region.nodes = sim_nodes
     for _, sim_log in ipairs(sim_logs) do
-      table.insert(state.logs, { id = "log_sim_" .. os.time() .. "_" .. math.random(1000), cycle = state.cycle, text = sim_log, type = "system" })
+      table.insert(state.logs, { id = "log_sim_" .. os.time() .. "_" .. Framework.rng.default_random(1000), cycle = state.cycle, text = sim_log, type = "system" })
     end
 
     -- Stray generation on node flips: parse sim_logs for TERRITORY FLIP entries
@@ -127,11 +127,11 @@ function advance_cycle(state, color_specs, petition_config, constants)
         local new_color = string.match(sim_log, "to (%a+)%.")
         if new_color and #slimes < (state.roster_cap or 8) then
           local stray = create_seed_slime(new_color, "Solid", color_specs)
-          stray.id = "stray_flip_" .. os.time() .. "_" .. math.random(1000)
+          stray.id = "stray_flip_" .. os.time() .. "_" .. Framework.rng.default_random(1000)
           stray.locked_role = "worker"
           stray.name = "Refugee " .. stray.name
           table.insert(slimes, stray)
-          table.insert(state.logs, { id = "log_stray_flip_" .. os.time() .. "_" .. math.random(1000), cycle = state.cycle,
+          table.insert(state.logs, { id = "log_stray_flip_" .. os.time() .. "_" .. Framework.rng.default_random(1000), cycle = state.cycle,
             text = "STRAY DETECTION: A stray " .. new_color .. " refugee fled the conflict zone and arrived at containment. lockedRole assigned to WORKER.", type = "combat" })
         end
       end
@@ -173,7 +173,7 @@ function advance_cycle(state, color_specs, petition_config, constants)
       local chance
       if ratio > 1 then chance = 0.85 + (ratio - 1) * 0.1 else chance = 0.2 + ratio * 0.6 end
       chance = math.min(0.98, math.max(0.15, chance))
-      success = math.random() <= chance
+      success = Framework.rng.default_random() <= chance
 
       if success and region and region.nodes then
         for _, node in ipairs(region.nodes) do
@@ -225,12 +225,12 @@ function advance_cycle(state, color_specs, petition_config, constants)
       else chance = 0.2 + ratio * 0.6 end
       chance = math.min(0.98, math.max(0.15, chance))
 
-      local success = math.random() <= chance
+      local success = Framework.rng.default_random() <= chance
       local stability_change
       if success then
-        stability_change = math.floor(15 + total_chm / 6 + math.random() * 8)
+        stability_change = math.floor(15 + total_chm / 6 + Framework.rng.default_random() * 8)
       else
-        stability_change = math.floor(5 + math.random() * 5)
+        stability_change = math.floor(5 + Framework.rng.default_random() * 5)
       end
       node.strength = math.min(1, strength + stability_change / 100)
 
@@ -284,7 +284,7 @@ function advance_cycle(state, color_specs, petition_config, constants)
       else chance = 0.2 + ratio * 0.6 end
       chance = math.min(0.98, math.max(0.1, chance))
 
-      local success = math.random() <= chance
+      local success = Framework.rng.default_random() <= chance
       local xp, credits, unlocked = 0, 0, nil
       if success then
         xp = zone.xpReward

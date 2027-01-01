@@ -133,7 +133,7 @@ local function draw_from_pool()
   end
 
   -- Weighted random selection
-  local roll = math.random() * total_weight
+  local roll = Framework.rng.default_random() * total_weight
   local cumulative = 0
   for _, entry in pairs(pool) do
     cumulative = cumulative + entry.weight
@@ -334,7 +334,7 @@ function generate_card_offer(count)
 
   local offer = {}
   for i = 1, count do
-    local idx = math.random(1, #card_pool)
+    local idx = Framework.rng.default_random(1, #card_pool)
     table.insert(offer, card_pool[idx])
   end
 

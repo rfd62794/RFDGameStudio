@@ -210,7 +210,7 @@ def studio_run_headless(
         errors = 0
         for i in range(iterations):
             seed = seed_start + i
-            session.executor._lua.execute(f"math.randomseed({seed})")
+            session.executor.seed(seed)
             try:
                 if isinstance(args, list):
                     call_args = args

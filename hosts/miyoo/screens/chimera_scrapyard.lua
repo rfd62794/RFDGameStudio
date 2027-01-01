@@ -583,7 +583,7 @@ local function greet(s)
 end
 
 local function new_seed()
-  return math.random(1, 1000000000)
+  return Framework.rng.default_random(1, 1000000000)
 end
 
 -- The crowd's own numbers: a small generator the title alone advances, seeded
@@ -2006,7 +2006,7 @@ function screen.new(data, ui, saved)
     record = SAVING and SCRAPYARD_SAVE.new_record()
       or { discovered = {}, collected = {}, met = {}, cleared = {}, heard = {}, scrap = 0 },
     -- The crowd's own generator, seeded once from the game's seed: it never
-    -- draws math.random, so the run's numbers stay where they were.
+    -- draws the default Framework.rng instance, so the run's numbers stay where they were.
     luck = SEED % 2147483647,
   }
   if SAVING and type(saved) == "table" then

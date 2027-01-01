@@ -37,7 +37,7 @@ impl Folder {
         let _ = fs::remove_dir_all(&dir);
         // The screens and sprites the tests use are the Miyoo host's.
         let host = Path::new(env!("CARGO_MANIFEST_DIR")).join("../miyoo");
-        for part in ["engine/primitives", "engine/systems", "games/chimera_wilds"] {
+        for part in ["engine/framework", "engine/primitives", "engine/systems", "games/chimera_wilds"] {
             copy(&host.join("../..").join(part), &dir.join(part));
         }
         for part in ["screens", "sprites"] {

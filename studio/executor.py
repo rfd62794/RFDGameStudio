@@ -3,11 +3,14 @@
 Rules:
 - No other file imports lupa directly.
 - Lua table objects never escape this module; call() always returns plain Python.
-- RNG seed is set at Executor construction time.
+- RNG seed is set at Executor construction time: every VM loads engine/framework/rng.lua
+  first and reseeds Framework.rng's default instance (RNG Option 2). Game Lua never calls
+  the VM's own random functions (tests/test_no_math_random.py enforces it).
 """
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 try:
@@ -16,6 +19,9 @@ try:
 except ImportError:
     _LUPA_AVAILABLE = False
     LuaRuntime = None  # type: ignore[assignment,misc]
+
+
+RNG_LUA = Path(__file__).resolve().parent.parent / "engine" / "framework" / "rng.lua"
 
 
 class LuaError(Exception):
@@ -83,12 +89,17 @@ class Executor:
     def __init__(self, lua_source: str, seed: int = 42, engine_source: str = "") -> None:
         _require_lupa()
         self._lua = LuaRuntime(unpack_returned_tuples=True)
-        self._lua.execute(f"math.randomseed({seed})")
+        self._lua.execute(RNG_LUA.read_text(encoding="utf-8"))
+        self.seed(seed)
         if engine_source:
             full_source = engine_source + "\n\n" + lua_source
         else:
             full_source = lua_source
         self._lua.execute(full_source)
+
+    def seed(self, seed: int) -> None:
+        """Reseed the VM's default Framework.rng instance (what seeding the VM's global random used to do)."""
+        self._lua.globals().Framework.rng.seed_default(seed)
 
     def _to_lua(self, obj: Any) -> Any:
         """Recursively convert Python dicts/lists to Lua tables."""

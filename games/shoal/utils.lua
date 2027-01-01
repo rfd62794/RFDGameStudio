@@ -51,14 +51,14 @@ function random_float(a, b)
     if GAME_STATE and GAME_STATE.prng then
         return a + GAME_STATE.prng() * (b - a)
     end
-    return a + math.random() * (b - a)
+    return a + Framework.rng.default_random() * (b - a)
 end
 
 function random_choice(list)
     if GAME_STATE and GAME_STATE.prng then
         return list[math.floor(GAME_STATE.prng() * #list) + 1]
     end
-    return list[math.random(1, #list)]
+    return list[Framework.rng.default_random(1, #list)]
 end
 
 local function hue_to_rgb(p, q, t)

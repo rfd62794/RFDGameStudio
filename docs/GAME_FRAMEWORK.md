@@ -74,7 +74,7 @@ Loaded in this order into one VM, all hanging off the global `Framework`:
 | File | Gives |
 |---|---|
 | `json.lua` | canonical `encode` (sorted keys, no runtime-specific number text), `decode`, `clone` |
-| `rng.lua` | `new(seed)`, `next`, `next_u32`, `int`, `chance`, `pick`, `shuffle`, `fnv1a`, `hash_string`; state is `{s = n}` |
+| `rng.lua` | `new(seed)`, `next`, `next_u32`, `int`, `chance`, `pick`, `shuffle`, `fnv1a`, `hash_string`; `random(r, m, n)`, `default_random(m, n)`, `seed_default(seed)`, `default` (the math.random replacement, below); state is `{s = n}` |
 | `events.lua` | the event shapes (`damage`, `heal`, `gain`, `spawn`, `fx`, `sound`, `scene_entered`, ...) with `make` and `validate` |
 | `scene.lua` | scenes as data, pure `reduce(def, state, intent) -> state, events`, `analyze` |
 | `focus.lua` | one cursor model for lists, grids, tabs and modals; `move`, `confirm`, `tap`, `back`, `handle` |
@@ -93,6 +93,42 @@ The parity gate is `tests/test_rng_parity.py`, which replays the TypeScript
 golden vectors in `tests/fixtures/rng_parity_golden.json` on Lua 5.3, Lua 5.4
 and fengari; `ts/tests/test_rng_parity_golden.ts` keeps that fixture fresh
 (regenerate with `npx vite-node tools/gen-rng-parity-golden.ts` from `ts/`).
+
+### No `math.random` anywhere (RNG Option 2, step 2)
+
+The VM's own generator is a different algorithm on Lua 5.3, Lua 5.4 and fengari, so
+the same seed used to give a different game on every runtime. Every Lua file in the
+repo now draws from `Framework.rng` instead, and `tests/test_no_math_random.py`
+fails the build on any `math.random` or `math.randomseed` outside `rng.lua` (comments
+ignored; Lua embedded in Python, TypeScript and Rust source is scanned too; the
+allowlist is closed).
+
+Two ways to draw, both with `math.random`'s argument forms (`()` is a float in
+[0, 1), `(m)` an integer in [1, m], `(m, n)` an integer in [m, n]; an empty range is an
+error; integer results keep Lua's integer subtype, so `"id_" .. n` never prints `7.0`):
+
+| Call | Use it when |
+|---|---|
+| `Framework.rng.random(r, m, n)` | the game wants its own deterministic stream: `r = Framework.rng.new(seed)` (a run seed, a per-node seed, an injected generator). `r` is required. |
+| `Framework.rng.default_random(m, n)` | the game has no seed of its own. It draws the **default instance**, `Framework.rng.default`, one per VM. |
+
+The default instance is seeded by the host, once per session, right after it loads
+`rng.lua`: `studio/executor.py`, `ts/src/engine/executor.ts` and `hosts/core/src/contract.rs`
+(the Miyoo and PC hosts) each load `engine/framework/rng.lua` first and call
+`Framework.rng.seed_default(seed)` with the session seed (`studio_run_headless` reseeds per
+iteration). That is exactly what seeding the VM's global random used to do, now the same
+sequence on every runtime. A VM that never reseeds it (a bare script) starts from clock and
+table-address entropy, as an unseeded `math.random` did. Its state is the plain table `{s = n}`.
+
+Migrated games: slither_rogue, horse_racing, mutant_battle_ball, slimeworld, slime_coin,
+scrapcrawl, brewfield, choke_point, wire_rust, shoal (only the fallback when no `st.prng` is
+set; Shoal keeps its own LCG), dissonance, the engine primitives and genetics, and the two
+Miyoo screens. Dissonance is the one game that seeded the global generator itself: its map
+(`generate_branching_map`), enemy pick (`generate_enemy`) and per-node treasure, store and
+anomaly offers now each build a seeded instance (`Framework.rng.new(seed)`) instead of
+`math.randomseed(seed)`, so one stream's draws can no longer disturb another's. The draws that
+never had their own seed (rewards, deck shuffles, card ids, Unstable Cache, Silence) use the
+default instance.
 
 ## The screen description
 

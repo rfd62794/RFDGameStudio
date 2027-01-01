@@ -167,7 +167,7 @@ function kill_creature(st, creature)
     if st.prng then
         count = math.floor(st.prng() * (max_spawn - min_spawn + 1)) + min_spawn
     else
-        count = math.random(min_spawn, max_spawn)
+        count = Framework.rng.default_random(min_spawn, max_spawn)
     end
     spawn_flesh_chunks(st, creature.x, creature.depth, count)
 end

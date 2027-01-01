@@ -181,4 +181,84 @@ function M.shuffle(r, list)
     return list
 end
 
+-- ---------------------------------------------------------------------------
+-- math.random replacement (RNG Option 2, step 2).
+--
+-- Game code never calls the VM's math.random or math.randomseed: they are
+-- different algorithms on Lua 5.3, 5.4 and fengari, so the same seed gave a
+-- different game on every runtime. tests/test_no_math_random.py fails the
+-- build if either appears anywhere but this file's documentation.
+--
+-- Two ways to draw, both on the mulberry32 stream above:
+--   Framework.rng.random(r, m, n)      from a seeded instance r (r = M.new(seed)).
+--       Use this where a game wants its own deterministic stream (a run seed,
+--       a per-node seed, an injected generator in a test).
+--   Framework.rng.default_random(m, n) from the DEFAULT instance, M.default.
+--       Use this where the game has no seed of its own. The default instance is
+--       seeded per VM: the host (Executor, LuaExecutor, the Miyoo host) calls
+--       Framework.rng.seed_default(seed) with the session seed right after
+--       loading this file, so a session is deterministic for its seed on every
+--       runtime. A VM that never reseeds it (a bare script) starts from
+--       clock and address entropy, like an unseeded math.random did.
+--
+-- Range semantics are math.random's: no argument gives a float in [0, 1);
+-- (m) an integer in [1, m]; (m, n) an integer in [m, n]. An empty range is an
+-- error ("interval is empty"), as in Lua 5.3/5.4.
+-- ---------------------------------------------------------------------------
+
+-- The value of a draw: float, or integer in [lo, hi] (integer subtype on 5.3+,
+-- so "id_" .. n prints "7", not "7.0").
+local function draw(r, m, n)
+    if m == nil then
+        return M.next(r)
+    end
+    local lo, hi = 1, m
+    if n ~= nil then lo, hi = m, n end
+    if type(lo) ~= "number" or type(hi) ~= "number" then
+        error("bad argument to random (number expected)", 3)
+    end
+    if lo > hi then
+        error("bad argument to random (interval is empty)", 3)
+    end
+    return M.int(r, lo, hi)
+end
+
+-- Draw from the seeded instance r with math.random's argument forms.
+function M.random(r, m, n)
+    if type(r) ~= "table" then
+        error("Framework.rng.random: first argument must be an rng instance (use default_random for the default one)", 2)
+    end
+    return draw(r, m, n)
+end
+
+-- A seed for an instance nobody seeded: clock plus the address of a fresh
+-- table, so two VMs started together still differ. Only used until a host
+-- calls seed_default.
+local function entropy_seed()
+    local t = 0.0
+    if type(os) == "table" then
+        if type(os.time) == "function" then t = t + (os.time() % TWO32) end
+        if type(os.clock) == "function" then t = t + ffloor(os.clock() * 1000000.0) end
+    end
+    local addr = string.match(tostring({}), "0x(%x+)")
+    if addr then t = t + (tonumber(addr, 16) or 0) % TWO32 end
+    return t % TWO32
+end
+
+-- The default instance: one per VM. Its state is {s = n} like any instance,
+-- so it can be saved and restored.
+M.default = M.new(entropy_seed())
+
+-- Reseed the default instance in place (same table, so held references see
+-- it). Hosts call this with the session seed; tests call it for a fixed stream.
+function M.seed_default(seed)
+    M.default.s = M.new(seed).s
+    return M.default
+end
+
+-- Draw from the default instance with math.random's argument forms.
+function M.default_random(m, n)
+    return draw(M.default, m, n)
+end
+
 Framework.rng = M

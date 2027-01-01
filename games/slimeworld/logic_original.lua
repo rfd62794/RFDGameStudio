@@ -369,7 +369,7 @@ function breed_slimes(parent_a, parent_b, generation, same_pair_streak, color_ta
 
   local color = final_saturation < 15 and "Gray" or snap_to_faction(final_hue)
   return {
-    id = "slime_" .. os.time() .. "_" .. math.random(1000),
+    id = "slime_" .. os.time() .. "_" .. Framework.rng.default_random(1000),
     color = color,
     hue = final_hue,
     saturation = final_saturation,
@@ -452,7 +452,7 @@ function resolve_force_claim(node, party, is_discovered, roll)
   end
   local strength = is_discovered and node.strength or 0.8
   local chance = claim_success_chance(force, 50 + math.floor(strength * 100 + 0.5))
-  roll = roll or math.random()
+  roll = roll or Framework.rng.default_random()
   if roll > chance then return { success = false, updated_node = node, chance = chance } end
   local pressure = copy_pressure(node.pressure)
   local grudge = claim_grudge_color(node, dominant_color(party))
@@ -464,7 +464,7 @@ function resolve_bribe_claim(node, credits_spent, is_discovered, roll)
   local strength = is_discovered and node.strength or 0.8
   local target_power = 50 + math.floor(strength * 100 + 0.5)
   local chance = claim_success_chance(credits_spent, math.floor(target_power * 2 + 0.5))
-  roll = roll or math.random()
+  roll = roll or Framework.rng.default_random()
   if roll > chance then return { success = false, updated_node = node, chance = chance } end
   local pressure = copy_pressure(node.pressure)
   local grudge = claim_grudge_color(node, nil)
@@ -480,7 +480,7 @@ function resolve_convert_claim(node, party, culture_relationship, is_discovered,
   local adjusted_charm = math.floor(charm * (1 + (culture_relationship - 50) / 100) + 0.5)
   local strength = is_discovered and node.strength or 0.8
   local chance = claim_success_chance(adjusted_charm, 40 + math.floor(strength * 80 + 0.5))
-  roll = roll or math.random()
+  roll = roll or Framework.rng.default_random()
   if roll > chance then return { success = false, updated_node = node, chance = chance } end
   local pressure = copy_pressure(node.pressure)
   local grudge = claim_grudge_color(node, dominant_color(party))
@@ -677,7 +677,7 @@ function initiate_breeding(state, parent_a_id, parent_b_id, same_pair_streak, co
     for i = 1, 2 do
       if #(state.slimes or {}) < (state.roster_cap or 8) then
         local stray = create_seed_slime(starting_color, "Solid", color_specs)
-        stray.id = "stray_breed_" .. os.time() .. "_" .. math.random(1000) .. "_" .. i
+        stray.id = "stray_breed_" .. os.time() .. "_" .. Framework.rng.default_random(1000) .. "_" .. i
         stray.locked_role = "worker"
         stray.name = "Stray " .. stray.name
         table.insert(state.slimes, stray)
@@ -1075,25 +1075,25 @@ local ASTRONAUT_THOUGHTS = {
 function generate_contract(cycle)
   local colors = { "Red", "Blue", "Yellow", "Purple", "Orange", "Green" }
   local patterns = { "Solid", "Stripe", "Polka", "Glow", "Crown", "Ringed" }
-  local color = colors[math.random(#colors)]
-  local pattern = patterns[math.random(#patterns)]
+  local color = colors[Framework.rng.default_random(#colors)]
+  local pattern = patterns[Framework.rng.default_random(#patterns)]
   local reward_multiplier = 1
   if color == "Purple" or color == "Orange" or color == "Green" then reward_multiplier = reward_multiplier + 0.5 end
   if pattern ~= "Solid" then reward_multiplier = reward_multiplier + 0.5 end
   if pattern == "Glow" or pattern == "Crown" or pattern == "Ringed" then reward_multiplier = reward_multiplier + 0.8 end
   local base_credits = 100
-  local credits_reward = math.floor(base_credits * reward_multiplier + math.random() * 30)
-  local total_cycles = math.random(5, 8)
-  local title_code = "RQ-" .. math.random(1000, 8999)
+  local credits_reward = math.floor(base_credits * reward_multiplier + Framework.rng.default_random() * 30)
+  local total_cycles = Framework.rng.default_random(5, 8)
+  local title_code = "RQ-" .. Framework.rng.default_random(1000, 8999)
   return {
-    id = "contract_" .. os.time() .. "_" .. math.random(100),
+    id = "contract_" .. os.time() .. "_" .. Framework.rng.default_random(100),
     title = "CONTRACT " .. title_code,
     required_color = color,
     required_pattern = pattern,
     credits_reward = credits_reward,
     cycles_remaining = total_cycles,
     total_cycles = total_cycles,
-    flavor_text = CONTRACT_FLAVORS[math.random(#CONTRACT_FLAVORS)],
+    flavor_text = CONTRACT_FLAVORS[Framework.rng.default_random(#CONTRACT_FLAVORS)],
   }
 end
 
@@ -1151,10 +1151,10 @@ function record_shape_discoveries(state)
 end
 
 local function pick_petition_trait(all_traits, discovered_traits, ratio)
-  if discovered_traits ~= nil and #discovered_traits > 0 and math.random() < ratio then
-    return discovered_traits[math.random(#discovered_traits)]
+  if discovered_traits ~= nil and #discovered_traits > 0 and Framework.rng.default_random() < ratio then
+    return discovered_traits[Framework.rng.default_random(#discovered_traits)]
   end
-  return all_traits[math.random(#all_traits)]
+  return all_traits[Framework.rng.default_random(#all_traits)]
 end
 
 function create_wanderer_petition(cycle, active_petitions, discovered, discovered_ratio)
@@ -1162,8 +1162,8 @@ function create_wanderer_petition(cycle, active_petitions, discovered, discovere
   local colors = { "Red", "Blue", "Yellow", "Purple", "Orange", "Green", "Gray" }
   local shapes = { "Triangle", "Square", "Circle", "Star", "Diamond", "Teardrop", "Pentagon", "Crescent", "Hexa", "Crown" }
   local ratio = discovered_ratio or WANDERER_DISCOVERED_TARGET_RATIO
-  local require_color = math.random() > 0.3
-  local require_shape = math.random() > 0.3
+  local require_color = Framework.rng.default_random() > 0.3
+  local require_shape = Framework.rng.default_random() > 0.3
   local has_color = require_color or not require_shape
   local has_shape = require_shape or not require_color
   local target_color = has_color and pick_petition_trait(colors, discovered and discovered.colors, ratio) or nil
@@ -1171,9 +1171,9 @@ function create_wanderer_petition(cycle, active_petitions, discovered, discovere
   local color_tier = target_color and get_color_tier(target_color) or 1.5
   local shape_tier = target_shape and get_shape_tier(target_shape) or 1.5
   local reward = math.floor(color_tier * shape_tier * 10 * WANDERER_PREMIUM_MULTI)
-  local total_cycles = math.random(5, 8)
+  local total_cycles = Framework.rng.default_random(5, 8)
   return {
-    id = "petition_wanderer_" .. os.time() .. "_" .. math.random(1000),
+    id = "petition_wanderer_" .. os.time() .. "_" .. Framework.rng.default_random(1000),
     source = "wanderer",
     requested_color = target_color,
     requested_shape = target_shape,
@@ -1228,7 +1228,7 @@ function get_random_melancholic_log(cycle)
   return {
     id = "log_mel_" .. os.time(),
     cycle = cycle,
-    text = ASTRONAUT_THOUGHTS[math.random(#ASTRONAUT_THOUGHTS)],
+    text = ASTRONAUT_THOUGHTS[Framework.rng.default_random(#ASTRONAUT_THOUGHTS)],
     type = "melancholy",
   }
 end
@@ -1244,8 +1244,8 @@ local SLIME_NAME_SUFFIXES = {
 }
 
 function generate_slime_name()
-  local p = SLIME_NAME_PREFIXES[math.random(#SLIME_NAME_PREFIXES)]
-  local s = SLIME_NAME_SUFFIXES[math.random(#SLIME_NAME_SUFFIXES)]
+  local p = SLIME_NAME_PREFIXES[Framework.rng.default_random(#SLIME_NAME_PREFIXES)]
+  local s = SLIME_NAME_SUFFIXES[Framework.rng.default_random(#SLIME_NAME_SUFFIXES)]
   return p .. "-" .. s
 end
 
@@ -1264,7 +1264,7 @@ function create_seed_slime(color, pattern, color_specs)
     stats = { hp = 100, atk = 10, def = 10, agi = 10, int = 10, chm = 10 }
   end
   return {
-    id = "slime_" .. os.time() .. "_" .. math.random(1000),
+    id = "slime_" .. os.time() .. "_" .. Framework.rng.default_random(1000),
     name = generate_slime_name(),
     color = color,
     pattern = pattern,
@@ -1364,7 +1364,7 @@ function update_planet_supply_and_pressure(nodes)
           local base_revolt_prob = total_foreign_pressure * BASE_REVOLT_FACTOR
           local final_revolt_prob = is_garrisoned and base_revolt_prob * GARRISON_RISK_REDUCTION_MULTIPLIER or base_revolt_prob
           local capped_revolt_prob = math.min(0.9, final_revolt_prob)
-          if math.random() < capped_revolt_prob then
+          if Framework.rng.default_random() < capped_revolt_prob then
             table.insert(logs, "REVOLT: Node [" .. (node.name or node.id) .. "] has revolted due to unmitigated cultural pressure! Control reverted to Unclaimed.")
             node.owner_color = nil
             node.strength = 0
@@ -1483,7 +1483,7 @@ function generate_favors(nodes, existing_favors)
           end
           if not exists then
             table.insert(favors, {
-              id = "favor_" .. os.time() .. "_" .. math.random(1000),
+              id = "favor_" .. os.time() .. "_" .. Framework.rng.default_random(1000),
               owner_color = node.owner_color,
               node_id = node.id,
               node_name = node.name or node.id,
@@ -1773,7 +1773,7 @@ function advance_cycle(state, color_specs, petition_config, constants)
 
   -- Spawn new contracts (65% chance, cap 4, minimum 2)
   local contracts = state.contracts or {}
-  if #contracts < 4 and (math.random() < 0.65 or #contracts < 2) then
+  if #contracts < 4 and (Framework.rng.default_random() < 0.65 or #contracts < 2) then
     table.insert(contracts, generate_contract(state.cycle))
   end
   state.contracts = contracts
@@ -1802,7 +1802,7 @@ function advance_cycle(state, color_specs, petition_config, constants)
     text = "CYCLE ADVANCED: Lab cycle " .. state.cycle .. " initiated. All energy cells replenished.",
     type = "system",
   })
-  if math.random() < 0.45 then
+  if Framework.rng.default_random() < 0.45 then
     table.insert(state.logs, get_random_melancholic_log(state.cycle))
   end
 
@@ -1823,7 +1823,7 @@ function advance_cycle(state, color_specs, petition_config, constants)
 
   -- Fealty transitions BEFORE pressure sim: 100% relationship locks nodes to player_aligned
   for _, t in ipairs(check_fealty_transition(state)) do
-    table.insert(state.logs, { id = "log_fealty_" .. os.time() .. "_" .. math.random(1000), cycle = state.cycle,
+    table.insert(state.logs, { id = "log_fealty_" .. os.time() .. "_" .. Framework.rng.default_random(1000), cycle = state.cycle,
       text = "FEALTY: [" .. (t.node_name or t.node_id) .. "] has sworn permanent loyalty. " .. t.color .. " territory joined your domain — the pressure simulation releases its hold.", type = "system" })
   end
 
@@ -1833,7 +1833,7 @@ function advance_cycle(state, color_specs, petition_config, constants)
     local sim_nodes, sim_logs = update_planet_supply_and_pressure(region.nodes)
     region.nodes = sim_nodes
     for _, sim_log in ipairs(sim_logs) do
-      table.insert(state.logs, { id = "log_sim_" .. os.time() .. "_" .. math.random(1000), cycle = state.cycle, text = sim_log, type = "system" })
+      table.insert(state.logs, { id = "log_sim_" .. os.time() .. "_" .. Framework.rng.default_random(1000), cycle = state.cycle, text = sim_log, type = "system" })
     end
 
     -- Stray generation on node flips: parse sim_logs for TERRITORY FLIP entries
@@ -1843,11 +1843,11 @@ function advance_cycle(state, color_specs, petition_config, constants)
         local new_color = string.match(sim_log, "to (%a+)%.")
         if new_color and #slimes < (state.roster_cap or 8) then
           local stray = create_seed_slime(new_color, "Solid", color_specs)
-          stray.id = "stray_flip_" .. os.time() .. "_" .. math.random(1000)
+          stray.id = "stray_flip_" .. os.time() .. "_" .. Framework.rng.default_random(1000)
           stray.locked_role = "worker"
           stray.name = "Refugee " .. stray.name
           table.insert(slimes, stray)
-          table.insert(state.logs, { id = "log_stray_flip_" .. os.time() .. "_" .. math.random(1000), cycle = state.cycle,
+          table.insert(state.logs, { id = "log_stray_flip_" .. os.time() .. "_" .. Framework.rng.default_random(1000), cycle = state.cycle,
             text = "STRAY DETECTION: A stray " .. new_color .. " refugee fled the conflict zone and arrived at containment. lockedRole assigned to WORKER.", type = "combat" })
         end
       end
@@ -1889,7 +1889,7 @@ function advance_cycle(state, color_specs, petition_config, constants)
       local chance
       if ratio > 1 then chance = 0.85 + (ratio - 1) * 0.1 else chance = 0.2 + ratio * 0.6 end
       chance = math.min(0.98, math.max(0.15, chance))
-      success = math.random() <= chance
+      success = Framework.rng.default_random() <= chance
 
       if success and region and region.nodes then
         for _, node in ipairs(region.nodes) do
@@ -1941,12 +1941,12 @@ function advance_cycle(state, color_specs, petition_config, constants)
       else chance = 0.2 + ratio * 0.6 end
       chance = math.min(0.98, math.max(0.15, chance))
 
-      local success = math.random() <= chance
+      local success = Framework.rng.default_random() <= chance
       local stability_change
       if success then
-        stability_change = math.floor(15 + total_chm / 6 + math.random() * 8)
+        stability_change = math.floor(15 + total_chm / 6 + Framework.rng.default_random() * 8)
       else
-        stability_change = math.floor(5 + math.random() * 5)
+        stability_change = math.floor(5 + Framework.rng.default_random() * 5)
       end
       node.strength = math.min(1, strength + stability_change / 100)
 
@@ -2000,7 +2000,7 @@ function advance_cycle(state, color_specs, petition_config, constants)
       else chance = 0.2 + ratio * 0.6 end
       chance = math.min(0.98, math.max(0.1, chance))
 
-      local success = math.random() <= chance
+      local success = Framework.rng.default_random() <= chance
       local xp, credits, unlocked = 0, 0, nil
       if success then
         xp = zone.xpReward

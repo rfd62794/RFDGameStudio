@@ -66,7 +66,7 @@ function resolve_force_claim(node, party, is_discovered, roll)
   end
   local strength = is_discovered and node.strength or 0.8
   local chance = claim_success_chance(force, 50 + math.floor(strength * 100 + 0.5))
-  roll = roll or math.random()
+  roll = roll or Framework.rng.default_random()
   if roll > chance then return { success = false, updated_node = node, chance = chance } end
   local pressure = copy_pressure(node.pressure)
   local grudge = claim_grudge_color(node, dominant_color(party))
@@ -78,7 +78,7 @@ function resolve_bribe_claim(node, credits_spent, is_discovered, roll)
   local strength = is_discovered and node.strength or 0.8
   local target_power = 50 + math.floor(strength * 100 + 0.5)
   local chance = claim_success_chance(credits_spent, math.floor(target_power * 2 + 0.5))
-  roll = roll or math.random()
+  roll = roll or Framework.rng.default_random()
   if roll > chance then return { success = false, updated_node = node, chance = chance } end
   local pressure = copy_pressure(node.pressure)
   local grudge = claim_grudge_color(node, nil)
@@ -94,7 +94,7 @@ function resolve_convert_claim(node, party, culture_relationship, is_discovered,
   local adjusted_charm = math.floor(charm * (1 + (culture_relationship - 50) / 100) + 0.5)
   local strength = is_discovered and node.strength or 0.8
   local chance = claim_success_chance(adjusted_charm, 40 + math.floor(strength * 80 + 0.5))
-  roll = roll or math.random()
+  roll = roll or Framework.rng.default_random()
   if roll > chance then return { success = false, updated_node = node, chance = chance } end
   local pressure = copy_pressure(node.pressure)
   local grudge = claim_grudge_color(node, dominant_color(party))
@@ -291,7 +291,7 @@ function initiate_breeding(state, parent_a_id, parent_b_id, same_pair_streak, co
     for i = 1, 2 do
       if #(state.slimes or {}) < (state.roster_cap or 8) then
         local stray = create_seed_slime(starting_color, "Solid", color_specs)
-        stray.id = "stray_breed_" .. os.time() .. "_" .. math.random(1000) .. "_" .. i
+        stray.id = "stray_breed_" .. os.time() .. "_" .. Framework.rng.default_random(1000) .. "_" .. i
         stray.locked_role = "worker"
         stray.name = "Stray " .. stray.name
         table.insert(state.slimes, stray)

@@ -12,6 +12,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## RNG Option 2, step 2: Lua `math.random` migrated to `Framework.rng` — IN REVIEW
+
+**Date:** December 12, 2026
+**Change:** Every Lua `math.random` / `math.randomseed` call (212 calls in 31 Lua files, plus the three hosts' `randomseed` lines) now goes through `engine/framework/rng.lua`; `tests/test_no_math_random.py` bans the originals.
+
+- `rng.lua` gains `random(r, m, n)`, `default_random(m, n)`, `seed_default(seed)` and `default`, with `math.random`'s argument forms and integer results.
+- `studio/executor.py`, `ts/src/engine/executor.ts` and `hosts/core/src/contract.rs` load `rng.lua` first and seed the default instance with the session seed; `hosts/miyoo/scripts/build.ps1` ships `rng.lua` for every game.
+- Gameplay: a seed now gives the same sequence on Lua 5.3, 5.4 and fengari, but not the *old* sequence, so seeded outcomes in every migrated game changed. Details in the PR description and `docs/GAME_FRAMEWORK.md`.
+
+---
+
 ## Documentation: Shared Core, Many Hosts (ADR-025) — COMPLETED
 
 **Date:** November 28, 2026

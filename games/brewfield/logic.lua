@@ -448,7 +448,7 @@ end
 local function shuffle_list(list)
   local t = shallow_copy_list(list)
   for i = #t, 2, -1 do
-    local j = math.random(i)
+    local j = Framework.rng.default_random(i)
     t[i], t[j] = t[j], t[i]
   end
   return t
@@ -629,7 +629,7 @@ function resolve_enemy_turn(state, brew)
     -- Dodge check
     local dodged = false
     if player.dodgeCharges > 0 then
-      local coinFlip = math.random() < 0.5
+      local coinFlip = Framework.rng.default_random() < 0.5
       if coinFlip then
         dodged = true
         add_log(next, 'player', 'Evasion Success! Dodged the entire attack cleanly.', next.currentTurn)
@@ -884,9 +884,9 @@ end
 function generate_forage_options()
   local pool = {'fire', 'water', 'earth', 'air'}
   return {
-    pool[math.random(#pool)],
-    pool[math.random(#pool)],
-    pool[math.random(#pool)]
+    pool[Framework.rng.default_random(#pool)],
+    pool[Framework.rng.default_random(#pool)],
+    pool[Framework.rng.default_random(#pool)]
   }
 end
 

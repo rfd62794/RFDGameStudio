@@ -60,25 +60,25 @@ local ASTRONAUT_THOUGHTS = {
 function generate_contract(cycle)
   local colors = { "Red", "Blue", "Yellow", "Purple", "Orange", "Green" }
   local patterns = { "Solid", "Stripe", "Polka", "Glow", "Crown", "Ringed" }
-  local color = colors[math.random(#colors)]
-  local pattern = patterns[math.random(#patterns)]
+  local color = colors[Framework.rng.default_random(#colors)]
+  local pattern = patterns[Framework.rng.default_random(#patterns)]
   local reward_multiplier = 1
   if color == "Purple" or color == "Orange" or color == "Green" then reward_multiplier = reward_multiplier + 0.5 end
   if pattern ~= "Solid" then reward_multiplier = reward_multiplier + 0.5 end
   if pattern == "Glow" or pattern == "Crown" or pattern == "Ringed" then reward_multiplier = reward_multiplier + 0.8 end
   local base_credits = 100
-  local credits_reward = math.floor(base_credits * reward_multiplier + math.random() * 30)
-  local total_cycles = math.random(5, 8)
-  local title_code = "RQ-" .. math.random(1000, 8999)
+  local credits_reward = math.floor(base_credits * reward_multiplier + Framework.rng.default_random() * 30)
+  local total_cycles = Framework.rng.default_random(5, 8)
+  local title_code = "RQ-" .. Framework.rng.default_random(1000, 8999)
   return {
-    id = "contract_" .. os.time() .. "_" .. math.random(100),
+    id = "contract_" .. os.time() .. "_" .. Framework.rng.default_random(100),
     title = "CONTRACT " .. title_code,
     required_color = color,
     required_pattern = pattern,
     credits_reward = credits_reward,
     cycles_remaining = total_cycles,
     total_cycles = total_cycles,
-    flavor_text = CONTRACT_FLAVORS[math.random(#CONTRACT_FLAVORS)],
+    flavor_text = CONTRACT_FLAVORS[Framework.rng.default_random(#CONTRACT_FLAVORS)],
   }
 end
 
@@ -136,10 +136,10 @@ function record_shape_discoveries(state)
 end
 
 local function pick_petition_trait(all_traits, discovered_traits, ratio)
-  if discovered_traits ~= nil and #discovered_traits > 0 and math.random() < ratio then
-    return discovered_traits[math.random(#discovered_traits)]
+  if discovered_traits ~= nil and #discovered_traits > 0 and Framework.rng.default_random() < ratio then
+    return discovered_traits[Framework.rng.default_random(#discovered_traits)]
   end
-  return all_traits[math.random(#all_traits)]
+  return all_traits[Framework.rng.default_random(#all_traits)]
 end
 
 function create_wanderer_petition(cycle, active_petitions, discovered, discovered_ratio)
@@ -147,8 +147,8 @@ function create_wanderer_petition(cycle, active_petitions, discovered, discovere
   local colors = { "Red", "Blue", "Yellow", "Purple", "Orange", "Green", "Gray" }
   local shapes = { "Triangle", "Square", "Circle", "Star", "Diamond", "Teardrop", "Pentagon", "Crescent", "Hexa", "Crown" }
   local ratio = discovered_ratio or WANDERER_DISCOVERED_TARGET_RATIO
-  local require_color = math.random() > 0.3
-  local require_shape = math.random() > 0.3
+  local require_color = Framework.rng.default_random() > 0.3
+  local require_shape = Framework.rng.default_random() > 0.3
   local has_color = require_color or not require_shape
   local has_shape = require_shape or not require_color
   local target_color = has_color and pick_petition_trait(colors, discovered and discovered.colors, ratio) or nil
@@ -156,9 +156,9 @@ function create_wanderer_petition(cycle, active_petitions, discovered, discovere
   local color_tier = target_color and get_color_tier(target_color) or 1.5
   local shape_tier = target_shape and get_shape_tier(target_shape) or 1.5
   local reward = math.floor(color_tier * shape_tier * 10 * WANDERER_PREMIUM_MULTI)
-  local total_cycles = math.random(5, 8)
+  local total_cycles = Framework.rng.default_random(5, 8)
   return {
-    id = "petition_wanderer_" .. os.time() .. "_" .. math.random(1000),
+    id = "petition_wanderer_" .. os.time() .. "_" .. Framework.rng.default_random(1000),
     source = "wanderer",
     requested_color = target_color,
     requested_shape = target_shape,
@@ -213,7 +213,7 @@ function get_random_melancholic_log(cycle)
   return {
     id = "log_mel_" .. os.time(),
     cycle = cycle,
-    text = ASTRONAUT_THOUGHTS[math.random(#ASTRONAUT_THOUGHTS)],
+    text = ASTRONAUT_THOUGHTS[Framework.rng.default_random(#ASTRONAUT_THOUGHTS)],
     type = "melancholy",
   }
 end
@@ -229,8 +229,8 @@ local SLIME_NAME_SUFFIXES = {
 }
 
 function generate_slime_name()
-  local p = SLIME_NAME_PREFIXES[math.random(#SLIME_NAME_PREFIXES)]
-  local s = SLIME_NAME_SUFFIXES[math.random(#SLIME_NAME_SUFFIXES)]
+  local p = SLIME_NAME_PREFIXES[Framework.rng.default_random(#SLIME_NAME_PREFIXES)]
+  local s = SLIME_NAME_SUFFIXES[Framework.rng.default_random(#SLIME_NAME_SUFFIXES)]
   return p .. "-" .. s
 end
 
@@ -249,7 +249,7 @@ function create_seed_slime(color, pattern, color_specs)
     stats = { hp = 100, atk = 10, def = 10, agi = 10, int = 10, chm = 10 }
   end
   return {
-    id = "slime_" .. os.time() .. "_" .. math.random(1000),
+    id = "slime_" .. os.time() .. "_" .. Framework.rng.default_random(1000),
     name = generate_slime_name(),
     color = color,
     pattern = pattern,
@@ -349,7 +349,7 @@ function update_planet_supply_and_pressure(nodes)
           local base_revolt_prob = total_foreign_pressure * BASE_REVOLT_FACTOR
           local final_revolt_prob = is_garrisoned and base_revolt_prob * GARRISON_RISK_REDUCTION_MULTIPLIER or base_revolt_prob
           local capped_revolt_prob = math.min(0.9, final_revolt_prob)
-          if math.random() < capped_revolt_prob then
+          if Framework.rng.default_random() < capped_revolt_prob then
             table.insert(logs, "REVOLT: Node [" .. (node.name or node.id) .. "] has revolted due to unmitigated cultural pressure! Control reverted to Unclaimed.")
             node.owner_color = nil
             node.strength = 0

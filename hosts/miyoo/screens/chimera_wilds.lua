@@ -8,7 +8,7 @@ local function shuffled(list)
   local out = {}
   for i, v in ipairs(list) do out[i] = v end
   for i = #out, 2, -1 do
-    local j = math.random(i)
+    local j = Framework.rng.default_random(i)
     out[i], out[j] = out[j], out[i]
   end
   return out
@@ -41,7 +41,7 @@ local function encounter(s)
   local chimera, err = generate_chimera(shuffled(s.data.parts))
   if not chimera then error(err) end
   local player = s.data.baseline_player
-  s.roll = math.random(20)
+  s.roll = Framework.rng.default_random(20)
   s.chimera = chimera
   s.result = resolve_encounter(player.power, player.endurance, chimera, s.roll)
   if s.result.won then s.wins = s.wins + 1 else s.losses = s.losses + 1 end

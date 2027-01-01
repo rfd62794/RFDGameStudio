@@ -52,7 +52,9 @@ class Screen:
     def __init__(self, runtime_name="lua54", seed=7, at="fight", saved=None, talk_file=True):
         files = load_game_files("chimera_scrapyard")
         self.lua = _runtime(runtime_name)
-        self.lua.execute(f"math.randomseed({seed}); SEED = {seed}")
+        # The host loads the framework's rng.lua first and seeds its default instance.
+        self.lua.execute((REPO / "engine" / "framework" / "rng.lua").read_text(encoding="utf-8"))
+        self.lua.execute(f"Framework.rng.seed_default({seed}); SEED = {seed}")
         sources = [files.engine_source, files.logic]
         sources += [path.read_text(encoding="utf-8") for path in FRAMEWORK]
         sources += [path.read_text(encoding="utf-8") for path in SAVE_LUA]

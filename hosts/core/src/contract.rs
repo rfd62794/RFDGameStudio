@@ -82,7 +82,15 @@ pub fn load_saved(
     let game = root.join("games").join(game_id);
     let engine = root.join("engine");
     let lua = Lua::new();
-    lua.load(format!("math.randomseed({seed}); SEED = {seed}"))
+    // RNG Option 2: the framework's mulberry32 loads first and its default
+    // instance takes the session seed, so the game's draws are the same on
+    // every runtime. Game Lua never calls math.random or math.randomseed.
+    let rng = engine.join("framework/rng.lua");
+    lua.load(read(&rng)?)
+        .set_name("=engine/framework/rng.lua")
+        .exec()
+        .map_err(|e| format!("engine/framework/rng.lua: {e}"))?;
+    lua.load(format!("Framework.rng.seed_default({seed}); SEED = {seed}"))
         .exec()?;
 
     let data = yaml_file(&game.join("data.yaml"))?;
