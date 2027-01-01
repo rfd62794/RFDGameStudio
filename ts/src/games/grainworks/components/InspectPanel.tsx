@@ -20,7 +20,8 @@ export const InspectPanel: React.FC<InspectPanelProps> = ({
     return (
       <div className="absolute bottom-3 left-3 bg-[#0c101d]/90 backdrop-blur border border-slate-800 text-slate-400 px-3 py-1.5 rounded-lg text-[11px] font-mono shadow-lg pointer-events-none select-none flex items-center gap-2">
         <Info className="w-3.5 h-3.5 text-cyan-400" />
-        <span>Hover cursor over grid to inspect cell physics & machinery</span>
+        <span className="pointer-coarse:hidden">Hover cursor over grid to inspect cell physics & machinery</span>
+        <span className="hidden pointer-coarse:inline">Tap or drag on the grid to build and paint; zoom with the buttons</span>
       </div>
     );
   }
