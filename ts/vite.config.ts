@@ -73,6 +73,12 @@ function arcadeLocalPreview(): Plugin {
 
 export default defineConfig({
   base: '/arcade/rfdgamestudio/',
+  resolve: {
+    alias: {
+      '@arcade-shell': fileURLToPath(new URL('../packages/arcade-shell/src', import.meta.url)),
+      'lucide-react': fileURLToPath(new URL('./node_modules/lucide-react', import.meta.url)),
+    },
+  },
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   plugins: [react() as any, tailwindcss() as any, arcadeLocalPreview()],
   test: {

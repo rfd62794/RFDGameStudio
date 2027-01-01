@@ -252,6 +252,7 @@ interface VictoryProps {
   capital: number;
   shopTier: number;
   logs: GameLog[];
+  bestResult?: number | null;
   onRestart: () => void;
 }
 export const VictoryDialog: React.FC<VictoryProps> = ({
@@ -259,6 +260,7 @@ export const VictoryDialog: React.FC<VictoryProps> = ({
   capital,
   shopTier,
   logs,
+  bestResult,
   onRestart,
 }) => {
   if (!isOpen) return null;
@@ -288,6 +290,10 @@ export const VictoryDialog: React.FC<VictoryProps> = ({
           <div>
             <span className="text-slate-400 uppercase text-[9px] block">Total Liquidations:</span>
             <span className="font-bold text-emerald-700 text-base">{formatCurrency(totalSales)}</span>
+          </div>
+          <div>
+            <span className="text-slate-400 uppercase text-[9px] block">Best Result:</span>
+            <span className="font-bold text-slate-800 text-base">{bestResult == null ? '—' : formatCurrency(bestResult)}</span>
           </div>
           <div className="col-span-2 pt-2 border-t border-slate-200">
             <span className="text-slate-400 uppercase text-[9px] block">Final Shop Standing:</span>
@@ -322,6 +328,7 @@ interface DefeatProps {
   reason: 'bankrupt' | 'unpaid';
   capital: number;
   debt: number;
+  bestResult?: number | null;
   onRestart: () => void;
 }
 export const DefeatDialog: React.FC<DefeatProps> = ({
@@ -329,6 +336,7 @@ export const DefeatDialog: React.FC<DefeatProps> = ({
   reason,
   capital,
   debt,
+  bestResult,
   onRestart,
 }) => {
   if (!isOpen) return null;
@@ -362,6 +370,10 @@ export const DefeatDialog: React.FC<DefeatProps> = ({
           <div className="flex justify-between font-bold text-sm">
             <span>Remaining Unpaid Debt:</span>
             <span>{formatCurrency(debt)}</span>
+          </div>
+          <div className="flex justify-between pt-1">
+            <span>Best Result:</span>
+            <span className="font-bold">{bestResult == null ? '—' : formatCurrency(bestResult)}</span>
           </div>
         </div>
 
