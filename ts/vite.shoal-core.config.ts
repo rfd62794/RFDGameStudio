@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-// Library mode, ESM, one file. The kit imports only its own folder and shared/seededRandom (never the shared barrel), so nothing
+// Library mode, ESM, one file. The package imports only its own folder, so nothing
 // browser-only can enter the bundle. Usage (from ts/): npm run build:shoal-core  ->  dist-shoal-core/shoal-core.js
 export default defineConfig({
   root: here,
@@ -19,7 +19,7 @@ export default defineConfig({
     sourcemap: false,
     minify: 'esbuild',
     lib: {
-      entry: path.resolve(here, 'src/engine/kit/shoalCore/index.ts'),
+      entry: path.resolve(here, '../packages/shoal-core/src/index.ts'),
       formats: ['es'],
       fileName: () => 'shoal-core.js',
     },

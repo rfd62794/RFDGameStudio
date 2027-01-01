@@ -224,16 +224,16 @@ describe('engine kit: shoalCore (the 20 classic core tests)', () => {
   })
 
   it('the Shared Core is renderer-agnostic: no Three.js, DOM or browser globals', () => {
-    const dir = resolve(__dirname, '..', 'src', 'engine', 'kit', 'shoalCore')
+    const dir = resolve(__dirname, '..', '..', 'packages', 'shoal-core', 'src')
     const files = readdirSync(dir).filter((f) => f.endsWith('.ts'))
     ok(files.length >= 7, 'the kit folder was read: ' + files.join(','))
     const srcs = files.map((f) => readFileSync(resolve(dir, f), 'utf8'))
     for (const src of srcs) ok(/Copyright \(c\) 2026 Robert Floyd Dugger \(RFD IT Services\)/.test(src.split('\n')[0]))
     const code = srcs.join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '') // TypeScript adds block comments to strip
     for (const bad of [/\bthree\b/i, /\bdocument\b/, /\bwindow\b/, /\bnavigator\b/, /requestAnimationFrame/, /localStorage/, /Math\.random/, /Date\.now/, /\brequire\(/]) expect(code, String(bad)).not.toMatch(bad)
-    // the TypeScript form of "no import": only this folder and shared/seededRandom, never the shared barrel
+    // the TypeScript form of "no import": only this folder, never the shared barrel
     const specs = [...code.matchAll(/(?:from|import)\s+'([^']+)'/g)].map((m) => m[1])
-    for (const s of specs) ok(/^\.\/\w+$/.test(s) || s === '../../shared/seededRandom', 'allowed import: ' + s)
+    for (const s of specs) ok(/^\.\/\w+$/.test(s), 'allowed import: ' + s)
     const snap = snapshot(createGame({ seed: 'snap' }))
     expect(() => JSON.stringify(snap)).not.toThrow()
     ok(snap.player.genome.primary.length === 3 && Array.isArray(snap.creatures))
