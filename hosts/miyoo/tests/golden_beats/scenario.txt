@@ -1,0 +1,6 @@
+# The gallery's story beats from a saved record that has seen five scenes: the list (a Story beats
+# row after the models), the beats listed by title, Meet Zip's first two pictures, then back out
+# to the title and its Quit Game. Unseen scenes are never listed. The step-NN.png files beside
+# this one are its frames. Rewrite them with: scripts/build.ps1 -UpdateGolden
+seed 152
+script confirm,focus_down,confirm,focus_up,confirm,focus_down,focus_down,focus_down,confirm,confirm,cancel,cancel,cancel,focus_down,focus_down,confirm

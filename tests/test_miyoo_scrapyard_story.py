@@ -31,10 +31,16 @@ PAGES = ART.pages(yaml.safe_load(ART.SCRIPT.read_text(encoding="utf-8")))
 SCENES = [len(list(group)) for _, group in itertools.groupby(PAGES, key=lambda page: page["scene"])]
 SCENE_NAMES = [scene for scene, _ in itertools.groupby(PAGES, key=lambda page: page["scene"])]
 FIGHT_AFTER = {"meet_clank": "clank", "meet_zip": "zip", "meet_queen": "queen"}
+LABELS = {
+    step["scene"]: (step["title"], step["chapter"])
+    for step in yaml.safe_load(ART.SCRIPT.read_text(encoding="utf-8"))["story"]
+    if "scene" in step
+}
 ENTRIES = []
 _page = 1
 for _scene, _count in zip(SCENE_NAMES, SCENES):
-    ENTRIES.append({"kind": "scene", "scene": _scene, "first": _page, "last": _page + _count - 1})
+    ENTRIES.append({"kind": "scene", "scene": _scene, "title": LABELS[_scene][0], "chapter": LABELS[_scene][1],
+                    "first": _page, "last": _page + _count - 1})
     _page += _count
     if _scene in FIGHT_AFTER:
         ENTRIES.append({"kind": "fight", "fight": FIGHT_AFTER[_scene]})
@@ -497,3 +503,16 @@ def test_editing_a_scene_count_in_a_temporary_script_changes_the_path():
     s = Screen("lua54", at="title")
     s.lua.execute(text)
     assert s.lua.globals().STORY_PATH.pages == len(PAGES) + 1
+
+
+def test_every_scene_has_a_title_and_chapter_the_gallery_menu_can_show():
+    for scene, (title, chapter) in LABELS.items():
+        assert title and chapter and len(title) <= 18 and len(chapter) <= 18, scene
+    script = _scenes()
+    del next(step for step in script["story"] if step.get("scene") == "meet_zip")["title"]
+    with pytest.raises(ValueError, match="meet_zip needs a title"):
+        PATH_SCRIPT.path(script)
+    script = _scenes()
+    next(step for step in script["story"] if step.get("scene") == "reveal")["chapter"] = "A" * 19
+    with pytest.raises(ValueError, match="reveal needs a chapter"):
+        PATH_SCRIPT.path(script)
