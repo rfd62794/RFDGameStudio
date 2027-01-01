@@ -8,6 +8,7 @@ import { TitleScreen } from '../../ui/components/TitleScreen';
 import { useOnboardingGate } from '../../ui/components/OnboardingGate';
 import { loadSave, writeSave } from '../../engine/shared/persistence';
 import { loadBestScore, recordRunScore } from './utils/bestScore';
+import { loadBestCombo, recordBestCombo, recordShellScore } from './utils/bestCombo';
 import { STANDALONE_BUILD_GAMES } from '../../games/registry';
 import type { GameRendererProps } from '../../engine/types';
 import type { SlimeCoinGameState, SlimeCoinInput, SlimeCoinRenderState } from './types';
@@ -98,9 +99,13 @@ export default function App({ session }: GameRendererProps) {
 
   // Best score: read once, recorded when a run ends.
   const [bestScore, setBestScore] = useState<number>(() => loadBestScore());
+  const [bestCombo, setBestCombo] = useState<number>(() => loadBestCombo());
+  const peakComboRef = useRef(0);
   useEffect(() => {
     if (!state || state.phase !== 'run_end') return;
     setBestScore(recordRunScore(state.score).best);
+    recordShellScore(state.score);
+    setBestCombo(recordBestCombo(peakComboRef.current));
   }, [state]);
 
   const prevVatCountRef = useRef(0);
@@ -135,6 +140,9 @@ export default function App({ session }: GameRendererProps) {
       const vatCount = result.vat_coins?.length ?? prevVatCountRef.current;
       if (vatCount > prevVatCountRef.current) {
         sound.playCollect(result.combo_count ?? 0);
+      }
+      if ((result.combo_count ?? 0) > peakComboRef.current) {
+        peakComboRef.current = result.combo_count ?? 0;
       }
       prevVatCountRef.current = vatCount;
       if (result.phase !== prevPhaseRef.current) {
@@ -238,6 +246,7 @@ export default function App({ session }: GameRendererProps) {
     call('init_game', {});
     prevVatCountRef.current = 0;
     prevPhaseRef.current = 'playing';
+    peakComboRef.current = 0;
     setState(buildInitialState(session));
     setRenderState(null);
     sound.playUiConfirm();
@@ -446,6 +455,7 @@ export default function App({ session }: GameRendererProps) {
             stats={[
               { label: 'Final Score', value: state.score },
               { label: 'Best Score', value: bestScore },
+              { label: 'Best Combo', value: bestCombo },
               { label: 'Final Target', value: state.target_score },
               { label: 'Rounds', value: state.total_rounds },
               { label: 'Tokens Banked', value: state.tokens },
