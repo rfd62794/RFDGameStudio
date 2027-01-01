@@ -1,1 +1,9 @@
 @import "tailwindcss";
+
+/* Mobile kit (ts/src/mobile): the sticky header starts below the site's arcade return pill and inside the safe area. */
+html.mk-has-return #fe-header { padding-top: calc(0.75rem + var(--mk-top-reserve, 0px)); }
+#fe-header { padding-left: max(0.75rem, env(safe-area-inset-left)); padding-right: max(0.75rem, env(safe-area-inset-right)); }
+/* sm:px-6 intends 24px at >=640px; an ID selector beats that class, so mirror it here (kept inside max() so landscape notches still win). */
+@media (min-width: 640px) {
+  #fe-header { padding-left: max(1.5rem, env(safe-area-inset-left)); padding-right: max(1.5rem, env(safe-area-inset-right)); }
+}
