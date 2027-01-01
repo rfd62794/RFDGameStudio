@@ -16,7 +16,17 @@ const config: GameConfig = {
   // colony-4x honestly describe it. Reported as a real taxonomy gap
   // per the Arcade Metadata Expansion directive rather than forced.
   tags: ['ecosystem-sim', 'steering-based'],
-  component: React.lazy(() => import('./App')),
+  component: React.lazy(async () => {
+    const { lazyArcadeComponent } = await import('../../../../packages/arcade-shell/src/lazyGame');
+    return {
+      default: lazyArcadeComponent(() => import('./App'), {
+        gameId: 'shoal',
+        title: 'Shoal',
+        lcdScanlines: true,
+        enableOffline: true,
+      }),
+    } as { default: React.ComponentType<any> };
+  }),
 };
 
 export default config;
