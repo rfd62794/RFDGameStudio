@@ -1,0 +1,3317 @@
+{
+ "_copyright": "Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services)",
+ "source": "docs/design/town-ui-features.md",
+ "total": 413,
+ "counts": {
+  "kept": 145,
+  "later": 179,
+  "own demo": 50,
+  "owner tool": 39
+ },
+ "features": [
+  {
+   "n": 1,
+   "name": "Boot veil + progress line",
+   "group": "performance/debug",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 2,
+   "name": "\"Game file missing - reload\" screen",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 3,
+   "name": "Install-as-app / service worker, manifest",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 4,
+   "name": "Status panel (#carry)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 5,
+   "name": "Clock + day/night chip",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 6,
+   "name": "Settlement stage chip (tap)",
+   "group": "tech map",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 7,
+   "name": "Debug phase URL (?phase=day/dusk/night/dawn)",
+   "group": "performance/debug",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 8,
+   "name": "Carry meter (tap)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 9,
+   "name": "Carry meter: Give to the village",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 10,
+   "name": "Carry meter: Drop",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 11,
+   "name": "Pockets chip + \"Deposit extras\"",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 12,
+   "name": "Pockets-full toast",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 13,
+   "name": "Purse (Copper Bits) readout",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 14,
+   "name": "Buff chips",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 15,
+   "name": "Standing (reputation) bar",
+   "group": "social",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 16,
+   "name": "Slim status (guided HUD)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 17,
+   "name": "Goals pill (guided HUD)",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 18,
+   "name": "Goals panel",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 19,
+   "name": "Guided toasts (#gtoasts)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 20,
+   "name": "Toast (#toast)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 21,
+   "name": "\"Why?\" chip on refusal",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 22,
+   "name": "Refusal chip (whyChip)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 23,
+   "name": "\"Nothing here - nearest X\" walk chip",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 24,
+   "name": "Heavy-load chip",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 25,
+   "name": "Village needs panel (#events)",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 26,
+   "name": "Track a village need",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 27,
+   "name": "Goal banner (#goal)",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 28,
+   "name": "Goal pointer arrow",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 29,
+   "name": "Goals list text (J)",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 30,
+   "name": "Need met toast",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 31,
+   "name": "Quest tracker (#qtrack)",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 32,
+   "name": "Companion/\"creature\" tracker (#ctrack)",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 33,
+   "name": "Quest window (#qwin, Q/J)",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 34,
+   "name": "Quest sheet card actions",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 35,
+   "name": "Settlement panel in Town tab",
+   "group": "tech map",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 36,
+   "name": "Stage beats panel",
+   "group": "tech map",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 37,
+   "name": "Village laws chip (#lawchip)",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 38,
+   "name": "Plant sapling button (replant duty)",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 39,
+   "name": "Law enacted/repealed toasts",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 40,
+   "name": "Laws panel in Town tab",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 41,
+   "name": "Unstuck / out-of-world hint",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 42,
+   "name": "Region name banner",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 43,
+   "name": "Destination door signs",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 44,
+   "name": "Occupancy tag",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 45,
+   "name": "Villager name labels",
+   "group": "social",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 46,
+   "name": "Hover building outline",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 47,
+   "name": "Crosshair (#xh)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 48,
+   "name": "Action ring (#ring/#ringl)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 49,
+   "name": "Floating gain/loss text",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 50,
+   "name": "Fade (#fade)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 51,
+   "name": "Low-health/danger vignette (#vig)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 52,
+   "name": "Connection banner (#conn)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 53,
+   "name": "Update banner",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 54,
+   "name": "Help overlay (#help)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 55,
+   "name": "Hotbar (#hotbar)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 56,
+   "name": "Tool row (#tools)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 57,
+   "name": "Inventory sheet (#inv, I/Tab)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 58,
+   "name": "Character sheet (C)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 59,
+   "name": "Boots wear/remove",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 60,
+   "name": "Skills button (#skbtn)",
+   "group": "skills",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 61,
+   "name": "Skills panel",
+   "group": "skills",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 62,
+   "name": "XP tick float",
+   "group": "skills",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 63,
+   "name": "Level-up toast",
+   "group": "skills",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 64,
+   "name": "Codex button (#cxbtn)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 65,
+   "name": "Codex name links",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 66,
+   "name": "Codex discovery tracking",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 67,
+   "name": "Inspect card (#icard)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 68,
+   "name": "Inspect via right-click",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 69,
+   "name": "Inspect via \"I\"/hold ctx button/why",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 70,
+   "name": "Messages log (MLOG)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 71,
+   "name": "Thing menu (#menu)",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 72,
+   "name": "Menu prompt strip",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 73,
+   "name": "\"More...\" / \"Back\" in menu",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 74,
+   "name": "Crafting row in station menu",
+   "group": "crafting",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 75,
+   "name": "Inspect row in menu",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 76,
+   "name": "Gather (continuous)",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 77,
+   "name": "Gather all (xN)",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 78,
+   "name": "Auto-gather / auto-pickup",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 79,
+   "name": "Action queue chips",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 80,
+   "name": "Optimistic action feedback",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 81,
+   "name": "Agent chip (#agchip)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 82,
+   "name": "Plant sapling (stump menu)",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 83,
+   "name": "Sow menu (field plots/garden beds)",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 84,
+   "name": "Station (bench) menu",
+   "group": "crafting",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 85,
+   "name": "Storage menu",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 86,
+   "name": "Staffed stall (Trade)",
+   "group": "social",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 87,
+   "name": "Village Square (Give to the village)",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 88,
+   "name": "Town Board menu",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 89,
+   "name": "Hand-in focus",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 90,
+   "name": "Project site menu",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 91,
+   "name": "Wolf den / pack: Call the hunt",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 92,
+   "name": "Brown Wolf (inspect only)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 93,
+   "name": "Hen Farm menu",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 94,
+   "name": "Hero Statue menu",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 95,
+   "name": "Villager menu (Talk)",
+   "group": "social",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 96,
+   "name": "Door / Enter building",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 97,
+   "name": "Tavern evening story",
+   "group": "social",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 98,
+   "name": "Click-to-walk, walk-to-thing",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 99,
+   "name": "Keyboard move / camera",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 100,
+   "name": "Zoom / view distance",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 101,
+   "name": "Touch scheme (auto/touch/mouse)",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 102,
+   "name": "Joystick (#joy)",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 103,
+   "name": "Context action button (#ctxbtn)",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 104,
+   "name": "Context radial (#ctxradial)",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 105,
+   "name": "Hold-reveal fan (#hrfan)",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 106,
+   "name": "Toolbar (#tbtns)",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 107,
+   "name": "\"View\" hold button",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 108,
+   "name": "What-now diamond (#wnbtn) + card",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 109,
+   "name": "Clear view button (#clearview, H)",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 110,
+   "name": "Sheet backdrop (#sheetbg) / corner X (#sheetx)",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 111,
+   "name": "Bottom sheet (#tsheet)",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 112,
+   "name": "Info sheet (#isheet) touch",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 113,
+   "name": "Info button / Fullscreen button",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 114,
+   "name": "Detach (spirit) button",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 115,
+   "name": "Spirit strip / info / bar / panel",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 116,
+   "name": "Creature card chip -> sheet",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 117,
+   "name": "Pause menu (#pause)",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 118,
+   "name": "Pause X close / segmented buttons",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 119,
+   "name": "Toggle switches (.sw)",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 120,
+   "name": "Settings (saved bcl3d-settings)",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 121,
+   "name": "Voice (speech) toggle",
+   "group": "audio",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 122,
+   "name": "Sound / ambience / beds",
+   "group": "audio",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 123,
+   "name": "Graphics settings panel",
+   "group": "performance/debug",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 124,
+   "name": "Close view / Close World",
+   "group": "performance/debug",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 125,
+   "name": "Perf HUD (F3) + perf button",
+   "group": "performance/debug",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 126,
+   "name": "Build mode toolbar (#bmtools, #bmx, #bmtv)",
+   "group": "build",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 127,
+   "name": "Build overlay (B)",
+   "group": "build",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 128,
+   "name": "Town plan overlay",
+   "group": "town planning",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 129,
+   "name": "Project ghosts",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 130,
+   "name": "Town projects HUD (#projhud)",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 131,
+   "name": "Work HUD (#workhud)",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 132,
+   "name": "Tech map",
+   "group": "tech map",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 133,
+   "name": "Mayor mode / ghost / panel",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 134,
+   "name": "Laws ballot buttons",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 135,
+   "name": "Minimap (#minimap) + zoom buttons",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 136,
+   "name": "Compass",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 137,
+   "name": "World map sheet",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 138,
+   "name": "World-select",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 139,
+   "name": "Town chat (#shtBtn/#shtwrap/#shtBox)",
+   "group": "social",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 140,
+   "name": "Creature HUD (#creaturehud)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 141,
+   "name": "Report button / dock",
+   "group": "bug reports",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 142,
+   "name": "Phone pairing",
+   "group": "invites/testing access",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 143,
+   "name": "Test avatar (?as=test)",
+   "group": "invites/testing access",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 144,
+   "name": "Player-agent API (GM)",
+   "group": "invites/testing access",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 145,
+   "name": "Owner settings (auto-reports, telemetry)",
+   "group": "bug reports",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 146,
+   "name": "Calm screen / portrait UI",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 147,
+   "name": "HUD zones / layout v2",
+   "group": "tuning",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 148,
+   "name": "UI scale / text size",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 149,
+   "name": "UI lifetime (transient UI ttl)",
+   "group": "tuning",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 150,
+   "name": "Tuning data files",
+   "group": "tuning",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 151,
+   "name": "Visual world features",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 152,
+   "name": "Floating thing menu (#menu)",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 153,
+   "name": "Progress ring + label (#ring/#ringl)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 154,
+   "name": "Floating text (+1 pickup etc)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 155,
+   "name": "\"Your character is not in this town\" / shard banner (#where)",
+   "group": "social",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 156,
+   "name": "World switch (WSW)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 157,
+   "name": "Prefer-paths toggle mount",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 158,
+   "name": "Notice toast from host (ST.notice)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 159,
+   "name": "\"Standing: you are now <tier>\" toast",
+   "group": "social",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 160,
+   "name": "State poll /state?view=3d",
+   "group": "performance/debug",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 161,
+   "name": "Hot reload / \"Update ready, tap to reload\" chip",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 162,
+   "name": "Service-worker prefetch of new build",
+   "group": "performance/debug",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 163,
+   "name": "Home button (#homebtn)",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 164,
+   "name": "Go home sheet: Walk home / Stop walking / Go home now / Cancel",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 165,
+   "name": "Home far-from-town hint (#homehint)",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 166,
+   "name": "Esc closes home sheet",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 167,
+   "name": "Update banner (#updbanner)",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 168,
+   "name": "Update mode setting (Automatic / Ask me / Between sessions)",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 169,
+   "name": "Safe-reload / resume (keeps open sheet, walk target)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 170,
+   "name": "Connection badge (#conn) / \"Town is full (N players)\"",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 171,
+   "name": "Connection chip (#connchip) + Reload button",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 172,
+   "name": "Action outbox (offline queue)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 173,
+   "name": "Next-update countdown line (#nextupd)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 174,
+   "name": "\"updating\" pulsing dot (#upd)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 175,
+   "name": "Auth card (#authcard) \"Signing you back in...\" / \"You were signed out. Sign in again\"",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 176,
+   "name": "Host failover \"Reconnecting to the backup town...\"",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 177,
+   "name": "Pairing / ticketed stream",
+   "group": "invites/testing access",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 178,
+   "name": "Queued-order chips (#aqchips)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 179,
+   "name": "Asset packs (cosmetic packs per player)",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 180,
+   "name": "Report log / Report button hooks",
+   "group": "bug reports",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 181,
+   "name": "Context-while-walking resume",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 182,
+   "name": "Auto-pick-up chip (#agchip)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 183,
+   "name": "Auto-pickup tick",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 184,
+   "name": "Pocket filter (allow/deny kinds, junk seeds)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 185,
+   "name": "Deposit extras (BCL_depositExtras)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 186,
+   "name": "Session restore of panels/camera",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 187,
+   "name": "Close/Wide view toggle (V)",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 188,
+   "name": "View modes: close/normal/far/further/furthest/closer/closest/first-person/top-down/town/follow companion/free/reset",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 189,
+   "name": "\"No companion to follow right now\"",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 190,
+   "name": "View button caption sync",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 191,
+   "name": "Zoom control (+ / name / -)",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 192,
+   "name": "Free-look pan arrows (#hrpan)",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 193,
+   "name": "Hotbar slot select (1-9, selectSlot)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 194,
+   "name": "Tab / I: inventory",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 195,
+   "name": "B / C: Build panel / Character panel",
+   "group": "build / skills",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 196,
+   "name": "Q / J: Quests",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 197,
+   "name": "E: interact",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 198,
+   "name": "Shift+Q / Shift+E, [ and ]: camera turn",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 199,
+   "name": "+ / - / PageUp / PageDown: zoom",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 200,
+   "name": "L: mouse-look (pointer lock)",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 201,
+   "name": "R / B in build mode",
+   "group": "build",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 202,
+   "name": "WASD / arrows move",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 203,
+   "name": "Esc",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 204,
+   "name": "Mouse wheel contract",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 205,
+   "name": "Right-drag orbit / right-click close",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 206,
+   "name": "Click-to-move / click thing",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 207,
+   "name": "Hover tooltip card",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 208,
+   "name": "Thing labels (crops, plots, stumps, lanes, buildings, villagers, door, Square)",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 209,
+   "name": "HUD pointer capture",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 210,
+   "name": "Build mode ghost + verdict",
+   "group": "build",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 211,
+   "name": "Place building (click / Place button)",
+   "group": "build",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 212,
+   "name": "Build mode v2: tabs, rotation, Cancel build / Take back / confirm",
+   "group": "build",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 213,
+   "name": "Warden wolf den marker",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 214,
+   "name": "Hens at Hen Farm",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 215,
+   "name": "Hurt chip (#hurtchip)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 216,
+   "name": "Raid news toasts",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 217,
+   "name": "Town project ghosts + beam + label",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 218,
+   "name": "\"Town needs\" panel (#projhud)",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 219,
+   "name": "\"My work\" panel (#workhud)",
+   "group": "town planning",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 220,
+   "name": "Signposts",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 221,
+   "name": "Long-walk chip",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 222,
+   "name": "Walk marker ring + path line",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 223,
+   "name": "Edge guard on taps",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 224,
+   "name": "Townsfolk greeting",
+   "group": "social",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 225,
+   "name": "Door tap enter",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 226,
+   "name": "Tap on creature selects it",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 227,
+   "name": "Ghost-click guard",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 228,
+   "name": "Toast zone (#gtoasts)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 229,
+   "name": "Version label chip (#vlabel) + What's new sheet",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 230,
+   "name": "HUD layout choice (v1 Classic / v2 Calmer portrait)",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 231,
+   "name": "Preview as (debug): This device / Phone / Tablet / Desktop",
+   "group": "performance/debug",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 232,
+   "name": "HUD guard (?hudguard=1)",
+   "group": "performance/debug",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 233,
+   "name": "Navigation model bar (Play / Bag / Journal / Town / Codex + Menu)",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 234,
+   "name": "Goals pill (#gpill) + panel (#gpanel)",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 235,
+   "name": "One-tap hand-in (\"Give N Item\")",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 236,
+   "name": "Carry strip toggle (#carry)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 237,
+   "name": "Player-purpose: item purpose card, filtered inventory, rules, Give all food, Tools tab, auto-give food in village core",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 238,
+   "name": "Crafting menu (BCL_openCraft)",
+   "group": "crafting",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 239,
+   "name": "Inventory v2",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 240,
+   "name": "What now? button (#wnbtn) + card (#wncard)",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 241,
+   "name": "Info sheet (Info button, tabs per group)",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 242,
+   "name": "Info > More (Tracks, Codex, Report, Full screen, Performance)",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 243,
+   "name": "Report a bug or idea button (#irep)",
+   "group": "bug reports",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 244,
+   "name": "Full screen button (#fsbtn) + offer (#fsoffer)",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 245,
+   "name": "Haptics (buzz)",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 246,
+   "name": "Touch/scheme apply (hybrid auto/touch/mouse)",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 247,
+   "name": "Camera joystick (#joy)",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 248,
+   "name": "Touch gestures: tap walk, press interact, long-press menu / ground sheet, pinch zoom, 2-finger rotate, charge ring",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 249,
+   "name": "Ground tile sheet (#tsheet) \"Walk here\"",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 250,
+   "name": "Context action button (#ctxbtn)",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 251,
+   "name": "Radial / reveal ring",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 252,
+   "name": "Hunt / Tame / Attack verbs",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 253,
+   "name": "Sheet close X (#sheetx), back gesture, backdrop",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 254,
+   "name": "Turn-in chip (#tichip)",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 255,
+   "name": "Touch button row (Inv / Quests / Build / Char / View / Menu)",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 256,
+   "name": "Build placing toolbar (#bmtools): Place / Rotate / Rotate back / Cancel + verdict text",
+   "group": "build",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 257,
+   "name": "Cancel placing button (#bmx)",
+   "group": "build",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 258,
+   "name": "Tap outside build panel closes it",
+   "group": "build",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 259,
+   "name": "Swipe hotbar / drag sheet down to close",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 260,
+   "name": "Settings > Touch section",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 261,
+   "name": "Hold-reveal fan for View button and inventory items",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 262,
+   "name": "Orientation / resize relayout",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 263,
+   "name": "Hotbar rendering (9 slots, counts, quick meal heart, tools row, weapon slot)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 264,
+   "name": "Tool slots (axe, pick, pole, scythe)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 265,
+   "name": "Quick meal slot",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 266,
+   "name": "Weapon slot + picker sheet (#wsheet)",
+   "group": "skills",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 267,
+   "name": "Inventory panel",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 268,
+   "name": "Auto-harvest with scythe toggle",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 269,
+   "name": "Craft by hand list + \"How do I make...?\" + quick-craft buttons",
+   "group": "crafting",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 270,
+   "name": "Boots wear/remove",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 271,
+   "name": "Build panel (list or v2 tabs: plans/mine/lines)",
+   "group": "build",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 272,
+   "name": "Character panel / goals panel",
+   "group": "skills",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 273,
+   "name": "Hotbar controller: tap uses, hold/right-click/Shift+number opens slot menu (Hold, Place, Track, Codex, Eat, Unpin)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 274,
+   "name": "Item action sheet (#itemsheet)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 275,
+   "name": "Square arrow + goal arrow (#sqEl, #goalEl)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 276,
+   "name": "Neighbour town markers",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 277,
+   "name": "Held item in hand sprite",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 278,
+   "name": "Client-predicted movement / smooth movement / collision",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 279,
+   "name": "Room (interior) view",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 280,
+   "name": "Room name banner (#region)",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 281,
+   "name": "Wilderness / fauna / hands / yard / tree models init",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 282,
+   "name": "Quick Fight sources",
+   "group": "skills",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 283,
+   "name": "Quick Fight (Attack button, walk into reach, replay card)",
+   "group": "context button",
+   "status": "kept",
+   "placement": "core",
+   "slot": "context"
+  },
+  {
+   "n": 284,
+   "name": "Fauna: Hunt / Tame wild animals",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 285,
+   "name": "Entity kit animals",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 286,
+   "name": "Creature / pet UI + mount",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 287,
+   "name": "Townsfolk walkers",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 288,
+   "name": "Life signs: chat marks, chimney smoke, children at play, pets, market stalls, harvest feast / bonfire festival",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 289,
+   "name": "Shared town: other players with cyan figures and name tags",
+   "group": "social",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 290,
+   "name": "Town chat / \"Who's here\" box (Town (N) button)",
+   "group": "social",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 291,
+   "name": "Change my name (once)",
+   "group": "social",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 292,
+   "name": "Companion focus chip",
+   "group": "social",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 293,
+   "name": "Companion order menu",
+   "group": "social",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 294,
+   "name": "Village growth toast + visible growth art",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 295,
+   "name": "Zones art (park, pond decor, lamps at dusk)",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 296,
+   "name": "Town plan chip (\"Town plan N\")",
+   "group": "town planning",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 297,
+   "name": "Town plan overlay (tinted districts, arrows with walking saving)",
+   "group": "town planning",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 298,
+   "name": "Town plan card + Mayor verdict buttons",
+   "group": "town planning",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 299,
+   "name": "Walk into doors / stairs (walkDoors, floors)",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 300,
+   "name": "Door tap / E-at-door enter",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 301,
+   "name": "Spirit mode (Detach (G) button, G hotkey)",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 302,
+   "name": "Spirit bar",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 303,
+   "name": "Spirit free-fly keys",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 304,
+   "name": "Spirit follow villager + detail panel",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 305,
+   "name": "\"YOUR BODY\" marker",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 306,
+   "name": "Spirit touch camera",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 307,
+   "name": "Spirit inspect card (#spinfo)",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 308,
+   "name": "Spirit thumb strip",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 309,
+   "name": "View distance setting (Near/Normal/Far/Max) + far ring",
+   "group": "performance/debug",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 310,
+   "name": "Ambience + footsteps audio",
+   "group": "audio",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 311,
+   "name": "Recorded sound beds",
+   "group": "audio",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 312,
+   "name": "Settings > Audio",
+   "group": "audio",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 313,
+   "name": "LOD kit / quality preset",
+   "group": "performance/debug",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 314,
+   "name": "Render governor (full/slow/paused, backdrop blur/dim)",
+   "group": "performance/debug",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 315,
+   "name": "Lite mode card",
+   "group": "performance/debug",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 316,
+   "name": "Auto graphics step-down toast",
+   "group": "performance/debug",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 317,
+   "name": "Graphics v2 panel (Settings > Graphics)",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 318,
+   "name": "Engine frame loop / render res",
+   "group": "performance/debug",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 319,
+   "name": "Camera modes (first-person, closest/closer companion framing, top-down/town/follow/free look)",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 320,
+   "name": "Pause menu root (Esc)",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 321,
+   "name": "Pause open/close/back/hash",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 322,
+   "name": "Controls screen (first-visit card)",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 323,
+   "name": "Controls hotkeys listed in HELP",
+   "group": "movement",
+   "status": "kept",
+   "placement": "core",
+   "slot": "movement"
+  },
+  {
+   "n": 324,
+   "name": "Settings > Gameplay",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 325,
+   "name": "Settings > Controls",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 326,
+   "name": "Settings > Display & performance",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 327,
+   "name": "Settings > Give to the Village",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 328,
+   "name": "Settings > Updates",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 329,
+   "name": "Settings > Layout / touch / feel",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 330,
+   "name": "Settings > Reset to defaults",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 331,
+   "name": "Settings handlers (input)",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 332,
+   "name": "World screen",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 333,
+   "name": "Messages screen",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 334,
+   "name": "Guide screen",
+   "group": "crafting",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 335,
+   "name": "Packs screen",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 336,
+   "name": "About screen + What's new",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 337,
+   "name": "Credits & Licenses screen",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 338,
+   "name": "Return to the village square (unstuck)",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 339,
+   "name": "Leave world",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 340,
+   "name": "Home - back to town",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 341,
+   "name": "Codex entry",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 342,
+   "name": "Crafting entry (craft menu)",
+   "group": "crafting",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 343,
+   "name": "Village hub entry",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 344,
+   "name": "Tracks entry",
+   "group": "skills",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 345,
+   "name": "Town projects entry",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 346,
+   "name": "Report floating button (#rpbtn)",
+   "group": "bug reports",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 347,
+   "name": "Report screen",
+   "group": "bug reports",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 348,
+   "name": "Report-over-menus snapshot",
+   "group": "bug reports",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 349,
+   "name": "Legacy \"Report a problem\" form",
+   "group": "bug reports",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 350,
+   "name": "My reports screen",
+   "group": "bug reports",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 351,
+   "name": "Auto-report hard failures setting",
+   "group": "bug reports",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 352,
+   "name": "Telemetry pings setting",
+   "group": "bug reports",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 353,
+   "name": "Testing access (owner)",
+   "group": "invites/testing access",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 354,
+   "name": "Open testing window",
+   "group": "invites/testing access",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 355,
+   "name": "People list with toggles",
+   "group": "invites/testing access",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 356,
+   "name": "New invite",
+   "group": "invites/testing access",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 357,
+   "name": "Testing audit",
+   "group": "invites/testing access",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 358,
+   "name": "Mayor sheet (pause \"Mayor\")",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 359,
+   "name": "Mayor powers (focus / plan / appoint role / stand)",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 360,
+   "name": "Quests window (Q / J)",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 361,
+   "name": "Quest card actions",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 362,
+   "name": "Town tab: stage, laws, village needs",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 363,
+   "name": "Quest tracker HUD (#qtrack)",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 364,
+   "name": "Quest edge arrow",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 365,
+   "name": "Turn-in walk",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 366,
+   "name": "Quick craft (button)",
+   "group": "crafting",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 367,
+   "name": "Craft tracking (Track)",
+   "group": "crafting",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 368,
+   "name": "Quick craft progress toast + craft arrow",
+   "group": "crafting",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 369,
+   "name": "Give to the Village chip (#gvChip)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 370,
+   "name": "Give long-press -> filters",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 371,
+   "name": "Give confirm sheet (first time)",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 372,
+   "name": "Give auto-walk + toast",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 373,
+   "name": "\"Open Town projects\" chip when stores full",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 374,
+   "name": "Give filters sheet",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 375,
+   "name": "Store here / Store all nearby / Store at",
+   "group": "pack/inventory",
+   "status": "kept",
+   "placement": "core",
+   "slot": "pack"
+  },
+  {
+   "n": 376,
+   "name": "Town projects sheet (Contribute, Pin, Autoplan)",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 377,
+   "name": "Tech map sheet",
+   "group": "tech map",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 378,
+   "name": "Tech map open trigger",
+   "group": "tech map",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 379,
+   "name": "Tracks sheet (#tksheet)",
+   "group": "skills",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 380,
+   "name": "Needs board (#nbbtn \"Needs\" / \"Read the board\")",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 381,
+   "name": "Tavern story sheet (#stsheet)",
+   "group": "social",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 382,
+   "name": "Town goals (#tgbtn \"Goal N%\")",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 383,
+   "name": "\"Since you left\" arrival card",
+   "group": "quests",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 384,
+   "name": "Town hub sheet (#thsheet)",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 385,
+   "name": "Mode switcher chip (#modesw)",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 386,
+   "name": "Mayor mode sheet (Plan a building / Village plans)",
+   "group": "mayor",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 387,
+   "name": "Mayor ghost placement overlay + bar",
+   "group": "build",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 388,
+   "name": "Village mode panel (fallback)",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 389,
+   "name": "Sheet registry (one close path)",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 390,
+   "name": "Clear view (H key / #clearview button)",
+   "group": "menu",
+   "status": "kept",
+   "placement": "core",
+   "slot": "menu"
+  },
+  {
+   "n": 391,
+   "name": "Orphan scrim watchdog",
+   "group": "performance/debug",
+   "status": "owner tool",
+   "placement": "owner",
+   "slot": null
+  },
+  {
+   "n": 392,
+   "name": "Upper-left slot under minimap",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 393,
+   "name": "Compass strip (#compass)",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 394,
+   "name": "Minimap (#minimap)",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 395,
+   "name": "Minimap zoom +/-",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 396,
+   "name": "Minimap rotate / size settings",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 397,
+   "name": "Fog of war (explored map)",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 398,
+   "name": "World map sheet (#wmap)",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 399,
+   "name": "World map M hotkey",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 400,
+   "name": "Tap map to set waypoint",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 401,
+   "name": "Walk to waypoint / Clear waypoint",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 402,
+   "name": "Map search",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 403,
+   "name": "Map layers toggles",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 404,
+   "name": "Map legend",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 405,
+   "name": "Map markers: waypoint, quest, project, square, home, destination, knock",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 406,
+   "name": "Rumour pins",
+   "group": "map",
+   "status": "kept",
+   "placement": "core",
+   "slot": "map"
+  },
+  {
+   "n": 407,
+   "name": "Tracked project marker",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 408,
+   "name": "Calm screen hooks",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 409,
+   "name": "UI scale / Text size application",
+   "group": "settings",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 410,
+   "name": "Hold-A-chip hints/transients dismissed by Clear view",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 411,
+   "name": "Tap-in-door Hands render",
+   "group": "other",
+   "status": "later",
+   "placement": "more",
+   "slot": null
+  },
+  {
+   "n": 412,
+   "name": "Work HUD (townBoard)",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  },
+  {
+   "n": 413,
+   "name": "Ghost-guard, pjSync, wardenSync",
+   "group": "town projects",
+   "status": "own demo",
+   "placement": "own-demo",
+   "slot": null
+  }
+ ]
+}

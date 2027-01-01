@@ -1,0 +1,21 @@
+/* Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services) */
+:root {
+  --arcade-bg: #1b2416;
+  --arcade-bg-deep: #12180f;
+  --arcade-paper: #f4e6c4;
+  --arcade-paper-2: #e7d3a4;
+  --arcade-ink: #2a2118;
+  --arcade-ink-soft: #5c4a36;
+  --arcade-jade: #3f7d4e;
+  --arcade-jade-deep: #2b5a38;
+  --arcade-gold: #c4a15a;
+  --arcade-clay: #a65d3f;
+  --arcade-mist: rgba(244, 230, 196, 0.12);
+  --arcade-shadow: rgba(18, 24, 15, 0.55);
+  --arcade-radius: 14px;
+  --arcade-font: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --arcade-canvas-bg: #24301c;
+  --arcade-canvas-ink: #f4e6c4;
+  --arcade-canvas-accent: #c4a15a;
+  --arcade-volume: 0.8;
+}

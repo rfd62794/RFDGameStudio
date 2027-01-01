@@ -1,0 +1,97 @@
+/* Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services) */
+.arcade-shell {
+  position: relative;
+  min-height: 100%;
+  color: var(--arcade-paper);
+  font-family: var(--arcade-font);
+  background:
+    radial-gradient(1200px 600px at 20% 0%, rgba(63, 125, 78, 0.28), transparent 60%),
+    linear-gradient(180deg, var(--arcade-bg), var(--arcade-bg-deep));
+}
+.arcade-shell__stage { position: relative; min-height: 100vh; }
+.arcade-shell__game { min-height: 100vh; }
+.arcade-shell__game[hidden] { display: none; }
+.arcade-title, .arcade-pause, .arcade-settings {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(18, 24, 15, 0.72);
+}
+.arcade-card {
+  width: min(440px, 100%);
+  background: var(--arcade-paper);
+  color: var(--arcade-ink);
+  border: 2px solid var(--arcade-gold);
+  border-radius: var(--arcade-radius);
+  box-shadow: 0 18px 40px var(--arcade-shadow);
+  padding: 28px 24px;
+}
+.arcade-card h1, .arcade-card h2 { margin: 0 0 8px; font-weight: 700; }
+.arcade-card p { margin: 0 0 16px; color: var(--arcade-ink-soft); }
+.arcade-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.arcade-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--arcade-jade-deep);
+  background: var(--arcade-jade);
+  color: var(--arcade-paper);
+  font: inherit;
+  cursor: pointer;
+}
+.arcade-btn--quiet { background: transparent; color: var(--arcade-ink); }
+.arcade-hud-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--arcade-paper);
+  color: var(--arcade-ink);
+  border: 1px solid var(--arcade-gold);
+  font-size: 14px;
+}
+.arcade-scanlines {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(18, 24, 15, 0.0) 0px,
+    rgba(18, 24, 15, 0.0) 2px,
+    rgba(18, 24, 15, 0.18) 3px
+  );
+  mix-blend-mode: multiply;
+}
+.arcade-settings label { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.arcade-settings input[type="range"] { width: 100%; }
+.arcade-bind-row { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.hk-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--arcade-gold);
+  background: var(--arcade-paper);
+  color: var(--arcade-ink);
+  font: inherit;
+}
+.hk-sheet {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(360px, calc(100% - 24px));
+  background: var(--arcade-paper);
+  color: var(--arcade-ink);
+  border: 2px solid var(--arcade-gold);
+  border-radius: var(--arcade-radius);
+  padding: 12px;
+  z-index: 12;
+}
+.hk-sheet__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.hk-bar { display: flex; gap: 6px; }

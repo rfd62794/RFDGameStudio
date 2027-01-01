@@ -1,0 +1,18 @@
+/* Copyright (c) 2026 Robert Floyd Dugger (RFD IT Services) */
+/* Town UI base: only where the shell's own pieces stand. Every colour, size and radius is the HUD kit's (content/ui/hud-kit.css). */
+.tub { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+.tub > * { pointer-events: auto; }
+.tub-movement { position: absolute; inset: 0; pointer-events: none; }
+.tub-pack { position: absolute; top: max(6px, env(safe-area-inset-top, 0px)); left: max(6px, env(safe-area-inset-left, 0px)); right: calc(max(6px, env(safe-area-inset-right, 0px)) + 112px); display: flex; flex-wrap: wrap; gap: 6px; }
+.tub-map { position: absolute; top: max(6px, env(safe-area-inset-top, 0px)); right: max(6px, env(safe-area-inset-right, 0px)); }
+.tub-menu-btn, .tub-more-btn { position: absolute; min-width: 48px; min-height: 48px; }
+.tub-menu-btn { left: max(6px, env(safe-area-inset-left, 0px)); bottom: max(6px, env(safe-area-inset-bottom, 0px)); }
+.tub-more-btn { left: calc(max(6px, env(safe-area-inset-left, 0px)) + 88px); bottom: max(6px, env(safe-area-inset-bottom, 0px)); }
+.tub .hk-prompt { position: absolute; right: max(6px, env(safe-area-inset-right, 0px)); bottom: max(6px, env(safe-area-inset-bottom, 0px)); }
+.tub .hk-sheet { position: absolute; }
+.tub-more__list { display: flex; flex-direction: column; gap: 6px; }
+.tub-more__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tub-more__row .hk-btn { min-width: 64px; min-height: 44px; }
+.tub-more__row--listed { opacity: 0.8; }
+.tub-plugin { margin-top: 8px; }
+.tub-plugin__title, .tub-more__group { margin: 6px 0; font-size: 14px; }

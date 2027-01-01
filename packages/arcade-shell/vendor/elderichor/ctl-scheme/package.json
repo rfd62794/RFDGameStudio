@@ -1,0 +1,9 @@
+{
+  "name": "ctl-scheme",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Player control scheme as data: gesture-to-action bindings, sensitivity clamping, validation, persistence, and pure tap/two-finger-tap detectors.",
+  "scripts": { "test": "node --test" },
+  "dependencies": {}
+}

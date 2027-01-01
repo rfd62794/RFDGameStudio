@@ -1,0 +1,61 @@
+{
+  "schema": "rfd-kit-sync/1",
+  "source_repo": "rfd62794/elderichor",
+  "source_commit": "4a82c8d33074bd5a90f262caf9f8df01ac16203f",
+  "source_ref": "integrate/next",
+  "vendor_root": "packages/arcade-shell/vendor/elderichor",
+  "note": "Locked generated copy. Change ElderIchor first, then move this pin. Do not edit vendored files by hand.",
+  "packages": [
+    {
+      "id": "town-ui-base",
+      "source_path": "components/town-ui-base",
+      "files": [
+        "package.json",
+        "README.md",
+        "src/index.mjs",
+        "src/register.mjs",
+        "src/shell.mjs",
+        "src/town-ui-base.css",
+        "src/features.json"
+      ]
+    },
+    {
+      "id": "ctl-scheme",
+      "source_path": "components/ctl-scheme",
+      "files": [
+        "package.json",
+        "README.md",
+        "src/index.mjs",
+        "src/index.d.mts"
+      ]
+    },
+    {
+      "id": "savefile",
+      "source_path": "components/savefile",
+      "files": [
+        "package.json",
+        "README.md",
+        "src/index.mjs",
+        "src/index.d.ts",
+        "src/clean.mjs",
+        "src/envelope.mjs",
+        "src/errors.mjs",
+        "src/migrate.mjs",
+        "src/profile.mjs",
+        "src/registry.mjs",
+        "src/scheduler.mjs",
+        "src/status.mjs",
+        "src/store.mjs",
+        "src/backends/local.mjs",
+        "src/backends/memory.mjs"
+      ]
+    },
+    {
+      "id": "offline-sw",
+      "source_path": "framework/offline",
+      "files": [
+        "sw.js"
+      ]
+    }
+  ]
+}
