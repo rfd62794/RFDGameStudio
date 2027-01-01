@@ -1,0 +1,119 @@
+effects:
+  - effect: move/headbutt
+    duration: 0.85
+    impact: 0.22
+    layers:
+      - {type: speedlines, at: source_part, start: start, life: 0.22, angle: 0, count: {q0: 2, q1: 5, q2: 8, q3: 12}, length: [14, 34], travel: 70, across: 36, colour: [steel, flash]}
+      - {type: ring, at: target_part, start: impact, life: 0.25, radius: [4, 38], width: [6, 1], colour: spark}
+      - {type: emitter, at: target_part, start: impact, count: {q0: 5, q1: 12, q2: 30, q3: 70}, shape: spark, speed: [60, 190], angle: [200, 340], gravity: 320, life: [0.2, 0.45], colour: [flash, spark, ember]}
+      - {type: emitter, at: target_part, start: impact, tier_min: q2, count: {q0: 0, q1: 0, q2: 8, q3: 20}, shape: square, speed: [30, 90], angle: [180, 360], gravity: 300, life: [0.3, 0.6], size: [1.5, 3], spin: 360, colour: [steel, dust]}
+      - {type: shake, start: impact, life: 0.18, pixels: 3}
+
+  - effect: move/target_lock
+    duration: 1.0
+    impact: 0.5
+    layers:
+      - {type: beam, at: source_part, to: target_part, start: start, life: 0.3, width: 1, colour: [danger, flash]}
+      - {type: reticle, at: target_part, start: start, offset: 0.1, life: 0.5, radius: [44, 12], colour: danger}
+      - {type: ring, at: target_part, start: impact, life: 0.25, radius: [10, 26], width: [3, 1], colour: danger}
+      - {type: emitter, at: target_part, start: impact, count: {q0: 2, q1: 6, q2: 12, q3: 24}, shape: plus, speed: [20, 70], angle: [0, 360], drag: 3, life: [0.3, 0.5], size: [2, 3], colour: [danger, spark]}
+
+  - effect: move/brace
+    duration: 0.8
+    impact: 0.2
+    layers:
+      - {type: shield, at: source_part, start: start, life: 0.7, radius: 26, colour: shield}
+      - {type: ring, at: source_part, start: start, life: 0.3, radius: [8, 34], width: [4, 1], colour: shield}
+      - {type: emitter, at: source_part, start: start, tier_min: q1, count: {q0: 0, q1: 5, q2: 14, q3: 30}, shape: dot, speed: [20, 60], angle: [0, 360], drag: 2, life: [0.3, 0.6], size: [1.5, 2.5], colour: [shield, flash]}
+
+  - effect: move/rake
+    duration: 0.7
+    impact: 0.2
+    layers:
+      - {type: slash, at: target_part, start: impact, offset: 0, shift: [0, -9], life: 0.3, radius: 26, angle: [-70, 60], width: 4, colour: [flash, steel, steel]}
+      - {type: slash, at: target_part, start: impact, offset: 0.05, shift: [0, 0], life: 0.3, radius: 26, angle: [-70, 60], width: 4, colour: [flash, steel, steel]}
+      - {type: slash, at: target_part, start: impact, offset: 0.1, shift: [0, 9], life: 0.3, radius: 26, angle: [-70, 60], width: 4, colour: [flash, steel, steel]}
+      - {type: emitter, at: target_part, start: impact, count: {q0: 3, q1: 8, q2: 20, q3: 40}, shape: spark, speed: [50, 150], angle: [-60, 60], gravity: 260, life: [0.2, 0.4], colour: [spark, ember]}
+      - {type: shake, start: impact, life: 0.12, pixels: 2}
+
+  - effect: move/piston_slam
+    duration: 1.0
+    impact: 0.3
+    layers:
+      - {type: speedlines, at: source_part, start: start, life: 0.3, angle: 0, count: {q0: 2, q1: 4, q2: 8, q3: 12}, length: [16, 40], travel: 90, across: 24, colour: [steel, flash]}
+      - {type: ring, at: target_part, start: impact, life: 0.25, radius: [4, 46], width: [6, 1], colour: spark}
+      - {type: ring, at: target_part, start: impact, offset: 0.05, tier_min: q2, life: 0.3, radius: [2, 64], width: [4, 1], colour: ember}
+      - {type: emitter, at: target_part, start: impact, count: {q0: 5, q1: 16, q2: 40, q3: 90}, shape: spark, speed: [60, 190], angle: [200, 340], gravity: 320, life: [0.2, 0.45], colour: [flash, spark, ember]}
+      - {type: emitter, at: target_part, start: impact, tier_min: q2, count: {q0: 0, q1: 0, q2: 12, q3: 30}, shape: square, speed: [30, 110], angle: [180, 360], gravity: 300, life: [0.3, 0.7], size: [1.5, 3.5], spin: 420, colour: [steel, dust]}
+      - {type: flash, start: impact, life: 0.1, alpha: 0.35, colour: flash}
+      - {type: shake, start: impact, life: 0.2, pixels: 4}
+
+  - effect: move/pinch
+    duration: 0.6
+    impact: 0.2
+    layers:
+      - {type: slash, at: target_part, start: start, offset: 0, shift: [0, -10], life: 0.22, radius: 16, angle: [-90, -20], width: 3, colour: [flash, steel]}
+      - {type: slash, at: target_part, start: start, offset: 0, shift: [0, 10], life: 0.22, radius: 16, angle: [90, 20], width: 3, colour: [flash, steel]}
+      - {type: ring, at: target_part, start: impact, life: 0.2, radius: [3, 20], width: [4, 1], colour: flash}
+      - {type: emitter, at: target_part, start: impact, count: {q0: 3, q1: 7, q2: 16, q3: 32}, shape: dot, speed: [30, 100], angle: [0, 360], drag: 2.5, life: [0.2, 0.4], size: [1.5, 2.5], colour: [spark, flash]}
+
+  - effect: move/hold
+    duration: 1.0
+    impact: 0.3
+    layers:
+      - {type: chain, at: source_part, to: target_part, start: start, life: 0.8, links: {q0: 4, q1: 6, q2: 9, q3: 14}, link_radius: 4, colour: [steel, gold]}
+      - {type: ring, at: target_part, start: impact, life: 0.5, radius: [30, 14], width: [2, 5], colour: steel}
+      - {type: emitter, at: target_part, start: impact, tier_min: q1, count: {q0: 0, q1: 4, q2: 10, q3: 22}, shape: plus, speed: [10, 40], angle: [0, 360], drag: 2, life: [0.4, 0.7], size: [2, 3], colour: [steel, flash]}
+
+  - effect: move/kick
+    duration: 0.6
+    impact: 0.18
+    layers:
+      - {type: slash, at: target_part, start: impact, offset: -0.08, life: 0.28, radius: 28, angle: [30, -50], width: 5, colour: [flash, steel, steel]}
+      - {type: ring, at: target_part, start: impact, life: 0.22, radius: [4, 30], width: [5, 1], colour: spark}
+      - {type: emitter, at: target_part, start: impact, count: {q0: 4, q1: 10, q2: 26, q3: 60}, shape: spark, speed: [60, 170], angle: [-70, 30], gravity: 300, life: [0.2, 0.4], colour: [flash, spark, ember]}
+      - {type: shake, start: impact, life: 0.14, pixels: 3}
+
+  - effect: move/stomp
+    duration: 1.05
+    impact: 0.25
+    layers:
+      - {type: ring, at: ground, start: impact, life: 0.4, radius: [6, 64], width: [8, 1], colour: dust}
+      - {type: ring, at: target_part, start: impact, life: 0.2, radius: [3, 28], width: [5, 1], colour: spark}
+      - {type: emitter, at: ground, start: impact, tier_min: q1, count: {q0: 0, q1: 6, q2: 18, q3: 40}, shape: smoke, speed: [20, 80], angle: [190, 350], gravity: -30, drag: 2, life: [0.4, 0.8], size: [3, 6], colour: [dust, smoke]}
+      - {type: emitter, at: target_part, start: impact, count: {q0: 5, q1: 10, q2: 24, q3: 60}, shape: square, speed: [50, 150], angle: [200, 340], gravity: 360, life: [0.3, 0.6], size: [1.5, 3], spin: 480, colour: [steel, dust, spark]}
+      - {type: shake, start: impact, life: 0.25, pixels: 5}
+
+  - effect: move/dash
+    duration: 0.7
+    impact: 0.25
+    layers:
+      - {type: speedlines, at: source_core, start: start, life: 0.35, angle: 0, count: {q0: 3, q1: 7, q2: 12, q3: 20}, length: [20, 50], travel: 120, across: 60, colour: [steel, flash]}
+      - {type: emitter, at: source_core, start: start, tier_min: q1, count: {q0: 0, q1: 5, q2: 14, q3: 30}, shape: smoke, speed: [10, 50], angle: [150, 210], drag: 2, spread: 0.2, life: [0.3, 0.5], size: [3, 5], colour: [dust, smoke]}
+      - {type: ring, at: source_core, start: start, life: 0.25, radius: [4, 28], width: [4, 1], colour: steel}
+
+  - effect: move/ram
+    duration: 0.8
+    impact: 0.25
+    layers:
+      - {type: speedlines, at: source_core, start: start, life: 0.25, angle: 0, count: {q0: 2, q1: 5, q2: 9, q3: 14}, length: [14, 36], travel: 100, across: 50, colour: [steel, flash]}
+      - {type: ring, at: target_core, start: impact, life: 0.25, radius: [4, 36], width: [5, 1], colour: spark}
+      - {type: ring, at: source_core, start: impact, offset: 0.05, life: 0.25, radius: [3, 20], width: [4, 1], colour: danger}
+      - {type: emitter, at: target_core, start: impact, count: {q0: 3, q1: 8, q2: 20, q3: 44}, shape: spark, speed: [50, 150], angle: [180, 360], gravity: 300, life: [0.2, 0.4], colour: [flash, spark]}
+      - {type: emitter, at: source_core, start: impact, tier_min: q1, count: {q0: 0, q1: 3, q2: 8, q3: 18}, shape: dot, speed: [20, 70], angle: [90, 270], drag: 2, life: [0.2, 0.4], colour: [danger, ember]}
+      - {type: shake, start: impact, life: 0.15, pixels: 3}
+
+  - effect: move/chest_guard
+    duration: 0.9
+    impact: 0.2
+    layers:
+      - {type: shield, at: source_core, start: start, life: 0.8, radius: 34, colour: shield}
+      - {type: ring, at: source_core, start: start, life: 0.35, radius: [10, 44], width: [5, 1], colour: shield}
+      - {type: emitter, at: source_core, start: start, tier_min: q1, count: {q0: 0, q1: 6, q2: 16, q3: 36}, shape: triangle, speed: [20, 70], angle: [0, 360], drag: 2, life: [0.3, 0.7], size: [1.5, 2.5], spin: 240, colour: [shield, flash]}
+
+  - effect: move/chest_repair
+    duration: 1.1
+    impact: 0.2
+    layers:
+      - {type: ring, at: source_core, start: start, life: 0.5, radius: [30, 8], width: [1, 4], colour: heal}
+      - {type: emitter, at: source_core, start: start, count: {q0: 3, q1: 8, q2: 20, q3: 44}, shape: plus, speed: [20, 50], angle: [250, 290], gravity: -30, spread: 0.4, scatter: 22, life: [0.4, 0.7], size: [2, 3.2], colour: [heal, flash]}
