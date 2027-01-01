@@ -86,8 +86,10 @@ export function noteScore(gameId: string, score: number) {
 export function noteProgress(gameId: string, key: string, value: number) {
   const current = loadArcadeRecord(gameId);
   const next = Math.floor(value);
-  const previous = current.progress[key] ?? 0;
-  if (!Number.isFinite(next) || next <= previous) return { ok: true, saved: true, best: previous };
+  const previous = current.progress[key];
+  if (!Number.isFinite(next) || (typeof previous === 'number' && next <= previous)) {
+    return { ok: true, saved: true, best: typeof previous === 'number' ? previous : 0 };
+  }
   saveArcadeRecord(gameId, { progress: { ...current.progress, [key]: next } });
   return { ok: true, saved: true, best: next };
 }
